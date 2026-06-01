@@ -1,0 +1,40 @@
+<template>
+  <footer class="border-t border-neutral-200 bg-neutral-50">
+    <div class="container grid grid-cols-2 gap-8 py-12 sm:grid-cols-4">
+      <div class="col-span-2 sm:col-span-1">
+        <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em]">OZERO</p>
+        <p class="text-xs leading-relaxed text-neutral-400">Engineered for warmth, grip, and everyday comfort. Overseas DTC store.</p>
+      </div>
+      <div>
+        <h4 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Shop</h4>
+        <ul class="flex flex-col gap-2 text-xs text-neutral-500">
+          <li><NuxtLink class="hover:text-neutral-900" to="/collections/winter-gloves">Winter Gloves</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/collections/sport">Sport Gloves</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/collections/accessories">Accessories</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/collections/sale">Sale</NuxtLink></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Help</h4>
+        <ul class="flex flex-col gap-2 text-xs text-neutral-500">
+          <li><NuxtLink class="hover:text-neutral-900" to="/faq">FAQ</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/policies/shipping">Shipping</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/policies/returns">Returns</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/contact">Contact Us</NuxtLink></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Company</h4>
+        <ul class="flex flex-col gap-2 text-xs text-neutral-500">
+          <li><NuxtLink class="hover:text-neutral-900" to="/about">About</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/blog">Blog</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/policies/privacy">Privacy Policy</NuxtLink></li>
+          <li><NuxtLink class="hover:text-neutral-900" to="/policies/terms">Terms</NuxtLink></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-neutral-200 py-4 text-center text-xs text-neutral-400">
+      © {{ new Date().getFullYear() }} OZERO. All rights reserved.
+    </div>
+  </footer>
+</template>
