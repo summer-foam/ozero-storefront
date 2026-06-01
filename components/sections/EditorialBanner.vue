@@ -1,0 +1,30 @@
+<template>
+  <section class="bg-neutral-50">
+    <div class="grid grid-cols-1 md:grid-cols-2">
+      <div
+        class="min-h-64 bg-gradient-to-br from-neutral-200 to-neutral-300 md:min-h-[480px]"
+        :aria-label="imageAlt"
+        role="img"
+      />
+      <div class="flex flex-col justify-center px-8 py-12 md:px-16">
+        <p class="mb-4 text-xs uppercase tracking-[0.2em] text-neutral-400">{{ eyebrow }}</p>
+        <h2 class="mb-5 whitespace-pre-line text-3xl font-bold leading-tight tracking-tight">{{ title }}</h2>
+        <p class="mb-8 text-sm leading-relaxed text-neutral-500">{{ body }}</p>
+        <NuxtLink
+          :to="cta.to"
+          class="inline-block self-start bg-neutral-900 px-8 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-80"
+        >{{ cta.label }}</NuxtLink>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+defineProps<{
+  eyebrow: string
+  title: string
+  body: string
+  cta: { label: string; to: string }
+  imageAlt: string
+}>()
+</script>
