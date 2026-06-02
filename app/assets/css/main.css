@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@source "../../../components/**/*.vue";
+@source "../../pages/**/*.vue";
+@source "../../layouts/**/*.vue";
+@source "../../../stores/**/*.ts";
+
+.container {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}

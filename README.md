@@ -1,2 +1,697 @@
-# ozero-storefront
+# OZERO 独立站前端
+
+OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
+
+第一期目标是 **适配现有后端 API**，完成官网/商城前台核心购物体验：Home、PLP、PDP、Search、Cart、Checkout 衔接、支付结果页、Blog 展示和政策页面。
+
+第二期计划单独开发独立 Blog/内容后端。第一期前端已经通过 `provider / api / adapter / types` 分层预留替换空间，后续切换 Blog 数据源时尽量不影响页面和组件。
+
+## 目录
+
+- [技术栈](#技术栈)
+- [快速启动](#快速启动)
+- [环境变量](#环境变量)
+- [常用命令](#常用命令)
+- [项目结构](#项目结构)
+- [架构约定](#架构约定)
+- [路由规范](#路由规范)
+- [API 分层规范](#api-分层规范)
+- [开发规范](#开发规范)
+- [测试策略](#测试策略)
+- [质量门禁](#质量门禁)
+- [部署说明](#部署说明)
+- [一期范围](#一期范围)
+- [常见问题](#常见问题)
+
+## 技术栈
+
+| 分类 | 技术 | 说明 |
+|---|---|---|
+| 前端框架 | `Nuxt 4.4.x` | SSR、SEO、文件路由、服务端能力 |
+| UI 组件 | `@nuxt/ui` | 基础 UI 组件、图标、主题能力 |
+| 图片优化 | `@nuxt/image` | 商品图、Banner、响应式图片优化 |
+| SEO | `@nuxtjs/seo` | sitemap、robots、canonical、schema 等 |
+| 状态管理 | `@pinia/nuxt` | 购物车、UI 状态、访客状态 |
+| 工具函数 | `@vueuse/nuxt` | 常用组合函数 |
+| 国际化预留 | `@nuxtjs/i18n` | 一期默认英文，预留多国家/多语言 |
+| 第三方脚本 | `@nuxt/scripts` | GTM、GA4、Meta Pixel、支付脚本等 |
+| 开发语言 | `TypeScript` | 类型约束和可维护性 |
+| 包管理器 | `pnpm` | 统一依赖安装方式 |
+| HTTP 请求 | Nuxt `$fetch` | 不使用 axios |
+
+本项目 **不安装 `axios`**。Nuxt 原生 `$fetch`、`useFetch`、`useAsyncData` 更适合 SSR、server route、runtime config 和 Nuxt 数据缓存模型。
+
+## 快速启动
+
+### 1. 准备环境
+
+建议使用：
+
+```bash
+node -v
+pnpm -v
+```
+
+推荐版本：
+
+```text
+Node.js >= 20
+pnpm >= 9
+```
+
+### 2. 安装依赖
+
+```bash
+pnpm install
+```
+
+### 3. 配置环境变量
+
+复制开发环境模板：
+
+```bash
+cp .env.development.example .env.development
+```
+
+Windows PowerShell：
+
+```powershell
+Copy-Item .env.development.example .env.development
+```
+
+然后根据实际环境填写 API 地址。
+
+### 4. 启动开发环境
+
+```bash
+pnpm dev
+```
+
+默认访问地址：
+
+```text
+http://localhost:3000
+```
+
+如果 3000 端口被占用：
+
+```bash
+pnpm dev -- --port 3001
+```
+
+### 5. 构建验证
+
+```bash
+pnpm build:dev
+```
+
+生产构建默认读取 `.env.production`。首次部署前复制生产环境模板：
+
+```bash
+cp .env.production.example .env.production
+```
+
+Windows PowerShell：
+
+```powershell
+Copy-Item .env.production.example .env.production
+```
+
+### 6. 本地预览生产构建
+
+```bash
+pnpm preview
+```
+
+## 环境变量
+
+项目按环境拆分配置：
+
+```text
+.env.development          本机开发实际配置，不提交
+.env.production           生产构建实际配置，不提交
+.env.development.example  开发环境模板，可提交
+.env.production.example   生产环境模板，可提交
+.env.example              通用变量说明模板
+```
+
+开发环境参考 `.env.development.example`：
+
+```bash
+NUXT_PUBLIC_API_BASE=http://localhost:8080/api
+NUXT_API_BASE=http://localhost:8080/api
+NUXT_PUBLIC_SITE_URL=http://localhost:3000
+NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true
+```
+
+生产环境参考 `.env.production.example`：
+
+```bash
+NUXT_PUBLIC_API_BASE=
+NUXT_API_BASE=
+NUXT_PUBLIC_SITE_URL=https://www.ozero.com
+NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
+```
+
+| 变量 | 可见范围 | 说明 |
+|---|---|---|
+| `NUXT_PUBLIC_API_BASE` | 浏览器 + 服务端 | 公开 API Base URL |
+| `NUXT_API_BASE` | 仅服务端 | 服务端私有 API Base URL |
+| `NUXT_PUBLIC_SITE_URL` | 浏览器 + 服务端 | 站点域名，用于 SEO、canonical、schema |
+| `NUXT_DISABLE_REMOTE_FONT_PROVIDERS` | 构建时 | 是否禁用 Google Fonts / Google Icons metadata provider |
+
+命令和环境文件对应关系：
+
+| 命令 | 环境文件 | 用途 |
+|---|---|---|
+| `pnpm dev` | `.env.development` | 本地开发 |
+| `pnpm dev:prod` | `.env.production` | 用生产变量在本地排查 |
+| `pnpm build:dev` | `.env.development` | 用开发变量做构建验证 |
+| `pnpm build` | `.env.production` | 生产构建 |
+| `pnpm preview` | `.env.production` | 本地预览生产构建 |
+
+安全约定：
+
+- 任何密钥、支付私密配置、后台 token 都不能放进 `NUXT_PUBLIC_*`。
+- 浏览器可见变量只放公开信息。
+- 支付、私密代理、接口聚合优先放在 `server/api` 里处理。
+- `.env.development` 和 `.env.production` 属于本机/部署环境配置，不提交到代码仓库。
+- 需要交给团队同步的变量，只更新 `.env.*.example` 模板。
+
+字体配置说明：
+
+- 字体配置位于 `config/nuxt-fonts.ts`。
+- 开发环境默认禁用 Google Fonts / Google Icons provider，避免本地启动时访问 Google metadata 超时。
+- `NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true`：强制禁用远程 Google 字体/图标 provider。
+- `NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false`：强制启用默认远程 provider。
+
+## 常用命令
+
+| 命令 | 用途 |
+|---|---|
+| `pnpm install` | 安装依赖 |
+| `pnpm dev` | 使用 `.env.development` 启动开发服务器 |
+| `pnpm dev:prod` | 使用 `.env.production` 启动开发服务器 |
+| `pnpm build:dev` | 使用 `.env.development` 构建验证 |
+| `pnpm build` | 使用 `.env.production` 生产构建 |
+| `pnpm preview` | 使用 `.env.production` 本地预览生产构建 |
+| `pnpm generate` | 使用 `.env.production` 静态生成，只有确认适合静态部署时使用 |
+
+当前初始化阶段已验证：
+
+```bash
+pnpm build:dev
+```
+
+可以构建通过。
+
+## 项目结构
+
+```text
+ozero-storefront/
+├─ app/
+│  ├─ app.vue
+│  ├─ error.vue
+│  ├─ assets/
+│  │  ├─ css/
+│  │  └─ icons/
+│  ├─ layouts/
+│  │  ├─ default.vue
+│  │  └─ checkout.vue
+│  ├─ middleware/
+│  └─ pages/
+│     ├─ index.vue
+│     ├─ collections/[slug].vue
+│     ├─ product/[slug].vue
+│     ├─ search/[keyword].vue
+│     ├─ cart.vue
+│     ├─ checkout.vue
+│     ├─ payment/
+│     ├─ blog/
+│     └─ policies/
+├─ components/
+│  ├─ blog/
+│  ├─ cart/
+│  ├─ checkout/
+│  ├─ layout/
+│  ├─ product/
+│  ├─ search/
+│  ├─ sections/
+│  └─ ui/
+├─ composables/
+├─ i18n/
+├─ public/
+├─ server/
+│  ├─ api/
+│  └─ middleware/
+├─ services/
+│  ├─ adapters/
+│  ├─ api/
+│  └─ providers/
+├─ stores/
+├─ tests/
+│  ├─ e2e/
+│  └─ unit/
+├─ types/
+└─ utils/
+```
+
+## 架构约定
+
+### 页面层
+
+`app/pages` 只负责：
+
+- 页面结构组合
+- 路由参数读取
+- SEO 信息配置
+- 调用 composable 获取数据
+- 页面级状态处理
+
+页面层不要直接写复杂接口字段映射，不要直接依赖后端原始数据结构。
+
+### 组件层
+
+`components` 按业务域拆分：
+
+- `layout`：Header、Footer、导航、站点框架
+- `product`：商品卡片、图册、价格、规格选择
+- `cart`：购物车抽屉、购物车商品行、数量选择
+- `checkout`：结账摘要、支付组件
+- `search`：搜索弹窗、搜索结果
+- `blog`：文章卡片、文章内容
+- `sections`：首页/专题页模块
+- `ui`：项目级基础组件
+
+组件优先接收稳定类型，不直接依赖后端字段。
+
+### 状态层
+
+`stores` 只放全局状态：
+
+- 购物车抽屉开关
+- 购物车数量
+- 搜索弹窗开关
+- 访客 ID
+- 未来国家/币种选择
+
+页面局部状态优先放在页面或 composable 中。
+
+### 服务端层
+
+`server/api` 仅在必要时使用：
+
+- 支付衔接
+- 隐藏私密配置
+- CORS 代理
+- 接口聚合
+- 服务端-only 的安全逻辑
+
+第一期不单独开发完整业务后端。
+
+## 路由规范
+
+Nuxt 使用文件路由。方括号代表动态参数。
+
+```text
+app/pages/product/[slug].vue       -> /product/ozero-thermal-gloves
+app/pages/collections/[slug].vue   -> /collections/winter-gloves
+app/pages/blog/[slug].vue          -> /blog/how-to-choose-gloves
+app/pages/search/[keyword].vue     -> /search/waterproof
+```
+
+页面中读取参数：
+
+```ts
+const route = useRoute()
+const slug = route.params.slug
+```
+
+URL 约定：
+
+- 商品详情：`/product/{product-slug}`
+- 分类页：`/collections/{collection-slug}`
+- 搜索页：`/search/{keyword}`
+- Blog 详情：`/blog/{article-slug}`
+- 政策页：`/policies/{policy-type}`
+
+SEO 页面应优先使用语义化 slug，不建议直接暴露数据库 ID。
+
+## API 分层规范
+
+推荐数据流：
+
+```text
+页面
+  ↓
+composable
+  ↓
+services/api
+  ↓
+services/adapters
+  ↓
+前端稳定类型
+  ↓
+组件
+```
+
+示例：
+
+```text
+app/pages/product/[slug].vue
+  ↓
+useProduct()
+  ↓
+services/api/product.ts
+  ↓
+mapProductDetail()
+  ↓
+types/product.ts
+```
+
+### `services/api`
+
+职责：
+
+- 封装接口路径
+- 维护请求方法
+- 处理 query/body
+- 调用统一 `createApiClient`
+
+示例：
+
+```ts
+export async function getProductDetail(params: Record<string, string | number>) {
+  return createApiClient()('/Product/GetProductDetailDataSource', {
+    method: 'GET',
+    query: params
+  })
+}
+```
+
+### `services/adapters`
+
+职责：
+
+- 后端字段转前端字段
+- 默认值兜底
+- 图片、价格、库存等格式统一
+- 隔离接口命名差异
+
+示例：
+
+```ts
+export function mapProductCard(raw: any): ProductCard {
+  return {
+    id: String(raw?.id ?? ''),
+    slug: String(raw?.keyName ?? raw?.slug ?? raw?.id ?? ''),
+    title: String(raw?.productName ?? raw?.title ?? ''),
+    image: String(raw?.coverImage ?? raw?.image ?? ''),
+    price: Number(raw?.sellingPrice ?? raw?.price ?? 0),
+    currency: String(raw?.currencyName ?? 'USD')
+  }
+}
+```
+
+### `types`
+
+前端稳定类型放在 `types` 中。组件和页面应优先依赖这里的类型，而不是后端 DTO。
+
+## 开发规范
+
+### 命名规范
+
+- Vue 组件：`PascalCase`，例如 `ProductCard.vue`
+- composable：`useXxx.ts`，例如 `useCart.ts`
+- Pinia store：按业务命名，例如 `cart.ts`
+- API 文件：按后端业务域命名，例如 `product.ts`
+- adapter 文件：`xxx.adapter.ts`
+- 类型文件：按业务域命名，例如 `product.ts`
+
+### 代码组织
+
+- 页面不要直接写复杂业务逻辑。
+- 组件不要直接请求后端 API。
+- 后端字段映射必须收敛到 adapter。
+- 公共工具函数放 `utils`。
+- 可复用业务逻辑放 `composables`。
+- 全局状态才进入 `stores`。
+
+### 样式约定
+
+- 优先使用 `@nuxt/ui` 和项目内组件。
+- 页面模块样式优先放在对应组件内。
+- 全局样式放 `app/assets/css/main.css`。
+- 商品图、Banner、内容图片优先使用 Nuxt Image 能力。
+
+### SEO 约定
+
+核心页面需要配置：
+
+- `title`
+- `description`
+- `canonical`
+- Open Graph
+- Breadcrumb schema
+- Product schema
+- FAQ schema
+- Article schema
+
+具体 SEO 数据优先从后端字段或 adapter 后的稳定模型中读取。
+
+## 测试策略
+
+当前项目处于初始化阶段，已预留：
+
+```text
+tests/unit/
+tests/e2e/
+```
+
+### 当前可执行验证
+
+初始化阶段至少执行：
+
+```bash
+pnpm build
+```
+
+用于验证：
+
+- Nuxt 配置正确
+- TypeScript 基础编译通过
+- 页面路由可构建
+- 服务端和客户端 bundle 可生成
+
+启动后可手动检查：
+
+```bash
+pnpm dev
+```
+
+访问：
+
+```text
+http://localhost:3000
+```
+
+检查首页是否出现：
+
+- Header
+- Hero
+- Best Sellers
+- Footer
+
+### 后续建议接入的测试命令
+
+后续接入测试工具后，建议补充以下 scripts：
+
+```json
+{
+  "scripts": {
+    "lint": "nuxt lint",
+    "typecheck": "nuxt typecheck",
+    "test:unit": "vitest",
+    "test:e2e": "playwright test",
+    "test": "pnpm test:unit && pnpm test:e2e"
+  }
+}
+```
+
+建议测试工具：
+
+- 单元测试：`Vitest`
+- 组件测试：`@vue/test-utils`
+- E2E 测试：`Playwright`
+- API mock：`MSW` 或本地 mock handler
+
+### 单元测试范围
+
+优先覆盖：
+
+- `services/adapters`
+- `utils`
+- 价格格式化
+- 图片 URL 处理
+- 商品规格选择逻辑
+- 购物车数量/小计计算
+
+### E2E 测试范围
+
+核心链路：
+
+- 首页打开
+- 分类页筛选
+- 商品详情页选择规格
+- 加入购物车
+- 打开 Cart Drawer
+- 进入 Checkout
+- 支付成功/失败页展示
+- 搜索有结果/无结果
+
+## 质量门禁
+
+每次合并前建议至少通过：
+
+```bash
+pnpm build
+```
+
+后续接入测试脚本后，建议合并前执行：
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+PR 检查建议：
+
+- 页面是否响应式
+- 是否有 loading / empty / error 状态
+- 是否影响 SEO
+- 是否直接依赖后端原始字段
+- 是否破坏购物车/结账链路
+- 是否新增公开环境变量泄露风险
+- 是否影响移动端体验
+
+## 部署说明
+
+部署前确认 `.env.production` 已填写生产环境变量：
+
+```bash
+cp .env.production.example .env.production
+```
+
+生产构建：
+
+```bash
+pnpm build
+```
+
+构建产物：
+
+```text
+.output/
+```
+
+预览：
+
+```bash
+pnpm preview
+```
+
+部署建议：
+
+- 优先使用支持 Nuxt SSR 的平台。
+- 如部署到自有服务器，启动 `.output/server/index.mjs`。
+- 静态部署前必须确认所有页面是否适合 `pnpm generate`。
+- 支付、购物车、个性化内容通常更适合 SSR 或动态服务，不建议贸然全站静态化。
+
+## 一期范围
+
+### P0 必做
+
+- 首页 Home
+- 商品列表页 Collection / PLP
+- 商品详情页 PDP
+- 搜索页 Search
+- 购物车 Cart
+- 结账衔接 Checkout
+- 支付成功 / 失败页
+- Header / Footer
+- 政策页面
+- API client 和 adapter 层
+- 基础 SEO 配置
+- 国际化结构预留
+- 移动端基础适配
+
+### P1 建议完成
+
+- Cart Drawer
+- Size Guide
+- Review 模块
+- Filter / Sort
+- Newsletter
+- 使用现有后端接口展示 Blog 列表和详情
+- 推荐商品
+- 基础埋点封装
+
+### P2 后续规划
+
+- 独立 Blog 后端
+- 多语言
+- 多币种
+- Gift Guide
+- Product Finder / Quiz
+- A/B 测试
+- 更完整的 CMS 页面搭建能力
+
+## 常见问题
+
+### 为什么不用 axios？
+
+Nuxt 原生 `$fetch`、`useFetch`、`useAsyncData` 已经覆盖当前需求，并且更适合 SSR、runtime config 和 Nuxt 数据获取模型。新项目没有历史包袱，因此不引入 axios。
+
+### 为什么有 `services/adapters`？
+
+现有后端接口字段可能会有命名不统一、结构不稳定的问题。adapter 用来把后端字段转换成前端稳定模型，降低后续维护成本。
+
+### 为什么 Blog 还要加 provider？
+
+第一期 Blog 先适配现有后端，第二期会单独开发 Blog 后端。provider 层可以降低二期替换数据源时的改动范围。
+
+### 开发环境如何避免 Google fonts/icons metadata 超时？
+
+项目已通过 `config/nuxt-fonts.ts` 控制 Nuxt Fonts provider。开发环境默认禁用 `google` 和 `googleicons` provider，避免本地启动时访问：
+
+```text
+https://fonts.google.com/metadata/fonts
+https://fonts.google.com/metadata/icons
+```
+
+如果需要强制控制，可以在 `.env` 中设置：
+
+```bash
+NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true
+```
+
+如需恢复远程 provider：
+
+```bash
+NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
+```
+
+### 为什么关闭动态 OG image？
+
+`@nuxtjs/seo` 包含动态 OG image 能力，但它需要额外渲染依赖。第一期暂时不是必须，所以当前关闭，后续需要社交分享图自动生成时再开启。
+
+### 广告推流和网站数据分析
+
+使用Google Ads
+
+
+
+
 
