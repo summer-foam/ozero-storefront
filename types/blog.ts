@@ -4,6 +4,7 @@ export interface BlogPostSummary {
   title: string
   tag?: string
   publishedAt?: string
+  coverImage?: string
 }
 
 export interface BlogPost extends BlogPostSummary {

@@ -7,6 +7,7 @@
         <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/women">Women</NuxtLink>
         <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/men">Men</NuxtLink>
         <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/sport">Sport</NuxtLink>
+        <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/work">Work</NuxtLink>
         <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/sale">Sale</NuxtLink>
         <NuxtLink class="transition-colors hover:text-neutral-900" to="/blog">Blog</NuxtLink>
       </nav>

@@ -1,11 +1,15 @@
 <template>
   <section class="bg-neutral-50">
     <div class="grid grid-cols-1 md:grid-cols-2">
-      <div
-        class="min-h-64 bg-gradient-to-br from-neutral-200 to-neutral-300 md:min-h-[480px]"
-        :aria-label="imageAlt"
-        role="img"
-      />
+      <div class="relative min-h-64 overflow-hidden md:min-h-[480px]">
+        <NuxtImg
+          v-if="imageSrc"
+          :src="imageSrc"
+          :alt="imageAlt"
+          class="absolute inset-0 h-full w-full object-cover"
+        />
+        <div v-else class="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-300" />
+      </div>
       <div class="flex flex-col justify-center px-8 py-12 md:px-16">
         <p class="mb-4 text-xs uppercase tracking-[0.2em] text-neutral-400">{{ eyebrow }}</p>
         <h2 class="mb-5 whitespace-pre-line text-3xl font-bold leading-tight tracking-tight">{{ title }}</h2>
@@ -26,5 +30,6 @@ defineProps<{
   body: string
   cta: { label: string; to: string }
   imageAlt: string
+  imageSrc?: string
 }>()
 </script>
