@@ -6,10 +6,18 @@
     <div class="container flex h-14 items-center justify-between">
       <NuxtLink to="/">
         <NuxtImg
-          :src="isTransparent ? '/logo/logo-w.svg' : '/logo/logo.svg'"
+          v-show="!isTransparent"
+          src="/logo/logo.svg"
           alt="OZERO"
           height="32"
-          class="h-8 w-auto"
+          class="h-8 w-auto transition-opacity duration-300"
+        />
+        <NuxtImg
+          v-show="isTransparent"
+          src="/logo/logo-w.svg"
+          alt="OZERO"
+          height="32"
+          class="h-8 w-auto transition-opacity duration-300"
         />
       </NuxtLink>
 
@@ -35,6 +43,7 @@
             variant="ghost"
             size="sm"
             aria-label="Search"
+            class="transition-colors duration-300"
             :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
           />
           <UButton
@@ -42,6 +51,7 @@
             variant="ghost"
             size="sm"
             aria-label="Account"
+            class="transition-colors duration-300"
             :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
           />
           <UButton
@@ -49,6 +59,7 @@
             variant="ghost"
             size="sm"
             aria-label="Cart"
+            class="transition-colors duration-300"
             :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
           />
         </div>
