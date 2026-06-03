@@ -27,6 +27,8 @@
 </template>
 
 <script setup lang="ts">
+useHeroHeader()
+
 import type { BlogPostSummary } from '~~/types/blog'
 
 useSeoMeta({
