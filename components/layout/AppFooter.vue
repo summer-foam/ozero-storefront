@@ -3,12 +3,13 @@
     <div class="container grid grid-cols-2 gap-8 py-12 sm:grid-cols-4">
       <div class="col-span-2 sm:col-span-1">
         <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em]">OZERO</p>
-        <p class="text-xs leading-relaxed text-neutral-400">Engineered for warmth, grip, and everyday comfort. Overseas DTC store.</p>
+        <p class="text-xs leading-relaxed text-neutral-400">Engineered for warmth, grip, and everyday comfort.</p>
       </div>
       <div>
         <h4 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Shop</h4>
         <ul class="flex flex-col gap-2 text-xs text-neutral-400">
           <li><NuxtLink class="hover:text-white" to="/collections/winter-gloves">Winter Gloves</NuxtLink></li>
+          <li><NuxtLink class="hover:text-white" to="/collections/beanie-scarf">Beanie & Scarf</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/collections/sport">Sport Gloves</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/collections/work">Work Gloves</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/collections/accessories">Accessories</NuxtLink></li>

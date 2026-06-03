@@ -27,9 +27,9 @@
 </template>
 
 <script setup lang="ts">
-useHeroHeader()
-
 import type { BlogPostSummary } from '~~/types/blog'
+
+useHeroHeader()
 
 useSeoMeta({
   title: 'OZERO — Engineered for Every Element',
