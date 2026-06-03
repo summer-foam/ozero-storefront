@@ -1,25 +1,65 @@
 <template>
-  <header class="sticky top-0 z-50 border-b border-neutral-200 bg-white">
+  <header
+    class="sticky top-0 z-50 border-b transition-colors duration-300"
+    :class="isTransparent ? 'bg-transparent border-transparent' : 'bg-white border-neutral-200'"
+  >
     <div class="container flex h-14 items-center justify-between">
-      <NuxtLink class="text-sm font-bold uppercase tracking-[0.18em]" to="/">OZERO</NuxtLink>
+      <NuxtLink to="/">
+        <NuxtImg
+          :src="isTransparent ? '/logo/logo-w.svg' : '/logo/logo.svg'"
+          alt="OZERO"
+          height="32"
+          class="h-8 w-auto"
+        />
+      </NuxtLink>
 
-      <nav class="hidden items-center gap-8 text-xs uppercase tracking-[0.06em] text-neutral-500 md:flex">
-        <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/women">Women</NuxtLink>
-        <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/men">Men</NuxtLink>
-        <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/sport">Sport</NuxtLink>
-        <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/work">Work</NuxtLink>
-        <NuxtLink class="transition-colors hover:text-neutral-900" to="/collections/sale">Sale</NuxtLink>
-        <NuxtLink class="transition-colors hover:text-neutral-900" to="/blog">Blog</NuxtLink>
+      <nav
+        class="hidden items-center gap-8 text-xs uppercase tracking-[0.06em] transition-colors duration-300 md:flex [&_a]:transition-colors"
+        :class="isTransparent
+          ? 'text-white/70 [&_a:hover]:text-white'
+          : 'text-neutral-500 [&_a:hover]:text-neutral-900'"
+      >
+        <NuxtLink to="/collections/women">Women</NuxtLink>
+        <NuxtLink to="/collections/men">Men</NuxtLink>
+        <NuxtLink to="/collections/beanie-scarf">Beanie &amp; Scarf</NuxtLink>
+        <NuxtLink to="/collections/sport">Sport</NuxtLink>
+        <NuxtLink to="/collections/work">Work</NuxtLink>
+        <NuxtLink to="/collections/sale">Sale</NuxtLink>
+        <NuxtLink to="/blog">Blog</NuxtLink>
       </nav>
 
       <div class="flex items-center gap-1">
         <div class="hidden gap-1 md:flex">
-          <UButton icon="i-lucide-search" variant="ghost" size="sm" aria-label="Search" />
-          <UButton icon="i-lucide-user" variant="ghost" size="sm" aria-label="Account" />
-          <UButton icon="i-lucide-shopping-bag" variant="ghost" size="sm" aria-label="Cart" />
+          <UButton
+            icon="i-lucide-search"
+            variant="ghost"
+            size="sm"
+            aria-label="Search"
+            :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
+          />
+          <UButton
+            icon="i-lucide-user"
+            variant="ghost"
+            size="sm"
+            aria-label="Account"
+            :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
+          />
+          <UButton
+            icon="i-lucide-shopping-bag"
+            variant="ghost"
+            size="sm"
+            aria-label="Cart"
+            :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
+          />
         </div>
         <UButton class="md:hidden" icon="i-lucide-menu" variant="ghost" size="sm" aria-label="Open menu" />
       </div>
     </div>
   </header>
 </template>
+
+<script setup lang="ts">
+const { y } = useWindowScroll()
+const { isHeroPage } = useHeroHeader()
+const isTransparent = computed(() => isHeroPage.value && y.value < 56)
+</script>
