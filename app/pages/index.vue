@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import type { BlogPostSummary } from '~~/types/blog'
 
-useHeroHeader()
+definePageMeta({ heroHeader: true })
 
 useSeoMeta({
   title: 'OZERO — Engineered for Every Element',

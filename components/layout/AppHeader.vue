@@ -1,7 +1,10 @@
 <template>
   <header
     class="sticky top-0 z-50 border-b transition-colors duration-300"
-    :class="isTransparent ? 'bg-transparent border-transparent' : 'bg-white border-neutral-200'"
+    :class="[
+      isTransparent ? 'bg-transparent border-transparent' : 'bg-white border-neutral-200',
+      isHeroPage ? '-mb-14' : '',
+    ]"
   >
     <div class="container flex h-14 items-center justify-between">
       <NuxtLink to="/">
@@ -71,6 +74,7 @@
 
 <script setup lang="ts">
 const { y } = useWindowScroll()
-const isHeroPage = useState('isHeroPage', () => false)
+const route = useRoute()
+const isHeroPage = computed(() => route.meta.heroHeader === true)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
 </script>
