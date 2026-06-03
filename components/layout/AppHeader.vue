@@ -71,6 +71,6 @@
 
 <script setup lang="ts">
 const { y } = useWindowScroll()
-const { isHeroPage } = useHeroHeader()
+const isHeroPage = useState('isHeroPage', () => false)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
 </script>
