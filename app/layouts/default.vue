@@ -14,5 +14,5 @@
 </template>
 
 <script setup lang="ts">
-// const { isOpen, close } = useNewsletterPopup()
+const { isOpen, close } = useNewsletterPopup()
 </script>

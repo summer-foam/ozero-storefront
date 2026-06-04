@@ -1,0 +1,181 @@
+<template>
+  <Teleport to="body">
+    <Transition
+      enter-active-class="transition-opacity duration-300"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
+      leave-active-class="transition-opacity duration-300"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="modelValue"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="newsletter-title"
+      >
+        <!-- Dialog panel -->
+        <div class="relative flex w-full max-w-[1000px] flex-col overflow-hidden bg-white md:h-[680px] md:flex-row">
+
+          <!-- Left: media panel -->
+          <div class="relative h-60 shrink-0 md:h-auto md:flex-[0_0_55%]">
+            <video
+              v-if="videoUrl"
+              :src="videoUrl"
+              autoplay
+              muted
+              loop
+              playsinline
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+            <NuxtImg
+              v-else-if="imageUrl"
+              :src="imageUrl"
+              alt=""
+              aria-hidden="true"
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+            <div
+              v-else
+              class="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-300"
+            />
+          </div>
+
+          <!-- Right: form panel -->
+          <div class="relative flex flex-1 flex-col justify-center overflow-y-auto px-10 py-12">
+
+            <!-- Close button -->
+            <button
+              type="button"
+              class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 transition-colors hover:bg-neutral-200"
+              aria-label="Close newsletter popup"
+              @click="handleClose"
+            >
+              <UIcon name="i-lucide-x" class="h-4 w-4 text-neutral-500" />
+            </button>
+
+            <!-- Success state -->
+            <div v-if="submitted" class="py-8 text-center">
+              <p class="text-sm tracking-wide text-neutral-600">Thanks for signing up.</p>
+            </div>
+
+            <!-- Default state -->
+            <template v-else>
+              <p class="text-xs uppercase tracking-[0.12em] text-neutral-400">New here?</p>
+              <p class="mt-1 text-sm text-neutral-500">Stretch the possibilities</p>
+              <h2
+                id="newsletter-title"
+                class="mt-3 text-4xl font-light tracking-tight text-neutral-900"
+              >
+                Get 15% Off*
+              </h2>
+
+              <form class="mt-8" @submit.prevent="onSubmit">
+                <!-- Email input — underline style -->
+                <div class="border-b border-neutral-300 pb-1 transition-colors focus-within:border-neutral-900">
+                  <input
+                    v-model="email"
+                    type="email"
+                    placeholder="Email address"
+                    autocomplete="email"
+                    class="w-full bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400"
+                  />
+                </div>
+                <p v-if="emailError" class="mt-1 text-xs text-red-500">{{ emailError }}</p>
+
+                <p class="mt-4 text-xs leading-relaxed text-neutral-400">
+                  By signing up, you agree to our
+                  <NuxtLink to="/policies/terms-of-use" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Terms of Use</NuxtLink>
+                  and
+                  <NuxtLink to="/policies/privacy-policy" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Privacy Policy</NuxtLink>.
+                </p>
+
+                <button
+                  type="submit"
+                  :disabled="submitting"
+                  class="mt-5 w-full rounded-full bg-neutral-900 py-4 text-xs uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-80 disabled:opacity-50"
+                >
+                  Email Me 15% Off
+                </button>
+              </form>
+
+              <p class="mt-5 text-[10px] leading-relaxed text-neutral-400">
+                *Discount is valid online for 14 days. Additional terms and conditions apply.
+              </p>
+            </template>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+</template>
+
+<script setup lang="ts">
+const props = defineProps<{
+  modelValue: boolean
+  imageUrl?: string
+  videoUrl?: string
+}>()
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: boolean): void
+}>()
+
+const email = ref('')
+const emailError = ref('')
+const submitted = ref(false)
+const submitting = ref(false)
+
+function handleClose() {
+  emit('update:modelValue', false)
+}
+
+function validateEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+}
+
+async function onSubmit() {
+  emailError.value = ''
+
+  if (!email.value.trim()) {
+    emailError.value = 'Please enter your email address.'
+    return
+  }
+  if (!validateEmail(email.value)) {
+    emailError.value = 'Please enter a valid email address.'
+    return
+  }
+
+  submitting.value = true
+  try {
+    // Placeholder: replace with real API call when backend is ready
+    await new Promise(resolve => setTimeout(resolve, 500))
+    submitted.value = true
+  }
+  finally {
+    submitting.value = false
+  }
+}
+
+// Body scroll lock
+watch(() => props.modelValue, (open) => {
+  if (import.meta.client) {
+    document.body.style.overflow = open ? 'hidden' : ''
+  }
+}, { immediate: true })
+
+// ESC key — useEventListener is auto-imported via @vueuse/nuxt
+useEventListener('keydown', (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && props.modelValue) {
+    handleClose()
+  }
+})
+
+// Restore scroll on unmount in case popup is destroyed while open
+onUnmounted(() => {
+  if (import.meta.client) {
+    document.body.style.overflow = ''
+  }
+})
+</script>
