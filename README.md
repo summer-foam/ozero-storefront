@@ -185,6 +185,35 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 - `NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true`：强制禁用远程 Google 字体/图标 provider。
 - `NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false`：强制启用默认远程 provider。
 
+### 全局字体 MiSans（自托管）
+
+全站默认 sans 字体为 **MiSans**，采用自托管方式，不依赖远程字体 provider。
+
+字体来源：
+
+- MiSans 为小米开放字体，可免费商用，从小米官网获取：<https://hyperos.mi.com/font>。
+- 本项目为英文优先的海外站，只需 **Latin 子集**，无需引入完整 CJK 字库（完整字库每字重达数 MB，会严重拖慢首屏）。
+
+涉及文件：
+
+- `public/fonts/MiSans-Latin.woff2`：裁剪后的 Latin 子集字体文件（构建产物，需提交）。
+- `scripts/subset-misans.py`：把原始 TTF 裁剪成 Latin 子集 woff2 的脚本。
+- `app/assets/css/main.css`：`@font-face` 声明 + `@theme { --font-sans }` 设为全局默认。
+
+裁剪命令（下载 `MiSans VF.ttf` 后执行）：
+
+```bash
+pip install fonttools brotli
+
+# 可变字体 -> public/fonts/MiSans-Latin.woff2
+python scripts/subset-misans.py "MiSans VF.ttf"
+
+# 需要欧洲语言重音字符（ā é ñ ž 等）时加 --ext
+python scripts/subset-misans.py "MiSans VF.ttf" --ext
+```
+
+更换字体或文件名后，记得同步修改 `app/assets/css/main.css` 中 `@font-face` 的 `src` 路径与 `--font-sans` 值。
+
 ## 常用命令
 
 | 命令 | 用途 |

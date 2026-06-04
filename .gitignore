@@ -21,6 +21,7 @@ dist/
 .turbo/
 .parcel-cache/
 node_modules/.cache/
+__pycache__/
 
 # Logs
 logs/

@@ -1,0 +1,3 @@
+# 自托管字体目录。
+# 全局字体 MiSans 的 Latin 子集 woff2 放在这里：MiSans-Latin.woff2
+# 生成方式见 README「字体配置说明」与 scripts/subset-misans.py。

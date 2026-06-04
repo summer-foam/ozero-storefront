@@ -1,6 +1,18 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+@font-face {
+  font-family: 'MiSans';
+  src: url('/fonts/MiSans-Latin.woff2') format('woff2');
+  font-weight: 100 900; /* variable weight axis */
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'MiSans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
 @source "../../../components/**/*.vue";
 @source "../../pages/**/*.vue";
 @source "../../layouts/**/*.vue";
