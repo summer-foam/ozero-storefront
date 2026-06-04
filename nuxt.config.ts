@@ -8,6 +8,22 @@ const privateApiBase = process.env.NUXT_API_BASE || publicApiBase
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  app: {
+    head: {
+      link: [
+        // Preload the global MiSans font so it loads before first paint and
+        // minimises the brief fallback-font swap. `crossorigin` is required
+        // for font preloads even when same-origin.
+        {
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href: '/fonts/MiSans-Latin.woff2',
+          crossorigin: ''
+        }
+      ]
+    }
+  },
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',

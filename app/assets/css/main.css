@@ -9,8 +9,23 @@
   font-display: swap;
 }
 
+/*
+ * Metric-matched fallback: Arial with overrides so it occupies the same space
+ * as MiSans before MiSans loads, eliminating layout shift (CLS) on font swap.
+ * Values computed from the font file via scripts/font-fallback-metrics.py —
+ * regenerate them whenever the MiSans subset changes.
+ */
+@font-face {
+  font-family: 'MiSans Fallback';
+  src: local('Arial');
+  size-adjust: 104.49%;
+  ascent-override: 99.9138%;
+  descent-override: 26.9882%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-sans: 'MiSans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'MiSans', 'MiSans Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @source "../../../components/**/*.vue";
