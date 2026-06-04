@@ -1,0 +1,10 @@
+import { defineVitestConfig } from '@nuxt/test-utils/config'
+
+export default defineVitestConfig({
+  test: {
+    // Pure functions only for now → node is fastest. Files that later need the
+    // Nuxt runtime opt in per-file with a `// @vitest-environment nuxt` docblock.
+    environment: 'node',
+    include: ['test/**/*.{test,spec}.ts'],
+  },
+})
