@@ -15,9 +15,11 @@ pnpm dev:prod         # dev server with .env.production
 pnpm build:dev        # build with .env.development (CI verification)
 pnpm build            # production build with .env.production
 pnpm preview          # preview production build locally
+pnpm test             # run unit tests once (vitest)
+pnpm test:watch       # run unit tests in watch mode
 ```
 
-No lint, typecheck, or test scripts exist yet. Build (`pnpm build:dev`) is the current quality gate.
+Unit tests (`pnpm test`) cover the pure adapter/util layer; see `docs/testing-roadmap.md`. A Claude Code `PreToolUse` hook (`.claude/hooks/pre-commit-test.mjs`, wired in the gitignored `.claude/settings.local.json`) runs `pnpm test` before any Claude `git commit` and blocks the commit on failure. Build (`pnpm build:dev`) remains the build-level quality gate.
 
 ## Environment Variables
 
