@@ -85,3 +85,8 @@ temp/
 tmp_*.png
 tmp_*.jpg
 tmp_screenshot.py
+
+# Claude hooks
+.claude/hooks/
+
+
