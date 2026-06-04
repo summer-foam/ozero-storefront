@@ -198,7 +198,9 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 
 - `public/fonts/MiSans-Latin.woff2`：裁剪后的 Latin 子集字体文件（构建产物，需提交）。
 - `scripts/subset-misans.py`：把原始 TTF 裁剪成 Latin 子集 woff2 的脚本。
-- `app/assets/css/main.css`：`@font-face` 声明 + `@theme { --font-sans }` 设为全局默认。
+- `scripts/font-fallback-metrics.py`：计算回退字体度量(`size-adjust` 等)的脚本，用于降低字体切换时的 CLS。
+- `app/assets/css/main.css`：MiSans `@font-face` + 度量对齐的 `MiSans Fallback` 回退 `@font-face` + `@theme { --font-sans }`。
+- `nuxt.config.ts`：`app.head` 中对 `MiSans-Latin.woff2` 的 `preload`。
 
 裁剪命令（下载 `MiSans VF.ttf` 后执行）：
 
@@ -210,9 +212,12 @@ python scripts/subset-misans.py "MiSans VF.ttf"
 
 # 需要欧洲语言重音字符（ā é ñ ž 等）时加 --ext
 python scripts/subset-misans.py "MiSans VF.ttf" --ext
+
+# 重新生成回退字体度量（更换字体后执行，把输出粘回 main.css 的 MiSans Fallback）
+python scripts/font-fallback-metrics.py public/fonts/MiSans-Latin.woff2
 ```
 
-更换字体或文件名后，记得同步修改 `app/assets/css/main.css` 中 `@font-face` 的 `src` 路径与 `--font-sans` 值。
+更换字体或文件名后，记得同步修改 `app/assets/css/main.css` 中 `@font-face` 的 `src` 路径、`--font-sans` 值，并用 `font-fallback-metrics.py` 重算 `MiSans Fallback` 的度量。
 
 ## 常用命令
 
