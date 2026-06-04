@@ -30,7 +30,11 @@
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.111",
     "@nuxt/eslint": "^1.15.2",
+    "@nuxt/test-utils": "^4.0.3",
+    "@vue/test-utils": "^2.4.10",
+    "happy-dom": "^20.9.0",
     "typescript": "^6.0.3",
+    "vitest": "^4.1.8",
     "vue-tsc": "^3.3.3"
   }
 }
