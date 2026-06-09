@@ -44,6 +44,7 @@
 <script setup lang="ts">
 import { formatPriceLabel } from '~~/utils/price'
 
+// TODO(phase2): 货币硬编码为 HKD;CartItem 暂无 currency 字段。引入多币种时给 CartItem 加 currency。
 const cartStore = useCartStore()
 
 const drawerOpen = computed({

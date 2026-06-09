@@ -36,7 +36,6 @@
 
 <script setup lang="ts">
 import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
-import { buildPageTitle } from '~~/utils/seo'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
@@ -63,11 +62,12 @@ const inStock = computed(() =>
   !product.value?.variants.length || product.value.variants.some(v => v.available)
 )
 
+// title is left bare — @nuxtjs/seo's titleTemplate appends the site name ("| OZERO").
+// ogType inherits the global 'website' default (app.vue); unhead's type union has no 'product'.
 useSeoMeta({
-  title: () => product.value ? buildPageTitle(product.value.title) : buildPageTitle('Product'),
+  title: () => product.value?.title ?? 'Product',
   description: () => product.value?.subtitle || product.value?.description || '',
   ogImage: () => product.value?.image,
-  ogType: 'website',
 })
 
 useHead(() => {
