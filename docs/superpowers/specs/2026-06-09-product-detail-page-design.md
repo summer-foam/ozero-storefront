@@ -213,3 +213,4 @@ product/[slug].vue
 - 全局状态仅放 store,页面/组件局部状态(选中变体、数量)留在本地
 - 图片用 `<NuxtImg>`;样式优先 `@nuxt/ui` → 项目组件 → 全局 CSS
 - 命名:`PascalCase` 组件、`useXxx.ts` composable、`xxx.adapter.ts` adapter
+- **代码内标注 `TODO` 注释**,至少覆盖:mock 取数处、adapter 中后端字段待确认处、后端切换点(`useProductDetail`)、Phase 2 项(评价后端、购物车 localStorage 持久化)。便于后续接后端时快速定位。
