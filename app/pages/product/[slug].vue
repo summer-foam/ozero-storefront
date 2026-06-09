@@ -47,7 +47,7 @@ const { data: product } = await useAsyncData(
   () => `product-${slug.value}`,
   () => fetchBySlug(slug.value)
 )
-const { data: related } = await useAsyncData('product-related', () => fetchRelated())
+const { data: related } = await useAsyncData(() => `product-related-${slug.value}`, () => fetchRelated())
 
 const { siteUrl } = useRuntimeConfig().public
 const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
