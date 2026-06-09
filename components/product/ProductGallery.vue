@@ -10,6 +10,7 @@
       <NuxtImg
         :src="src"
         :alt="`${alt} — ${index + 1}`"
+        sizes="(min-width: 768px) 50vw, 100vw"
         class="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
       />
     </div>

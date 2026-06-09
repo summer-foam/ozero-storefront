@@ -3,7 +3,7 @@
     <h2 class="text-xl font-bold tracking-tight">评价</h2>
     <div v-if="rating" class="mt-3 flex items-center gap-3">
       <span class="text-2xl font-bold">{{ rating.average }}</span>
-      <span class="text-[#FFA300]">★★★★★</span>
+      <span class="text-[#FFA300]">{{ '★'.repeat(filledStars) }}<span class="text-neutral-300">{{ '☆'.repeat(5 - filledStars) }}</span></span>
       <span class="text-sm text-neutral-500">基于 {{ rating.count }} 条评价</span>
     </div>
 
@@ -21,7 +21,9 @@
 <script setup lang="ts">
 import type { ProductRating } from '~~/types/product'
 
-defineProps<{ rating?: ProductRating }>()
+const props = defineProps<{ rating?: ProductRating }>()
+
+const filledStars = computed(() => Math.max(0, Math.min(5, Math.round(props.rating?.average ?? 0))))
 
 const placeholderReviews = [
   { id: 'r1', author: 'Marcus L.', body: '冬季骑行通勤一个月,手部全程温暖,触屏也很灵敏。' },

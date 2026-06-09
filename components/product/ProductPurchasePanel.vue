@@ -12,7 +12,7 @@
 
     <div class="mt-6 space-y-5">
       <ColorSelector v-if="product.colors.length" v-model="selectedColor" :colors="product.colors" />
-      <SizeSelector v-if="product.sizes.length" v-model="selectedSize" :sizes="product.sizes" />
+      <SizeSelector v-if="product.sizes.length" v-model="selectedSize" :sizes="product.sizes" @open-size-guide="onOpenSizeGuide" />
       <div>
         <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">数量</p>
         <QuantityStepper v-model="quantity" />
@@ -29,10 +29,8 @@
       @click="addToBag"
     >{{ addLabel }}</button>
 
-    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-600">
-      <li>✓ 恒温保暖</li>
-      <li>✓ 硅胶防滑</li>
-      <li>✓ 满 HKD 500 包邮</li>
+    <ul v-if="product.features.length" class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-600">
+      <li v-for="feature in product.features.slice(0, 3)" :key="feature.title">✓ {{ feature.title }}</li>
     </ul>
   </div>
 </template>
@@ -49,6 +47,12 @@ const cartStore = useCartStore()
 const selectedColor = ref(props.product.colors[0]?.id ?? '')
 const selectedSize = ref('')
 const quantity = ref(1)
+
+watch(() => props.product.id, () => {
+  selectedColor.value = props.product.colors[0]?.id ?? ''
+  selectedSize.value = ''
+  quantity.value = 1
+})
 
 const priceLabel = computed(() =>
   formatPriceLabel(resolvePrice(props.product, selectedColor.value, selectedSize.value), props.product.currency)
@@ -72,6 +76,10 @@ const addLabel = computed(() => {
   if (!available.value) return '暂时缺货'
   return 'Add to Bag'
 })
+
+function onOpenSizeGuide() {
+  // TODO(phase2): 接入尺码指南弹层
+}
 
 function addToBag() {
   if (!canAdd.value) return

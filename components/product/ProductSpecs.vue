@@ -3,7 +3,7 @@
     <UAccordion :items="accordionItems">
       <template #body="{ item }">
         <dl class="divide-y divide-neutral-200">
-          <div v-for="spec in item.specs" :key="spec.label" class="flex justify-between py-2 text-sm">
+          <div v-for="(spec, specIndex) in item.specs" :key="specIndex" class="flex justify-between py-2 text-sm">
             <dt class="text-neutral-500">{{ spec.label }}</dt>
             <dd class="text-right text-neutral-900">{{ spec.value }}</dd>
           </div>
