@@ -82,6 +82,7 @@ const DEFAULT_SLUG = 'thermal-pro-glove'
 
 // TODO(backend): 替换为真实接口取数。当前返回 raw 形态,交给 adapter 映射。
 export function fetchRawProduct(slug: string): any {
+  // TODO(backend): 未知 slug 回退到默认商品占位;真实接口应返回 404/抛错。
   return RAW_PRODUCTS[slug] ?? { ...RAW_PRODUCTS[DEFAULT_SLUG], keyName: slug }
 }
 

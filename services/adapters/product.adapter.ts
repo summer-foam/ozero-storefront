@@ -60,8 +60,8 @@ export function mapProductDetail(raw: any): ProductDetail {
     ? { average: Number(raw.rating.average ?? 0), count: Number(raw.rating.count ?? 0) }
     : undefined
 
-  const images: string[] = raw?.galleryImages ?? raw?.images
-    ?? (raw?.coverImage ? [String(raw.coverImage)] : [])
+  const images: string[] = (raw?.galleryImages ?? raw?.images
+    ?? (raw?.coverImage ? [raw.coverImage] : [])).map((u: any) => String(u ?? ''))
 
   return {
     ...mapProductCard(raw),
