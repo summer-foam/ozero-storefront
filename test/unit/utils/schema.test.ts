@@ -32,6 +32,24 @@ describe('buildProductSchema', () => {
     expect(offers.priceCurrency).toBe('HKD')
     expect(offers.price).toBe(380)
   })
+
+  it('drops empty image/description/url fields', () => {
+    const schema = buildProductSchema({
+      name: 'Glove',
+      image: '',
+      description: '',
+      price: 380,
+      currency: 'HKD',
+      availability: 'https://schema.org/InStock',
+      url: '',
+    })
+    expect(schema.name).toBe('Glove')
+    expect('image' in schema).toBe(false)
+    expect('description' in schema).toBe(false)
+    const offers = schema.offers as Record<string, unknown>
+    expect(offers.url).toBeUndefined()
+    expect(offers.price).toBe(380)
+  })
 })
 
 describe('buildBreadcrumbSchema', () => {
