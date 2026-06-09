@@ -4,3 +4,7 @@ export function formatPrice(amount: number, currency = 'USD') {
     currency
   }).format(amount)
 }
+
+export function formatPriceLabel(amount: number, currency = 'USD') {
+  return `${currency} ${amount}`
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatPrice } from '../../../utils/price'
+import { formatPrice, formatPriceLabel } from '../../../utils/price'
 
 describe('formatPrice', () => {
   it('formats USD by default', () => {
@@ -12,5 +12,14 @@ describe('formatPrice', () => {
 
   it('formats zero', () => {
     expect(formatPrice(0)).toBe('$0.00')
+  })
+})
+
+describe('formatPriceLabel', () => {
+  it('renders brand format "CURRENCY amount"', () => {
+    expect(formatPriceLabel(380, 'HKD')).toBe('HKD 380')
+  })
+  it('defaults currency to USD', () => {
+    expect(formatPriceLabel(49)).toBe('USD 49')
   })
 })
