@@ -9,7 +9,7 @@
       >Shop All</NuxtLink>
     </div>
     <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-      <ProductCard v-for="item in placeholders" :key="item.id" :product="item" />
+      <ProductCard v-for="item in displayed" :key="item.id" :product="item" />
     </div>
   </section>
 </template>
@@ -17,9 +17,10 @@
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
 
-defineProps<{
+const props = defineProps<{
   title?: string
   viewAllTo?: string
+  products?: ProductCard[]
 }>()
 
 const placeholders: ProductCard[] = [
@@ -28,4 +29,6 @@ const placeholders: ProductCard[] = [
   { id: 'p3', slug: 'ski-gloves', title: 'Insulated Ski Gloves', image: 'https://images.unsplash.com/photo-1739606944845-2f668669bf83?w=600&q=80&fit=crop&auto=format', price: 580, currency: 'HKD' },
   { id: 'p4', slug: 'liner-gloves', title: 'Liner Gloves', image: 'https://images.unsplash.com/photo-1516659654920-14d41d924383?w=600&q=80&fit=crop&auto=format', price: 220, currency: 'HKD' },
 ]
+
+const displayed = computed(() => (props.products?.length ? props.products : placeholders))
 </script>
