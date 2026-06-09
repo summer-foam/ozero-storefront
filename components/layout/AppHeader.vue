@@ -57,14 +57,17 @@
             class="transition-colors duration-300"
             :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
           />
-          <UButton
-            icon="i-lucide-shopping-bag"
-            variant="ghost"
-            size="sm"
-            aria-label="Cart"
-            class="transition-colors duration-300"
-            :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
-          />
+          <UChip :show="cartStore.count > 0" :text="cartStore.count" :ui="{ base: 'bg-[#FFA300]' }" size="lg">
+            <UButton
+              icon="i-lucide-shopping-bag"
+              variant="ghost"
+              size="sm"
+              aria-label="Cart"
+              class="transition-colors duration-300"
+              :class="isTransparent ? '!text-white hover:!bg-white/10' : ''"
+              @click="cartStore.open()"
+            />
+          </UChip>
         </div>
         <UButton class="md:hidden" icon="i-lucide-menu" variant="ghost" size="sm" aria-label="Open menu" />
       </div>
@@ -77,4 +80,5 @@ const { y } = useWindowScroll()
 const route = useRoute()
 const isHeroPage = computed(() => route.meta.heroHeader === true)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
+const cartStore = useCartStore()
 </script>
