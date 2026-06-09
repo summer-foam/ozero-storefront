@@ -1,5 +1,5 @@
 <template>
-  <USlideover v-model:open="cartStore.isOpen" title="购物袋" :ui="{ content: 'max-w-md' }">
+  <USlideover v-model:open="drawerOpen" title="购物袋" :ui="{ content: 'max-w-md' }">
     <template #body>
       <div v-if="!cartStore.items.length" class="py-16 text-center text-sm text-neutral-500">
         购物袋是空的
@@ -18,6 +18,7 @@
             <span class="text-sm">{{ formatPriceLabel(item.price * item.quantity, 'HKD') }}</span>
             <button
               type="button"
+              :aria-label="`移除 ${item.title}`"
               class="text-xs text-neutral-400 underline hover:text-neutral-900"
               @click="cartStore.removeItem(item.skuId)"
             >
@@ -34,7 +35,7 @@
           <span class="text-neutral-500">小计</span>
           <span class="font-semibold">{{ formatPriceLabel(cartStore.subtotal, 'HKD') }}</span>
         </div>
-        <UButton block color="neutral" to="/checkout" @click="cartStore.close()">前往结算</UButton>
+        <UButton block color="neutral" @click="goToCheckout">前往结算</UButton>
       </div>
     </template>
   </USlideover>
@@ -44,4 +45,17 @@
 import { formatPriceLabel } from '~~/utils/price'
 
 const cartStore = useCartStore()
+
+const drawerOpen = computed({
+  get: () => cartStore.isOpen,
+  set: (value) => {
+    if (value) cartStore.open()
+    else cartStore.close()
+  },
+})
+
+function goToCheckout() {
+  cartStore.close()
+  navigateTo('/checkout')
+}
 </script>
