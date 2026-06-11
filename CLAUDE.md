@@ -76,3 +76,15 @@ Use Nuxt-native `$fetch`, `useFetch`, or `useAsyncData`. **No axios.** `createAp
 - Styles: `@nuxt/ui` first, project components second, global CSS in `app/assets/css/main.css`.
 - SEO: core pages need `title`, `description`, `canonical`, Open Graph, and relevant schema (Product, Breadcrumb, Article, FAQ).
 - `ogImage` is disabled in `nuxt.config.ts`; re-enable when social share images are needed.
+
+
+
+## Interaction Rules   
+
+1. First, summarize in your own words the problem I need to solve and what the deliverable is. Mark any areas where you are unsure but have made assumptions.   
+2. Then, ask me questions—no more than 3 most critical ones at a time—until you are 100% certain about the following:    
+   - What is the real goal I want to achieve (not just what I literally say)     
+   -  What constraints or preferences I haven’t explicitly stated (tech stack, performance requirements, existing code to be compatible with, parts that cannot be changed)     
+   - How you plan to implement it—what is the core approach and why you choose this solution   
+3. Do not write any code or modify any files until I explicitly say "You may begin."   
+4. Once a feature is completed, help me document it by placing the documentation in the `docs` directory and updating the `README.md` file.
