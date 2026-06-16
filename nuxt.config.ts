@@ -3,6 +3,11 @@ import { fontsConfig } from './config/nuxt-fonts'
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
 const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || ''
 const privateApiBase = process.env.NUXT_API_BASE || publicApiBase
+// Mock toggle: serve local fixtures from the API layer instead of hitting the
+// backend. Defaults to `true` so the storefront runs on review-friendly mock
+// data; set NUXT_PUBLIC_USE_MOCK=false to wire the real backend. TODO: flip the
+// default to false once all storefront endpoints are verified against live.
+const useMock = process.env.NUXT_PUBLIC_USE_MOCK !== 'true'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -45,7 +50,8 @@ export default defineNuxtConfig({
       '../composables',
       '../stores',
       '../utils',
-      '../services/api'
+      '../services/api',
+      '../services/adapters'
     ]
   },
   css: ['~/assets/css/main.css'],
@@ -53,7 +59,8 @@ export default defineNuxtConfig({
     apiBase: privateApiBase,
     public: {
       siteUrl,
-      apiBase: publicApiBase
+      apiBase: publicApiBase,
+      useMock
     }
   },
   site: {

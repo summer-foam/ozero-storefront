@@ -17,4 +17,14 @@ describe('mapCategory', () => {
   it('returns safe defaults for empty input', () => {
     expect(mapCategory(undefined)).toEqual({ id: '', slug: '', title: '' })
   })
+
+  it('maps optional image and productCount when present', () => {
+    expect(mapCategory({ id: 1, keyName: 'g', name: 'Gloves', imageUrl: 'https://cdn/g.jpg', productCount: 12 })).toEqual({
+      id: '1',
+      slug: 'g',
+      title: 'Gloves',
+      image: 'https://cdn/g.jpg',
+      productCount: 12,
+    })
+  })
 })

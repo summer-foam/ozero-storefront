@@ -1,0 +1,52 @@
+<template>
+  <div class="group w-[72vw] flex-none snap-start sm:w-72">
+    <NuxtLink class="block" :to="`/product/${product.slug}`">
+      <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+        <span
+          v-if="product.badge"
+          class="absolute left-3 top-3 z-10 bg-white/90 px-2 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-neutral-900"
+        >{{ product.badge }}</span>
+        <NuxtImg
+          v-if="activeImage"
+          :src="activeImage"
+          :alt="product.title"
+          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
+    </NuxtLink>
+    <div class="mt-3">
+      <NuxtLink :to="`/product/${product.slug}`">
+        <p class="text-sm font-semibold leading-snug">{{ product.title }}</p>
+      </NuxtLink>
+      <p class="mt-1 text-sm text-neutral-500">{{ product.currency }} {{ product.price }}</p>
+      <div v-if="product.colors?.length" class="mt-3 flex items-center gap-2">
+        <button
+          v-for="color in product.colors"
+          :key="color.name"
+          type="button"
+          class="h-4 w-4 rounded-full border border-neutral-300 transition"
+          :class="color.name === activeColor ? 'ring-1 ring-neutral-900 ring-offset-1' : ''"
+          :style="{ backgroundColor: color.hex }"
+          :title="color.name"
+          :aria-label="color.name"
+          @mouseenter="activeColor = color.name"
+          @focusin="activeColor = color.name"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { BestSeller } from '~~/types/product'
+
+const props = defineProps<{ product: BestSeller }>()
+
+const activeColor = ref(props.product.colors?.[0]?.name ?? '')
+
+// Hovering a swatch swaps the main image; fall back to the card's default image.
+const activeImage = computed(() => {
+  const match = props.product.colors?.find(c => c.name === activeColor.value)
+  return match?.image || props.product.image
+})
+</script>

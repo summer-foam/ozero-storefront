@@ -1,14 +1,56 @@
 import { describe, it, expect } from 'vitest'
-import { mapHomeData } from '../../../services/adapters/home.adapter'
+import { mapHomeData, mapHomeHero } from '../../../services/adapters/home.adapter'
 
-describe('mapHomeData', () => {
-  it('wraps the raw payload untouched', () => {
-    const raw = { sections: [1, 2] }
-    expect(mapHomeData(raw)).toEqual({ raw })
+describe('mapHomeHero', () => {
+  it('maps a banner to the hero shape', () => {
+    const hero = mapHomeHero({
+      title: 'New Season',
+      mainText: 'Engineered for\nEvery Element',
+      subText: 'Built for warmth and grip.',
+      image: 'https://cdn/hero.jpg',
+      linkUrl: '/collections/winter-gloves',
+    })
+    expect(hero).toEqual({
+      eyebrow: 'New Season',
+      title: 'Engineered for\nEvery Element',
+      subtitle: 'Built for warmth and grip.',
+      imageSrc: 'https://cdn/hero.jpg',
+      primaryCta: { label: 'Shop Now', to: '/collections/winter-gloves' },
+      secondaryCta: { label: 'Explore All', to: '/collections' },
+    })
   })
 
-  it('preserves null/undefined raw', () => {
-    expect(mapHomeData(undefined)).toEqual({ raw: undefined })
-    expect(mapHomeData(null)).toEqual({ raw: null })
+  it('falls back to /collections when the banner has no link', () => {
+    expect(mapHomeHero({}).primaryCta.to).toBe('/collections')
+  })
+})
+
+describe('mapHomeData', () => {
+  it('maps the first banner to hero and homeNewProducts to product cards', () => {
+    const result = mapHomeData({
+      bannerVMs: [{ mainText: 'Title', image: 'https://cdn/b.jpg' }],
+      homeNewProducts: [
+        {
+          id: 1,
+          keyName: 'thermal-gloves',
+          productName: 'Thermal Gloves',
+          productSKUInfos: [
+            { isDefault: true, sellingPrice: 380, currencyName: 'HKD', coverImage: 'https://cdn/p.jpg' },
+          ],
+        },
+      ],
+    })
+
+    expect(result.hero.title).toBe('Title')
+    expect(result.hero.imageSrc).toBe('https://cdn/b.jpg')
+    expect(result.products).toEqual([
+      { id: '1', slug: 'thermal-gloves', title: 'Thermal Gloves', image: 'https://cdn/p.jpg', price: 380, currency: 'HKD' },
+    ])
+  })
+
+  it('returns an empty hero and product list for empty input', () => {
+    const result = mapHomeData(undefined)
+    expect(result.products).toEqual([])
+    expect(result.hero.title).toBe('')
   })
 })

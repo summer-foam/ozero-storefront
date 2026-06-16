@@ -92,3 +92,6 @@ tmp_screenshot.py
 # Docs
 docs/
 
+# Locally downloaded mock images (perf testing only)
+public/mock-images/
+

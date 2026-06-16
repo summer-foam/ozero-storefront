@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "parentId": 0,
+    "name": "Winter Gloves",
+    "keyName": "winter-gloves",
+    "productCount": 12,
+    "imageUrl": "/mock-images/category-1754875177745.jpg",
+    "sort": 0,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoKeywords": "",
+    "childeCategroys": []
+  },
+  {
+    "id": 2,
+    "parentId": 0,
+    "name": "Sport & Training",
+    "keyName": "sport",
+    "productCount": 8,
+    "imageUrl": "/mock-images/category-1512412515517.jpg",
+    "sort": 1,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoKeywords": "",
+    "childeCategroys": []
+  },
+  {
+    "id": 3,
+    "parentId": 0,
+    "name": "Accessories",
+    "keyName": "accessories",
+    "productCount": 6,
+    "imageUrl": "/mock-images/category-1544817286.jpg",
+    "sort": 2,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoKeywords": "",
+    "childeCategroys": []
+  }
+]

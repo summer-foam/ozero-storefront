@@ -76,3 +76,32 @@ Use Nuxt-native `$fetch`, `useFetch`, or `useAsyncData`. **No axios.** `createAp
 - Styles: `@nuxt/ui` first, project components second, global CSS in `app/assets/css/main.css`.
 - SEO: core pages need `title`, `description`, `canonical`, Open Graph, and relevant schema (Product, Breadcrumb, Article, FAQ).
 - `ogImage` is disabled in `nuxt.config.ts`; re-enable when social share images are needed.
+
+## Backend API Reference
+
+The full endpoint index for the existing ("Tarbo") backend lives in [`docs/API-LLM.md`](docs/API-LLM.md) — each entry links to its Apifox spec. Extracted per-endpoint schemas (method, path, request params, response field tree) for the storefront groups are in [`docs/api-schemas/`](docs/api-schemas/README.md) — **start there** when adding a `services/api/` wrapper or `services/adapters/` mapping. Companion docs: [`docs/api-availability.md`](docs/api-availability.md) (which endpoints are usable/blocked, live-verified) and [`docs/api-integration-guide.md`](docs/api-integration-guide.md) (how to wire an endpoint through the layers — token injection, envelope unwrap, env, guest cart). Wrap and adapt only the storefront-relevant groups below; the large `CMS > …` block is the admin panel and is **out of scope** for this storefront.
+
+> **Schema reliability:** method/path/request params are reliable; most response trees are undocumented in Apifox (marked `_verify in Apifox_`) — confirm against the live API before writing strict adapters. The per-endpoint Bearer flag is an Apifox folder-wide default (even `登录`/`忘记密码` show it) — treat as a hint. Backend quirks to copy verbatim: inconsistent path casing (`/api/Member/...` vs `/api/member/...`), misspelling `Categroy`, guest-cart `visitorsLogo` field, `currency` header on some checkout endpoints. See [`docs/api-schemas/README.md`](docs/api-schemas/README.md).
+
+Storefront-facing groups:
+
+- **首页 Home** — homepage data
+- **登录注册 Auth** — login, register, logout, password reset, token verify
+- **会员中心 Member Center** — profile, addresses, favorites, browse history, reviews list
+- **产品分类 Categories** / **规格 Specs** — category tree, category products, spec sets
+- **产品 Products** — PDP detail, hot/new lists, quick-view, product routing, product videos
+- **评价 Reviews** — product reviews (list + save)
+- **搜索 Search** — product/blog search, search module data
+- **购物车 Cart** — add (item/bundle), list, merge guest↔user, delete, count
+- **结算 Checkout** — settlement, save customer + address, promo-usage check
+- **物流 Shipping** / **公共接口 → 获取手续费** — available shipping methods, processing fee
+- **优惠券 Coupons** — redeem, list available, discount amount, my coupons
+- **订单 Orders** — create, payment-page data, status, detail, confirm complete, after-sales
+- **支付 Payments** — PayPal & Stripe (normal + express); PaySsion is unused
+- **博客 Blog** — blog home, detail, ComfortLab blog
+- **推广 Promotion** — affiliate links, promo codes, short links
+- **活动 Campaigns** — flash sale (闪购), campaign topics (活动专题), limited-time offers (限时活动), surveys (问卷活动)
+- **公共接口 Common** — header broadcast, site common data, visitor/behavior logging, payment logs, site comments
+- **其它 Misc** — contact message, brand-story/contact/help-center banners; 公式页 formula page
+
+Backend field names from these endpoints must be normalized in `services/adapters/` — never accessed directly in pages or components.

@@ -1,17 +1,15 @@
 <template>
   <div>
-    <HeroSection
-      eyebrow="New Season"
-      :title="'Engineered for\nEvery Element'"
-      subtitle="Gloves built for warmth, grip, and precision — from daily commute to mountain ridge."
-      :primary-cta="{ label: 'Shop Now', to: '/collections/winter-gloves' }"
-      :secondary-cta="{ label: 'Explore All', to: '/collections' }"
-      image-src="https://images.unsplash.com/photo-1753010835776-3fd4bf38ef3c?w=1920&q=80&fit=crop&auto=format"
-    />
+    <HeroSection v-bind="hero" />
     <TrustBar />
-    <CategoryTiles :items="categories" />
+    <BestSellersSection
+      title="Best Sellers"
+      subtitle="Bona fide crowd-pleasers — engineered for warmth and grip through every moment of your day."
+      view-all-to="/collections"
+      :products="bestSellers"
+    />
     <hr class="border-neutral-200">
-    <ProductGridSection title="Best Sellers" view-all-to="/collections" />
+    <CategoryTiles :items="categoryTiles" />
     <hr class="border-neutral-200">
     <EditorialBanner
       eyebrow="The OZERO Philosophy"
@@ -36,11 +34,25 @@ useSeoMeta({
   description: 'Premium gloves built for warmth, grip, and everyday comfort.',
 })
 
-const categories = [
-  { label: 'Winter Gloves', sublabel: '12 styles', slug: 'winter-gloves', bgClass: 'bg-gradient-to-br from-neutral-200 to-neutral-300', image: 'https://images.unsplash.com/photo-1754875177745-b09fcb123125?w=800&q=80&fit=crop&auto=format' },
-  { label: 'Sport & Training', sublabel: '8 styles', slug: 'sport', bgClass: 'bg-gradient-to-br from-neutral-200 to-green-100', image: 'https://images.unsplash.com/photo-1512412515517-8c21080d342f?w=800&q=80&fit=crop&auto=format' },
-  { label: 'Accessories', sublabel: '6 styles', slug: 'accessories', bgClass: 'bg-gradient-to-br from-neutral-200 to-amber-100', image: 'https://images.unsplash.com/photo-1544817286-df012b241a01?w=800&q=80&fit=crop&auto=format' },
+const { hero, bestSellers, categories } = await useHomePage()
+
+// Default tile gradients, used only when a category has no image. TODO: source
+// per-category background/theme from the backend if the design needs it.
+const TILE_GRADIENTS = [
+  'bg-gradient-to-br from-neutral-200 to-neutral-300',
+  'bg-gradient-to-br from-neutral-200 to-green-100',
+  'bg-gradient-to-br from-neutral-200 to-amber-100',
 ]
+
+const categoryTiles = computed(() =>
+  categories.value.map((c, i) => ({
+    label: c.title,
+    sublabel: c.productCount != null ? `${c.productCount} styles` : '',
+    slug: c.slug,
+    bgClass: TILE_GRADIENTS[i % TILE_GRADIENTS.length] as string,
+    image: c.image,
+  }))
+)
 
 const blogPosts: BlogPostSummary[] = [
   { id: 'b1', slug: 'winter-hiking-gloves', title: 'How to Choose the Right Glove for Winter Hiking', tag: 'Gear Guide', publishedAt: 'May 28, 2026', coverImage: 'https://images.unsplash.com/photo-1469026140142-cb239ea68152?w=800&q=80&fit=crop&auto=format' },

@@ -1,7 +1,49 @@
-import type { HomePageData } from '~~/types/cms-section'
+import type { HomePageData, HomeHero } from '~~/types/cms-section'
+import type { ProductCard } from '~~/types/product'
+import type { RawProduct } from '~~/services/adapters/product.adapter'
 
-export function mapHomeData(raw: unknown): HomePageData {
+export interface RawBanner {
+  title?: string
+  mainText?: string
+  subText?: string
+  image?: string
+  linkUrl?: string
+}
+
+export interface RawHomeData {
+  bannerVMs?: RawBanner[]
+  homeNewProducts?: RawProduct[]
+}
+
+// The home banner shape carries no eyebrow/CTA-label fields, so the adapter
+// supplies these defaults. TODO: source CTA labels from the backend (or a CMS)
+// once banner content is finalised.
+const DEFAULT_PRIMARY_CTA_LABEL = 'Shop Now'
+const SECONDARY_CTA: HomeHero['secondaryCta'] = { label: 'Explore All', to: '/collections' }
+
+export function mapHomeHero(raw?: RawBanner): HomeHero {
   return {
-    raw
+    eyebrow: String(raw?.title ?? ''),
+    title: String(raw?.mainText ?? ''),
+    subtitle: String(raw?.subText ?? ''),
+    imageSrc: String(raw?.image ?? ''),
+    primaryCta: {
+      label: DEFAULT_PRIMARY_CTA_LABEL,
+      to: String(raw?.linkUrl || '/collections')
+    },
+    secondaryCta: SECONDARY_CTA
+  }
+}
+
+export function mapHomeData(raw?: RawHomeData): HomePageData {
+  const banner = (raw?.bannerVMs ?? [])[0]
+  // TODO: "Best Sellers" has no dedicated product list in the backend
+  // (`bestSellers` is banner-shaped). Repoint to homeDiscoverProducts /
+  // homeDiscountProducts here if that fits the design better.
+  const products: ProductCard[] = (raw?.homeNewProducts ?? []).map(mapProductCard)
+
+  return {
+    hero: mapHomeHero(banner),
+    products
   }
 }

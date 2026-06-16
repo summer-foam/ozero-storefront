@@ -1,0 +1,160 @@
+[
+  {
+    "id": 1,
+    "productName": "Thermal Pro Gloves",
+    "keyName": "thermal-pro-gloves",
+    "coverImage": null,
+    "labels": "Best Seller",
+    "defaultSKU": null,
+    "productSKUInfos": [
+      {
+        "isDefault": true,
+        "name": "Black / M",
+        "sellingPrice": 380,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Stone / M",
+        "sellingPrice": 380,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1605908502724-9093a79a1b39?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Olive / M",
+        "sellingPrice": 380,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1516762689617-e1cffcef479d?w=800&q=80&fit=crop&auto=format"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "productName": "Touchscreen Running Gloves",
+    "keyName": "touchscreen-running-gloves",
+    "coverImage": null,
+    "labels": null,
+    "defaultSKU": null,
+    "productSKUInfos": [
+      {
+        "isDefault": true,
+        "name": "Charcoal / L",
+        "sellingPrice": 320,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1511556820780-d912e42b4980?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Navy / L",
+        "sellingPrice": 320,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1520975954732-35dd22299614?w=800&q=80&fit=crop&auto=format"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "productName": "Insulated Ski Gloves",
+    "keyName": "insulated-ski-gloves",
+    "coverImage": null,
+    "labels": "New Colour",
+    "defaultSKU": null,
+    "productSKUInfos": [
+      {
+        "isDefault": true,
+        "name": "Black / L",
+        "sellingPrice": 580,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Rust / L",
+        "sellingPrice": 580,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1547949003-9792a18a2601?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Forest / L",
+        "sellingPrice": 580,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1542327897-d73f4005b533?w=800&q=80&fit=crop&auto=format"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "productName": "Merino Liner Gloves",
+    "keyName": "merino-liner-gloves",
+    "coverImage": null,
+    "labels": "Best Seller",
+    "defaultSKU": null,
+    "productSKUInfos": [
+      {
+        "isDefault": true,
+        "name": "Sand / S",
+        "sellingPrice": 220,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Grey / S",
+        "sellingPrice": 220,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=800&q=80&fit=crop&auto=format"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "productName": "Heated Winter Gloves",
+    "keyName": "heated-winter-gloves",
+    "coverImage": null,
+    "labels": null,
+    "defaultSKU": null,
+    "productSKUInfos": [
+      {
+        "isDefault": true,
+        "name": "Black / M",
+        "sellingPrice": 720,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Charcoal / M",
+        "sellingPrice": 720,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1608744882201-52a7f7f3dd60?w=800&q=80&fit=crop&auto=format"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "productName": "Cycling Windproof Gloves",
+    "keyName": "cycling-windproof-gloves",
+    "coverImage": null,
+    "labels": null,
+    "defaultSKU": null,
+    "productSKUInfos": [
+      {
+        "isDefault": true,
+        "name": "Black / L",
+        "sellingPrice": 290,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1502744688674-c619d1586c9e?w=800&q=80&fit=crop&auto=format"
+      },
+      {
+        "isDefault": false,
+        "name": "Cream / L",
+        "sellingPrice": 290,
+        "currencyName": "HKD",
+        "coverImage": "https://images.unsplash.com/photo-1556306535-0f09a537f0a3?w=800&q=80&fit=crop&auto=format"
+      }
+    ]
+  }
+]

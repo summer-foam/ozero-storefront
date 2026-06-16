@@ -1,0 +1,158 @@
+{
+  "bannerVMs": [
+    {
+      "title": "New Season",
+      "image": "/mock-images/hero-1753010835776.jpg",
+      "mainText": "Engineered for\nEvery Element",
+      "subText": "Gloves built for warmth, grip, and precision — from daily commute to mountain ridge.",
+      "mainTextColor": "",
+      "subTextColor": "",
+      "linkType": 0,
+      "linkUrl": "/collections/winter-gloves",
+      "pageKey": "PC_Index",
+      "positionKey": "P_Home_Banner"
+    }
+  ],
+  "bestSellers": [],
+  "bannerVMs2": [],
+  "adsEntitys": [],
+  "homeNewProducts": [
+    {
+      "id": 1,
+      "productName": "Thermal Gloves",
+      "keyName": "thermal-gloves",
+      "coverImage": null,
+      "labels": "Best Seller",
+      "country": "HKD",
+      "sort": 0,
+      "collectCount": 0,
+      "sales": "1.2k+",
+      "source": 1,
+      "isPreSale": false,
+      "preSaleDesc": "",
+      "review": { "avgRatings": "4.8", "avgStarsNum": 5, "reviewCount": 42 },
+      "defaultSKU": null,
+      "productSKUInfos": [
+        {
+          "id": 101,
+          "productId": 1,
+          "sku": "thermal-gloves-default",
+          "name": "Black / M",
+          "isDefault": true,
+          "sellingPrice": 380,
+          "originalPrice": 480,
+          "currencyName": "HKD",
+          "currencySign": "HK$",
+          "coverImage": "/mock-images/product-1675652807734.jpg",
+          "images": [
+            { "skuId": 101, "imageType": 2, "url": "/mock-images/product-1675652807734.jpg", "altText": "Thermal Gloves", "maxUrl": null }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "productName": "Touchscreen Running Gloves",
+      "keyName": "touchscreen-gloves",
+      "coverImage": null,
+      "labels": null,
+      "country": "HKD",
+      "sort": 1,
+      "collectCount": 0,
+      "sales": "860+",
+      "source": 1,
+      "isPreSale": false,
+      "preSaleDesc": "",
+      "review": { "avgRatings": "4.7", "avgStarsNum": 5, "reviewCount": 31 },
+      "defaultSKU": null,
+      "productSKUInfos": [
+        {
+          "id": 201,
+          "productId": 2,
+          "sku": "touchscreen-gloves-default",
+          "name": "Grey / L",
+          "isDefault": true,
+          "sellingPrice": 320,
+          "originalPrice": 320,
+          "currencyName": "HKD",
+          "currencySign": "HK$",
+          "coverImage": "/mock-images/product-1517212822456.jpg",
+          "images": [
+            { "skuId": 201, "imageType": 2, "url": "/mock-images/product-1517212822456.jpg", "altText": "Touchscreen Running Gloves", "maxUrl": null }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "productName": "Insulated Ski Gloves",
+      "keyName": "ski-gloves",
+      "coverImage": null,
+      "labels": "New",
+      "country": "HKD",
+      "sort": 2,
+      "collectCount": 0,
+      "sales": "540+",
+      "source": 1,
+      "isPreSale": false,
+      "preSaleDesc": "",
+      "review": { "avgRatings": "4.9", "avgStarsNum": 5, "reviewCount": 67 },
+      "defaultSKU": null,
+      "productSKUInfos": [
+        {
+          "id": 301,
+          "productId": 3,
+          "sku": "ski-gloves-default",
+          "name": "Black / L",
+          "isDefault": true,
+          "sellingPrice": 580,
+          "originalPrice": 680,
+          "currencyName": "HKD",
+          "currencySign": "HK$",
+          "coverImage": "/mock-images/product-1739606944845.jpg",
+          "images": [
+            { "skuId": 301, "imageType": 2, "url": "/mock-images/product-1739606944845.jpg", "altText": "Insulated Ski Gloves", "maxUrl": null }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "productName": "Liner Gloves",
+      "keyName": "liner-gloves",
+      "coverImage": null,
+      "labels": null,
+      "country": "HKD",
+      "sort": 3,
+      "collectCount": 0,
+      "sales": "1.1k+",
+      "source": 1,
+      "isPreSale": false,
+      "preSaleDesc": "",
+      "review": { "avgRatings": "4.6", "avgStarsNum": 5, "reviewCount": 25 },
+      "defaultSKU": null,
+      "productSKUInfos": [
+        {
+          "id": 401,
+          "productId": 4,
+          "sku": "liner-gloves-default",
+          "name": "Black / S",
+          "isDefault": true,
+          "sellingPrice": 220,
+          "originalPrice": 220,
+          "currencyName": "HKD",
+          "currencySign": "HK$",
+          "coverImage": "/mock-images/product-1516659654920.jpg",
+          "images": [
+            { "skuId": 401, "imageType": 2, "url": "/mock-images/product-1516659654920.jpg", "altText": "Liner Gloves", "maxUrl": null }
+          ]
+        }
+      ]
+    }
+  ],
+  "homeDiscountProducts": [],
+  "homeProductReviews": [],
+  "homeVideos": [],
+  "homeDiscoverProducts": [],
+  "webReviewsVMs": []
+}

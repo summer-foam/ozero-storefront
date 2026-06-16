@@ -9,7 +9,7 @@
       >Shop All</NuxtLink>
     </div>
     <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-      <ProductCard v-for="item in placeholders" :key="item.id" :product="item" />
+      <ProductCard v-for="item in products" :key="item.id" :product="item" />
     </div>
   </section>
 </template>
@@ -17,15 +17,11 @@
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
 
-defineProps<{
+withDefaults(defineProps<{
   title?: string
   viewAllTo?: string
-}>()
-
-const placeholders: ProductCard[] = [
-  { id: 'p1', slug: 'thermal-gloves', title: 'Thermal Gloves', image: 'https://images.unsplash.com/photo-1675652807734-fdfbfea4fc4e?w=600&q=80&fit=crop&auto=format', price: 380, currency: 'HKD' },
-  { id: 'p2', slug: 'touchscreen-gloves', title: 'Touchscreen Running Gloves', image: 'https://images.unsplash.com/photo-1517212822456-e33c70f5b6c3?w=600&q=80&fit=crop&auto=format', price: 320, currency: 'HKD' },
-  { id: 'p3', slug: 'ski-gloves', title: 'Insulated Ski Gloves', image: 'https://images.unsplash.com/photo-1739606944845-2f668669bf83?w=600&q=80&fit=crop&auto=format', price: 580, currency: 'HKD' },
-  { id: 'p4', slug: 'liner-gloves', title: 'Liner Gloves', image: 'https://images.unsplash.com/photo-1516659654920-14d41d924383?w=600&q=80&fit=crop&auto=format', price: 220, currency: 'HKD' },
-]
+  products?: ProductCard[]
+}>(), {
+  products: () => []
+})
 </script>
