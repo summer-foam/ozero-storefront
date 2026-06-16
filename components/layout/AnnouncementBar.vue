@@ -6,6 +6,8 @@
     aria-label="Site announcements"
     @mouseenter="pause"
     @mouseleave="resume"
+    @focusin="pause"
+    @focusout="resume"
   >
     <div class="container relative flex h-9 items-center justify-center">
       <Transition name="ab-fade" mode="out-in">
@@ -13,7 +15,7 @@
           :is="active.cta ? (active.cta.external ? 'a' : resolveLink) : 'span'"
           :key="active.id"
           v-bind="linkProps(active)"
-          class="text-center text-xs tracking-[0.08em]"
+          class="px-10 text-center text-xs tracking-[0.08em]"
           :style="active.textColor ? { color: active.textColor } : undefined"
         >
           {{ active.text }}<template v-if="active.subText"> — {{ active.subText }}</template>
@@ -47,7 +49,7 @@ const active = computed<Announcement>(
 function linkProps(item: Announcement) {
   if (!item.cta) return {}
   return item.cta.external
-    ? { href: item.cta.to, target: '_blank', rel: 'noopener', class: 'underline-offset-2 hover:underline' }
+    ? { href: item.cta.to, target: '_blank', rel: 'noopener noreferrer', class: 'underline-offset-2 hover:underline' }
     : { to: item.cta.to, class: 'underline-offset-2 hover:underline' }
 }
 </script>
