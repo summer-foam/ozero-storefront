@@ -44,6 +44,6 @@
 @source "../../../stores/**/*.ts";
 
 .container {
-  width: min(100% - 2rem, 1200px);
+  width: min(100% - 2rem, 1430px);
   margin-inline: auto;
 }
