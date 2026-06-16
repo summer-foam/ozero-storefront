@@ -5,7 +5,7 @@ describe('mapAnnouncement', () => {
   it('maps a broadcast to the announcement shape with an internal CTA', () => {
     const a = mapAnnouncement(
       {
-        title: '🎉 Free shipping over HKD 600',
+        title: 'Free shipping over USD 100+',
         subText: 'Ends Sunday',
         mainTextColor: '#fff',
         linkUrl: '/collections/sale',
@@ -15,7 +15,7 @@ describe('mapAnnouncement', () => {
     )
     expect(a).toEqual({
       id: 'announcement-0',
-      text: '🎉 Free shipping over HKD 600',
+      text: 'Free shipping over USD 100+',
       subText: 'Ends Sunday',
       textColor: '#fff',
       cta: { to: '/collections/sale', external: false },
