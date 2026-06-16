@@ -82,8 +82,10 @@ export interface Announcement {
   last-dismissed hash. `onMounted`: if stored hash === current hash → `visible =
   false`. `dismiss()` writes current hash and sets `visible = false`. Different
   content → different hash → re-shows automatically. SSR renders the bar;
-  `onMounted` reconciles the dismissed state (brief, acceptable flash, mitigated
-  by reserved height).
+  `onMounted` reconciles the dismissed state. A previously-dismissed bar thus
+  briefly renders then hides on load (a small layout shift) — an accepted Phase-1
+  trade-off to keep the content SSR-rendered. TODO: move dismissal state to an
+  SSR-readable cookie (`useCookie`) to eliminate the flash entirely in Phase 2.
 - **Carousel:** `current` index, ~5s `setInterval` (client only), fade
   transition. `pause()` / `resume()` for hover. Single item → no timer, no
   controls. Interval cleared on `onBeforeUnmount` and whenever `visible` becomes
