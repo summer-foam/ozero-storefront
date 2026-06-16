@@ -31,6 +31,7 @@
           :aria-label="color.name"
           @mouseenter="activeColor = color.name"
           @focusin="activeColor = color.name"
+          @click.stop="activeColor = color.name"
         />
       </div>
     </div>
@@ -44,7 +45,7 @@ const props = defineProps<{ product: BestSeller }>()
 
 const activeColor = ref(props.product.colors?.[0]?.name ?? '')
 
-// Hovering a swatch swaps the main image; fall back to the card's default image.
+// Hovering (desktop) or tapping (touch) a swatch swaps the main image; fall back to the card's default image.
 const activeImage = computed(() => {
   const match = props.product.colors?.find(c => c.name === activeColor.value)
   return match?.image || props.product.image
