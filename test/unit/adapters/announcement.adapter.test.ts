@@ -45,6 +45,8 @@ describe('mapAnnouncements', () => {
       { title: 'No position key defaults to keep' },
     ])
     expect(result.map((a) => a.text)).toEqual(['Keep me', 'No position key defaults to keep'])
+    expect(result[0].id).toBe('announcement-0')
+    expect(result[1].id).toBe('announcement-1')
   })
 
   it('returns an empty array for undefined input', () => {
