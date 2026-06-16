@@ -33,51 +33,173 @@
           ? 'text-white/80 [&_a:hover]:text-white'
           : 'text-neutral-700 [&_a:hover]:text-neutral-950'"
       >
-        <NuxtLink to="/collections/women">Women</NuxtLink>
-        <NuxtLink to="/collections/men">Men</NuxtLink>
-        <NuxtLink to="/collections/beanie-scarf">Beanie &amp; Scarf</NuxtLink>
-        <NuxtLink to="/collections/sport">Sport</NuxtLink>
-        <NuxtLink to="/collections/work">Work</NuxtLink>
-        <NuxtLink to="/collections/sale">Sale</NuxtLink>
-        <NuxtLink to="/blog">Blog</NuxtLink>
+        <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink>
       </nav>
 
       <div class="flex items-center gap-1">
         <div class="hidden gap-1 md:flex">
           <UButton
-            icon="i-lucide-search"
+            v-for="action in actions"
+            :key="action.key"
+            :icon="action.icon"
+            :to="action.to"
             variant="ghost"
             size="sm"
-            aria-label="Search"
+            :aria-label="action.label"
             class="transition-colors duration-[450ms] ease-premium"
             :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
-          />
-          <UButton
-            icon="i-lucide-user"
-            variant="ghost"
-            size="sm"
-            aria-label="Account"
-            class="transition-colors duration-[450ms] ease-premium"
-            :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
-          />
-          <UButton
-            icon="i-lucide-shopping-bag"
-            variant="ghost"
-            size="sm"
-            aria-label="Cart"
-            class="transition-colors duration-[450ms] ease-premium"
-            :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
+            @click="action.onSelect?.()"
           />
         </div>
-        <UButton class="md:hidden" icon="i-lucide-menu" variant="ghost" size="sm" aria-label="Open menu" />
+
+        <!-- Mobile: Search + Cart stay in the top bar (always reachable); the
+             rest of the actions live inside the full-screen menu. -->
+        <div class="flex items-center gap-1 md:hidden">
+          <UButton
+            v-for="action in mobileActions"
+            :key="action.key"
+            :icon="action.icon"
+            :to="action.to"
+            variant="ghost"
+            size="sm"
+            :aria-label="action.label"
+            class="transition-colors duration-[450ms] ease-premium"
+            :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
+            @click="action.onSelect?.()"
+          />
+          <UButton
+            class="transition-colors duration-[450ms] ease-premium"
+            :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
+            icon="i-lucide-menu"
+            variant="ghost"
+            size="sm"
+            aria-label="Open menu"
+            @click="isMenuOpen = true"
+          />
+        </div>
       </div>
     </div>
+
+    <!-- Full-screen mobile menu: USlideover configured as a full-width white
+         overlay (keeps Nuxt UI's focus trap, ESC/scroll-lock, a11y) to mirror
+         the lululemon mobile menu. -->
+    <USlideover
+      v-model:open="isMenuOpen"
+      title="Menu"
+      :close="{ icon: 'i-lucide-x', class: 'top-3 end-3' }"
+      :ui="{
+        content: 'max-w-full w-screen bg-white ring-0',
+        header: 'h-14 min-h-14 px-4 items-center sm:px-6',
+        body: 'px-4 py-8 sm:px-6',
+        title: 'flex',
+      }"
+    >
+      <template #title>
+        <NuxtLink to="/" aria-label="OZERO home" class="block h-8" @click="isMenuOpen = false">
+          <NuxtImg src="/logo/logo.svg" alt="OZERO" height="32" class="h-8 w-auto" />
+        </NuxtLink>
+      </template>
+
+      <template #body>
+        <!-- Layer 1 — primary navigation (always visible) -->
+        <nav class="flex flex-col">
+          <NuxtLink
+            v-for="link in navLinks"
+            :key="link.to"
+            :to="link.to"
+            class="py-3 text-base uppercase tracking-[0.08em] transition-colors duration-[450ms] ease-premium"
+            :class="link.accent
+              ? 'text-brand hover:text-brand/80'
+              : 'text-neutral-900 hover:text-neutral-500'"
+            @click="isMenuOpen = false"
+          >
+            {{ link.label }}
+          </NuxtLink>
+        </nav>
+
+        <!-- Layers 2 & 3 are built but hidden until Phase 2 — flip
+             SHOW_UTILITY_SECTIONS once the utility routes + locale switcher exist. -->
+        <template v-if="SHOW_UTILITY_SECTIONS">
+          <!-- Layer 2 — secondary / utility links -->
+          <nav class="mt-10 flex flex-col">
+            <NuxtLink
+              v-for="item in utilityLinks"
+              :key="item.to"
+              :to="item.to"
+              class="py-2.5 text-sm text-neutral-600 transition-colors duration-[450ms] ease-premium hover:text-neutral-900"
+              @click="isMenuOpen = false"
+            >
+              {{ item.label }}
+            </NuxtLink>
+          </nav>
+
+          <!-- Layer 3 — locale / currency footer -->
+          <!-- TODO(Phase 2): wire region/currency to a real locale switcher. -->
+          <div class="mt-10 flex items-center gap-2 text-sm text-neutral-700">
+            <UIcon name="i-lucide-globe" class="size-4" />
+            <span class="font-medium">US (USD)</span>
+            <button type="button" class="ml-2 underline underline-offset-2 hover:text-neutral-950">
+              Change Location
+            </button>
+          </div>
+        </template>
+      </template>
+    </USlideover>
   </header>
 </template>
 
 <script setup lang="ts">
+const navLinks = [
+  { to: '/collections/women', label: 'Women' },
+  { to: '/collections/men', label: 'Men' },
+  { to: '/collections/beanie-scarf', label: 'Beanie & Scarf' },
+  { to: '/collections/sport', label: 'Sport' },
+  { to: '/collections/work', label: 'Work' },
+  { to: '/collections/sale', label: 'Sale', accent: true },
+  { to: '/blog', label: 'Blog' },
+]
+
+// Phase 2: flip to true once the utility routes (account/orders/favorites/help)
+// and the locale/currency switcher are built. Gates the menu's secondary +
+// footer sections so the structure ships now but stays hidden.
+const SHOW_UTILITY_SECTIONS = false
+
+// TODO(Phase 2): these routes don't exist yet — wire to the real account/help
+// pages once those flows land.
+const utilityLinks = [
+  { to: '/account', label: 'Account' },
+  { to: '/account/orders', label: 'My Orders' },
+  { to: '/account/favorites', label: 'Saved Items' },
+  { to: '/help', label: 'Help & Support' },
+]
+
+const ui = useUiStore()
+
+interface HeaderAction {
+  key: string
+  icon: string
+  label: string
+  to?: string
+  onSelect?: () => void
+}
+
+const actions: HeaderAction[] = [
+  // TODO: SearchModal is a stub and not yet mounted in the layout — this only flips the store flag.
+  { key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => { ui.isSearchOpen = true } },
+  // TODO: /account page is not built yet — wire to the real route once the account flow lands.
+  { key: 'account', icon: 'i-lucide-user', label: 'Account', to: '/account' },
+  { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', to: '/cart' },
+]
+
+// Mobile top bar shows Search + Cart only; Account moves into the menu's
+// (Phase 2) utility section, so it's filtered out here.
+const mobileActions = computed(() => actions.filter((action) => action.key !== 'account'))
+
 const { y } = useWindowScroll()
 const route = useRoute()
 const isHeroPage = computed(() => route.meta.heroHeader === true)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
+
+const isMenuOpen = ref(false)
+watch(() => route.fullPath, () => { isMenuOpen.value = false })
 </script>
