@@ -1,0 +1,38 @@
+[
+  {
+    "title": "🚚 Free shipping on orders over HKD 600",
+    "image": "",
+    "mainText": "",
+    "subText": "",
+    "mainTextColor": "",
+    "subTextColor": "",
+    "linkType": 1,
+    "linkUrl": "/collections/sale",
+    "pageKey": "Global",
+    "positionKey": "Top"
+  },
+  {
+    "title": "🎉 Post on socials, unlock exclusive discounts",
+    "image": "",
+    "mainText": "",
+    "subText": "",
+    "mainTextColor": "",
+    "subTextColor": "",
+    "linkType": 1,
+    "linkUrl": "/blog",
+    "pageKey": "Global",
+    "positionKey": "Top"
+  },
+  {
+    "title": "↩️ Free 30-day returns, no questions asked",
+    "image": "",
+    "mainText": "",
+    "subText": "",
+    "mainTextColor": "",
+    "subTextColor": "",
+    "linkType": 1,
+    "linkUrl": "",
+    "pageKey": "Global",
+    "positionKey": "Top"
+  }
+]
