@@ -86,9 +86,17 @@
     <USlideover
       v-model:open="isMenuOpen"
       title="Menu"
-      :close="{ icon: 'i-lucide-x', class: 'top-3 end-3' }"
+      :close="{ icon: 'i-lucide-x', class: 'top-3 end-3 !text-neutral-900 hover:!text-neutral-900' }"
       :ui="{
-        content: 'max-w-full w-screen bg-white ring-0',
+        // Override Nuxt UI's default 200ms ease-in-out slide with a graceful,
+        // asymmetric curve: the panel eases OUT on open (quick start, long
+        // settle — easeOutQuint, mirrors --ease-premium) and eases IN on close
+        // (accelerates cleanly off-screen). Backdrop fade is timed to match.
+        content: 'max-w-full w-screen bg-white ring-0 '
+          + 'data-[state=open]:animate-[slide-in-from-right_460ms_cubic-bezier(0.22,1,0.36,1)] '
+          + 'data-[state=closed]:animate-[slide-out-to-right_340ms_cubic-bezier(0.64,0,0.78,0)]',
+        overlay: 'data-[state=open]:animate-[fade-in_460ms_cubic-bezier(0.22,1,0.36,1)] '
+          + 'data-[state=closed]:animate-[fade-out_360ms_cubic-bezier(0.64,0,0.78,0)]',
         header: 'h-14 min-h-14 px-4 items-center sm:px-6',
         body: 'px-4 py-8 sm:px-6',
         title: 'flex',
