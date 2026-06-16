@@ -26,6 +26,11 @@
 
 @theme {
   --font-sans: 'MiSans', 'MiSans Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Brand orange — used by the announcement bar and any other promo accents.
+     Generates `bg-brand`/`text-brand`/`border-brand` utilities and the
+     `var(--color-brand)` custom property for arbitrary values. */
+  --color-brand: #ff6900;
 }
 
 @source "../../../components/**/*.vue";
