@@ -14,6 +14,16 @@ function hashItems(items: Announcement[]): string {
   return String(hash >>> 0)
 }
 
+/**
+ * Data + behaviour for the site-wide announcement bar: fetches broadcasts,
+ * rotates multiple items, and remembers dismissal by content hash.
+ *
+ * SSR renders the bar by default (`visible` starts `true`). On the client,
+ * `onMounted` hides it if the stored dismissed-hash matches the current content.
+ * This means a previously-dismissed bar briefly renders then hides on load — an
+ * accepted trade-off to keep the data SSR-rendered; do not change the `true`
+ * default without an SSR-readable dismissal store.
+ */
 export function useAnnouncementBar() {
   const { data, pending } = useAsyncData('announcement-bar', async () => {
     const raw = await getBroadcasts()
@@ -52,6 +62,7 @@ export function useAnnouncementBar() {
 
   function dismiss() {
     visible.value = false
+    current.value = 0
     stop()
     if (import.meta.client) {
       try {
@@ -74,7 +85,15 @@ export function useAnnouncementBar() {
     start()
   })
 
-  onBeforeUnmount(stop)
+  // If items resolve after mount (client-only navigation), start rotation then.
+  const stopWatch = watch(items, (list) => {
+    if (visible.value && list.length > 1 && !timer) start()
+  })
+
+  onBeforeUnmount(() => {
+    stop()
+    stopWatch()
+  })
 
   return { items, current, visible, pending, dismiss, pause, resume }
 }
