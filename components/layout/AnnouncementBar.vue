@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="visible && items.length"
-    class="bg-neutral-950 text-white"
+    class="relative z-[60] bg-[#ff6900] text-white shadow-[0_1px_0_0_#ff6900]"
     role="region"
     aria-label="Site announcements"
     @mouseenter="pause"
