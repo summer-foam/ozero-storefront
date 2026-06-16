@@ -31,6 +31,11 @@
      Generates `bg-brand`/`text-brand`/`border-brand` utilities and the
      `var(--color-brand)` custom property for arbitrary values. */
   --color-brand: #ff6900;
+
+  /* Premium "settle" easing — fast out, gentle deceleration (easeOutQuint-ish).
+     Used for the header's scroll transition so the frosted-glass, text, and
+     logo all decelerate to a graceful stop in unison. Generates `ease-premium`. */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @source "../../../components/**/*.vue";
