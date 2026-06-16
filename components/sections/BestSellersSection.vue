@@ -1,0 +1,65 @@
+<template>
+  <section class="container py-16">
+    <div class="mb-8 flex items-end justify-between gap-4">
+      <div class="max-w-xl">
+        <h2 v-if="title" class="text-xl font-bold tracking-tight">{{ title }}</h2>
+        <p v-if="subtitle" class="mt-2 text-sm text-neutral-500">{{ subtitle }}</p>
+      </div>
+      <div class="flex shrink-0 items-center gap-4">
+        <NuxtLink
+          v-if="viewAllTo"
+          class="hidden text-xs uppercase tracking-[0.1em] text-neutral-500 underline sm:inline"
+          :to="viewAllTo"
+        >Shop All</NuxtLink>
+        <div class="hidden items-center gap-2 md:flex">
+          <button
+            type="button"
+            aria-label="Previous"
+            class="flex h-9 w-9 items-center justify-center border border-neutral-300 text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900"
+            @click="scrollBy(-1)"
+          >&#8249;</button>
+          <button
+            type="button"
+            aria-label="Next"
+            class="flex h-9 w-9 items-center justify-center border border-neutral-300 text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900"
+            @click="scrollBy(1)"
+          >&#8250;</button>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      -mx-2 px-2 bleeds the scroll track 8px past the container on each side, then pads it
+      back so the first/last cards stay aligned to the heading while the overflow-x clip
+      boundary clears the default-selected swatch's ring offset (otherwise clipped on the
+      edge cards). scroll-px-2 keeps snap-start aligned to the padded edge.
+    -->
+    <div
+      ref="track"
+      class="-mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-2 scroll-smooth px-2 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      <BestSellerCard v-for="item in products" :key="item.id" :product="item" />
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import type { BestSeller } from '~~/types/product'
+
+withDefaults(defineProps<{
+  title?: string
+  subtitle?: string
+  viewAllTo?: string
+  products?: BestSeller[]
+}>(), {
+  products: () => []
+})
+
+const track = ref<HTMLElement | null>(null)
+
+function scrollBy(direction: number) {
+  const el = track.value
+  if (!el) return
+  el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })
+}
+</script>
