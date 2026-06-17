@@ -11,6 +11,30 @@
       "linkUrl": "/collections/winter-gloves",
       "pageKey": "PC_Index",
       "positionKey": "P_Home_Banner"
+    },
+    {
+      "title": "Trail Ready",
+      "image": "/mock-images/product-1739606944845.jpg",
+      "mainText": "Grip Every\nSummit",
+      "subText": "Insulated, dexterous, and built to keep up with the climb.",
+      "mainTextColor": "",
+      "subTextColor": "",
+      "linkType": 0,
+      "linkUrl": "/collections/ski-gloves",
+      "pageKey": "PC_Index",
+      "positionKey": "P_Home_Banner"
+    },
+    {
+      "title": "Everyday Warmth",
+      "image": "/mock-images/product-1675652807734.jpg",
+      "mainText": "Comfort for\nthe Commute",
+      "subText": "Touchscreen-friendly liners for the daily cold.",
+      "mainTextColor": "",
+      "subTextColor": "",
+      "linkType": 0,
+      "linkUrl": "/collections",
+      "pageKey": "PC_Index",
+      "positionKey": "P_Home_Banner"
     }
   ],
   "bestSellers": [],
