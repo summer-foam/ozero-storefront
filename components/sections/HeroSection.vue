@@ -15,11 +15,11 @@
       <div class="flex flex-wrap gap-3">
         <NuxtLink
           :to="primaryCta.to"
-          class="inline-block bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-neutral-900 transition-opacity hover:opacity-80"
+          class="inline-block bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-neutral-900 transition-opacity hover:opacity-80"
         >{{ primaryCta.label }}</NuxtLink>
         <NuxtLink
           :to="secondaryCta.to"
-          class="inline-block border border-white/50 px-8 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-80"
+          class="inline-block border border-white/50 px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-opacity hover:opacity-80"
         >{{ secondaryCta.label }}</NuxtLink>
       </div>
     </div>

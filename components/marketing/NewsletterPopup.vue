@@ -78,17 +78,18 @@
                     v-model="email"
                     type="email"
                     placeholder="Email address"
+                    aria-label="Email address"
                     autocomplete="email"
                     class="w-full bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400"
-                  />
+                  >
                 </div>
                 <p v-if="emailError" class="mt-1 text-xs text-red-500">{{ emailError }}</p>
 
                 <p class="mt-4 text-xs leading-relaxed text-neutral-400">
                   By signing up, you agree to our
-                  <NuxtLink to="/policies/terms-of-use" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Terms of Use</NuxtLink>
+                  <NuxtLink to="/policies/terms" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Terms of Use</NuxtLink>
                   and
-                  <NuxtLink to="/policies/privacy-policy" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Privacy Policy</NuxtLink>.
+                  <NuxtLink to="/policies/privacy" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Privacy Policy</NuxtLink>.
                 </p>
 
                 <button

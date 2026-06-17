@@ -18,17 +18,19 @@ const EMPTY_HERO: HomeHero = {
  */
 export async function useHomePage() {
   const { data, pending, error, refresh } = await useAsyncData('home-page', async () => {
-    const [home, categories, bestSellers] = await Promise.all([
+    const [home, categories, bestSellers, newArrivals] = await Promise.all([
       getHomeData(),
       getCategories(),
-      getBestSellers()
+      getBestSellers(),
+      getNewArrivals()
     ])
     const mapped = mapHomeData(home)
     return {
       hero: mapped.hero,
       products: mapped.products,
       categories: categories.map(mapCategory),
-      bestSellers: bestSellers.map(mapBestSeller)
+      bestSellers: bestSellers.map(mapBestSeller),
+      newArrivals: newArrivals.map(mapProductCard)
     }
   })
 
@@ -36,6 +38,7 @@ export async function useHomePage() {
   const products = computed<ProductCard[]>(() => data.value?.products ?? [])
   const categories = computed<Category[]>(() => data.value?.categories ?? [])
   const bestSellers = computed<BestSeller[]>(() => data.value?.bestSellers ?? [])
+  const newArrivals = computed<ProductCard[]>(() => data.value?.newArrivals ?? [])
 
-  return { hero, products, categories, bestSellers, pending, error, refresh }
+  return { hero, products, categories, bestSellers, newArrivals, pending, error, refresh }
 }

@@ -1,7 +1,7 @@
 <template>
-  <section class="container py-16">
-    <div class="mb-8 flex items-baseline justify-between">
-      <h2 class="text-xl font-bold tracking-tight">Stories & Guides</h2>
+  <section class="container py-16 md:py-24">
+    <div class="mb-8 flex items-end justify-between">
+      <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Stories & Guides</h2>
       <NuxtLink class="text-xs uppercase tracking-[0.1em] text-neutral-500 underline" to="/blog">All Articles</NuxtLink>
     </div>
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
