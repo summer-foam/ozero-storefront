@@ -27,7 +27,7 @@
           class="absolute inset-0 h-full w-full object-cover opacity-50"
         />
         <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/50 to-transparent" />
-        <div class="container relative z-10 pb-16 pt-8">
+        <div class="container relative z-10 pt-8" :class="slides.length > 1 ? 'pb-32' : 'pb-16'">
           <p class="mb-4 text-xs uppercase tracking-[0.2em] text-neutral-400">{{ slide.eyebrow }}</p>
           <h1 class="mb-5 whitespace-pre-line text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl">{{ slide.title }}</h1>
           <p class="mb-8 max-w-md text-sm leading-relaxed text-neutral-400">{{ slide.subtitle }}</p>
@@ -45,19 +45,17 @@
       </div>
     </div>
 
-    <!-- controls: hidden for a single slide -->
-    <div v-if="slides.length > 1" class="absolute bottom-16 left-0 right-0 z-20">
-      <div class="container">
-        <HeroControls
-          :current="currentIndex"
-          :total="slides.length"
-          :is-playing="isPlaying"
-          :reduced="reduced"
-          @prev="prev"
-          @next="next"
-          @toggle="toggle"
-        />
-      </div>
+    <!-- controls: bottom-right, pinned to the viewport edge, clear of the CTAs; hidden for a single slide -->
+    <div v-if="slides.length > 1" class="absolute bottom-8 right-6 z-20 md:right-8">
+      <HeroControls
+        :current="currentIndex"
+        :total="slides.length"
+        :is-playing="isPlaying"
+        :reduced="reduced"
+        @prev="prev"
+        @next="next"
+        @toggle="toggle"
+      />
     </div>
   </section>
 </template>
