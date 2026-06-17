@@ -1,6 +1,6 @@
 <template>
   <div>
-    <HeroSection v-bind="hero" />
+    <HeroSection :slides="heroSlides" />
     <TrustBar />
     <BestSellersSection
       title="Best Sellers"
@@ -34,7 +34,7 @@ useSeoMeta({
   description: 'Premium gloves built for warmth, grip, and everyday comfort.',
 })
 
-const { hero, bestSellers, newArrivals, categories } = await useHomePage()
+const { heroSlides, bestSellers, newArrivals, categories } = await useHomePage()
 
 // Default tile gradients, used only when a category has no image. TODO: source
 // per-category background/theme from the backend if the design needs it.
