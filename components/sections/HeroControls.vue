@@ -1,8 +1,8 @@
 <template>
-  <div class="flex items-center gap-6" aria-roledescription="carousel">
+  <div class="flex items-center gap-6">
     <!-- satisfyrunning-style thin slider-counter with progress fill -->
-    <div class="flex items-center gap-3 text-xs tabular-nums text-white/80" aria-live="polite">
-      <span>{{ pad(current + 1) }}</span>
+    <div class="flex items-center gap-3 text-xs tabular-nums text-white/80">
+      <span aria-live="polite">{{ pad(current + 1) }}</span>
       <span class="relative block h-px w-16 overflow-hidden bg-white/30 sm:w-24">
         <span
           v-if="reduced"

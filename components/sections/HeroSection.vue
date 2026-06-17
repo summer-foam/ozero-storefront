@@ -2,6 +2,7 @@
   <section
     class="relative min-h-screen overflow-hidden bg-[#1a1a1a]"
     aria-roledescription="carousel"
+    aria-label="Hero banner"
   >
     <!-- horizontal sliding track -->
     <div
@@ -13,6 +14,8 @@
         v-for="(slide, i) in slides"
         :key="i"
         class="relative flex min-h-screen w-full flex-shrink-0 items-end"
+        :inert="i !== currentIndex"
+        :aria-hidden="i !== currentIndex"
       >
         <NuxtImg
           v-if="slide.imageSrc"
