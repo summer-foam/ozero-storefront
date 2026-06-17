@@ -7,6 +7,7 @@
     "build:dev": "nuxt build --dotenv .env.development",
     "dev": "nuxt dev --dotenv .env.development",
     "dev:prod": "nuxt dev --dotenv .env.production",
+    "dev:host": "nuxt dev --host --dotenv .env.development",
     "generate": "nuxt generate --dotenv .env.production",
     "preview": "nuxt preview --dotenv .env.production",
     "lint": "eslint .",

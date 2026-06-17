@@ -8,9 +8,6 @@
       view-all-to="/collections"
       :products="bestSellers"
     />
-    <hr class="border-neutral-200">
-    <CategoryTiles :items="categoryTiles" />
-    <hr class="border-neutral-200">
     <EditorialBanner
       eyebrow="The OZERO Philosophy"
       :title="'Grip the World.\nFeel Everything.'"
@@ -19,6 +16,9 @@
       image-alt="OZERO editorial lifestyle image"
       image-src="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=800&q=80&fit=crop&auto=format"
     />
+    <hr class="border-neutral-200">
+    <hr class="border-neutral-200">
+    <CategoryTiles :items="categoryTiles" />
     <hr class="border-neutral-200">
     <BlogPreview :posts="blogPosts" />
   </div>

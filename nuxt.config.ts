@@ -11,7 +11,7 @@ const useMock = process.env.NUXT_PUBLIC_USE_MOCK !== 'true'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  compatibilityDate: '2025-07-15',
+  compatibilityDate: '2026-06-15',
   devtools: { enabled: true },
   app: {
     head: {
@@ -66,6 +66,13 @@ export default defineNuxtConfig({
   site: {
     name: 'OZERO',
     url: siteUrl
+  },
+  schemaOrg: {
+    identity: {
+      type: 'Organization',
+      name: 'OZERO',
+      logo: '/logo/ozero-logo.png'
+    }
   },
   fonts: fontsConfig,
   i18n: {
