@@ -67,6 +67,13 @@ export default defineNuxtConfig({
     name: 'OZERO',
     url: siteUrl
   },
+  schemaOrg: {
+    identity: {
+      type: 'Organization',
+      name: 'OZERO',
+      logo: '/logo/ozero-logo.png'
+    }
+  },
   fonts: fontsConfig,
   i18n: {
     defaultLocale: 'en',

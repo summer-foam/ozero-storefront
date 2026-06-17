@@ -29,6 +29,24 @@ useSeoMeta({
   twitterImageAlt: 'OZERO — Engineered for Every Element'
 })
 
+// Site-wide structured data (JSON-LD). The Organization identity is configured
+// in nuxt.config (`schemaOrg.identity`) so it resolves to the canonical
+// `#identity` node that WebSite/WebPage reference as `publisher`/`about`. Here
+// we enrich the auto-generated WebSite with a SearchAction (Google sitelinks
+// search box). Per-page schema (Product on PDP, Article on blog, BreadcrumbList
+// on inner pages) is added by individual pages.
+useSchemaOrg([
+  defineWebSite({
+    name: 'OZERO',
+    // Search route is path-based (`/search/[keyword]`).
+    potentialAction: [
+      defineSearchAction({
+        target: '/search/{search_term_string}'
+      })
+    ]
+  })
+])
+
 useHead({
   link: [
     {
