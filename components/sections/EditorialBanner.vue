@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-neutral-50">
+  <section class="bg-neutral-100">
     <div class="grid grid-cols-1 md:grid-cols-2">
       <div class="relative min-h-64 overflow-hidden md:min-h-[480px]">
         <NuxtImg

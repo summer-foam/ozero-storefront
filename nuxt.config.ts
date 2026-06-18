@@ -38,7 +38,9 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     '@nuxtjs/i18n',
     '@nuxt/scripts',
-    '@nuxt/a11y'
+    '@nuxt/a11y',
+    'nuxt-og-image',
+    'nuxt-ai-ready'
   ],
   components: [
     {

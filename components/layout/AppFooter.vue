@@ -2,7 +2,12 @@
   <footer class="bg-neutral-950 text-white">
     <div class="container grid grid-cols-2 gap-8 py-12 sm:grid-cols-4">
       <div class="col-span-2 sm:col-span-1">
-        <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em]">OZERO</p>
+        <NuxtImg
+          src="/logo/logo-w.svg"
+          alt="OZERO"
+          height="32"
+          class="mb-4 h-8 w-auto"
+        />
         <p class="text-xs leading-relaxed text-neutral-400">Engineered for warmth, grip, and everyday comfort.</p>
       </div>
       <div>

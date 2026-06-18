@@ -37,5 +37,18 @@
     "seoDescription": "",
     "seoKeywords": "",
     "childeCategroys": []
+  },
+  {
+    "id": 4,
+    "parentId": 0,
+    "name": "Work",
+    "keyName": "work",
+    "productCount": 9,
+    "imageUrl": "/mock-images/category-work.jpg",
+    "sort": 3,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoKeywords": "",
+    "childeCategroys": []
   }
 ]
