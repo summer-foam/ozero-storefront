@@ -1,5 +1,8 @@
 <template>
-  <section class="container py-16 md:py-24">
+  <!-- Content/brand close: more generous vertical rhythm (py-20 md:py-28) than the
+       denser product/grid sections (py-16 md:py-24) so the editorial ending reads as
+       a calm pause rather than another shopping row. -->
+  <section class="container py-20 md:py-28">
     <div class="mb-8 flex items-end justify-between">
       <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Stories & Guides</h2>
       <NuxtLink class="text-xs uppercase tracking-[0.1em] text-neutral-500 underline" to="/blog">All Articles</NuxtLink>

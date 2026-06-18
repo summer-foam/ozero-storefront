@@ -46,11 +46,11 @@
           <div class="flex flex-wrap gap-3">
             <NuxtLink
               :to="slide.primaryCta.to"
-              class="inline-block bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-neutral-900 transition-opacity hover:opacity-80"
+              class="inline-block bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-neutral-900 transition-colors hover:bg-neutral-100"
             >{{ slide.primaryCta.label }}</NuxtLink>
             <NuxtLink
               :to="slide.secondaryCta.to"
-              class="inline-block border border-white/50 px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-opacity hover:opacity-80"
+              class="inline-block border border-white/50 px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white hover:text-neutral-900"
             >{{ slide.secondaryCta.label }}</NuxtLink>
           </div>
         </div>

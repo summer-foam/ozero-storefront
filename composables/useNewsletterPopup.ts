@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'newsletter_popup_closed'
-const DELAY_MS = 2000
+const DELAY_MS = 8000
 
 export function useNewsletterPopup() {
   const isOpen = ref(false)

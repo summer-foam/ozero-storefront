@@ -16,7 +16,7 @@
         aria-labelledby="newsletter-title"
       >
         <!-- Dialog panel -->
-        <div class="relative flex w-full max-w-[1000px] flex-col overflow-hidden bg-white md:h-[680px] md:flex-row">
+        <div ref="panelRef" class="relative flex w-full max-w-[1000px] flex-col overflow-hidden bg-white md:h-[680px] md:flex-row">
 
           <!-- Left: media panel -->
           <div class="relative h-60 shrink-0 md:h-auto md:flex-[0_0_55%]">
@@ -75,6 +75,7 @@
                 <!-- Email input — underline style -->
                 <div class="border-b border-neutral-300 pb-1 transition-colors focus-within:border-neutral-900">
                   <input
+                    ref="emailInput"
                     v-model="email"
                     type="email"
                     placeholder="Email address"
@@ -90,12 +91,13 @@
                   <NuxtLink to="/policies/terms" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Terms of Use</NuxtLink>
                   and
                   <NuxtLink to="/policies/privacy" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Privacy Policy</NuxtLink>.
+                  Unsubscribe at any time.
                 </p>
 
                 <button
                   type="submit"
                   :disabled="submitting"
-                  class="mt-5 w-full rounded-full bg-neutral-900 py-4 text-xs uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-80 disabled:opacity-50"
+                  class="mt-5 w-full rounded-full bg-neutral-900 py-4 text-xs uppercase tracking-[0.12em] text-white transition-colors hover:bg-neutral-700 disabled:opacity-50"
                 >
                   Email Me 15% Off
                 </button>
@@ -128,6 +130,11 @@ const emailError = ref('')
 const submitted = ref(false)
 const submitting = ref(false)
 
+const panelRef = ref<HTMLElement | null>(null)
+const emailInput = ref<HTMLInputElement | null>(null)
+// The element focused before the dialog opened, so focus can be restored on close.
+let previouslyFocused: HTMLElement | null = null
+
 function handleClose() {
   emit('update:modelValue', false)
 }
@@ -159,17 +166,53 @@ async function onSubmit() {
   }
 }
 
-// Body scroll lock
+// Body scroll lock + focus management
 watch(() => props.modelValue, (open) => {
-  if (import.meta.client) {
-    document.body.style.overflow = open ? 'hidden' : ''
+  if (!import.meta.client) return
+  document.body.style.overflow = open ? 'hidden' : ''
+
+  if (open) {
+    // Remember what had focus so it can be restored when the dialog closes,
+    // then move focus into the dialog (email is the primary action).
+    previouslyFocused = document.activeElement as HTMLElement | null
+    nextTick(() => emailInput.value?.focus())
+  }
+  else if (previouslyFocused) {
+    previouslyFocused.focus()
+    previouslyFocused = null
   }
 }, { immediate: true })
 
-// ESC key — useEventListener is auto-imported via @vueuse/nuxt
+// ESC to close + Tab focus trap — useEventListener is auto-imported via @vueuse/nuxt
 useEventListener('keydown', (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && props.modelValue) {
+  if (!props.modelValue) return
+
+  if (e.key === 'Escape') {
     handleClose()
+    return
+  }
+
+  if (e.key !== 'Tab' || !panelRef.value) return
+
+  // Keep Tab/Shift+Tab cycling within the dialog's focusable elements.
+  const focusable = Array.from(
+    panelRef.value.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  )
+  if (!focusable.length) return
+
+  const first = focusable[0]!
+  const last = focusable[focusable.length - 1]!
+  const active = document.activeElement
+
+  if (e.shiftKey && active === first) {
+    e.preventDefault()
+    last.focus()
+  }
+  else if (!e.shiftKey && active === last) {
+    e.preventDefault()
+    first.focus()
   }
 })
 

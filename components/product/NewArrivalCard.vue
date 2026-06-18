@@ -3,7 +3,7 @@
     <div class="relative aspect-[4/5] overflow-hidden bg-neutral-100">
       <span
         v-if="badge"
-        class="absolute left-3 top-3 z-10 bg-white px-2 py-1 text-[0.625rem] font-medium uppercase tracking-[0.1em] text-neutral-900"
+        class="absolute left-3 top-3 z-10 bg-white px-2 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-neutral-900"
       >{{ badge }}</span>
       <NuxtImg
         v-if="product.image"
