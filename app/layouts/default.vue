@@ -1,8 +1,12 @@
 <template>
   <div class="min-h-screen bg-white text-neutral-950">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-neutral-900 focus:shadow-lg focus:outline focus:outline-2 focus:outline-neutral-900"
+    >Skip to content</a>
     <AnnouncementBar />
     <AppHeader />
-    <main>
+    <main id="main-content" tabindex="-1" class="outline-none">
       <slot />
     </main>
     <AppFooter />

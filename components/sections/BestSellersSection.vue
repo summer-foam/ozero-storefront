@@ -10,6 +10,7 @@
           v-if="viewAllTo"
           class="hidden text-xs uppercase tracking-[0.1em] text-neutral-500 underline transition-colors hover:text-neutral-900 sm:inline"
           :to="viewAllTo"
+          :aria-label="title ? `Shop all ${title}` : undefined"
         >Shop All</NuxtLink>
         <div class="hidden items-center gap-2 md:flex">
           <button
