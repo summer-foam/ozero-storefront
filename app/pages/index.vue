@@ -11,7 +11,7 @@
       eyebrow="The OZERO Philosophy"
       :title="'Grip the World.\nFeel Everything.'"
       body="We design every glove from first principles — analysing how heat, moisture, and movement interact, so your hands perform exactly when you need them to."
-      :cta="{ label: 'Read More', to: '/about' }"
+      :cta="{ label: 'Read More', to: '/about', ariaLabel: 'Read more about the OZERO philosophy' }"
       image-alt="OZERO editorial lifestyle image"
       image-src="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=800&q=80&fit=crop&auto=format"
     />

@@ -24,7 +24,7 @@
           v-for="color in product.colors"
           :key="color.name"
           type="button"
-          class="h-4 w-4 rounded-full border border-neutral-300 transition"
+          class="relative h-4 w-4 rounded-full border border-neutral-300 transition before:absolute before:-inset-1 before:content-['']"
           :class="color.name === activeColor ? 'ring-1 ring-neutral-900 ring-offset-1' : ''"
           :style="{ backgroundColor: color.hex }"
           :title="color.name"

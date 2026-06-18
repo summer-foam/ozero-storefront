@@ -26,6 +26,7 @@
       <NuxtLink
         :to="viewAllTo"
         class="inline-flex items-center justify-center border border-neutral-900 px-10 py-3 text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 transition-colors duration-300 hover:bg-neutral-900 hover:text-white"
+        :aria-label="title ? `Shop all ${title}` : undefined"
       >Shop All</NuxtLink>
     </div>
   </section>
