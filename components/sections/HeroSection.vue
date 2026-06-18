@@ -13,7 +13,7 @@
       <div
         v-for="(slide, i) in slides"
         :key="i"
-        class="relative flex min-h-screen w-full flex-shrink-0 items-end"
+        class="relative flex min-h-screen w-full flex-shrink-0 items-center"
         :inert="i !== currentIndex"
         :aria-hidden="i !== currentIndex"
       >
@@ -24,13 +24,20 @@
           aria-hidden="true"
           :loading="i === 0 ? 'eager' : 'lazy'"
           :preload="i === 0"
-          class="absolute inset-0 h-full w-full object-cover opacity-50"
+          class="absolute inset-0 h-full w-full object-cover"
         />
-        <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/50 to-transparent" />
-        <div class="container relative z-10 pt-8" :class="slides.length > 1 ? 'pb-32' : 'pb-16'">
-          <p class="mb-4 text-xs uppercase tracking-[0.2em] text-neutral-400">{{ slide.eyebrow }}</p>
+        <!-- Readability scrims for the vertically-centred, left-aligned content.
+             The photo stays at full opacity; darkening is steered to where the
+             overlays sit. Top: a short band behind the transparent header. Main:
+             a left-to-right gradient that anchors the text column while the right
+             of the photo stays vivid — desktop fades fully to clear; mobile keeps
+             a light floor on the right since the text spans wider there. -->
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/50 to-transparent" />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/30 lg:via-black/25 lg:to-transparent" />
+        <div class="container relative z-10 py-8 [&_:where(p,h1)]:[text-shadow:0_1px_12px_rgb(0_0_0/0.55)]">
+          <p class="mb-4 text-xs uppercase tracking-[0.2em] text-neutral-200">{{ slide.eyebrow }}</p>
           <h1 class="mb-5 whitespace-pre-line text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl">{{ slide.title }}</h1>
-          <p class="mb-8 max-w-md text-sm leading-relaxed text-neutral-400">{{ slide.subtitle }}</p>
+          <p class="mb-8 max-w-md text-sm leading-relaxed text-neutral-100">{{ slide.subtitle }}</p>
           <div class="flex flex-wrap gap-3">
             <NuxtLink
               :to="slide.primaryCta.to"
@@ -48,10 +55,7 @@
     <!-- controls: bottom-right, pinned to the viewport edge, clear of the CTAs; hidden for a single slide -->
     <div v-if="slides.length > 1" class="absolute bottom-8 right-6 z-20 md:right-8">
       <HeroControls
-        :current="currentIndex"
-        :total="slides.length"
         :is-playing="isPlaying"
-        :reduced="reduced"
         @prev="prev"
         @next="next"
         @toggle="toggle"

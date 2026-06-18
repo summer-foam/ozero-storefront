@@ -47,8 +47,3 @@
   width: min(100% - 2rem, 1430px);
   margin-inline: auto;
 }
-
-@keyframes hero-fill {
-  from { width: 0%; }
-  to { width: 100%; }
-}
