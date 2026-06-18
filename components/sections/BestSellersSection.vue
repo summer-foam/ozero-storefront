@@ -1,8 +1,8 @@
 <template>
-  <section class="container py-16">
+  <section class="container py-16 md:py-24">
     <div class="mb-8 flex items-end justify-between gap-4">
       <div class="max-w-xl">
-        <h2 v-if="title" class="text-xl font-bold tracking-tight">{{ title }}</h2>
+        <h2 v-if="title" class="text-2xl font-bold tracking-tight md:text-3xl">{{ title }}</h2>
         <p v-if="subtitle" class="mt-2 text-sm text-neutral-500">{{ subtitle }}</p>
       </div>
       <div class="flex shrink-0 items-center gap-4">
@@ -60,6 +60,9 @@ const track = ref<HTMLElement | null>(null)
 function scrollBy(direction: number) {
   const el = track.value
   if (!el) return
-  el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })
+  // Page by one full viewport so the lg 3-up layout advances cleanly to the next
+  // group of 3 (track padding nets out: 3 cards + 3 gaps === clientWidth); snap-mandatory
+  // lands on the next card-start on smaller breakpoints.
+  el.scrollBy({ left: direction * el.clientWidth, behavior: 'smooth' })
 }
 </script>

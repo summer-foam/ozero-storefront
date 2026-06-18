@@ -15,7 +15,7 @@ export interface HomeHero {
 }
 
 export interface HomePageData {
-  hero: HomeHero
+  slides: HomeHero[]
   products: ProductCard[]
 }
 

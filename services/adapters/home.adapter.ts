@@ -36,14 +36,11 @@ export function mapHomeHero(raw?: RawBanner): HomeHero {
 }
 
 export function mapHomeData(raw?: RawHomeData): HomePageData {
-  const banner = (raw?.bannerVMs ?? [])[0]
+  const slides = (raw?.bannerVMs ?? []).map(mapHomeHero)
   // TODO: "Best Sellers" has no dedicated product list in the backend
   // (`bestSellers` is banner-shaped). Repoint to homeDiscoverProducts /
   // homeDiscountProducts here if that fits the design better.
   const products: ProductCard[] = (raw?.homeNewProducts ?? []).map(mapProductCard)
 
-  return {
-    hero: mapHomeHero(banner),
-    products
-  }
+  return { slides, products }
 }

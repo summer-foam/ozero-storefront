@@ -39,11 +39,17 @@ function defaultSku(raw?: RawProduct): RawSku | undefined {
 
 export function mapProductCard(raw?: RawProduct): ProductCard {
   const sku = defaultSku(raw)
+  const image = String(raw?.coverImage ?? raw?.image ?? sku?.coverImage ?? '')
+  // First SKU image that differs from the primary, used for the hover swap.
+  const hoverImage = (raw?.productSKUInfos ?? [])
+    .map(s => s?.coverImage)
+    .find((img): img is string => typeof img === 'string' && img.length > 0 && img !== image)
   return {
     id: String(raw?.id ?? ''),
     slug: String(raw?.keyName ?? raw?.slug ?? raw?.id ?? ''),
     title: String(raw?.productName ?? raw?.title ?? ''),
-    image: String(raw?.coverImage ?? raw?.image ?? sku?.coverImage ?? ''),
+    image,
+    hoverImage,
     price: Number(raw?.sellingPrice ?? sku?.sellingPrice ?? raw?.price ?? 0),
     currency: String(raw?.currencyName ?? sku?.currencyName ?? 'USD')
   }

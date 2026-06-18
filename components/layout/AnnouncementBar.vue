@@ -1,4 +1,10 @@
 <template>
+  <!--
+    Hover/focus pause the auto-rotating announcements (WCAG 2.2.2 Pause/Stop/Hide).
+    These are progressive-enhancement handlers on a non-interactive landmark, not a
+    user-operated control, so no interactive role applies.
+  -->
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
     v-if="visible && items.length"
     class="relative z-[60] bg-brand text-white shadow-[0_1px_0_0_var(--color-brand)]"

@@ -1,5 +1,5 @@
 <template>
-  <div class="group w-[72vw] flex-none snap-start sm:w-72">
+  <div class="group w-[72vw] flex-none snap-start sm:w-72 lg:w-[calc((100%-2rem)/3)]">
     <NuxtLink class="block" :to="`/product/${product.slug}`">
       <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
         <span
@@ -16,9 +16,9 @@
     </NuxtLink>
     <div class="mt-3">
       <NuxtLink :to="`/product/${product.slug}`">
-        <p class="text-sm font-semibold leading-snug">{{ product.title }}</p>
+        <p class="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900">{{ product.title }}</p>
       </NuxtLink>
-      <p class="mt-1 text-sm text-neutral-500">{{ product.currency }} {{ product.price }}</p>
+      <p class="mt-1.5 text-xs text-neutral-500">{{ product.currency }} {{ product.price }}</p>
       <div v-if="product.colors?.length" class="mt-3 flex items-center gap-2">
         <button
           v-for="color in product.colors"

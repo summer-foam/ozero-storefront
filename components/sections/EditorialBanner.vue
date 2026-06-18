@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-neutral-50">
+  <section class="bg-neutral-100">
     <div class="grid grid-cols-1 md:grid-cols-2">
       <div class="relative min-h-64 overflow-hidden md:min-h-[480px]">
         <NuxtImg
@@ -16,7 +16,7 @@
         <p class="mb-8 text-sm leading-relaxed text-neutral-500">{{ body }}</p>
         <NuxtLink
           :to="cta.to"
-          class="inline-block self-start bg-neutral-900 px-8 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-80"
+          class="inline-block self-start bg-neutral-900 px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-opacity hover:opacity-80"
         >{{ cta.label }}</NuxtLink>
       </div>
     </div>

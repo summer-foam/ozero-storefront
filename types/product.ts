@@ -3,6 +3,8 @@ export interface ProductCard {
   slug: string
   title: string
   image: string
+  /** Optional alternate shot, revealed on hover (Satisfy-style image swap). */
+  hoverImage?: string
   price: number
   currency: string
 }

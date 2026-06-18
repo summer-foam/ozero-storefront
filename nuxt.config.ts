@@ -37,7 +37,10 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@vueuse/nuxt',
     '@nuxtjs/i18n',
-    '@nuxt/scripts'
+    '@nuxt/scripts',
+    '@nuxt/a11y',
+    'nuxt-og-image',
+    'nuxt-ai-ready'
   ],
   components: [
     {

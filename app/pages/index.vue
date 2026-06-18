@@ -1,10 +1,9 @@
 <template>
   <div>
-    <HeroSection v-bind="hero" />
+    <HeroSection :slides="heroSlides" />
     <TrustBar />
     <BestSellersSection
       title="Best Sellers"
-      subtitle="Bona fide crowd-pleasers — engineered for warmth and grip through every moment of your day."
       view-all-to="/collections"
       :products="bestSellers"
     />
@@ -16,10 +15,11 @@
       image-alt="OZERO editorial lifestyle image"
       image-src="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=800&q=80&fit=crop&auto=format"
     />
-    <hr class="border-neutral-200">
-    <hr class="border-neutral-200">
+    <NewArrivalsSection
+      title="New Arrivals"
+      :products="newArrivals"
+    />
     <CategoryTiles :items="categoryTiles" />
-    <hr class="border-neutral-200">
     <BlogPreview :posts="blogPosts" />
   </div>
 </template>
@@ -34,7 +34,7 @@ useSeoMeta({
   description: 'Premium gloves built for warmth, grip, and everyday comfort.',
 })
 
-const { hero, bestSellers, categories } = await useHomePage()
+const { heroSlides, bestSellers, newArrivals, categories } = await useHomePage()
 
 // Default tile gradients, used only when a category has no image. TODO: source
 // per-category background/theme from the backend if the design needs it.

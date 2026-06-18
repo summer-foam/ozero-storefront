@@ -26,9 +26,12 @@ describe('mapHomeHero', () => {
 })
 
 describe('mapHomeData', () => {
-  it('maps the first banner to hero and homeNewProducts to product cards', () => {
+  it('maps every banner to a slide and homeNewProducts to product cards', () => {
     const result = mapHomeData({
-      bannerVMs: [{ mainText: 'Title', image: 'https://cdn/b.jpg' }],
+      bannerVMs: [
+        { mainText: 'First', image: 'https://cdn/a.jpg' },
+        { mainText: 'Second', image: 'https://cdn/b.jpg' },
+      ],
       homeNewProducts: [
         {
           id: 1,
@@ -41,16 +44,17 @@ describe('mapHomeData', () => {
       ],
     })
 
-    expect(result.hero.title).toBe('Title')
-    expect(result.hero.imageSrc).toBe('https://cdn/b.jpg')
+    expect(result.slides).toHaveLength(2)
+    expect(result.slides[0].title).toBe('First')
+    expect(result.slides[1].imageSrc).toBe('https://cdn/b.jpg')
     expect(result.products).toEqual([
       { id: '1', slug: 'thermal-gloves', title: 'Thermal Gloves', image: 'https://cdn/p.jpg', price: 380, currency: 'HKD' },
     ])
   })
 
-  it('returns an empty hero and product list for empty input', () => {
+  it('returns empty slides and product list for empty input', () => {
     const result = mapHomeData(undefined)
+    expect(result.slides).toEqual([])
     expect(result.products).toEqual([])
-    expect(result.hero.title).toBe('')
   })
 })
