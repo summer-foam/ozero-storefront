@@ -21,7 +21,7 @@
     </div>
     <div class="mt-4">
       <p class="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900">{{ product.title }}</p>
-      <p class="mt-1.5 text-xs text-neutral-500">{{ product.currency }} {{ product.price }}</p>
+      <p class="mt-1.5 text-sm font-medium text-neutral-900">{{ product.currency }} {{ product.price }}</p>
     </div>
   </NuxtLink>
 </template>
