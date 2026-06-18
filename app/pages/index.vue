@@ -54,6 +54,8 @@ const categoryTiles = computed(() =>
   }))
 )
 
+// TODO: source these from the blog provider (services/providers/BlogProvider)
+// via useHomePage() like the other home sections — currently hardcoded mock data.
 const blogPosts: BlogPostSummary[] = [
   { id: 'b1', slug: 'winter-hiking-gloves', title: 'How to Choose the Right Glove for Winter Hiking', tag: 'Gear Guide', publishedAt: 'May 28, 2026', coverImage: 'https://images.unsplash.com/photo-1469026140142-cb239ea68152?w=800&q=80&fit=crop&auto=format' },
   { id: 'b2', slug: 'hand-warmth-running', title: 'Why Hand Warmth Affects Your Entire Run', tag: 'Training', publishedAt: 'May 20, 2026', coverImage: 'https://images.unsplash.com/photo-1533240332313-0db49b459ad6?w=800&q=80&fit=crop&auto=format' },

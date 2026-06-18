@@ -1,6 +1,6 @@
 <template>
   <section
-    class="relative min-h-screen overflow-hidden bg-[#1a1a1a]"
+    class="relative min-h-screen overflow-hidden bg-neutral-900"
     aria-roledescription="carousel"
     aria-label="Hero banner"
   >
@@ -36,7 +36,12 @@
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/30 lg:via-black/25 lg:to-transparent" />
         <div class="container relative z-10 py-8 [&_:where(p,h1)]:[text-shadow:0_1px_12px_rgb(0_0_0/0.55)]">
           <p class="mb-4 text-xs uppercase tracking-[0.2em] text-neutral-200">{{ slide.eyebrow }}</p>
-          <h1 class="mb-5 whitespace-pre-line text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl">{{ slide.title }}</h1>
+          <!-- Only the active slide carries the page <h1>; off-screen slides render
+               as <p> so the document never exposes multiple h1s. -->
+          <component
+            :is="i === currentIndex ? 'h1' : 'p'"
+            class="mb-5 whitespace-pre-line text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl"
+          >{{ slide.title }}</component>
           <p class="mb-8 max-w-md text-sm leading-relaxed text-neutral-100">{{ slide.subtitle }}</p>
           <div class="flex flex-wrap gap-3">
             <NuxtLink

@@ -6,11 +6,11 @@
         <p v-if="subtitle" class="mt-2 text-sm text-neutral-500">{{ subtitle }}</p>
       </div>
       <div class="flex shrink-0 items-center gap-4">
-        <!-- <NuxtLink
+        <NuxtLink
           v-if="viewAllTo"
-          class="hidden text-xs uppercase tracking-[0.1em] text-neutral-500 underline sm:inline"
+          class="hidden text-xs uppercase tracking-[0.1em] text-neutral-500 underline transition-colors hover:text-neutral-900 sm:inline"
           :to="viewAllTo"
-        >Shop All</NuxtLink> -->
+        >Shop All</NuxtLink>
         <div class="hidden items-center gap-2 md:flex">
           <button
             type="button"
