@@ -10,13 +10,15 @@
     </div>
     <div class="mt-3">
       <p class="text-sm font-semibold leading-snug">{{ product.title }}</p>
-      <p class="mt-1 text-sm text-neutral-500">{{ product.currency }} {{ product.price }}</p>
+      <p class="mt-1 text-sm text-neutral-500">{{ format(product.price, product.currency) }}</p>
     </div>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
+
+const { format } = useCurrency()
 
 defineProps<{
   product: ProductCard
