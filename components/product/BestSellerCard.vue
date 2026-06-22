@@ -18,7 +18,7 @@
       <NuxtLink :to="`/product/${product.slug}`">
         <p class="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900">{{ product.title }}</p>
       </NuxtLink>
-      <p class="mt-1.5 text-sm font-medium text-neutral-900">{{ product.currency }} {{ product.price }}</p>
+      <p class="mt-1.5 text-sm font-medium text-neutral-900">{{ format(product.price, product.currency) }}</p>
       <div v-if="product.colors?.length" class="mt-3 flex items-center gap-2">
         <button
           v-for="color in product.colors"
@@ -42,6 +42,8 @@
 import type { BestSeller } from '~~/types/product'
 
 const props = defineProps<{ product: BestSeller }>()
+
+const { format } = useCurrency()
 
 const activeColor = ref(props.product.colors?.[0]?.name ?? '')
 

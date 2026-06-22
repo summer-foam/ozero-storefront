@@ -4,7 +4,7 @@
       <span
         v-if="badge"
         class="absolute left-3 top-3 z-10 bg-white px-2 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-neutral-900"
-      >{{ badge }}</span>
+    >{{ badge }}</span>
       <NuxtImg
         v-if="product.image"
         :src="product.image"
@@ -21,13 +21,15 @@
     </div>
     <div class="mt-4">
       <p class="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900">{{ product.title }}</p>
-      <p class="mt-1.5 text-sm font-medium text-neutral-900">{{ product.currency }} {{ product.price }}</p>
+      <p class="mt-1.5 text-sm font-medium text-neutral-900">{{ format(product.price, product.currency) }}</p>
     </div>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
+
+const { format } = useCurrency()
 
 withDefaults(defineProps<{
   product: ProductCard
