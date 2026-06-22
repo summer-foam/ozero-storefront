@@ -22,10 +22,13 @@ export default defineNuxtPlugin(() => {
     'color:#286fe0;font-weight:700;line-height:1.1;',
     SIGNATURE,
   )
-
-
   console.log(
-    '%cFont: MiSans%c — © Xiaomi（小米）, free for commercial use. https://hyperos.mi.com/font',
+    '%cIzumi Konata Dev%c - Luck☆Star',
+    'font-weight:700;color:#7A88B7;',
+    'color:#888;',
+  )
+  console.log(
+    '%cFont: MiSans%c — © Xiaomi, free for commercial use. https://hyperos.mi.com/font',
     'font-weight:700;color:#ff6900;',
     'color:#888;',
   )

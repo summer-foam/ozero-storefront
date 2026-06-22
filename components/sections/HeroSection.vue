@@ -7,11 +7,12 @@
     <!-- horizontal sliding track -->
     <div
       class="flex h-full min-h-screen"
-      :class="reduced ? '' : 'transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]'"
+      :class="reduced || noTransition ? '' : 'transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]'"
       :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
+      @transitionend="onTransitionEnd"
     >
       <div
-        v-for="(slide, i) in slides"
+        v-for="(slide, i) in displaySlides"
         :key="i"
         class="relative flex min-h-screen w-full flex-shrink-0 items-center"
         :inert="i !== currentIndex"
@@ -76,9 +77,19 @@ const DURATION = 6000
 
 const props = defineProps<{ slides: HomeHero[] }>()
 
+// Append a clone of the first slide so the track can keep moving forward past
+// the last real slide. When it lands on the clone (index === slides.length) we
+// snap back to the real first slide with no transition — the eye never sees the
+// rewind, so the loop reads as continuous (last → first).
+const hasLoop = computed(() => props.slides.length > 1)
+const displaySlides = computed(() =>
+  hasLoop.value ? [...props.slides, props.slides[0]!] : props.slides,
+)
+
 const currentIndex = ref(0)
 const isPlaying = ref(true)
 const reduced = ref(false)
+const noTransition = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
 
 function stop() {
@@ -87,19 +98,62 @@ function stop() {
 
 function start() {
   stop()
-  if (reduced.value || props.slides.length <= 1) return
-  timer = setInterval(() => {
+  if (reduced.value || !hasLoop.value) return
+  timer = setInterval(advance, DURATION)
+}
+
+// Re-enable the transition after a no-transition snap. Two rAFs guarantee the
+// browser has painted the snapped position before transitions come back, so the
+// subsequent move animates instead of jumping.
+function reenableTransition() {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { noTransition.value = false })
+  })
+}
+
+function advance() {
+  if (reduced.value) {
     currentIndex.value = (currentIndex.value + 1) % props.slides.length
-  }, DURATION)
+    return
+  }
+  // Step forward; may land on the clone at index === slides.length.
+  currentIndex.value += 1
+}
+
+function onTransitionEnd() {
+  if (currentIndex.value === props.slides.length) {
+    noTransition.value = true
+    currentIndex.value = 0
+    reenableTransition()
+  }
 }
 
 function next() {
-  currentIndex.value = (currentIndex.value + 1) % props.slides.length
+  advance()
   if (isPlaying.value) start()
 }
 
 function prev() {
-  currentIndex.value = (currentIndex.value - 1 + props.slides.length) % props.slides.length
+  if (reduced.value) {
+    currentIndex.value = (currentIndex.value - 1 + props.slides.length) % props.slides.length
+    if (isPlaying.value) start()
+    return
+  }
+  if (currentIndex.value === 0) {
+    // Jump (no transition) to the clone position — visually identical to the
+    // first slide — then animate back to the real last slide for a seamless
+    // backward wrap.
+    noTransition.value = true
+    currentIndex.value = props.slides.length
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        noTransition.value = false
+        currentIndex.value = props.slides.length - 1
+      })
+    })
+  } else {
+    currentIndex.value -= 1
+  }
   if (isPlaying.value) start()
 }
 
