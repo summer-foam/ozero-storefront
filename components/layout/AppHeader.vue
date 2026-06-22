@@ -38,35 +38,73 @@
 
       <div class="flex items-center gap-1">
         <div class="hidden gap-1 md:flex">
-          <UButton
-            v-for="action in actions"
-            :key="action.key"
-            :icon="action.icon"
-            :to="action.to"
-            variant="ghost"
-            size="sm"
-            :aria-label="action.label"
-            class="transition-colors duration-[450ms] ease-premium"
-            :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
-            @click="action.onSelect?.()"
-          />
+          <template v-for="action in actions" :key="action.key">
+            <UChip
+              v-if="action.key === 'cart'"
+              :show="cartStore.count > 0"
+              :text="cartStore.count"
+              :ui="{ base: 'bg-[#FFA300]' }"
+              size="lg"
+            >
+              <UButton
+                :icon="action.icon"
+                :to="action.to"
+                variant="ghost"
+                size="sm"
+                :aria-label="action.label"
+                class="transition-colors duration-[450ms] ease-premium"
+                :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
+                @click="action.onSelect?.()"
+              />
+            </UChip>
+            <UButton
+              v-else
+              :icon="action.icon"
+              :to="action.to"
+              variant="ghost"
+              size="sm"
+              :aria-label="action.label"
+              class="transition-colors duration-[450ms] ease-premium"
+              :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
+              @click="action.onSelect?.()"
+            />
+          </template>
         </div>
 
         <!-- Mobile: Search + Cart stay in the top bar (always reachable); the
              rest of the actions live inside the full-screen menu. -->
         <div class="flex items-center gap-1 md:hidden">
-          <UButton
-            v-for="action in mobileActions"
-            :key="action.key"
-            :icon="action.icon"
-            :to="action.to"
-            variant="ghost"
-            size="sm"
-            :aria-label="action.label"
-            class="transition-colors duration-[450ms] ease-premium"
-            :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
-            @click="action.onSelect?.()"
-          />
+          <template v-for="action in mobileActions" :key="action.key">
+            <UChip
+              v-if="action.key === 'cart'"
+              :show="cartStore.count > 0"
+              :text="cartStore.count"
+              :ui="{ base: 'bg-[#FFA300]' }"
+              size="lg"
+            >
+              <UButton
+                :icon="action.icon"
+                :to="action.to"
+                variant="ghost"
+                size="sm"
+                :aria-label="action.label"
+                class="transition-colors duration-[450ms] ease-premium"
+                :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
+                @click="action.onSelect?.()"
+              />
+            </UChip>
+            <UButton
+              v-else
+              :icon="action.icon"
+              :to="action.to"
+              variant="ghost"
+              size="sm"
+              :aria-label="action.label"
+              class="transition-colors duration-[450ms] ease-premium"
+              :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
+              @click="action.onSelect?.()"
+            />
+          </template>
           <UButton
             class="transition-colors duration-[450ms] ease-premium"
             :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
@@ -182,6 +220,7 @@ const utilityLinks = [
 ]
 
 const ui = useUiStore()
+const cartStore = useCartStore()
 
 interface HeaderAction {
   key: string
@@ -196,7 +235,7 @@ const actions: HeaderAction[] = [
   { key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => { ui.isSearchOpen = true } },
   // TODO: /account page is not built yet — wire to the real route once the account flow lands.
   { key: 'account', icon: 'i-lucide-user', label: 'Account', to: '/account' },
-  { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', to: '/cart' },
+  { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', onSelect: () => cartStore.open() },
 ]
 
 // Mobile top bar shows Search + Cart only; Account moves into the menu's

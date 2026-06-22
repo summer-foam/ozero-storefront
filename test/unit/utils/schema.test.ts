@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { compactObject } from '../../../utils/schema'
+import { compactObject, buildProductSchema, buildBreadcrumbSchema } from '../../../utils/schema'
 
 describe('compactObject', () => {
   it('drops undefined and null values', () => {
@@ -12,5 +12,55 @@ describe('compactObject', () => {
 
   it('returns empty object for all-empty input', () => {
     expect(compactObject({ a: undefined, b: null })).toEqual({})
+  })
+})
+
+describe('buildProductSchema', () => {
+  it('builds a Product schema and drops empty fields', () => {
+    const schema = buildProductSchema({
+      name: 'Thermal Pro Glove',
+      image: 'https://cdn/g.jpg',
+      description: 'Warm glove',
+      price: 380,
+      currency: 'HKD',
+      availability: 'https://schema.org/InStock',
+      url: 'https://ozero.com/product/thermal-pro',
+    })
+    expect(schema['@type']).toBe('Product')
+    expect(schema.name).toBe('Thermal Pro Glove')
+    const offers = schema.offers as Record<string, unknown>
+    expect(offers.priceCurrency).toBe('HKD')
+    expect(offers.price).toBe(380)
+  })
+
+  it('drops empty image/description/url fields', () => {
+    const schema = buildProductSchema({
+      name: 'Glove',
+      image: '',
+      description: '',
+      price: 380,
+      currency: 'HKD',
+      availability: 'https://schema.org/InStock',
+      url: '',
+    })
+    expect(schema.name).toBe('Glove')
+    expect('image' in schema).toBe(false)
+    expect('description' in schema).toBe(false)
+    const offers = schema.offers as Record<string, unknown>
+    expect(offers.url).toBeUndefined()
+    expect(offers.price).toBe(380)
+  })
+})
+
+describe('buildBreadcrumbSchema', () => {
+  it('builds an ordered BreadcrumbList', () => {
+    const schema = buildBreadcrumbSchema([
+      { name: 'Home', url: 'https://ozero.com/' },
+      { name: 'Gloves', url: 'https://ozero.com/collections/gloves' },
+      { name: 'Thermal Pro Glove' },
+    ])
+    expect(schema['@type']).toBe('BreadcrumbList')
+    expect(schema.itemListElement).toHaveLength(3)
+    expect(schema.itemListElement[2]).toMatchObject({ position: 3, name: 'Thermal Pro Glove' })
   })
 })
