@@ -35,6 +35,9 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 | 工具函数 | `@vueuse/nuxt` | 常用组合函数 |
 | 国际化预留 | `@nuxtjs/i18n` | 一期默认英文，预留多国家/多语言 |
 | 第三方脚本 | `@nuxt/scripts` | GTM、GA4、Meta Pixel、支付脚本等 |
+| 无障碍 | `@nuxt/a11y` | 开发期 a11y 审计与提示 |
+| OG image | `nuxt-og-image` | 动态社交分享图能力（一期默认关闭） |
+| 测试 | `Vitest` + `@nuxt/test-utils` | 适配器/工具层单元测试 |
 | 开发语言 | `TypeScript` | 类型约束和可维护性 |
 | 包管理器 | `pnpm` | 统一依赖安装方式 |
 | HTTP 请求 | Nuxt `$fetch` | 不使用 axios |
@@ -142,6 +145,7 @@ NUXT_PUBLIC_API_BASE=http://localhost:8080/api
 NUXT_API_BASE=http://localhost:8080/api
 NUXT_PUBLIC_SITE_URL=http://localhost:3000
 NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true
+NUXT_PUBLIC_USE_MOCK=true
 ```
 
 生产环境参考 `.env.production.example`：
@@ -159,6 +163,7 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 | `NUXT_API_BASE` | 仅服务端 | 服务端私有 API Base URL |
 | `NUXT_PUBLIC_SITE_URL` | 浏览器 + 服务端 | 站点域名，用于 SEO、canonical、schema |
 | `NUXT_DISABLE_REMOTE_FONT_PROVIDERS` | 构建时 | 是否禁用 Google Fonts / Google Icons metadata provider |
+| `NUXT_PUBLIC_USE_MOCK` | 浏览器 + 服务端 | 是否在 API 层返回本地 mock fixtures（默认 `true`，设为 `false` 接真实后端） |
 
 命令和环境文件对应关系：
 
@@ -177,6 +182,12 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 - 支付、私密代理、接口聚合优先放在 `server/api` 里处理。
 - `.env.development` 和 `.env.production` 属于本机/部署环境配置，不提交到代码仓库。
 - 需要交给团队同步的变量，只更新 `.env.*.example` 模板。
+
+Mock 数据层说明：
+
+- 后端接口尚未完全就绪时，`services/api` 层会根据 `NUXT_PUBLIC_USE_MOCK` 返回 `services/mocks/` 下的本地 fixtures（如 `home.fixture.json`、`best-sellers.fixture.json`）。
+- 默认 `NUXT_PUBLIC_USE_MOCK=true`，前端可独立开发；接通真实后端时设为 `false`。
+- 该开关只影响数据来源，不改变页面 → composable → api → adapter → 类型的分层流向。
 
 字体配置说明：
 
@@ -226,18 +237,21 @@ python scripts/font-fallback-metrics.py public/fonts/MiSans-Latin.woff2
 | `pnpm install` | 安装依赖 |
 | `pnpm dev` | 使用 `.env.development` 启动开发服务器 |
 | `pnpm dev:prod` | 使用 `.env.production` 启动开发服务器 |
+| `pnpm dev:host` | 使用 `.env.development` 启动并监听局域网（移动端真机调试） |
 | `pnpm build:dev` | 使用 `.env.development` 构建验证 |
 | `pnpm build` | 使用 `.env.production` 生产构建 |
 | `pnpm preview` | 使用 `.env.production` 本地预览生产构建 |
 | `pnpm generate` | 使用 `.env.production` 静态生成，只有确认适合静态部署时使用 |
+| `pnpm lint` / `pnpm lint:fix` | ESLint 检查 / 自动修复 |
+| `pnpm typecheck` | `vue-tsc` 类型检查 |
+| `pnpm test` | 运行单元测试（Vitest，单次） |
+| `pnpm test:watch` | 单元测试 watch 模式 |
 
-当前初始化阶段已验证：
+构建验证（任何合并前都应通过）：
 
 ```bash
 pnpm build:dev
 ```
-
-可以构建通过。
 
 ## 项目结构
 
@@ -253,8 +267,12 @@ ozero-storefront/
 │  │  ├─ default.vue
 │  │  └─ checkout.vue
 │  ├─ middleware/
+│  ├─ plugins/
 │  └─ pages/
 │     ├─ index.vue
+│     ├─ about.vue
+│     ├─ contact.vue
+│     ├─ faq.vue
 │     ├─ collections/[slug].vue
 │     ├─ product/[slug].vue
 │     ├─ search/[keyword].vue
@@ -273,19 +291,22 @@ ozero-storefront/
 │  ├─ sections/
 │  └─ ui/
 ├─ composables/
+├─ config/                # nuxt-fonts 等配置
+├─ docs/                  # API 文档、schema、设计/计划文档
 ├─ i18n/
 ├─ public/
+├─ scripts/               # 字体裁剪等构建脚本
 ├─ server/
 │  ├─ api/
 │  └─ middleware/
 ├─ services/
 │  ├─ adapters/
 │  ├─ api/
+│  ├─ mocks/              # 本地 mock fixtures（NUXT_PUBLIC_USE_MOCK）
 │  └─ providers/
 ├─ stores/
-├─ tests/
-│  ├─ e2e/
-│  └─ unit/
+├─ test/
+│  └─ unit/               # adapters/ + utils/ 单元测试
 ├─ types/
 └─ utils/
 ```
@@ -495,110 +516,52 @@ export function mapProductCard(raw: any): ProductCard {
 
 ## 测试策略
 
-当前项目处于初始化阶段，已预留：
+详见 [`docs/testing-roadmap.md`](docs/testing-roadmap.md)。
 
-```text
-tests/unit/
-tests/e2e/
-```
+### 当前已接入
 
-### 当前可执行验证
+- **运行器：** Vitest，配置在 `vitest.config.ts`（通过 `@nuxt/test-utils` 的 `defineVitestConfig`）。
+- **默认环境：** `node`（纯函数、无 DOM，最快）。
+- **测试位置：** `test/unit/`，按源码路径镜像（当前 `adapters/` 与 `utils/`）。
+- **命令：** `pnpm test`（单次）、`pnpm test:watch`（watch）。
+- **提交门禁：** Claude Code `PreToolUse` 钩子（`.claude/hooks/pre-commit-test.mjs`，在 gitignore 的 `.claude/settings.local.json` 中接线）会在 Claude 执行 `git commit` 前运行 `pnpm test`，失败则阻止提交。
 
-初始化阶段至少执行：
+已覆盖纯转换层：
 
-```bash
-pnpm build
-```
+- **adapters：** product、cart、category、checkout、blog、home、search —— 字段映射、兜底链、默认值、类型转换、数组降级。
+- **utils：** price、route、image、guards、schema、seo。
 
-用于验证：
+### 如何新增组件 / composable 测试
 
-- Nuxt 配置正确
-- TypeScript 基础编译通过
-- 页面路由可构建
-- 服务端和客户端 bundle 可生成
+`@vue/test-utils` 与 `happy-dom` 已安装，机制已接线：
 
-启动后可手动检查：
+1. 把测试放在 `test/unit/components/`（或 `test/unit/composables/`）。
+2. 在文件顶部加 docblock 切换到 Nuxt 环境：`// @vitest-environment nuxt`。
+3. 用 `@nuxt/test-utils/runtime` 的 `mountSuspended` / `renderSuspended`，纯组件可直接用 `@vue/test-utils` 的 `mount`。
 
-```bash
-pnpm dev
-```
+无需改全局配置，环境按文件 opt-in。
 
-访问：
+### 后续优先级
 
-```text
-http://localhost:3000
-```
-
-检查首页是否出现：
-
-- Header
-- Hero
-- Best Sellers
-- Footer
-
-### 后续建议接入的测试命令
-
-后续接入测试工具后，建议补充以下 scripts：
-
-```json
-{
-  "scripts": {
-    "lint": "nuxt lint",
-    "typecheck": "nuxt typecheck",
-    "test:unit": "vitest",
-    "test:e2e": "playwright test",
-    "test": "pnpm test:unit && pnpm test:e2e"
-  }
-}
-```
-
-建议测试工具：
-
-- 单元测试：`Vitest`
-- 组件测试：`@vue/test-utils`
-- E2E 测试：`Playwright`
-- API mock：`MSW` 或本地 mock handler
-
-### 单元测试范围
-
-优先覆盖：
-
-- `services/adapters`
-- `utils`
-- 价格格式化
-- 图片 URL 处理
-- 商品规格选择逻辑
-- 购物车数量/小计计算
-
-### E2E 测试范围
-
-核心链路：
-
-- 首页打开
-- 分类页筛选
-- 商品详情页选择规格
-- 加入购物车
-- 打开 Cart Drawer
-- 进入 Checkout
-- 支付成功/失败页展示
-- 搜索有结果/无结果
+1. 高价值 UI 组件测试（ProductCard、CartDrawer、SearchModal）。
+2. composable 测试（useCart、useSearch、useCurrency）。
+3. Pinia store 测试（cart、ui、visitor）。
+4. `server/api` 路由测试（结算创建、支付状态）。
+5. E2E 主链路（Home → PLP → PDP → Cart → Checkout），建议 Playwright。
+6. CI 集成（push 时运行 `pnpm test` + `pnpm build:dev`）。
 
 ## 质量门禁
 
-每次合并前建议至少通过：
-
-```bash
-pnpm build
-```
-
-后续接入测试脚本后，建议合并前执行：
+合并前建议执行：
 
 ```bash
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm build:dev
 ```
+
+其中 `pnpm test` 在 Claude 执行 `git commit` 前会由本地 `PreToolUse` 钩子自动运行（失败即阻止提交）；`pnpm build:dev` 是构建级别的质量门禁。
 
 PR 检查建议：
 
@@ -723,9 +686,5 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 
 ### 广告推流和网站数据分析
 
-使用Google Ads
-
-
-
-
+使用 Google Ads，配合 `@nuxt/scripts` 接入 GTM / GA4 等第三方脚本。
 
