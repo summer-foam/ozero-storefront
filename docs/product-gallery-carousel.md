@@ -17,17 +17,40 @@ Props 保持稳定，页面无需改动即可复用。
 
 ## 行为与实现
 
-基于 `@nuxt/ui` 的 `UCarousel`（Embla 内核）实现，每张图一个 slide：
+基于 `@nuxt/ui` 的 `UCarousel`（Embla 内核）+ `UModal` 实现，整合 **多图、缩略图、圆点、缩放灯箱、移动端轮播** 五项能力，每张图一个 slide：
 
-- **导航**：`arrows` 左右箭头（半透明白底圆形按钮，贴在图片左右内侧）。多图时显示并开启 `loop` 循环；只有一张图时自动隐藏箭头。移动端保留 Embla 默认的触摸滑动手势。
+### 主轮播
+
+- **导航**：`arrows` 左右箭头（半透明白底圆形按钮，贴在图片左右内侧），仅桌面端显示（`ui.prev/next` 加 `max-md:hidden`）；移动端隐藏箭头，仅保留 Embla 触摸滑动手势。多图时开启 `loop` 循环；只有一张图时自动隐藏箭头。
 - **尺寸（上限 + 保持比例）**：外层容器 `max-w-[660px]`，slide 使用 `aspect-[22/27]`（即 **660 : 810**）。
   - 桌面端最大 **660 × 810px**。
   - 移动端撑满列宽，高度按 22:27 比例自动计算，不溢出。
 - **图片**：`<NuxtImg>` + `object-cover`，`sizes="(min-width: 768px) 660px, 100vw"`。首图 `eager` 加载并 `preload`（优化 LCP），其余 `lazy`。
 - **空状态**：`images` 为空时渲染相同 22:27 比例的灰色占位块，避免布局跳动。
 
+### 缩略图（桌面）/ 圆点（移动）
+
+- 桌面端（`md:flex`）：主图下方一排缩略图，点击通过 `emblaApi.scrollTo(i)` 切换主图；当前图加 `ring-2 ring-neutral-900` 高亮，其余降低不透明度。
+- 移动端（`md:hidden`）：缩略图替换为一排圆点指示器，避免小屏拥挤。
+- **双向同步**：滑动 / 箭头切换主图时，监听 `UCarousel` 的 `@select` 更新 `selectedIndex`，缩略图与圆点的高亮随之联动。
+- 多图时才渲染缩略图与圆点；单图不显示。
+
+### 缩放灯箱（桌面 + 移动）
+
+- 点击主图通过 `UModal` 打开 **全屏（`fullscreen`）** 灯箱，深色背景（`bg-black/95`），右上角关闭按钮，支持 Esc 关闭。
+- 灯箱内嵌第二个 `UCarousel`，以 `:start-index="selectedIndex"` 从当前图开始，支持箭头 + 滑动；图片用 `object-contain` 完整展示（不裁切）。
+- 灯箱内切换会回写 `selectedIndex`，关闭后主轮播停在同一张图。
+- **拖拽防误触**：Embla 在滑动结束后仍会触发一次 `click`。组件在 `pointerdown` 记录坐标，`click` 时比较位移，超过 `DRAG_THRESHOLD`（10px）视为滑动则不打开灯箱；`event.detail === 0`（键盘 Enter/Space 激活）始终放行，保证可访问性。
+  > 注意：Embla 公开 API **没有** `clickAllowed()`（该方法仅存在于内部 drag handler），因此改用上述指针位移判断，避免依赖内部实现。
+
+### 可访问性
+
+- 主图、缩略图、圆点、关闭按钮均为原生 `<button>`，带 `aria-label`；当前项标注 `aria-current`。
+- 缩略图 / 圆点可键盘聚焦与激活；主图键盘激活同样能打开灯箱。
+
 ## 设计取舍
 
-- 不带缩略图条、不带圆点指示器，仅用箭头 + 滑动（按需求确认）。
-- 移除了旧版的 `hover:scale` 放大效果，由轮播交互取代。
+- 桌面缩略图横排于主图下方（而非左侧竖排），保留主图最大展示宽度。
+- 缩放采用「点击 → 全屏灯箱」而非 hover 放大镜，桌面与移动端体验一致，且移动端也可缩放看大图。
+- 全程复用 `@nuxt/ui`（`UCarousel` / `UModal` / `UIcon`），**未引入新依赖**。
 - 仅改动该组件，PDP 页面与数据分层（composable / api / adapter / types）均不受影响。

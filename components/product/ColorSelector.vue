@@ -1,14 +1,14 @@
 <template>
   <div>
     <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">
-      颜色<span v-if="selectedName" class="ml-2 text-neutral-900">{{ selectedName }}</span>
+      Colour<span v-if="selectedName" class="ml-2 text-neutral-900">{{ selectedName }}</span>
     </p>
     <div class="flex gap-2">
       <button
         v-for="color in colors"
         :key="color.id"
         type="button"
-        class="h-9 w-9 border transition-transform hover:scale-105"
+        class="h-9 w-9 rounded-full border transition-transform hover:scale-105"
         :class="modelValue === color.id ? 'border-2 border-[#FFA300]' : 'border-neutral-300'"
         :style="{ backgroundColor: color.swatch || '#E2E2E2' }"
         :aria-label="color.name"

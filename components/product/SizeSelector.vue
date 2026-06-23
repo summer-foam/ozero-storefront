@@ -1,8 +1,8 @@
 <template>
   <div>
     <div class="mb-2 flex items-center justify-between">
-      <p class="text-xs uppercase tracking-[0.1em] text-neutral-500">尺码</p>
-      <button type="button" class="text-xs text-neutral-500 underline transition-colors hover:text-neutral-900" @click="$emit('open-size-guide')">尺码指南</button>
+      <p class="text-xs uppercase tracking-[0.1em] text-neutral-500">Size</p>
+      <button type="button" class="text-xs text-neutral-500 underline transition-colors hover:text-neutral-900" @click="$emit('open-size-guide')">Size Guide</button>
     </div>
     <div class="flex flex-wrap gap-2">
       <button

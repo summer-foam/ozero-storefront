@@ -1,10 +1,21 @@
 <template>
-  <div v-if="product">
+  <div v-if="product" class="pb-24 md:pb-0">
     <div class="container py-6">
       <Breadcrumb :items="breadcrumbItems" />
     </div>
 
     <section class="container pb-12">
+      <!-- Mobile-only header: title / price / rating above the gallery -->
+      <div class="mb-4 md:hidden">
+        <h1 class="text-2xl font-bold leading-tight">{{ product.title }}</h1>
+        <div class="mt-2 flex items-center gap-3">
+          <span class="text-lg">{{ purchase.priceLabel }}</span>
+          <span v-if="product.rating" class="text-xs text-neutral-500">
+            <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} reviews
+          </span>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 gap-8 md:grid-cols-[1.5fr_1fr] md:gap-12">
         <ProductGallery :images="product.images" :alt="product.title" />
         <ProductPurchasePanel :product="product" />
@@ -31,11 +42,25 @@
 
     <hr class="border-neutral-200">
     <ProductGridSection title="You May Also Like" :products="related || []" view-all-to="/collections" />
+
+    <!-- Mobile sticky Add-to-Bag bar — desktop uses the panel's own button -->
+    <div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
+      <button
+        type="button"
+        class="flex h-12 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] transition-opacity"
+        :class="purchase.canAdd
+          ? 'bg-neutral-900 text-white hover:opacity-80'
+          : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
+        :disabled="!purchase.canAdd"
+        @click="purchase.addToBag"
+      >{{ purchase.addLabel }}</button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
+import { ProductPurchaseKey, useProductPurchase } from '~~/composables/useProductPurchase'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
@@ -47,6 +72,11 @@ const { data: product } = await useAsyncData(
   () => fetchBySlug(slug.value)
 )
 const { data: related } = await useAsyncData(() => `product-related-${slug.value}`, () => fetchRelated())
+
+// Shared purchase controller: drives the mobile header price, the panel
+// selectors/desktop button, and the mobile sticky bar from one source of truth.
+const purchase = useProductPurchase(() => product.value)
+provide(ProductPurchaseKey, purchase)
 
 const { siteUrl } = useRuntimeConfig().public
 const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
