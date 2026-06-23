@@ -22,6 +22,9 @@ const RAW_PRODUCTS: Record<string, any> = {
       { id: 'black', name: 'Black', swatchColor: '#1a1a1a', image: IMG('photo-1675652807734-fdfbfea4fc4e') },
       { id: 'grey', name: 'Storm Grey', swatchColor: '#9a9a9a', image: IMG('photo-1516659654920-14d41d924383') },
       { id: 'orange', name: 'Signal Orange', swatchColor: '#FFA300', image: IMG('photo-1544817286-df012b241a01') },
+      // TODO(backend): demo colour with every size out of stock — shows the struck-through
+      // swatch + "Sold out online." banner. Remove once real availability data is wired.
+      { id: 'ivy', name: 'Ivy Grove', swatchColor: '#5b6236', image: IMG('photo-1517212822456-e33c70f5b6c3') },
     ],
     sizeOptions: [
       { id: 's', label: 'S' },
@@ -42,6 +45,11 @@ const RAW_PRODUCTS: Record<string, any> = {
       { skuId: 'tp-orange-m', colorId: 'orange', sizeId: 'm', price: 420, stock: 5 },
       { skuId: 'tp-orange-l', colorId: 'orange', sizeId: 'l', price: 420, stock: 1 },
       { skuId: 'tp-orange-xl', colorId: 'orange', sizeId: 'xl', price: 440, stock: 0 },
+      // TODO(backend): 'ivy' colour fully sold out — demonstrates colour-level strike + banner.
+      { skuId: 'tp-ivy-s', colorId: 'ivy', sizeId: 's', price: 380, stock: 0 },
+      { skuId: 'tp-ivy-m', colorId: 'ivy', sizeId: 'm', price: 380, stock: 0 },
+      { skuId: 'tp-ivy-l', colorId: 'ivy', sizeId: 'l', price: 380, stock: 0 },
+      { skuId: 'tp-ivy-xl', colorId: 'ivy', sizeId: 'xl', price: 400, stock: 0 },
     ],
     featureList: [
       { icon: 'i-lucide-thermometer', title: 'Constant Warmth', desc: 'Insulated lining locks in hand warmth' },

@@ -330,7 +330,7 @@ ozero-storefront/
 `components` 按业务域拆分：
 
 - `layout`：Header、Footer、导航、站点框架
-- `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)）
+- `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + Notify Me，见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)）
 - `cart`：购物车抽屉、购物车商品行、数量选择
 - `checkout`：结账摘要、支付组件
 - `search`：搜索弹窗、搜索结果

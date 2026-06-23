@@ -1,6 +1,6 @@
 import type { InjectionKey } from 'vue'
 import type { ProductDetail } from '~~/types/product'
-import { findVariant, isVariantAvailable, resolvePrice } from '~~/utils/variant'
+import { findVariant, isColorAvailable, isSizeAvailableForColor, isVariantAvailable, resolvePrice } from '~~/utils/variant'
 import { formatPrice } from '~~/utils/price'
 
 export interface ProductPurchase {
@@ -11,9 +11,18 @@ export interface ProductPurchase {
   needsColor: boolean
   needsSize: boolean
   available: boolean
+  /** Colour ids that are fully sold out (every size variant unavailable). */
+  unavailableColors: string[]
+  /** Size ids unavailable for the currently selected colour. */
+  unavailableSizes: string[]
+  /** Whether the current selection is sold out online (drives the banner). */
+  soldOutOnline: boolean
+  /** Sold-out state: the Add button becomes a "Notify Me" button. */
+  isNotifyMode: boolean
   canAdd: boolean
   addLabel: string
   addToBag: () => void
+  notifyMe: () => void
 }
 
 /** Injection key for sharing the purchase controller from the PDP page down to
@@ -59,15 +68,46 @@ export function useProductPurchase(
     return !p.variants.length || isVariantAvailable(p.variants, selectedColor.value, selectedSize.value)
   })
 
+  // Colours with no in-stock size — struck through and disabled in the selector.
+  const unavailableColors = computed(() => {
+    const p = current.value
+    if (!p) return []
+    return p.colors.filter(c => !isColorAvailable(p.variants, c.id)).map(c => c.id)
+  })
+
+  // Sizes out of stock for the currently selected colour — recomputes on colour change.
+  const unavailableSizes = computed(() => {
+    const p = current.value
+    if (!p) return []
+    return p.sizes.filter(s => !isSizeAvailableForColor(p.variants, selectedColor.value, s.id)).map(s => s.id)
+  })
+
+  // Selected colour is fully sold out (no size can rescue the selection).
+  const selectedColorSoldOut = computed(() =>
+    needsColor.value && !!selectedColor.value && unavailableColors.value.includes(selectedColor.value),
+  )
+
+  // Banner: the selected colour is sold out, or a chosen colour+size combo is unavailable.
+  const soldOutOnline = computed(() => {
+    const p = current.value
+    if (!p || !p.variants.length) return false
+    return selectedColorSoldOut.value || (!!selectedSize.value && !available.value)
+  })
+
   const canAdd = computed(() =>
     (!needsColor.value || !!selectedColor.value)
     && (!needsSize.value || !!selectedSize.value)
     && available.value,
   )
 
+  // Once sold out, the Add button turns into a (non-functional) "Notify Me" button.
+  const isNotifyMode = computed(() =>
+    selectedColorSoldOut.value || (!!selectedSize.value && !available.value),
+  )
+
   const addLabel = computed(() => {
+    if (isNotifyMode.value) return 'Sold Out - Notify Me'
     if (needsSize.value && !selectedSize.value) return 'Please select a size'
-    if (!available.value) return 'Sold Out'
     return 'Add to Bag'
   })
 
@@ -90,6 +130,10 @@ export function useProductPurchase(
     })
   }
 
+  function notifyMe() {
+    // TODO(phase2): open a back-in-stock notify modal / email capture form.
+  }
+
   return reactive({
     selectedColor,
     selectedSize,
@@ -98,8 +142,13 @@ export function useProductPurchase(
     needsColor,
     needsSize,
     available,
+    unavailableColors,
+    unavailableSizes,
+    soldOutOnline,
+    isNotifyMode,
     canAdd,
     addLabel,
     addToBag,
+    notifyMe,
   }) as ProductPurchase
 }

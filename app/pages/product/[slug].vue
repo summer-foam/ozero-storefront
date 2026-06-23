@@ -48,11 +48,11 @@
       <button
         type="button"
         class="flex h-12 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] transition-opacity"
-        :class="purchase.canAdd
+        :class="purchase.canAdd || purchase.isNotifyMode
           ? 'bg-neutral-900 text-white hover:opacity-80'
           : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
-        :disabled="!purchase.canAdd"
-        @click="purchase.addToBag"
+        :disabled="!purchase.canAdd && !purchase.isNotifyMode"
+        @click="purchase.isNotifyMode ? purchase.notifyMe() : purchase.addToBag()"
       >{{ purchase.addLabel }}</button>
     </div>
   </div>

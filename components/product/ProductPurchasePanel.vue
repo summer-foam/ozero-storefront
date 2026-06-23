@@ -12,8 +12,18 @@
     </div>
 
     <div class="space-y-5 md:mt-6">
-      <ColorSelector v-if="product.colors.length" v-model="purchase.selectedColor" :colors="product.colors" />
-      <SizeSelector v-if="product.sizes.length" v-model="purchase.selectedSize" :sizes="product.sizes" @open-size-guide="onOpenSizeGuide" />
+      <ColorSelector v-if="product.colors.length" v-model="purchase.selectedColor" :colors="product.colors" :unavailable="purchase.unavailableColors" />
+
+      <!-- Sold-out-online notice for the current colour/size selection -->
+      <div
+        v-if="purchase.soldOutOnline"
+        class="flex items-center gap-2 rounded-sm bg-[#FDE8E8] px-4 py-3 text-sm font-semibold text-[#D32F2F]"
+      >
+        <UIcon name="i-lucide-circle-alert" class="size-5 shrink-0" />
+        <span>Sold out online.</span>
+      </div>
+
+      <SizeSelector v-if="product.sizes.length" v-model="purchase.selectedSize" :sizes="product.sizes" :unavailable="purchase.unavailableSizes" @open-size-guide="onOpenSizeGuide" />
       <div>
         <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">Quantity</p>
         <QuantityStepper v-model="purchase.quantity" />
@@ -24,11 +34,11 @@
     <button
       type="button"
       class="mt-6 hidden h-12 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] transition-opacity md:flex"
-      :class="purchase.canAdd
+      :class="purchase.canAdd || purchase.isNotifyMode
         ? 'bg-neutral-900 text-white hover:opacity-80'
         : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
-      :disabled="!purchase.canAdd"
-      @click="purchase.addToBag"
+      :disabled="!purchase.canAdd && !purchase.isNotifyMode"
+      @click="purchase.isNotifyMode ? purchase.notifyMe() : purchase.addToBag()"
     >{{ purchase.addLabel }}</button>
   </div>
 </template>
