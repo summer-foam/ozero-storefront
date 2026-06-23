@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
   formatPrice,
-  formatPriceLabel,
   formatPriceParts,
   getFormatter,
   normalizeCurrencyCode,
@@ -110,14 +109,5 @@ describe('createCurrencyApi', () => {
     const api = createCurrencyApi(ref)
     api.setCurrency(' jpy ')
     expect(ref.value).toBe('JPY')
-  })
-})
-
-describe('formatPriceLabel', () => {
-  it('renders brand format "CURRENCY amount"', () => {
-    expect(formatPriceLabel(380, 'HKD')).toBe('HKD 380')
-  })
-  it('defaults currency to USD', () => {
-    expect(formatPriceLabel(49)).toBe('USD 49')
   })
 })

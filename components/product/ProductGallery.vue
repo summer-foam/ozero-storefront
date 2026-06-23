@@ -61,7 +61,7 @@
       <!-- Thumbnails: desktop only -->
       <div
         v-if="images.length > 1"
-        class="mt-3 hidden gap-2 md:flex"
+        class="mt-3 hidden justify-center gap-2 md:flex"
       >
         <button
           v-for="(img, i) in images"

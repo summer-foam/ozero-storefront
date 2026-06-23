@@ -1,7 +1,7 @@
 import type { InjectionKey } from 'vue'
 import type { ProductDetail } from '~~/types/product'
 import { findVariant, isVariantAvailable, resolvePrice } from '~~/utils/variant'
-import { formatPriceLabel } from '~~/utils/price'
+import { formatPrice } from '~~/utils/price'
 
 export interface ProductPurchase {
   selectedColor: string
@@ -47,7 +47,7 @@ export function useProductPurchase(
   const priceLabel = computed(() => {
     const p = current.value
     if (!p) return ''
-    return formatPriceLabel(resolvePrice(p, selectedColor.value, selectedSize.value), p.currency)
+    return formatPrice(resolvePrice(p, selectedColor.value, selectedSize.value), p.currency)
   })
 
   const needsColor = computed(() => (current.value?.colors.length ?? 0) > 0)

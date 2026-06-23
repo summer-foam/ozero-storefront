@@ -15,7 +15,7 @@
             <p class="mt-1 text-xs text-neutral-500">Quantity {{ item.quantity }}</p>
           </div>
           <div class="flex flex-col items-end gap-1">
-            <span class="text-sm">{{ formatPriceLabel(item.price * item.quantity, 'HKD') }}</span>
+            <span class="text-sm">{{ format(item.price * item.quantity) }}</span>
             <button
               type="button"
               :aria-label="`Remove ${item.title}`"
@@ -33,7 +33,7 @@
       <div v-if="cartStore.items.length" class="w-full">
         <div class="mb-3 flex items-center justify-between text-sm">
           <span class="text-neutral-500">Subtotal</span>
-          <span class="font-semibold">{{ formatPriceLabel(cartStore.subtotal, 'HKD') }}</span>
+          <span class="font-semibold">{{ format(cartStore.subtotal) }}</span>
         </div>
         <UButton block color="neutral" @click="goToCheckout">Checkout</UButton>
       </div>
@@ -42,9 +42,9 @@
 </template>
 
 <script setup lang="ts">
-import { formatPriceLabel } from '~~/utils/price'
-
-// TODO(phase2): 货币硬编码为 HKD;CartItem 暂无 currency 字段。引入多币种时给 CartItem 加 currency。
+// TODO(phase2): CartItem 暂无 currency 字段,价格统一走显示币种(useCurrency)。
+// 引入多币种时给 CartItem 加 currency,并改用 format(x, item.currency)。
+const { format } = useCurrency()
 const cartStore = useCartStore()
 
 const drawerOpen = computed({

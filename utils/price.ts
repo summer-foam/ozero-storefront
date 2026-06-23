@@ -112,7 +112,3 @@ export function createCurrencyApi(currencyRef: { value: string }): CurrencyApi {
     setCurrency: (code) => { currencyRef.value = normalizeCurrencyCode(code) },
   }
 }
-
-export function formatPriceLabel(amount: number, currency = 'USD') {
-  return `${currency} ${amount}`
-}
