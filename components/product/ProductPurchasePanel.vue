@@ -6,7 +6,7 @@
     <div class="mt-3 flex items-center gap-3">
       <span class="text-lg">{{ priceLabel }}</span>
       <span v-if="product.rating" class="text-xs text-neutral-500">
-        <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} 条评价
+        <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} reviews
       </span>
     </div>
 
@@ -14,7 +14,7 @@
       <ColorSelector v-if="product.colors.length" v-model="selectedColor" :colors="product.colors" />
       <SizeSelector v-if="product.sizes.length" v-model="selectedSize" :sizes="product.sizes" @open-size-guide="onOpenSizeGuide" />
       <div>
-        <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">数量</p>
+        <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">Quantity</p>
         <QuantityStepper v-model="quantity" />
       </div>
     </div>
@@ -72,13 +72,13 @@ const canAdd = computed(() =>
 )
 
 const addLabel = computed(() => {
-  if (needsSize.value && !selectedSize.value) return '请选择尺码'
-  if (!available.value) return '暂时缺货'
+  if (needsSize.value && !selectedSize.value) return 'Please select a size'
+  if (!available.value) return 'Sold Out'
   return 'Add to Bag'
 })
 
 function onOpenSizeGuide() {
-  // TODO(phase2): 接入尺码指南弹层
+  // TODO(phase2): hook up size guide modal
 }
 
 function addToBag() {

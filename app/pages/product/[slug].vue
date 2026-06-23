@@ -23,7 +23,7 @@
     <ProductFeatureRow :features="product.features" />
 
     <section class="container py-16">
-      <h2 class="mb-6 text-xl font-bold tracking-tight">产品规格</h2>
+      <h2 class="mb-6 text-xl font-bold tracking-tight">Product Specifications</h2>
       <ProductSpecs :groups="product.specGroups" />
     </section>
 

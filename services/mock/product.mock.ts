@@ -1,4 +1,4 @@
-// TODO(backend): 占位 mock。后端接通后删除本文件,改由 services/api/product.ts 取数。
+// TODO(backend): Placeholder mock. Delete this file once the backend is wired up and fetch via services/api/product.ts instead.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const IMG = (id: string) => `https://images.unsplash.com/${id}?w=900&q=80&fit=crop&auto=format`
 
@@ -7,7 +7,7 @@ const RAW_PRODUCTS: Record<string, any> = {
     id: 101,
     keyName: 'thermal-pro-glove',
     productName: 'Thermal Pro Glove',
-    subTitle: '恒温防风 · 触屏指尖 · 日常通勤之选',
+    subTitle: 'Constant temperature and windproof · Touchscreen compatible · Ideal for daily commuting',
     coverImage: IMG('photo-1675652807734-fdfbfea4fc4e'),
     galleryImages: [
       IMG('photo-1675652807734-fdfbfea4fc4e'),
@@ -17,7 +17,7 @@ const RAW_PRODUCTS: Record<string, any> = {
     ],
     sellingPrice: 380,
     currencyName: 'HKD',
-    description: '采用恒温绝缘内里与防风外壳,指尖导电纱线支持触屏操作,掌心硅胶纹理提供稳定抓握。专为冬季通勤与户外活动设计。',
+    description: 'Features a thermostatic insulated lining and windproof outer shell, with conductive yarn at the fingertips for touchscreen operation and silicone-textured palms for a stable grip. Designed specifically for winter commuting and outdoor activities.',
     colorOptions: [
       { id: 'black', name: 'Black', swatchColor: '#1a1a1a', image: IMG('photo-1675652807734-fdfbfea4fc4e') },
       { id: 'grey', name: 'Storm Grey', swatchColor: '#9a9a9a', image: IMG('photo-1516659654920-14d41d924383') },
@@ -44,33 +44,33 @@ const RAW_PRODUCTS: Record<string, any> = {
       { skuId: 'tp-orange-xl', colorId: 'orange', sizeId: 'xl', price: 440, stock: 0 },
     ],
     featureList: [
-      { icon: 'i-lucide-thermometer', title: '恒温保暖', desc: '绝缘内里锁住手部温度' },
-      { icon: 'i-lucide-grip', title: '硅胶防滑', desc: '掌心纹理稳定抓握' },
-      { icon: 'i-lucide-smartphone', title: '触屏指尖', desc: '导电纱线无需脱手操作' },
-      { icon: 'i-lucide-wind', title: '防风泼水', desc: '外壳抵御风与小雨' },
+      { icon: 'i-lucide-thermometer', title: 'Constant Warmth', desc: 'Insulated lining locks in hand warmth' },
+      { icon: 'i-lucide-grip', title: 'Silicone Grip', desc: 'Textured palm for a stable grip' },
+      { icon: 'i-lucide-smartphone', title: 'Touchscreen Fingertips', desc: 'Conductive yarn lets you operate without removing them' },
+      { icon: 'i-lucide-wind', title: 'Windproof & Water-repellent', desc: 'Outer shell resists wind and light rain' },
     ],
     specGroups: [
       {
-        title: '材料 & 保养',
+        title: 'Materials & Care',
         specs: [
-          { label: '外壳', value: '防风尼龙' },
-          { label: '内里', value: '恒温绝缘绒' },
-          { label: '保养', value: '30°C 手洗,阴干' },
+          { label: 'Outer Shell', value: 'Windproof nylon' },
+          { label: 'Lining', value: 'Thermostatic insulating fleece' },
+          { label: 'Care', value: 'Hand wash at 30°C, dry in shade' },
         ],
       },
       {
-        title: '技术规格',
+        title: 'Technical Specs',
         specs: [
-          { label: '保暖等级', value: 'Level 3 / 5' },
-          { label: '触屏', value: '拇指 + 食指' },
-          { label: '防水', value: 'DWR 拒水涂层' },
+          { label: 'Warmth Level', value: 'Level 3 / 5' },
+          { label: 'Touchscreen', value: 'Thumb + index finger' },
+          { label: 'Water Resistance', value: 'DWR water-repellent coating' },
         ],
       },
       {
-        title: '版型说明',
+        title: 'Fit Notes',
         specs: [
-          { label: '版型', value: '贴合修身' },
-          { label: '建议', value: '介于两码间选大码' },
+          { label: 'Fit', value: 'Slim, close fit' },
+          { label: 'Recommendation', value: 'Size up if between two sizes' },
         ],
       },
     ],
@@ -80,13 +80,13 @@ const RAW_PRODUCTS: Record<string, any> = {
 
 const DEFAULT_SLUG = 'thermal-pro-glove'
 
-// TODO(backend): 替换为真实接口取数。当前返回 raw 形态,交给 adapter 映射。
+// TODO(backend): Replace with a real API call. Currently returns the raw shape for the adapter to map.
 export function fetchRawProduct(slug: string): any {
-  // TODO(backend): 未知 slug 回退到默认商品占位;真实接口应返回 404/抛错。
+  // TODO(backend): Unknown slug falls back to the default product placeholder; the real API should return 404/throw.
   return RAW_PRODUCTS[slug] ?? { ...RAW_PRODUCTS[DEFAULT_SLUG], keyName: slug }
 }
 
-// TODO(backend): 相关商品占位,Phase 2 改 GetBestSellersProducts。
+// TODO(backend): Related-products placeholder; swap to GetBestSellersProducts in Phase 2.
 export function fetchRawRelatedProducts(): any[] {
   return [
     { id: 201, keyName: 'touchscreen-running-gloves', productName: 'Touchscreen Running Gloves', coverImage: IMG('photo-1517212822456-e33c70f5b6c3'), sellingPrice: 320, currencyName: 'HKD' },

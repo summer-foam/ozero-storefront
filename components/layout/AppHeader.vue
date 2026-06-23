@@ -43,8 +43,9 @@
               v-if="action.key === 'cart'"
               :show="cartStore.count > 0"
               :text="cartStore.count"
-              :ui="{ base: 'bg-[#FFA300]' }"
-              size="lg"
+              position="bottom-right"
+              inset
+              :ui="{ base: 'bg-red-600 size-3 min-w-3 p-0' }"
             >
               <UButton
                 :icon="action.icon"
@@ -52,7 +53,7 @@
                 variant="ghost"
                 size="sm"
                 :aria-label="action.label"
-                class="transition-colors duration-[450ms] ease-premium"
+                class="!p-1 transition-colors duration-[450ms] ease-premium"
                 :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
                 @click="action.onSelect?.()"
               />
@@ -79,8 +80,9 @@
               v-if="action.key === 'cart'"
               :show="cartStore.count > 0"
               :text="cartStore.count"
-              :ui="{ base: 'bg-[#FFA300]' }"
-              size="lg"
+              position="bottom-right"
+              inset
+              :ui="{ base: 'bg-red-600 size-3 min-w-3 p-0' }"
             >
               <UButton
                 :icon="action.icon"
@@ -88,7 +90,7 @@
                 variant="ghost"
                 size="sm"
                 :aria-label="action.label"
-                class="transition-colors duration-[450ms] ease-premium"
+                class="!p-1 transition-colors duration-[450ms] ease-premium"
                 :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
                 @click="action.onSelect?.()"
               />
