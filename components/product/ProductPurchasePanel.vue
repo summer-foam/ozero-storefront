@@ -40,6 +40,8 @@
       :disabled="!purchase.canAdd && !purchase.isNotifyMode"
       @click="purchase.isNotifyMode ? purchase.notifyMe() : purchase.addToBag()"
     >{{ purchase.addLabel }}</button>
+
+    <ProductDetailsList :features="product.features" />
   </div>
 </template>
 

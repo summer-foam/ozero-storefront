@@ -68,11 +68,17 @@ export function useProductPurchase(
     return !p.variants.length || isVariantAvailable(p.variants, selectedColor.value, selectedSize.value)
   })
 
-  // Colours with no in-stock size — struck through and disabled in the selector.
+  // Colours struck through and disabled in the selector. Mirrors the size
+  // selector: once a size is chosen, grey out colours with no stock in THAT
+  // size; before a size is chosen, only grey out fully sold-out colours.
   const unavailableColors = computed(() => {
     const p = current.value
     if (!p) return []
-    return p.colors.filter(c => !isColorAvailable(p.variants, c.id)).map(c => c.id)
+    return p.colors
+      .filter(c => selectedSize.value
+        ? !isSizeAvailableForColor(p.variants, c.id, selectedSize.value)
+        : !isColorAvailable(p.variants, c.id))
+      .map(c => c.id)
   })
 
   // Sizes out of stock for the currently selected colour — recomputes on colour change.

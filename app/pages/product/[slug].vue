@@ -1,5 +1,8 @@
 <template>
-  <div v-if="product" class="pb-24 md:pb-0">
+  <!-- Skeleton matters mainly for client-side route changes / the real-API path
+       (SSR data is awaited in setup, so status is already resolved on first load). -->
+  <ProductDetailSkeleton v-if="status === 'pending'" />
+  <div v-else-if="product" class="pb-24 md:pb-0">
     <div class="container py-6">
       <Breadcrumb :items="breadcrumbItems" />
     </div>
@@ -33,6 +36,8 @@
 
     <ProductFeatureRow :features="product.features" />
 
+    <ProductDetailsAccordion :features="product.features" />
+
     <section class="container py-16">
       <h2 class="mb-6 text-xl font-bold tracking-tight">Product Specifications</h2>
       <ProductSpecs :groups="product.specGroups" />
@@ -61,22 +66,36 @@
 <script setup lang="ts">
 import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
 import { ProductPurchaseKey, useProductPurchase } from '~~/composables/useProductPurchase'
+import { ProductDetailsNavKey, useProductDetailsNav } from '~~/composables/useProductDetailsNav'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
 
 const { fetchBySlug, fetchRelated } = useProductDetail()
 
-const { data: product } = await useAsyncData(
+const { data: product, status } = await useAsyncData(
   () => `product-${slug.value}`,
   () => fetchBySlug(slug.value)
 )
+
+// Resolved-but-empty → route through the global error.vue 404 branch.
+// createError thrown in setup triggers error.vue on both SSR and client-side
+// navigation to a bad slug in Nuxt 4.
+if (!product.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Product not found' })
+}
+
 const { data: related } = await useAsyncData(() => `product-related-${slug.value}`, () => fetchRelated())
 
 // Shared purchase controller: drives the mobile header price, the panel
 // selectors/desktop button, and the mobile sticky bar from one source of truth.
 const purchase = useProductPurchase(() => product.value)
 provide(ProductPurchaseKey, purchase)
+
+// Links the purchase panel's Details rows to the lower Details accordion:
+// clicking a row opens the matching item and scrolls the section into view.
+const detailsNav = useProductDetailsNav()
+provide(ProductDetailsNavKey, detailsNav)
 
 const { siteUrl } = useRuntimeConfig().public
 const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
