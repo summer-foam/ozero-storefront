@@ -1,9 +1,17 @@
 <template>
   <USlideover v-model:open="drawerOpen" title="Cart" :ui="{ content: 'max-w-md' }">
     <template #body>
-      <div v-if="!cartStore.items.length" class="py-16 text-center text-sm text-neutral-500">
-        The shopping cart is empty
-      </div>
+      <EmptyState
+        v-if="!cartStore.items.length"
+        icon="i-lucide-shopping-cart"
+        title="Your cart is empty"
+        description="Browse our products and add something you love."
+        class="py-16"
+      >
+        <template #action>
+          <UButton color="neutral" @click="goToCollections">Continue shopping</UButton>
+        </template>
+      </EmptyState>
       <ul v-else class="divide-y divide-neutral-200">
         <li
           v-for="item in cartStore.items"
@@ -20,7 +28,7 @@
               type="button"
               :aria-label="`Remove ${item.title}`"
               class="text-xs text-neutral-400 underline hover:text-neutral-900"
-              @click="cartStore.removeItem(item.skuId)"
+              @click="removeItem(item)"
             >
               Remove
             </button>
@@ -42,10 +50,13 @@
 </template>
 
 <script setup lang="ts">
+import type { CartItem } from '~~/types/cart'
+
 // TODO(phase2): CartItem 暂无 currency 字段,价格统一走显示币种(useCurrency)。
 // 引入多币种时给 CartItem 加 currency,并改用 format(x, item.currency)。
 const { format } = useCurrency()
 const cartStore = useCartStore()
+const notify = useNotify()
 
 const drawerOpen = computed({
   get: () => cartStore.isOpen,
@@ -54,6 +65,16 @@ const drawerOpen = computed({
     else cartStore.close()
   },
 })
+
+function removeItem(item: CartItem) {
+  cartStore.removeItem(item.skuId)
+  notify.success(`Removed ${item.title} from cart`)
+}
+
+function goToCollections() {
+  cartStore.close()
+  navigateTo('/collections')
+}
 
 function goToCheckout() {
   cartStore.close()

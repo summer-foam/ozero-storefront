@@ -2,7 +2,9 @@
   <div>
     <HeroSection :slides="heroSlides" />
     <TrustBar />
+    <ProductGridSkeleton v-if="pending" title="Best Sellers" />
     <BestSellersSection
+      v-else
       title="Best Sellers"
       view-all-to="/collections"
       :products="bestSellers"
@@ -15,7 +17,9 @@
       image-alt="OZERO editorial lifestyle image"
       image-src="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=800&q=80&fit=crop&auto=format"
     />
+    <ProductGridSkeleton v-if="pending" title="New Arrivals" />
     <NewArrivalsSection
+      v-else
       title="New Arrivals"
       :products="newArrivals"
     />
@@ -34,7 +38,10 @@ useSeoMeta({
   description: 'Premium gloves built for warmth, grip, and everyday comfort.',
 })
 
-const { heroSlides, bestSellers, newArrivals, categories } = await useHomePage()
+// `pending` drives the Best Sellers / New Arrivals section skeletons below.
+// TODO: with the mock layer (NUXT_PUBLIC_USE_MOCK) data resolves instantly, so the
+// skeleton mainly serves the real-API path where the Home request is slower.
+const { heroSlides, bestSellers, newArrivals, categories, pending } = await useHomePage()
 
 // Default tile gradients, used only when a category has no image. TODO: source
 // per-category background/theme from the backend if the design needs it.
