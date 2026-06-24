@@ -1,8 +1,12 @@
 <template>
-  <NuxtRouteAnnouncer />
-  <NuxtLayout>
-    <NuxtPage />
-  </NuxtLayout>
+  <!-- UApp provides the global toast/overlay/tooltip context required by Nuxt UI v4.
+       Toaster defaults (position + duration) are set here once for the whole app. -->
+  <UApp :toaster="{ position: 'top-right', duration: 4000 }">
+    <NuxtRouteAnnouncer />
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
 </template>
 
 <script setup lang="ts">

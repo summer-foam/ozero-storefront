@@ -336,7 +336,7 @@ ozero-storefront/
 - `search`：搜索弹窗、搜索结果
 - `blog`：文章卡片、文章内容
 - `sections`：首页/专题页模块
-- `ui`：项目级基础组件
+- `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)）
 
 组件优先接收稳定类型，不直接依赖后端字段。
 
