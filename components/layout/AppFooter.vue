@@ -11,7 +11,7 @@
         <p class="text-xs leading-relaxed text-white">Engineered for warmth, grip, and everyday comfort.</p>
       </div>
       <div>
-        <h4 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Shop</h4>
+        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Shop</h2>
         <ul class="flex flex-col gap-2 text-xs text-white">
           <li><NuxtLink class="hover:text-white" to="/collections/winter-gloves">Winter Gloves</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/collections/beanie-scarf">Beanie & Scarf</NuxtLink></li>
@@ -22,7 +22,7 @@
         </ul>
       </div>
       <div>
-        <h4 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Help</h4>
+        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Help</h2>
         <ul class="flex flex-col gap-2 text-xs text-white">
           <li><NuxtLink class="hover:text-white" to="/faq">FAQ</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/policies/shipping">Shipping</NuxtLink></li>
@@ -31,7 +31,7 @@
         </ul>
       </div>
       <div>
-        <h4 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Company</h4>
+        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Company</h2>
         <ul class="flex flex-col gap-2 text-xs text-white">
           <li><NuxtLink class="hover:text-white" to="/about">About</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/blog">Blog</NuxtLink></li>

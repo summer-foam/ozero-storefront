@@ -207,13 +207,13 @@ const navLinks = [
   { to: '/blog', label: 'Blog' },
 ]
 
-// Phase 2: flip to true once the utility routes (account/orders/favorites/help)
-// and the locale/currency switcher are built. Gates the menu's secondary +
-// footer sections so the structure ships now but stays hidden.
-const SHOW_UTILITY_SECTIONS = false
+// The utility routes (account/orders/favorites/help) now exist as Phase-1
+// placeholders, so the menu's secondary section is visible. The locale/currency
+// footer remains a Phase-2 stub (see the "Change Location" TODO below).
+const SHOW_UTILITY_SECTIONS = true
 
-// TODO(Phase 2): these routes don't exist yet — wire to the real account/help
-// pages once those flows land.
+// These point at Phase-1 placeholder pages; swap their content for the real
+// account/help flows in Phase 2.
 const utilityLinks = [
   { to: '/account', label: 'Account' },
   { to: '/account/orders', label: 'My Orders' },
@@ -235,7 +235,7 @@ interface HeaderAction {
 const actions: HeaderAction[] = [
   // TODO: SearchModal is a stub and not yet mounted in the layout — this only flips the store flag.
   { key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => { ui.isSearchOpen = true } },
-  // TODO: /account page is not built yet — wire to the real route once the account flow lands.
+  // Links to the Phase-1 /account placeholder; becomes the real dashboard in Phase 2.
   { key: 'account', icon: 'i-lucide-user', label: 'Account', to: '/account' },
   { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', onSelect: () => cartStore.open() },
 ]
