@@ -12,7 +12,7 @@
       <div class="mb-4 md:hidden">
         <h1 class="text-2xl font-bold leading-tight">{{ product.title }}</h1>
         <div class="mt-2 flex items-center gap-3">
-          <span class="text-lg">{{ purchase.priceLabel }}</span>
+          <span class="text-xl font-semibold tabular-nums">{{ purchase.priceLabel }}</span>
           <span v-if="product.rating" class="text-xs text-neutral-500">
             <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} reviews
           </span>
@@ -25,6 +25,17 @@
       </div>
     </section>
 
+    <!-- <ProductFeatureRow :features="product.features" /> -->
+
+    <ProductDetailsAccordion :features="product.features" />
+
+    <section class="container py-16">
+      <h2 class="mb-6 text-xl font-bold tracking-tight">Specifications</h2>
+      <ProductSpecs :groups="product.specGroups" />
+    </section>
+
+    <!-- Brand-story band sits after the core product info (features + specs) so
+         the path to buy/details isn't interrupted; acts as a break before reviews. -->
     <EditorialBanner
       eyebrow="The OZERO Standard"
       :title="'Engineered to\nKeep You Moving.'"
@@ -33,15 +44,6 @@
       image-alt="OZERO glove lifestyle"
       :image-src="product.images[1] || product.image"
     />
-
-    <ProductFeatureRow :features="product.features" />
-
-    <ProductDetailsAccordion :features="product.features" />
-
-    <section class="container py-16">
-      <h2 class="mb-6 text-xl font-bold tracking-tight">Product Specifications</h2>
-      <ProductSpecs :groups="product.specGroups" />
-    </section>
 
     <ProductReviews :rating="product.rating" />
 
@@ -53,11 +55,11 @@
       <button
         type="button"
         class="flex h-12 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] transition-opacity"
-        :class="purchase.canAdd || purchase.isNotifyMode
+        :class="purchase.isActionable
           ? 'bg-neutral-900 text-white hover:opacity-80'
           : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
-        :disabled="!purchase.canAdd && !purchase.isNotifyMode"
-        @click="purchase.isNotifyMode ? purchase.notifyMe() : purchase.addToBag()"
+        :disabled="!purchase.isActionable"
+        @click="purchase.submit()"
       >{{ purchase.addLabel }}</button>
     </div>
   </div>

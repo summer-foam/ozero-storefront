@@ -20,9 +20,15 @@ export interface ProductPurchase {
   /** Sold-out state: the Add button becomes a "Notify Me" button. */
   isNotifyMode: boolean
   canAdd: boolean
+  /** The Add-to-Bag button is interactive (addable, or in notify mode). Single
+   *  source of truth for the button's styling + disabled state, shared by the
+   *  desktop panel button and the mobile sticky bar. */
+  isActionable: boolean
   addLabel: string
   addToBag: () => void
   notifyMe: () => void
+  /** One click handler for both Add-to-Bag buttons: notify when sold out, else add. */
+  submit: () => void
 }
 
 /** Injection key for sharing the purchase controller from the PDP page down to
@@ -106,6 +112,10 @@ export function useProductPurchase(
     && available.value,
   )
 
+  // Shared interactive state for both Add-to-Bag buttons (panel + sticky bar):
+  // addable, or sold out and showing the notify CTA.
+  const isActionable = computed(() => canAdd.value || isNotifyMode.value)
+
   // Once sold out, the Add button turns into a (non-functional) "Notify Me" button.
   const isNotifyMode = computed(() =>
     selectedColorSoldOut.value || (!!selectedSize.value && !available.value),
@@ -140,6 +150,12 @@ export function useProductPurchase(
     // TODO(phase2): open a back-in-stock notify modal / email capture form.
   }
 
+  // One click handler for both Add-to-Bag buttons: notify when sold out, else add.
+  function submit() {
+    if (isNotifyMode.value) notifyMe()
+    else addToBag()
+  }
+
   return reactive({
     selectedColor,
     selectedSize,
@@ -153,8 +169,10 @@ export function useProductPurchase(
     soldOutOnline,
     isNotifyMode,
     canAdd,
+    isActionable,
     addLabel,
     addToBag,
     notifyMe,
+    submit,
   }) as ProductPurchase
 }

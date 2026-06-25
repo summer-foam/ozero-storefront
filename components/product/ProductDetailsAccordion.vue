@@ -1,6 +1,6 @@
 <template>
   <section v-if="features.length" ref="root" class="container scroll-mt-24 py-16">
-    <h2 class="mb-6 text-xl font-bold tracking-tight">Details</h2>
+    <h2 class="mb-6 text-xl font-bold tracking-tight">Features</h2>
     <UAccordion v-model="nav.openValue" :items="items">
       <template #body="{ item }">
         <p class="pb-4 text-sm leading-relaxed text-neutral-600">{{ item.description }}</p>

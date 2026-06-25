@@ -88,10 +88,22 @@ const RAW_PRODUCTS: Record<string, any> = {
 
 const DEFAULT_SLUG = 'thermal-pro-glove'
 
+// Slugs that resolve in the demo: real product records plus the related-product
+// links, which have no full mock record yet and reuse the default placeholder so
+// "You May Also Like" navigation works. Genuinely unknown slugs are NOT in here.
+const KNOWN_SLUGS = new Set<string>([
+  ...Object.keys(RAW_PRODUCTS),
+  ...fetchRawRelatedProducts().map(p => String(p.keyName)),
+])
+
 // TODO(backend): Replace with a real API call. Currently returns the raw shape for the adapter to map.
-export function fetchRawProduct(slug: string): any {
-  // TODO(backend): Unknown slug falls back to the default product placeholder; the real API should return 404/throw.
-  return RAW_PRODUCTS[slug] ?? { ...RAW_PRODUCTS[DEFAULT_SLUG], keyName: slug }
+export function fetchRawProduct(slug: string): any | null {
+  if (RAW_PRODUCTS[slug]) return RAW_PRODUCTS[slug]
+  // TODO(backend): related-product links lack a full mock record, so reuse the
+  // default placeholder for them. The real API should 404 for any unknown slug.
+  if (KNOWN_SLUGS.has(slug)) return { ...RAW_PRODUCTS[DEFAULT_SLUG], keyName: slug }
+  // Truly unknown slug → null, so the page throws a 404 (the real-API behaviour).
+  return null
 }
 
 // TODO(backend): Related-products placeholder; swap to GetBestSellersProducts in Phase 2.

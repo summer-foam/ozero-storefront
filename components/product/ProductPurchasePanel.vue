@@ -1,10 +1,10 @@
 <template>
-  <div class="md:sticky md:top-20">
+  <div class="md:sticky md:top-16">
     <!-- Title / price / rating: desktop only — mobile shows these above the gallery -->
     <div class="hidden md:block">
       <h1 class="text-2xl font-bold leading-tight md:text-3xl">{{ product.title }}</h1>
       <div class="mt-3 flex items-center gap-3">
-        <span class="text-lg">{{ purchase.priceLabel }}</span>
+        <span class="text-xl font-semibold tabular-nums">{{ purchase.priceLabel }}</span>
         <span v-if="product.rating" class="text-xs text-neutral-500">
           <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} reviews
         </span>
@@ -34,11 +34,11 @@
     <button
       type="button"
       class="mt-6 hidden h-12 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] transition-opacity md:flex"
-      :class="purchase.canAdd || purchase.isNotifyMode
+      :class="purchase.isActionable
         ? 'bg-neutral-900 text-white hover:opacity-80'
         : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
-      :disabled="!purchase.canAdd && !purchase.isNotifyMode"
-      @click="purchase.isNotifyMode ? purchase.notifyMe() : purchase.addToBag()"
+      :disabled="!purchase.isActionable"
+      @click="purchase.submit()"
     >{{ purchase.addLabel }}</button>
 
     <ProductDetailsList :features="product.features" />

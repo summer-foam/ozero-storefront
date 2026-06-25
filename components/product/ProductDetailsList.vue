@@ -9,7 +9,7 @@
       <span>Save</span>
     </button>
 
-    <p class="mt-6 text-sm font-semibold text-neutral-900">Details</p>
+    <p class="mt-6 text-sm font-semibold text-neutral-900">Features</p>
 
     <div class="mt-3 space-y-3">
       <button
