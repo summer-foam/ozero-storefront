@@ -33,6 +33,44 @@ describe('buildProductSchema', () => {
     expect(offers.price).toBe(380)
   })
 
+  it('adds brand, sku and aggregateRating when provided', () => {
+    const schema = buildProductSchema({
+      name: 'Thermal Pro Glove',
+      image: 'https://cdn/g.jpg',
+      description: 'Warm glove',
+      price: 380,
+      currency: 'HKD',
+      availability: 'https://schema.org/InStock',
+      url: 'https://ozero.com/product/thermal-pro',
+      brand: 'OZERO',
+      sku: '101',
+      rating: { average: 4.8, count: 126 },
+    })
+    expect(schema.sku).toBe('101')
+    expect(schema.brand).toEqual({ '@type': 'Brand', name: 'OZERO' })
+    expect(schema.aggregateRating).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: 4.8,
+      reviewCount: 126,
+    })
+  })
+
+  it('omits aggregateRating when there are no reviews', () => {
+    const schema = buildProductSchema({
+      name: 'Glove',
+      image: '',
+      description: '',
+      price: 380,
+      currency: 'HKD',
+      availability: 'https://schema.org/InStock',
+      url: '',
+      rating: { average: 0, count: 0 },
+    })
+    expect('aggregateRating' in schema).toBe(false)
+    expect('brand' in schema).toBe(false)
+    expect('sku' in schema).toBe(false)
+  })
+
   it('drops empty image/description/url fields', () => {
     const schema = buildProductSchema({
       name: 'Glove',

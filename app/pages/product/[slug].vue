@@ -114,7 +114,8 @@ const inStock = computed(() =>
 )
 
 // title is left bare — @nuxtjs/seo's titleTemplate appends the site name ("| OZERO").
-// ogType inherits the global 'website' default (app.vue); unhead's type union has no 'product'.
+// og:type is overridden to 'product' in the useHead block below (unhead's
+// useSeoMeta ogType union has no 'product' member, so raw meta tags are used).
 useSeoMeta({
   title: () => product.value?.title ?? 'Product',
   description: () => product.value?.subtitle || product.value?.description || '',
@@ -131,6 +132,9 @@ useHead(() => {
     currency: product.value.currency,
     availability: inStock.value ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     url: canonicalUrl.value,
+    brand: 'OZERO',
+    sku: product.value.id,
+    rating: product.value.rating,
   })
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: `${baseUrl.value}/` },
@@ -138,6 +142,14 @@ useHead(() => {
     { name: product.value.title },
   ])
   return {
+    // Override the site-wide og:type ('website', set in app.vue) with 'product'
+    // and add the product price OG tags. Raw meta tags are used because unhead's
+    // useSeoMeta ogType union has no 'product' member.
+    meta: [
+      { property: 'og:type', content: 'product' },
+      { property: 'product:price:amount', content: String(product.value.price) },
+      { property: 'product:price:currency', content: product.value.currency },
+    ],
     script: [
       { type: 'application/ld+json', innerHTML: JSON.stringify(productSchema) },
       { type: 'application/ld+json', innerHTML: JSON.stringify(breadcrumbSchema) },

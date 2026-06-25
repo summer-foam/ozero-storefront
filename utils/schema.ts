@@ -10,6 +10,10 @@ interface ProductSchemaInput {
   currency: string
   availability: string
   url: string
+  brand?: string
+  sku?: string
+  /** Drives the AggregateRating node — enables star ratings in Google results. */
+  rating?: { average: number; count: number }
 }
 
 export function buildProductSchema(input: ProductSchemaInput) {
@@ -20,6 +24,17 @@ export function buildProductSchema(input: ProductSchemaInput) {
       name: input.name,
       image: input.image || undefined,
       description: input.description || undefined,
+      sku: input.sku || undefined,
+      brand: input.brand ? { '@type': 'Brand', name: input.brand } : undefined,
+      // Only emit a rating node when there are real reviews; an empty/zero-count
+      // AggregateRating is a Google rich-results error.
+      aggregateRating: input.rating && input.rating.count > 0
+        ? {
+            '@type': 'AggregateRating',
+            ratingValue: input.rating.average,
+            reviewCount: input.rating.count,
+          }
+        : undefined,
     }),
     offers: compactObject({
       '@type': 'Offer',

@@ -92,6 +92,10 @@ export default defineNuxtConfig({
   image: {
     domains: ['images.unsplash.com'],
   },
+  sitemap: {
+    // Dynamic source: server route enumerates product detail page URLs.
+    sources: ['/api/__sitemap__/urls'],
+  },
   ogImage: {
     enabled: false
   }

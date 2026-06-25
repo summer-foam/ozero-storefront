@@ -96,6 +96,12 @@ const KNOWN_SLUGS = new Set<string>([
   ...fetchRawRelatedProducts().map(p => String(p.keyName)),
 ])
 
+// All product slugs that resolve to a PDP — consumed by the sitemap source route.
+// TODO(backend): replace with the real product-list API in Phase 2.
+export function listProductSlugs(): string[] {
+  return [...KNOWN_SLUGS]
+}
+
 // TODO(backend): Replace with a real API call. Currently returns the raw shape for the adapter to map.
 export function fetchRawProduct(slug: string): any | null {
   if (RAW_PRODUCTS[slug]) return RAW_PRODUCTS[slug]
