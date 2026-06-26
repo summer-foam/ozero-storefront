@@ -116,12 +116,21 @@ function advance() {
     currentIndex.value = (currentIndex.value + 1) % props.slides.length
     return
   }
+  // Already on the clone — wait for onTransitionEnd to snap us back to the real
+  // first slide before accepting another step. Without this guard, rapid clicks
+  // push the index past the clone into empty track space, which renders a blank
+  // frame that never recovers (the old === check below would also miss it).
+  if (currentIndex.value >= props.slides.length) return
   // Step forward; may land on the clone at index === slides.length.
   currentIndex.value += 1
 }
 
-function onTransitionEnd() {
-  if (currentIndex.value === props.slides.length) {
+function onTransitionEnd(event: TransitionEvent) {
+  // Only react to the track's own transform animation, not transitionend events
+  // bubbling up from child elements (e.g. CTA hover colour transitions).
+  if (event.propertyName !== 'transform') return
+  // >= (not ===) so we still recover if the index ever overshoots the clone.
+  if (currentIndex.value >= props.slides.length) {
     noTransition.value = true
     currentIndex.value = 0
     reenableTransition()

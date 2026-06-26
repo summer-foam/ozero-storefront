@@ -74,9 +74,10 @@ export function useProductPurchase(
     return !p.variants.length || isVariantAvailable(p.variants, selectedColor.value, selectedSize.value)
   })
 
-  // Colours struck through and disabled in the selector. Mirrors the size
-  // selector: once a size is chosen, grey out colours with no stock in THAT
-  // size; before a size is chosen, only grey out fully sold-out colours.
+  // Colours muted + struck through in the selector (still selectable, so the
+  // sold-out banner + "Notify Me" CTA can light up). Mirrors the size selector:
+  // once a size is chosen, mute colours with no stock in THAT size; before a
+  // size is chosen, only mute fully sold-out colours.
   const unavailableColors = computed(() => {
     const p = current.value
     if (!p) return []

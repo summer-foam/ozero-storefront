@@ -10,15 +10,14 @@
         :key="size.id"
         type="button"
         class="relative flex h-10 min-w-12 items-center justify-center overflow-hidden px-3 text-sm transition-colors"
-        :class="isUnavailable(size.id)
-          ? 'cursor-not-allowed border border-neutral-200 text-neutral-300'
-          : modelValue === size.id
-            ? 'border border-neutral-900 bg-neutral-900 text-white'
+        :class="modelValue === size.id
+          ? 'border border-neutral-900 bg-neutral-900 text-white'
+          : isUnavailable(size.id)
+            ? 'border border-neutral-200 text-neutral-300'
             : 'border border-neutral-300 hover:border-neutral-900'"
+        :aria-label="isUnavailable(size.id) ? `${size.label} (sold out)` : undefined"
         :aria-pressed="modelValue === size.id"
-        :aria-disabled="isUnavailable(size.id)"
-        :disabled="isUnavailable(size.id)"
-        @click="!isUnavailable(size.id) && $emit('update:modelValue', size.id)"
+        @click="$emit('update:modelValue', size.id)"
       >
         {{ size.label }}
         <!-- Diagonal strike-through for sold-out sizes -->
