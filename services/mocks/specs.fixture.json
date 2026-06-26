@@ -1,0 +1,23 @@
+{
+  "maxPrice": 120,
+  "specVMs": [
+    {
+      "id": 5,
+      "name": "Color",
+      "specValues": [
+        { "id": 11, "name": "Black", "value": "#1a1a1a", "type": 1, "sort": 0 },
+        { "id": 12, "name": "Sand", "value": "#d2b48c", "type": 1, "sort": 1 },
+        { "id": 13, "name": "Navy", "value": "#1e3a5f", "type": 1, "sort": 2 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Size",
+      "specValues": [
+        { "id": 21, "name": "S", "value": "S", "type": 2, "sort": 0 },
+        { "id": 22, "name": "M", "value": "M", "type": 2, "sort": 1 },
+        { "id": 23, "name": "L", "value": "L", "type": 2, "sort": 2 }
+      ]
+    }
+  ]
+}

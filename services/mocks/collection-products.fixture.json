@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "totalCount": 14,
+  "pageCount": 1,
+  "redisProductModels": [
+    { "id": 101, "keyName": "alpine-insulated-glove", "productName": "Alpine Insulated Glove", "coverImage": "/mock-images/product-1.jpg", "sellingPrice": 59, "currencyName": "USD" },
+    { "id": 102, "keyName": "summit-pro-mitt", "productName": "Summit Pro Mitt", "coverImage": "/mock-images/product-2.jpg", "sellingPrice": 79, "currencyName": "USD" },
+    { "id": 103, "keyName": "trail-grip-glove", "productName": "Trail Grip Glove", "coverImage": "/mock-images/product-3.jpg", "sellingPrice": 39, "currencyName": "USD" },
+    { "id": 104, "keyName": "thermal-liner-glove", "productName": "Thermal Liner Glove", "coverImage": "/mock-images/product-4.jpg", "sellingPrice": 24, "currencyName": "USD" },
+    { "id": 105, "keyName": "expedition-gauntlet", "productName": "Expedition Gauntlet", "coverImage": "/mock-images/product-5.jpg", "sellingPrice": 99, "currencyName": "USD" },
+    { "id": 106, "keyName": "everyday-knit-glove", "productName": "Everyday Knit Glove", "coverImage": "/mock-images/product-6.jpg", "sellingPrice": 19, "currencyName": "USD" },
+    { "id": 107, "keyName": "rider-leather-glove", "productName": "Rider Leather Glove", "coverImage": "/mock-images/product-7.jpg", "sellingPrice": 89, "currencyName": "USD" },
+    { "id": 108, "keyName": "polar-shell-mitt", "productName": "Polar Shell Mitt", "coverImage": "/mock-images/product-8.jpg", "sellingPrice": 69, "currencyName": "USD" },
+    { "id": 109, "keyName": "training-grip-glove", "productName": "Training Grip Glove", "coverImage": "/mock-images/product-9.jpg", "sellingPrice": 34, "currencyName": "USD" },
+    { "id": 110, "keyName": "frost-guard-glove", "productName": "Frost Guard Glove", "coverImage": "/mock-images/product-10.jpg", "sellingPrice": 54, "currencyName": "USD" },
+    { "id": 111, "keyName": "city-commuter-glove", "productName": "City Commuter Glove", "coverImage": "/mock-images/product-11.jpg", "sellingPrice": 44, "currencyName": "USD" },
+    { "id": 112, "keyName": "glacier-pro-glove", "productName": "Glacier Pro Glove", "coverImage": "/mock-images/product-12.jpg", "sellingPrice": 109, "currencyName": "USD" },
+    { "id": 113, "keyName": "lightweight-run-glove", "productName": "Lightweight Run Glove", "coverImage": "/mock-images/product-13.jpg", "sellingPrice": 29, "currencyName": "USD" },
+    { "id": 114, "keyName": "heated-touch-glove", "productName": "Heated Touch Glove", "coverImage": "/mock-images/product-14.jpg", "sellingPrice": 129, "currencyName": "USD" }
+  ]
+}
