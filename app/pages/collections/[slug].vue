@@ -1,10 +1,136 @@
 <template>
-  <section class="container py-10">
-    <h1 class="text-2xl font-semibold">{{ route.params.slug }}</h1>
-    <ProductGridSection class="mt-8" />
-  </section>
+  <div>
+    <CollectionHeader
+      :title="title"
+      :count="totalCount"
+      :breadcrumb="breadcrumbItems"
+    />
+
+    <section class="container py-8">
+      <CollectionToolbar
+        :count="totalCount"
+        :sort="filters.sort"
+        @update:sort="s => update({ sort: s })"
+        @open-filters="filtersOpen = true"
+      />
+
+      <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[16rem_1fr]">
+        <!-- Desktop filter sidebar -->
+        <aside class="hidden lg:block">
+          <CollectionFilters
+            :facets="spec.facets"
+            :max-price="spec.maxPrice"
+            :filters="filters"
+            :disabled="pending"
+            @update="update"
+          />
+        </aside>
+
+        <!-- Results -->
+        <div>
+          <ErrorState
+            v-if="error"
+            title="Something went wrong"
+            description="We couldn't load this collection. Please try again."
+          >
+            <template #actions>
+              <UButton color="neutral" label="Retry" @click="() => refresh()" />
+            </template>
+          </ErrorState>
+
+          <EmptyState
+            v-else-if="!pending && !products.length"
+            icon="i-lucide-package-search"
+            title="No products found"
+            description="Try removing a filter or widening your price range."
+          />
+
+          <template v-else>
+            <CollectionGrid :products="products" :loading="pending" />
+            <LoadMoreButton
+              :shown="products.length"
+              :total="totalCount"
+              :has-more="hasMore"
+              :loading="pending"
+              @load="loadMore"
+            />
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile filters slide-over -->
+    <USlideover v-model:open="filtersOpen" title="Filters" side="right">
+      <template #body>
+        <CollectionFilters
+          :facets="spec.facets"
+          :max-price="spec.maxPrice"
+          :filters="filters"
+          :disabled="pending"
+          @update="onMobileUpdate"
+        />
+      </template>
+    </USlideover>
+  </div>
 </template>
 
 <script setup lang="ts">
+import { buildBreadcrumbSchema } from '~~/utils/schema'
+import type { CollectionFilters } from '~~/types/collection'
+
 const route = useRoute()
+const slug = computed(() => String(route.params.slug))
+
+const { category, spec, filters, products, totalCount, pageCount, hasMore, pending, error, refresh, update, loadMore }
+  = useCollection(slug)
+
+const filtersOpen = ref(false)
+
+function onMobileUpdate(partial: Partial<CollectionFilters>) {
+  update(partial)
+  filtersOpen.value = false
+}
+
+// Title: prefer the resolved category name, fall back to a humanised slug.
+const title = computed(() =>
+  category.value?.title || slug.value.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+)
+
+const { siteUrl } = useRuntimeConfig().public
+const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
+const canonicalUrl = computed(() => `${baseUrl.value}/collections/${slug.value}`)
+
+const breadcrumbItems = computed(() => [
+  { label: 'Home', to: '/' },
+  { label: 'Collections', to: '/collections' },
+  { label: title.value },
+])
+
+// title is left bare — @nuxtjs/seo's titleTemplate appends "| OZERO".
+useSeoMeta({
+  title: () => title.value,
+  description: () => `Shop ${title.value} from OZERO — premium gloves built for performance.`,
+})
+
+useHead(() => {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', url: `${baseUrl.value}/` },
+    { name: 'Collections', url: `${baseUrl.value}/collections` },
+    { name: title.value, url: canonicalUrl.value },
+  ])
+  const links: { rel: string; href: string }[] = [
+    // Canonical excludes filter/page query so paginated/filtered views consolidate.
+    { rel: 'canonical', href: canonicalUrl.value },
+  ]
+  if (filters.value.page > 1) {
+    links.push({ rel: 'prev', href: `${canonicalUrl.value}?page=${filters.value.page - 1}` })
+  }
+  if (filters.value.page < pageCount.value) {
+    links.push({ rel: 'next', href: `${canonicalUrl.value}?page=${filters.value.page + 1}` })
+  }
+  return {
+    link: links,
+    script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(breadcrumbSchema) }],
+  }
+})
 </script>
