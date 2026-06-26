@@ -4,19 +4,39 @@
       <h1 class="text-2xl font-semibold">All Collections</h1>
       <p class="mt-2 text-sm text-neutral-500">Explore every category in the OZERO range.</p>
     </section>
-    <CategoryTiles :items="categories" />
+
+    <div v-if="pending" class="container grid grid-cols-2 gap-4 pb-16 lg:grid-cols-4">
+      <SkeletonBlock v-for="n in 4" :key="n" class="aspect-[3/4] rounded-lg" />
+    </div>
+    <EmptyState
+      v-else-if="!tiles.length"
+      icon="i-lucide-layers"
+      title="No collections yet"
+      description="Check back soon for new categories."
+    />
+    <CategoryTiles v-else :items="tiles" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { mapCategory } from '~~/services/adapters/category.adapter'
+
 useSeoMeta({
   title: 'All Collections — OZERO',
   description: 'Browse every glove collection from OZERO.',
 })
 
-const categories = [
-  { label: 'Winter Gloves', sublabel: '12 styles', slug: 'winter-gloves', bgClass: 'bg-gradient-to-br from-neutral-200 to-neutral-300' },
-  { label: 'Sport & Training', sublabel: '8 styles', slug: 'sport', bgClass: 'bg-gradient-to-br from-neutral-200 to-green-100' },
-  { label: 'Accessories', sublabel: '6 styles', slug: 'accessories', bgClass: 'bg-gradient-to-br from-neutral-200 to-amber-100' },
-]
+const { data, pending } = await useAsyncData('collections-index', () => getCategories())
+
+const PLACEHOLDER_BG = 'bg-gradient-to-br from-neutral-200 to-neutral-300'
+
+const tiles = computed(() =>
+  (data.value ?? []).map(mapCategory).map(c => ({
+    label: c.title,
+    sublabel: c.productCount ? `${c.productCount} styles` : '',
+    slug: c.slug,
+    bgClass: PLACEHOLDER_BG,
+    image: c.image,
+  })),
+)
 </script>
