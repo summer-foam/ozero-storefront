@@ -56,4 +56,8 @@ describe('filtersToBody', () => {
       specList: [{ id: 5, valueIds: ['11', '12'] }],
     })
   })
+  it('defaults price bounds to 0 when no price filter is set', () => {
+    const body = filtersToBody({ sort: 'featured', page: 1, specs: {} }, 'winter-gloves', 12, 1)
+    expect(body).toMatchObject({ minPrice: 0, maxPrice: 0, sortBy: 0, specList: [] })
+  })
 })

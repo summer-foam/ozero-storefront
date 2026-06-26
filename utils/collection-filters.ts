@@ -76,6 +76,8 @@ export function filtersToBody(
     // TODO(backend): GetCategroysProduct documents `keyName` as a search keyword;
     // confirm it accepts the category keyName (slug) for category listing.
     keyName,
+    // TODO(backend): confirm the API treats minPrice/maxPrice 0 as "no bound"
+    // rather than a literal 0 filter (which would return zero products).
     minPrice: filters.minPrice ?? 0,
     maxPrice: filters.maxPrice ?? 0,
     sortBy: sortByValue(filters.sort),
