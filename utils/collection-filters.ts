@@ -1,6 +1,6 @@
 import type { CollectionFilters, SortKey } from '~~/types/collection'
 
-type QueryValue = string | string[] | null | undefined
+type QueryValue = string | (string | null)[] | null | undefined
 type Query = Record<string, QueryValue>
 
 export const SORT_OPTIONS: { key: SortKey; label: string; value: number }[] = [
@@ -18,7 +18,8 @@ export const DEFAULT_SORT: SortKey = 'featured'
 const SORT_KEYS = new Set(SORT_OPTIONS.map(o => o.key))
 
 function first(v: QueryValue): string | undefined {
-  return Array.isArray(v) ? v[0] : (v ?? undefined)
+  const val = Array.isArray(v) ? v[0] : v
+  return val ?? undefined
 }
 
 export function sortByValue(sort: SortKey): number {
