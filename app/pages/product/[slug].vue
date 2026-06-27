@@ -13,6 +13,10 @@
         <h1 class="text-2xl font-bold leading-tight">{{ product.title }}</h1>
         <div class="mt-2 flex items-center gap-3">
           <span class="text-xl font-semibold tabular-nums">{{ purchase.priceLabel }}</span>
+          <template v-if="purchase.hasDiscount">
+            <span class="text-base font-normal text-neutral-400 line-through tabular-nums">{{ purchase.originalPriceLabel }}</span>
+            <span class="rounded-sm bg-[#FDE8E8] px-1.5 py-0.5 text-xs font-semibold text-[#D32F2F] tabular-nums">{{ purchase.discountLabel }}</span>
+          </template>
           <span v-if="product.rating" class="text-xs text-neutral-500">
             <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} reviews
           </span>

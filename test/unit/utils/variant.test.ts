@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { findVariant, resolvePrice, isVariantAvailable, isColorAvailable, isSizeAvailableForColor } from '../../../utils/variant'
+import { findVariant, resolvePrice, resolveOriginalPrice, isVariantAvailable, isColorAvailable, isSizeAvailableForColor } from '../../../utils/variant'
 import type { ProductDetail, ProductVariant } from '../../../types/product'
 
 const variants: ProductVariant[] = [
-  { skuId: 'sku-bk-m', colorId: 'black', sizeId: 'm', price: 380, available: true },
+  { skuId: 'sku-bk-m', colorId: 'black', sizeId: 'm', price: 380, originalPrice: 480, available: true },
   { skuId: 'sku-bk-l', colorId: 'black', sizeId: 'l', price: 400, available: false },
   { skuId: 'sku-iv-m', colorId: 'ivy', sizeId: 'm', price: 380, available: false },
   { skuId: 'sku-iv-l', colorId: 'ivy', sizeId: 'l', price: 400, available: false },
 ]
 
-const product = { price: 350, variants } as ProductDetail
+const product = { price: 350, originalPrice: 420, variants } as ProductDetail
 
 describe('findVariant', () => {
   it('returns the matching variant', () => {
@@ -26,6 +26,22 @@ describe('resolvePrice', () => {
   })
   it('falls back to base price when unmatched', () => {
     expect(resolvePrice(product, 'grey', 's')).toBe(350)
+  })
+})
+
+describe('resolveOriginalPrice', () => {
+  it('returns the variant original price when the matched variant has one', () => {
+    expect(resolveOriginalPrice(product, 'black', 'm')).toBe(480)
+  })
+  it('falls back to the product original price when the variant has none', () => {
+    expect(resolveOriginalPrice(product, 'black', 'l')).toBe(420)
+  })
+  it('falls back to the product original price when no variant matches', () => {
+    expect(resolveOriginalPrice(product, 'grey', 's')).toBe(420)
+  })
+  it('returns undefined when neither variant nor product has an original price', () => {
+    const noOriginal = { price: 350, variants } as ProductDetail
+    expect(resolveOriginalPrice(noOriginal, 'ivy', 'm')).toBeUndefined()
   })
 })
 

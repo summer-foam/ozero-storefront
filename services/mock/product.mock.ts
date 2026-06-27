@@ -32,24 +32,30 @@ const RAW_PRODUCTS: Record<string, any> = {
       { id: 'l', label: 'L' },
       { id: 'xl', label: 'XL' },
     ],
+    // TODO(backend): `originalPrice` mirrors the SKU-level list price from
+    // GetProductDetailDataSource (sellingPrice/originalPrice/discountPercentage).
+    // Items where originalPrice === price represent "no discount" to exercise the
+    // hidden-strikethrough branch.
     skuList: [
-      { skuId: 'tp-black-s', colorId: 'black', sizeId: 's', price: 380, stock: 5 },
-      { skuId: 'tp-black-m', colorId: 'black', sizeId: 'm', price: 380, stock: 8 },
-      { skuId: 'tp-black-l', colorId: 'black', sizeId: 'l', price: 380, stock: 0 },
-      { skuId: 'tp-black-xl', colorId: 'black', sizeId: 'xl', price: 400, stock: 3 },
-      { skuId: 'tp-grey-s', colorId: 'grey', sizeId: 's', price: 380, stock: 4 },
-      { skuId: 'tp-grey-m', colorId: 'grey', sizeId: 'm', price: 380, stock: 6 },
-      { skuId: 'tp-grey-l', colorId: 'grey', sizeId: 'l', price: 380, stock: 2 },
-      { skuId: 'tp-grey-xl', colorId: 'grey', sizeId: 'xl', price: 400, stock: 0 },
-      { skuId: 'tp-orange-s', colorId: 'orange', sizeId: 's', price: 420, stock: 3 },
-      { skuId: 'tp-orange-m', colorId: 'orange', sizeId: 'm', price: 420, stock: 5 },
-      { skuId: 'tp-orange-l', colorId: 'orange', sizeId: 'l', price: 420, stock: 1 },
-      { skuId: 'tp-orange-xl', colorId: 'orange', sizeId: 'xl', price: 440, stock: 0 },
+      { skuId: 'tp-black-s', colorId: 'black', sizeId: 's', price: 380, originalPrice: 480, stock: 5 },
+      { skuId: 'tp-black-m', colorId: 'black', sizeId: 'm', price: 380, originalPrice: 480, stock: 8 },
+      { skuId: 'tp-black-l', colorId: 'black', sizeId: 'l', price: 380, originalPrice: 480, stock: 0 },
+      // No discount on this SKU — strikethrough + badge must NOT show.
+      { skuId: 'tp-black-xl', colorId: 'black', sizeId: 'xl', price: 400, originalPrice: 400, stock: 3 },
+      { skuId: 'tp-grey-s', colorId: 'grey', sizeId: 's', price: 380, originalPrice: 450, stock: 4 },
+      { skuId: 'tp-grey-m', colorId: 'grey', sizeId: 'm', price: 380, originalPrice: 450, stock: 6 },
+      { skuId: 'tp-grey-l', colorId: 'grey', sizeId: 'l', price: 380, originalPrice: 450, stock: 2 },
+      { skuId: 'tp-grey-xl', colorId: 'grey', sizeId: 'xl', price: 400, originalPrice: 400, stock: 0 },
+      { skuId: 'tp-orange-s', colorId: 'orange', sizeId: 's', price: 420, originalPrice: 520, stock: 3 },
+      { skuId: 'tp-orange-m', colorId: 'orange', sizeId: 'm', price: 420, originalPrice: 520, stock: 5 },
+      { skuId: 'tp-orange-l', colorId: 'orange', sizeId: 'l', price: 420, originalPrice: 520, stock: 1 },
+      // No discount on this SKU — strikethrough + badge must NOT show.
+      { skuId: 'tp-orange-xl', colorId: 'orange', sizeId: 'xl', price: 440, originalPrice: 440, stock: 0 },
       // TODO(backend): 'ivy' colour fully sold out — demonstrates colour-level strike + banner.
-      { skuId: 'tp-ivy-s', colorId: 'ivy', sizeId: 's', price: 380, stock: 0 },
-      { skuId: 'tp-ivy-m', colorId: 'ivy', sizeId: 'm', price: 380, stock: 0 },
-      { skuId: 'tp-ivy-l', colorId: 'ivy', sizeId: 'l', price: 380, stock: 0 },
-      { skuId: 'tp-ivy-xl', colorId: 'ivy', sizeId: 'xl', price: 400, stock: 0 },
+      { skuId: 'tp-ivy-s', colorId: 'ivy', sizeId: 's', price: 380, originalPrice: 480, stock: 0 },
+      { skuId: 'tp-ivy-m', colorId: 'ivy', sizeId: 'm', price: 380, originalPrice: 480, stock: 0 },
+      { skuId: 'tp-ivy-l', colorId: 'ivy', sizeId: 'l', price: 380, originalPrice: 480, stock: 0 },
+      { skuId: 'tp-ivy-xl', colorId: 'ivy', sizeId: 'xl', price: 400, originalPrice: 400, stock: 0 },
     ],
     featureList: [
       { icon: 'i-lucide-thermometer', title: 'Constant Warmth', desc: 'Insulated lining locks in hand warmth' },

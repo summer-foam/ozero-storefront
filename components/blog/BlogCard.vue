@@ -1,6 +1,6 @@
 <template>
   <NuxtLink class="group block" :to="`/blog/${post.slug}`">
-    <div class="mb-4 aspect-video overflow-hidden bg-neutral-100">
+    <div class="mb-4 aspect-video overflow-hidden rounded-lg bg-neutral-100">
       <NuxtImg
         v-if="post.coverImage"
         :src="post.coverImage"

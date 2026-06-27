@@ -6,6 +6,9 @@ export interface ProductCard {
   /** Optional alternate shot, revealed on hover (Satisfy-style image swap). */
   hoverImage?: string
   price: number
+  /** Pre-discount list price (default SKU) for the strikethrough display.
+   *  Undefined when there's no discount. */
+  originalPrice?: number
   currency: string
 }
 
@@ -26,6 +29,12 @@ export interface ProductVariant {
   colorId: string
   sizeId: string
   price: number
+  /** Pre-discount list price for this SKU. Undefined when there's no discount. */
+  originalPrice?: number
+  /** Discount as an integer percentage, e.g. 20 for -20%. */
+  discountPercentage?: number
+  /** Absolute amount saved vs. the original price. */
+  discountAmount?: number
   available: boolean
 }
 

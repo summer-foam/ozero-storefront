@@ -5,6 +5,7 @@
     <ProductGridSkeleton v-if="pending" title="Best Sellers" />
     <BestSellersSection
       v-else
+      elevated
       title="Best Sellers"
       view-all-to="/collections"
       :products="bestSellers"
@@ -20,6 +21,7 @@
     <ProductGridSkeleton v-if="pending" title="New Arrivals" />
     <NewArrivalsSection
       v-else
+      elevated
       title="New Arrivals"
       :products="newArrivals"
     />

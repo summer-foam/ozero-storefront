@@ -1,7 +1,10 @@
 <template>
   <div class="group w-[72vw] flex-none snap-start sm:w-72 lg:w-[calc((100%-2rem)/3)]">
     <NuxtLink class="block" :to="`/product/${product.slug}`">
-      <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+      <div
+        class="relative aspect-[3/4] overflow-hidden bg-neutral-100"
+        :class="elevated ? 'rounded-lg shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:-translate-y-1' : ''"
+      >
         <span
           v-if="product.badge"
           class="absolute left-3 top-3 z-10 bg-white/90 px-2 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-neutral-900"
@@ -41,7 +44,12 @@
 <script setup lang="ts">
 import type { BestSeller } from '~~/types/product'
 
-const props = defineProps<{ product: BestSeller }>()
+// `elevated` opts the card into the floating shadow + hover-lift treatment.
+// Default off so PLP/other reuse keeps the flat editorial look; the homepage
+// sections pass it through.
+const props = withDefaults(defineProps<{ product: BestSeller; elevated?: boolean }>(), {
+  elevated: false,
+})
 
 const { format } = useCurrency()
 

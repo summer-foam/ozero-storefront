@@ -15,6 +15,9 @@ export interface RawSku {
   isDefault?: boolean
   name?: string
   sellingPrice?: number
+  originalPrice?: number
+  discountPercentage?: number
+  discountAmount?: number
   currencyName?: string
   currencySign?: string
   coverImage?: string | null
@@ -48,6 +51,15 @@ function defaultSku(raw?: RawProduct): RawSku | undefined {
     ?? undefined
 }
 
+// A list/strikethrough price is only meaningful when it sits above the live
+// selling price; backend may send 0 or the same value when there's no discount.
+function normalizeOriginalPrice(original?: number, price?: number): number | undefined {
+  const o = Number(original ?? 0)
+  const p = Number(price ?? 0)
+  if (!Number.isFinite(o) || o <= 0 || o <= p) return undefined
+  return o
+}
+
 export function mapProductCard(raw?: RawProduct): ProductCard {
   const sku = defaultSku(raw)
   const image = String(raw?.coverImage ?? raw?.image ?? sku?.coverImage ?? '')
@@ -55,13 +67,15 @@ export function mapProductCard(raw?: RawProduct): ProductCard {
   const hoverImage = (raw?.productSKUInfos ?? [])
     .map(s => s?.coverImage)
     .find((img): img is string => typeof img === 'string' && img.length > 0 && img !== image)
+  const price = Number(raw?.sellingPrice ?? sku?.sellingPrice ?? raw?.price ?? 0)
   return {
     id: String(raw?.id ?? ''),
     slug: String(raw?.keyName ?? raw?.slug ?? raw?.id ?? ''),
     title: String(raw?.productName ?? raw?.title ?? ''),
     image,
     hoverImage,
-    price: Number(raw?.sellingPrice ?? sku?.sellingPrice ?? raw?.price ?? 0),
+    price,
+    originalPrice: normalizeOriginalPrice(sku?.originalPrice, price),
     currency: String(raw?.currencyName ?? sku?.currencyName ?? 'USD')
   }
 }
@@ -80,13 +94,22 @@ export function mapProductDetail(raw: any): ProductDetail {
     label: String(s?.label ?? ''),
   }))
 
-  const variants: ProductVariant[] = (raw?.skuList ?? raw?.variants ?? []).map((v: any) => ({
-    skuId: String(v?.skuId ?? v?.id ?? ''),
-    colorId: String(v?.colorId ?? ''),
-    sizeId: String(v?.sizeId ?? ''),
-    price: Number(v?.price ?? raw?.sellingPrice ?? raw?.price ?? 0),
-    available: v?.available ?? Number(v?.stock ?? 0) > 0,
-  }))
+  const variants: ProductVariant[] = (raw?.skuList ?? raw?.variants ?? []).map((v: any) => {
+    const price = Number(v?.price ?? v?.sellingPrice ?? raw?.sellingPrice ?? raw?.price ?? 0)
+    const discountPercentage = v?.discountPercentage != null ? Number(v.discountPercentage) : undefined
+    const discountAmount = v?.discountAmount != null ? Number(v.discountAmount) : undefined
+    return {
+      skuId: String(v?.skuId ?? v?.id ?? ''),
+      colorId: String(v?.colorId ?? ''),
+      sizeId: String(v?.sizeId ?? ''),
+      price,
+      // Undefined unless the backend sends a list price genuinely above the live price.
+      originalPrice: normalizeOriginalPrice(v?.originalPrice, price),
+      discountPercentage: Number.isFinite(discountPercentage as number) ? discountPercentage : undefined,
+      discountAmount: Number.isFinite(discountAmount as number) ? discountAmount : undefined,
+      available: v?.available ?? Number(v?.stock ?? 0) > 0,
+    }
+  })
 
   const features: ProductFeature[] = (raw?.featureList ?? raw?.features ?? []).map((f: any) => ({
     icon: String(f?.icon ?? ''),

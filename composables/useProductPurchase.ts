@@ -1,6 +1,6 @@
 import type { InjectionKey } from 'vue'
 import type { ProductDetail } from '~~/types/product'
-import { findVariant, isColorAvailable, isSizeAvailableForColor, isVariantAvailable, resolvePrice } from '~~/utils/variant'
+import { findVariant, isColorAvailable, isSizeAvailableForColor, isVariantAvailable, resolveOriginalPrice, resolvePrice } from '~~/utils/variant'
 import { formatPrice } from '~~/utils/price'
 
 export interface ProductPurchase {
@@ -8,6 +8,13 @@ export interface ProductPurchase {
   selectedSize: string
   quantity: number
   priceLabel: string
+  /** Formatted strikethrough list price for the current selection, or `''` when
+   *  there's no discount (original price absent or not above the selling price). */
+  originalPriceLabel: string
+  /** Discount badge text, e.g. `-20%`. Empty when there's no discount. */
+  discountLabel: string
+  /** Whether the current selection is discounted (drives the strikethrough + badge). */
+  hasDiscount: boolean
   needsColor: boolean
   needsSize: boolean
   available: boolean
@@ -65,6 +72,33 @@ export function useProductPurchase(
     return formatPrice(resolvePrice(p, selectedColor.value, selectedSize.value), p.currency)
   })
 
+  // Strikethrough list price — only when an original price exists AND sits above
+  // the live selling price for the current selection.
+  const originalPriceLabel = computed(() => {
+    const p = current.value
+    if (!p) return ''
+    const original = resolveOriginalPrice(p, selectedColor.value, selectedSize.value)
+    const selling = resolvePrice(p, selectedColor.value, selectedSize.value)
+    if (original == null || !(original > selling)) return ''
+    return formatPrice(original, p.currency)
+  })
+
+  const hasDiscount = computed(() => originalPriceLabel.value !== '')
+
+  // Prefer the variant's own discount percentage; otherwise derive it from the
+  // original vs. selling price. Empty when there's no discount.
+  const discountLabel = computed(() => {
+    const p = current.value
+    if (!p || !hasDiscount.value) return ''
+    const variant = findVariant(p.variants, selectedColor.value, selectedSize.value)
+    const pct = variant?.discountPercentage
+    if (pct != null && pct > 0) return `-${Math.round(pct)}%`
+    const original = resolveOriginalPrice(p, selectedColor.value, selectedSize.value)
+    const selling = resolvePrice(p, selectedColor.value, selectedSize.value)
+    if (original == null || !(original > selling)) return ''
+    return `-${Math.round((1 - selling / original) * 100)}%`
+  })
+
   const needsColor = computed(() => (current.value?.colors.length ?? 0) > 0)
   const needsSize = computed(() => (current.value?.sizes.length ?? 0) > 0)
 
@@ -113,14 +147,14 @@ export function useProductPurchase(
     && available.value,
   )
 
-  // Shared interactive state for both Add-to-Bag buttons (panel + sticky bar):
-  // addable, or sold out and showing the notify CTA.
-  const isActionable = computed(() => canAdd.value || isNotifyMode.value)
-
   // Once sold out, the Add button turns into a (non-functional) "Notify Me" button.
   const isNotifyMode = computed(() =>
     selectedColorSoldOut.value || (!!selectedSize.value && !available.value),
   )
+
+  // Shared interactive state for both Add-to-Bag buttons (panel + sticky bar):
+  // addable, or sold out and showing the notify CTA.
+  const isActionable = computed(() => canAdd.value || isNotifyMode.value)
 
   const addLabel = computed(() => {
     if (isNotifyMode.value) return 'Sold Out - Notify Me'
@@ -162,6 +196,9 @@ export function useProductPurchase(
     selectedSize,
     quantity,
     priceLabel,
+    originalPriceLabel,
+    discountLabel,
+    hasDiscount,
     needsColor,
     needsSize,
     available,

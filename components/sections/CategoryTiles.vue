@@ -15,8 +15,8 @@
           v-for="item in items"
           :key="item.slug"
           :to="`/collections/${item.slug}`"
-          class="group relative block aspect-[3/4] overflow-hidden bg-neutral-100"
-        >
+          class="group relative block aspect-[3/4] overflow-hidden rounded-lg bg-neutral-100"
+        >                     
           <NuxtImg
             v-if="item.image"
             :src="item.image"

@@ -12,6 +12,17 @@ export function resolvePrice(product: ProductDetail, colorId: string, sizeId: st
   return findVariant(product.variants, colorId, sizeId)?.price ?? product.price
 }
 
+/** Pre-discount list price for the current selection: the variant's own
+ *  original price, falling back to the product-level (default-SKU) original
+ *  price. Undefined when no discount applies. */
+export function resolveOriginalPrice(
+  product: ProductDetail,
+  colorId: string,
+  sizeId: string,
+): number | undefined {
+  return findVariant(product.variants, colorId, sizeId)?.originalPrice ?? product.originalPrice
+}
+
 export function isVariantAvailable(
   variants: ProductVariant[],
   colorId: string,
