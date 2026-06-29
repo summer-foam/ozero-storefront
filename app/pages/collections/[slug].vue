@@ -13,20 +13,28 @@
       <CollectionToolbar
         :count="totalCount"
         :sort="filters.sort"
+        :filters-visible="filtersVisible"
         @update:sort="s => update({ sort: s })"
-        @open-filters="filtersOpen = true"
+        @open-filters="mobileFiltersOpen = true"
+        @toggle-filters="filtersVisible = !filtersVisible"
       />
 
-      <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[16rem_1fr]">
+      <div
+        class="mt-8 lg:grid lg:transition-[grid-template-columns,gap] lg:duration-300 lg:ease-in-out"
+        :class="filtersVisible ? 'lg:grid-cols-[16rem_1fr] lg:gap-8' : 'lg:grid-cols-[0rem_1fr] lg:gap-0'"
+      >
         <!-- Desktop filter sidebar -->
-        <aside class="hidden lg:block">
-          <CollectionFilters
-            :facets="spec.facets"
-            :max-price="spec.maxPrice"
-            :filters="filters"
-            :disabled="pending"
-            @update="update"
-          />
+        <aside class="hidden overflow-hidden lg:block">
+          <div class="w-64">
+            <CollectionFilters
+              id-prefix="desktop-collection-filters"
+              :facets="spec.facets"
+              :max-price="spec.maxPrice"
+              :filters="filters"
+              :disabled="pending"
+              @update="update"
+            />
+          </div>
         </aside>
 
         <!-- Results -->
@@ -49,7 +57,7 @@
           />
 
           <template v-else>
-            <CollectionGrid :products="products" :loading="pending" />
+            <CollectionGrid :products="products" :loading="pending" :columns="filtersVisible ? 3 : 4" />
             <LoadMoreButton
               :shown="products.length"
               :total="totalCount"
@@ -63,14 +71,28 @@
     </section>
 
     <!-- Mobile filters slide-over -->
-    <USlideover v-model:open="filtersOpen" title="Filters" side="right">
+    <USlideover v-model:open="mobileFiltersOpen" title="Filter & Sort" side="right">
       <template #body>
         <CollectionFilters
+          id-prefix="mobile-collection-filters"
           :facets="spec.facets"
           :max-price="spec.maxPrice"
           :filters="filters"
+          :sort="filters.sort"
           :disabled="pending"
-          @update="onMobileUpdate"
+          show-sort
+          @update="update"
+          @update:sort="s => update({ sort: s })"
+        />
+      </template>
+      <template #footer>
+        <UButton
+          block
+          size="lg"
+          color="neutral"
+          :loading="pending"
+          :label="`VIEW ITEMS (${totalCount})`"
+          @click="mobileFiltersOpen = false"
         />
       </template>
     </USlideover>
@@ -79,7 +101,6 @@
 
 <script setup lang="ts">
 import { buildBreadcrumbSchema } from '~~/utils/schema'
-import type { CollectionFilters } from '~~/types/collection'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
@@ -87,12 +108,8 @@ const slug = computed(() => String(route.params.slug))
 const { category, spec, filters, products, totalCount, pageCount, hasMore, pending, error, refresh, update, loadMore }
   = useCollection(slug)
 
-const filtersOpen = ref(false)
-
-function onMobileUpdate(partial: Partial<CollectionFilters>) {
-  update(partial)
-  filtersOpen.value = false
-}
+const filtersVisible = useCookie<boolean>('plp-filters-visible', { default: () => true })
+const mobileFiltersOpen = ref(false)
 
 // Title: prefer the resolved category name, fall back to a humanised slug.
 const title = computed(() =>

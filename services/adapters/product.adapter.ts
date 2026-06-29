@@ -86,6 +86,29 @@ function normalizeOptionalNumber(value: unknown): number | undefined {
   return Number.isFinite(n) ? n : undefined
 }
 
+function hasAvailabilitySignal(sku?: RawSku | null): boolean {
+  return sku?.available != null || sku?.stock != null || sku?.stockQuantity != null
+}
+
+function isSkuAvailable(sku?: RawSku | null): boolean {
+  if (!sku) return true
+  if (sku.available != null) return Boolean(sku.available)
+  const stock = sku.stock ?? sku.stockQuantity
+  if (stock != null) return Number(stock) > 0
+  return true
+}
+
+function isProductAvailable(raw?: RawProduct): boolean {
+  if (!raw) return true
+  const skus = [
+    raw.defaultSKU,
+    ...(raw.productSKUInfos ?? []),
+  ].filter((sku): sku is RawSku => !!sku)
+  if (!skus.length) return true
+  if (!skus.some(hasAvailabilitySignal)) return true
+  return skus.some(isSkuAvailable)
+}
+
 function isColorSpecName(name: unknown): boolean {
   const n = String(name ?? '').trim().toLowerCase()
   return n === 'color' || n === 'colour' || n === '颜色' || n === '顏色'
@@ -131,7 +154,8 @@ export function mapProductCard(raw?: RawProduct): ProductCard {
     hoverImage,
     price,
     originalPrice: normalizeOriginalPrice(sku?.originalPrice, price),
-    currency: String(raw?.currencyName ?? sku?.currencyName ?? 'USD')
+    currency: String(raw?.currencyName ?? sku?.currencyName ?? 'USD'),
+    available: isProductAvailable(raw),
   }
 }
 

@@ -9,7 +9,7 @@
       variant="outline"
       color="neutral"
       size="lg"
-      label="Load More"
+      label="VIEW MORE PRODUCTS"
       @click="emit('load')"
     />
   </div>

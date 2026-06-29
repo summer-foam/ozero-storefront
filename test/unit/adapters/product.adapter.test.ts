@@ -18,6 +18,7 @@ describe('mapProductCard', () => {
       image: 'https://cdn/red.jpg',
       price: 49.9,
       currency: 'EUR',
+      available: true,
     })
   })
 
@@ -29,6 +30,7 @@ describe('mapProductCard', () => {
       image: '',
       price: 0,
       currency: 'USD',
+      available: true,
     })
   })
 
@@ -40,6 +42,7 @@ describe('mapProductCard', () => {
       image: '',
       price: 0,
       currency: 'USD',
+      available: true,
     })
   })
 
@@ -69,6 +72,30 @@ describe('mapProductCard', () => {
   it('falls back to the first SKU when none is marked default', () => {
     const raw = { id: 1, productSKUInfos: [{ sellingPrice: 12, coverImage: 'https://cdn/first.jpg' }] }
     expect(mapProductCard(raw)).toMatchObject({ price: 12, image: 'https://cdn/first.jpg' })
+  })
+
+  it('marks a card available when any SKU has stock', () => {
+    const result = mapProductCard({
+      id: 1,
+      productSKUInfos: [
+        { stockQuantity: 0 },
+        { stockQuantity: 4 },
+      ],
+    })
+
+    expect(result.available).toBe(true)
+  })
+
+  it('marks a card unavailable when every SKU is sold out', () => {
+    const result = mapProductCard({
+      id: 1,
+      productSKUInfos: [
+        { stockQuantity: 0 },
+        { stock: 0 },
+      ],
+    })
+
+    expect(result.available).toBe(false)
   })
 })
 

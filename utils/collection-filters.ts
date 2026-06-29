@@ -14,6 +14,7 @@ export const SORT_OPTIONS: { key: SortKey; label: string; value: number }[] = [
 // live API before setting NUXT_PUBLIC_USE_MOCK=false.
 
 export const DEFAULT_SORT: SortKey = 'featured'
+const IN_STOCK_VALUE = 'in-stock'
 
 const SORT_KEYS = new Set(SORT_OPTIONS.map(o => o.key))
 
@@ -34,6 +35,10 @@ export function parseFilters(query: Query): CollectionFilters {
   const page = Number.isInteger(pageNum) && pageNum > 0 ? pageNum : 1
 
   const filters: CollectionFilters = { sort, page, specs: {} }
+
+  if (first(query.availability) === IN_STOCK_VALUE) {
+    filters.inStockOnly = true
+  }
 
   const price = first(query.price)
   if (price && /^\d+-\d+$/.test(price)) {
@@ -60,6 +65,7 @@ export function filtersToQuery(filters: CollectionFilters): Record<string, strin
   if (filters.minPrice != null && filters.maxPrice != null) {
     query.price = `${filters.minPrice}-${filters.maxPrice}`
   }
+  if (filters.inStockOnly) query.availability = IN_STOCK_VALUE
   for (const [id, values] of Object.entries(filters.specs)) {
     if (values.length) query[`spec_${id}`] = values.join(',')
   }

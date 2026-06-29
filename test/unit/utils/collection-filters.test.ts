@@ -21,12 +21,24 @@ describe('parseFilters', () => {
     const f = parseFilters({ spec_5: '11,12', spec_6: '20' })
     expect(f.specs).toEqual({ '5': ['11', '12'], '6': ['20'] })
   })
+  it('parses the in-stock availability filter', () => {
+    expect(parseFilters({ availability: 'in-stock' })).toEqual({
+      sort: DEFAULT_SORT,
+      page: 1,
+      specs: {},
+      inStockOnly: true,
+    })
+  })
 })
 
 describe('filtersToQuery', () => {
   it('omits defaults and serialises specs + price', () => {
     const q = filtersToQuery({ sort: 'newest', page: 2, minPrice: 10, maxPrice: 80, specs: { '5': ['11', '12'] } })
     expect(q).toEqual({ sort: 'newest', page: '2', price: '10-80', spec_5: '11,12' })
+  })
+  it('serialises the in-stock availability filter', () => {
+    const q = filtersToQuery({ sort: 'featured', page: 1, specs: {}, inStockOnly: true })
+    expect(q).toEqual({ availability: 'in-stock' })
   })
   it('drops the page key when page is 1', () => {
     expect(filtersToQuery({ sort: 'featured', page: 1, specs: {} })).toEqual({})

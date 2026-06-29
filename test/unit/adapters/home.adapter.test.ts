@@ -48,7 +48,17 @@ describe('mapHomeData', () => {
     expect(result.slides[0].title).toBe('First')
     expect(result.slides[1].imageSrc).toBe('https://cdn/b.jpg')
     expect(result.products).toEqual([
-      { id: '1', slug: 'thermal-gloves', title: 'Thermal Gloves', image: 'https://cdn/p.jpg', price: 380, currency: 'HKD' },
+      {
+        id: '1',
+        slug: 'thermal-gloves',
+        title: 'Thermal Gloves',
+        image: 'https://cdn/p.jpg',
+        hoverImage: undefined,
+        price: 380,
+        originalPrice: undefined,
+        currency: 'HKD',
+        available: true,
+      },
     ])
   })
 

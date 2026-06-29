@@ -7,6 +7,8 @@ export interface CollectionFilters {
   page: number
   minPrice?: number
   maxPrice?: number
+  /** Frontend-only filter until GetCategroysProduct exposes an availability param. */
+  inStockOnly?: boolean
   /** spec id -> selected value ids */
   specs: Record<string, string[]>
 }

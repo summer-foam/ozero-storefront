@@ -10,6 +10,8 @@ export interface ProductCard {
    *  Undefined when there's no discount. */
   originalPrice?: number
   currency: string
+  /** True when the product has at least one purchasable SKU. */
+  available: boolean
 }
 
 export interface ProductColor {

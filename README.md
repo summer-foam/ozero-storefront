@@ -337,7 +337,7 @@ ozero-storefront/
 - `checkout`：结账摘要、支付组件
 - `search`：搜索弹窗、搜索结果
 - `blog`：文章卡片、文章内容
-- `collection`：商品列表页 PLP（`/collections` 索引 + `/collections/[slug]` 筛选/排序/分页商品网格，URL 驱动状态，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)）
+- `collection`：商品列表页 PLP（`/collections` 索引 + `/collections/[slug]` 价格/规格/颜色/可用性筛选、排序、分页商品网格，URL 驱动状态，桌面排序选择器显示 `Sort by` 标签，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)；筛选项展开/收起动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
 - `sections`：首页/专题页模块（首页 Hero 全屏轮播：手写横向滑动 + 克隆帧无缝循环 + 自动播放，已修复连续点「下一张」越界卡空白的缺陷，见 [`docs/hero-carousel.md`](docs/hero-carousel.md)）
 - `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)）
 

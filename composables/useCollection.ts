@@ -51,8 +51,11 @@ export function useCollection(slug: Ref<string>) {
 
   const category = computed(() => metaData.value?.category ?? null)
   const spec = computed(() => metaData.value?.spec ?? { facets: [], maxPrice: 0 })
-  const products = computed(() => result.value?.products ?? [])
-  const totalCount = computed(() => result.value?.totalCount ?? 0)
+  const allProducts = computed(() => result.value?.products ?? [])
+  const products = computed(() =>
+    filters.value.inStockOnly ? allProducts.value.filter(product => product.available) : allProducts.value,
+  )
+  const totalCount = computed(() => filters.value.inStockOnly ? products.value.length : result.value?.totalCount ?? 0)
   const pageCount = computed(() => result.value?.pageCount ?? 0)
   const hasMore = computed(() => filters.value.page < pageCount.value)
 
