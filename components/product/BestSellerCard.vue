@@ -21,7 +21,15 @@
       <NuxtLink :to="`/product/${product.slug}`">
         <p class="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900">{{ product.title }}</p>
       </NuxtLink>
-      <p class="mt-1.5 text-sm font-medium text-neutral-900">{{ format(product.price, product.currency) }}</p>
+      <div class="mt-1.5 flex items-center gap-2">
+        <span class="text-sm font-medium text-neutral-900">{{ format(product.price, product.currency) }}</span>
+        <span
+          v-if="product.originalPrice && product.originalPrice > product.price"
+          class="text-sm font-normal text-neutral-400 line-through"
+        >
+          {{ format(product.originalPrice, product.currency) }}
+        </span>
+      </div>
       <div v-if="product.colors?.length" class="mt-3 flex items-center gap-2">
         <button
           v-for="color in product.colors"

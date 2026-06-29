@@ -88,6 +88,7 @@ tmp_screenshot.py
 
 # Claude hooks
 .claude/hooks/
+.agents
 
 # Docs
 docs/

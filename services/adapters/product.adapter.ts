@@ -12,15 +12,33 @@ import type {
 } from '~~/types/product'
 
 export interface RawSku {
+  id?: number | string
+  skuId?: number | string
   isDefault?: boolean
   name?: string
+  price?: number
   sellingPrice?: number
   originalPrice?: number
   discountPercentage?: number
   discountAmount?: number
+  stock?: number
+  stockQuantity?: number
+  available?: boolean
   currencyName?: string
   currencySign?: string
   coverImage?: string | null
+}
+
+interface RawSkuSpecValue {
+  id?: number | string
+  name?: string
+  value?: string
+  sort?: number
+}
+
+interface RawSkuSpec {
+  name?: string
+  specValues?: RawSkuSpecValue[]
 }
 
 export interface RawProduct {
@@ -39,6 +57,8 @@ export interface RawProduct {
   detailInfo?: string | null
   defaultSKU?: RawSku | null
   productSKUInfos?: RawSku[] | null
+  productSKUSpecValues?: Array<{ skuId?: number | string; specValueIds?: Record<string, number | string> }> | null
+  productSKUSpecs?: RawSkuSpec[] | null
 }
 
 // Home/category product lists carry price + image on the default SKU rather than
@@ -58,6 +78,41 @@ function normalizeOriginalPrice(original?: number, price?: number): number | und
   const p = Number(price ?? 0)
   if (!Number.isFinite(o) || o <= 0 || o <= p) return undefined
   return o
+}
+
+function normalizeOptionalNumber(value: unknown): number | undefined {
+  if (value == null) return undefined
+  const n = Number(value)
+  return Number.isFinite(n) ? n : undefined
+}
+
+function isColorSpecName(name: unknown): boolean {
+  const n = String(name ?? '').trim().toLowerCase()
+  return n === 'color' || n === 'colour' || n === '颜色' || n === '顏色'
+}
+
+function isSizeSpecName(name: unknown): boolean {
+  const n = String(name ?? '').trim().toLowerCase()
+  return n === 'size' || n === '尺寸' || n === '尺码' || n === '尺碼'
+}
+
+function specValueIdForRole(
+  ids: Record<string, unknown> | undefined,
+  spec: RawSkuSpec | undefined,
+  isRole: (name: unknown) => boolean,
+): string {
+  if (!ids) return ''
+  const specName = spec?.name
+  if (specName && ids[specName] != null) return String(ids[specName])
+  const byKey = Object.entries(ids).find(([key]) => isRole(key))
+  if (byKey) return String(byKey[1])
+  const allowed = new Set((spec?.specValues ?? []).map(v => String(v?.id ?? '')))
+  return Object.values(ids).map(String).find(id => allowed.has(id)) ?? ''
+}
+
+function swatchFromSpecValue(value?: string): string | undefined {
+  const v = String(value ?? '').trim()
+  return /^(#|rgb\(|rgba\(|hsl\(|hsla\()/i.test(v) ? v : undefined
 }
 
 export function mapProductCard(raw?: RawProduct): ProductCard {
@@ -82,32 +137,44 @@ export function mapProductCard(raw?: RawProduct): ProductCard {
 
 export function mapProductDetail(raw: any): ProductDetail {
   // TODO(backend): 确认后端实际字段名,这里按 raw?.x ?? 别名 兜底
-  const colors: ProductColor[] = (raw?.colorOptions ?? raw?.colors ?? []).map((c: any) => ({
+  const skuSpecValues = new Map<string, Record<string, unknown>>(
+    (raw?.productSKUSpecValues ?? []).map((item: any) => [String(item?.skuId ?? ''), item?.specValueIds ?? {}]),
+  )
+  const productSkuSpecs = raw?.productSKUSpecs ?? []
+  const colorSpec = productSkuSpecs.find((spec: any) => isColorSpecName(spec?.name))
+  const sizeSpec = productSkuSpecs.find((spec: any) => isSizeSpecName(spec?.name))
+
+  const rawColors = raw?.colorOptions ?? raw?.colors
+  const colors: ProductColor[] = (rawColors?.length ? rawColors : colorSpec?.specValues ?? []).map((c: any) => ({
     id: String(c?.id ?? ''),
-    name: String(c?.name ?? ''),
-    swatch: c?.swatchColor ?? c?.swatch ?? undefined,
+    name: String(c?.name ?? c?.value ?? ''),
+    swatch: c?.swatchColor ?? c?.swatch ?? swatchFromSpecValue(c?.value),
     image: c?.image ?? undefined,
   }))
 
-  const sizes: ProductSize[] = (raw?.sizeOptions ?? raw?.sizes ?? []).map((s: any) => ({
+  const rawSizes = raw?.sizeOptions ?? raw?.sizes
+  const sizes: ProductSize[] = (rawSizes?.length ? rawSizes : sizeSpec?.specValues ?? []).map((s: any) => ({
     id: String(s?.id ?? ''),
-    label: String(s?.label ?? ''),
+    label: String(s?.label ?? s?.name ?? s?.value ?? ''),
   }))
 
-  const variants: ProductVariant[] = (raw?.skuList ?? raw?.variants ?? []).map((v: any) => {
+  const rawVariants = raw?.skuList ?? raw?.variants
+  const variants: ProductVariant[] = (rawVariants?.length ? rawVariants : raw?.productSKUInfos ?? []).map((v: any) => {
+    const skuId = String(v?.skuId ?? v?.id ?? '')
+    const ids = skuSpecValues.get(skuId)
     const price = Number(v?.price ?? v?.sellingPrice ?? raw?.sellingPrice ?? raw?.price ?? 0)
-    const discountPercentage = v?.discountPercentage != null ? Number(v.discountPercentage) : undefined
-    const discountAmount = v?.discountAmount != null ? Number(v.discountAmount) : undefined
+    const discountPercentage = normalizeOptionalNumber(v?.discountPercentage)
+    const discountAmount = normalizeOptionalNumber(v?.discountAmount)
     return {
-      skuId: String(v?.skuId ?? v?.id ?? ''),
-      colorId: String(v?.colorId ?? ''),
-      sizeId: String(v?.sizeId ?? ''),
+      skuId,
+      colorId: String(v?.colorId ?? specValueIdForRole(ids, colorSpec, isColorSpecName)),
+      sizeId: String(v?.sizeId ?? specValueIdForRole(ids, sizeSpec, isSizeSpecName)),
       price,
       // Undefined unless the backend sends a list price genuinely above the live price.
       originalPrice: normalizeOriginalPrice(v?.originalPrice, price),
-      discountPercentage: Number.isFinite(discountPercentage as number) ? discountPercentage : undefined,
-      discountAmount: Number.isFinite(discountAmount as number) ? discountAmount : undefined,
-      available: v?.available ?? Number(v?.stock ?? 0) > 0,
+      discountPercentage,
+      discountAmount,
+      available: v?.available ?? Number(v?.stock ?? v?.stockQuantity ?? 0) > 0,
     }
   })
 

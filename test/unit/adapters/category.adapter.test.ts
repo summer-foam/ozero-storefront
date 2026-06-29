@@ -27,4 +27,13 @@ describe('mapCategory', () => {
       productCount: 12,
     })
   })
+
+  it('maps seoDescription to description', () => {
+    expect(mapCategory({ id: 2, keyName: 'winter-gloves', name: 'Winter Gloves', seoDescription: 'Warm gloves for cold days.' })).toEqual({
+      id: '2',
+      slug: 'winter-gloves',
+      title: 'Winter Gloves',
+      description: 'Warm gloves for cold days.',
+    })
+  })
 })

@@ -149,6 +149,79 @@ describe('mapProductDetail', () => {
     expect(detail.rating).toEqual({ average: 4.8, count: 126 })
   })
 
+  it('maps live productSKUInfos and spec value maps into selectable variants', () => {
+    const raw = {
+      id: 10,
+      productName: 'Live Detail Glove',
+      productSKUInfos: [
+        {
+          id: 101,
+          name: 'Black / M',
+          sellingPrice: 380,
+          originalPrice: 480,
+          stockQuantity: 5,
+          discountPercentage: 21,
+          discountAmount: 100,
+          currencyName: 'HKD',
+          coverImage: 'black.jpg',
+        },
+        {
+          id: 102,
+          name: 'Black / L',
+          sellingPrice: 400,
+          originalPrice: 400,
+          stockQuantity: 0,
+          currencyName: 'HKD',
+          coverImage: 'black-l.jpg',
+        },
+      ],
+      productSKUSpecValues: [
+        { skuId: 101, specValueIds: { Color: 1, Size: 6 } },
+        { skuId: 102, specValueIds: { Color: 1, Size: 7 } },
+      ],
+      productSKUSpecs: [
+        { name: 'Color', specValues: [{ id: 1, name: 'Black', value: '#000000', sort: 0 }] },
+        {
+          name: 'Size',
+          specValues: [
+            { id: 6, name: 'M', value: 'M', sort: 0 },
+            { id: 7, name: 'L', value: 'L', sort: 1 },
+          ],
+        },
+      ],
+    }
+
+    const detail = mapProductDetail(raw)
+
+    expect(detail.colors).toEqual([{ id: '1', name: 'Black', swatch: '#000000', image: undefined }])
+    expect(detail.sizes).toEqual([
+      { id: '6', label: 'M' },
+      { id: '7', label: 'L' },
+    ])
+    expect(detail.variants).toEqual([
+      {
+        skuId: '101',
+        colorId: '1',
+        sizeId: '6',
+        price: 380,
+        originalPrice: 480,
+        discountPercentage: 21,
+        discountAmount: 100,
+        available: true,
+      },
+      {
+        skuId: '102',
+        colorId: '1',
+        sizeId: '7',
+        price: 400,
+        originalPrice: undefined,
+        discountPercentage: undefined,
+        discountAmount: undefined,
+        available: false,
+      },
+    ])
+  })
+
   it('defaults extended fields to safe empties', () => {
     const detail = mapProductDetail({ id: 1 })
     expect(detail.subtitle).toBe('')

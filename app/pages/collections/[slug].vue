@@ -2,9 +2,12 @@
   <div>
     <CollectionHeader
       :title="title"
+      :description="category?.description"
       :count="totalCount"
       :breadcrumb="breadcrumbItems"
     />
+    <!-- TODO(backend): CollectionHeader supports banner, but GetCategroys has no banner field yet;
+         pass :banner="..." here once the backend provides a category banner. -->
 
     <section class="container py-8">
       <CollectionToolbar

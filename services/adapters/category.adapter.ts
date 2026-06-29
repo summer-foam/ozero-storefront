@@ -6,6 +6,7 @@ export interface RawCategory {
   slug?: string
   name?: string
   title?: string
+  seoDescription?: string
   imageUrl?: string | null
   productCount?: number
 }
@@ -15,6 +16,7 @@ export function mapCategory(raw?: RawCategory): Category {
     id: String(raw?.id ?? ''),
     slug: String(raw?.keyName ?? raw?.slug ?? raw?.id ?? ''),
     title: String(raw?.name ?? raw?.title ?? ''),
+    description: raw?.seoDescription ? String(raw.seoDescription) : undefined,
     image: raw?.imageUrl ? String(raw.imageUrl) : undefined,
     productCount: typeof raw?.productCount === 'number' ? raw.productCount : undefined
   }

@@ -10,7 +10,15 @@
     </div>
     <div class="mt-3">
       <p class="text-sm font-semibold leading-snug">{{ product.title }}</p>
-      <p class="mt-1 text-sm text-neutral-500">{{ format(product.price, product.currency) }}</p>
+      <div class="mt-1 flex items-center gap-2">
+        <span class="text-sm text-neutral-500">{{ format(product.price, product.currency) }}</span>
+        <span
+          v-if="product.originalPrice && product.originalPrice > product.price"
+          class="text-sm text-neutral-400 line-through"
+        >
+          {{ format(product.originalPrice, product.currency) }}
+        </span>
+      </div>
     </div>
   </NuxtLink>
 </template>
