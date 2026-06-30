@@ -61,7 +61,7 @@
     <div class="mt-5 flex items-center justify-between border-t border-neutral-200 pt-5">
       <span class="text-base font-semibold text-neutral-950">Order total</span>
       <span class="text-lg font-semibold text-neutral-950">
-        {{ summary.currency }} {{ format(summary.total, summary.currency).replace(/^[^\d-]+/, '') }}
+        {{ format(summary.total, summary.currency) }}
       </span>
     </div>
 
