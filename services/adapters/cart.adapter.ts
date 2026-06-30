@@ -25,6 +25,8 @@ export function mapCartItem(raw: any): CartItem {
     quantity: finiteNumber(raw?.quantity),
     price,
     image: String(raw?.coverImage ?? raw?.image ?? ''),
+    // TODO(phase2): The backend cart list only returns merged skuName, with no
+    // separate color/size fields. Map color/size here once SKU specs are added.
     variant: String(raw?.skuName ?? ''),
     currency: normalizeCurrencyCode(raw?.currencyName ?? DEFAULT_CURRENCY),
     ...(originalPrice > price ? { originalPrice } : {}),

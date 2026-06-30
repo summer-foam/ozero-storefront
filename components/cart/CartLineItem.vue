@@ -1,55 +1,63 @@
 <template>
-  <article class="grid gap-4 border-b border-neutral-200 py-5 sm:grid-cols-[112px_1fr_auto]">
+  <article
+    class="relative grid border-b border-neutral-200"
+    :class="compact ? 'grid-cols-[56px_minmax(0,1fr)] gap-4 py-5' : 'grid-cols-[64px_minmax(0,1fr)] gap-5 py-6 sm:grid-cols-[72px_minmax(0,1fr)]'"
+  >
     <NuxtImg
       v-if="item.image"
       :src="item.image"
       :alt="item.title"
-      class="aspect-square w-full bg-neutral-100 object-cover sm:w-28"
+      class="aspect-square w-full bg-neutral-100 object-cover"
+      :class="compact ? 'size-14' : 'size-16 sm:size-[72px]'"
     />
-    <div v-else class="aspect-square w-full bg-neutral-100 sm:w-28" />
+    <div
+      v-else
+      class="aspect-square w-full bg-neutral-100"
+      :class="compact ? 'size-14' : 'size-16 sm:size-[72px]'"
+    />
 
-    <div class="min-w-0">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 class="text-sm font-semibold text-neutral-950">{{ item.title }}</h2>
-          <p v-if="item.variant" class="mt-1 text-sm text-neutral-500">{{ item.variant }}</p>
+    <div class="min-w-0 pr-8">
+      <div class="min-w-0">
+        <h2 class="truncate text-sm font-semibold leading-5 text-neutral-950">{{ item.title }}</h2>
+        <div class="mt-0.5 space-y-0.5 text-xs leading-5 text-neutral-500">
+          <p v-for="spec in specLines" :key="spec">{{ spec }}</p>
         </div>
-        <button
-          type="button"
-          :aria-label="`Remove ${item.title}`"
-          class="shrink-0 text-neutral-400 transition-colors hover:text-neutral-950"
-          @click="emit('remove', item.skuId)"
-        >
-          <UIcon name="i-lucide-x" class="size-5" />
-        </button>
       </div>
 
-      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <QuantityStepper
-          :model-value="item.quantity"
-          :max="item.maxQuantity ?? 10"
-          @update:model-value="emit('updateQuantity', item.skuId, $event)"
-        />
-        <p v-if="item.maxQuantity != null" class="text-xs text-neutral-500">
-          {{ item.maxQuantity }} available
-        </p>
+      <div class="mt-2 flex items-end justify-between gap-4">
+        <label class="flex items-center gap-1.5 text-xs text-neutral-500">
+          <span>Qty:</span>
+          <select
+            class="h-7 w-14 border border-neutral-300 bg-white px-2 text-sm text-neutral-950"
+            aria-label="Quantity"
+            :value="item.quantity"
+            @change="emit('updateQuantity', item.skuId, Number(($event.target as HTMLSelectElement).value))"
+          >
+            <option v-for="n in maxQty" :key="n" :value="n">{{ n }}</option>
+          </select>
+        </label>
+        <div class="shrink-0 text-right">
+          <p
+            v-if="originalSubtotal != null"
+            class="text-xs text-neutral-400 line-through"
+          >
+            {{ format(originalSubtotal, item.currency) }}
+          </p>
+          <p class="text-sm font-semibold leading-5 text-neutral-950">
+            {{ format(subtotal, item.currency) }}
+          </p>
+        </div>
       </div>
     </div>
 
-    <div class="flex items-end justify-between gap-4 sm:block sm:text-right">
-      <div>
-        <p class="text-sm font-medium text-neutral-950">{{ format(item.price, item.currency) }}</p>
-        <p
-          v-if="item.originalPrice && item.originalPrice > item.price"
-          class="mt-1 text-xs text-neutral-400 line-through"
-        >
-          {{ format(item.originalPrice, item.currency) }}
-        </p>
-      </div>
-      <p class="text-sm font-semibold text-neutral-950 sm:mt-8">
-        {{ format(item.price * item.quantity, item.currency) }}
-      </p>
-    </div>
+    <button
+      type="button"
+      :aria-label="`Remove ${item.title}`"
+      class="absolute right-0 top-5 text-neutral-500 transition-colors hover:text-neutral-950"
+      @click="emit('remove', item.skuId)"
+    >
+      <UIcon name="i-lucide-x" class="size-4" />
+    </button>
   </article>
 </template>
 
@@ -58,9 +66,54 @@ import type { CartItem } from '~~/types/cart'
 
 const { format } = useCurrency()
 
-defineProps<{ item: CartItem }>()
+const props = defineProps<{
+  item: CartItem
+  compact?: boolean
+}>()
 const emit = defineEmits<{
   updateQuantity: [skuId: string, quantity: number]
   remove: [skuId: string]
 }>()
+
+const maxQty = computed(() => props.item.maxQuantity ?? 10)
+const subtotal = computed(() => props.item.price * props.item.quantity)
+const originalSubtotal = computed(() =>
+  props.item.originalPrice && props.item.originalPrice > props.item.price
+    ? props.item.originalPrice * props.item.quantity
+    : null,
+)
+
+const specLines = computed(() => {
+  const lines: string[] = []
+  if (props.item.color) lines.push(`Color: ${props.item.color}`)
+  if (props.item.size) lines.push(`Size: ${props.item.size}`)
+  if (lines.length) return lines
+
+  return cleanVariantSpecs(props.item.variant)
+})
+
+function cleanVariantSpecs(variant: string): string[] {
+  const value = variant.trim()
+  if (!value) return []
+
+  const parts = /[/|;,]|\r?\n/.test(value)
+    ? value.split(/\s*(?:\/|[|;,]|\r?\n)\s*/)
+    : [value]
+
+  return parts
+    .map(part => part.trim())
+    .filter(part => part && !isMaterialSpec(part))
+    .map((part, index) => labelLegacySpec(part, index))
+}
+
+function isMaterialSpec(value: string): boolean {
+  return /material|treatment|材质/i.test(value)
+}
+
+function labelLegacySpec(value: string, index: number): string {
+  if (/^(color|size)\s*:/i.test(value)) return value
+  if (index === 0) return `Color: ${value}`
+  if (index === 1) return `Size: ${value}`
+  return value
+}
 </script>

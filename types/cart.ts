@@ -7,6 +7,8 @@ export interface CartItem {
   price: number
   image: string
   variant: string
+  color?: string
+  size?: string
   currency: string
   originalPrice?: number
   maxQuantity?: number

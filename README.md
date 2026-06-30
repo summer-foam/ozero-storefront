@@ -333,7 +333,7 @@ ozero-storefront/
 
 - `layout`：Header、Footer、导航、站点框架（账户/订单/收藏/帮助为 Phase 1 占位页，header 的二级菜单已接通，见 [`docs/account-placeholder.md`](docs/account-placeholder.md)）
 - `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + Notify Me（lululemon 式：缺货颜色/尺码均仍可点击，选中后由提示 + Notify Me 承接），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
-- `cart`：购物车抽屉、完整 `/cart` 页面、商品行、优惠码、免运费进度、订单汇总、对账提示、推荐加购（实现说明见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)）
+- `cart`：购物车抽屉、完整 `/cart` 页面、商品行、优惠码、免运费进度、订单汇总、对账提示、推荐加购（实现说明见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)；购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤与小计价格见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)）
 - `checkout`：结账摘要、支付组件
 - `search`：搜索弹窗、搜索结果
 - `blog`：文章卡片、文章内容
@@ -534,7 +534,7 @@ export function mapProductCard(raw: any): ProductCard {
 
 - **adapters：** product、cart、category、checkout、blog、home、search —— 字段映射、兜底链、默认值、类型转换、数组降级。
 - **utils：** price、route、image、guards、schema、seo、cart totals/free-shipping/quantity clamp。
-- **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload。
+- **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
 - **composables：** `useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据。`useSearch` / `useProduct` 目前只是 API 函数透传，等承载实际行为后再补测试。
 
 ### 如何新增组件 / composable 测试
