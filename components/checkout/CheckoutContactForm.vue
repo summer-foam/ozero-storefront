@@ -1,0 +1,36 @@
+<template>
+  <section class="border border-neutral-200 bg-white p-6">
+    <h2 class="text-2xl font-semibold text-neutral-950">Contact</h2>
+    <label class="mt-5 block text-sm font-medium text-neutral-950">
+      Email address (for order notification)
+      <input
+        v-model="contact.email"
+        type="email"
+        autocomplete="email"
+        class="mt-2 h-12 w-full border border-neutral-950 bg-white px-4 text-base outline-none focus:border-brand"
+        :aria-invalid="Boolean(errors.email)"
+      >
+    </label>
+    <p v-if="errors.email" class="mt-2 text-sm text-red-600">{{ errors.email }}</p>
+
+    <label class="mt-4 flex items-start gap-3 text-sm text-neutral-800">
+      <input
+        v-model="contact.acceptsMarketing"
+        type="checkbox"
+        class="mt-0.5 size-4 border border-neutral-500 accent-[var(--color-brand)]"
+      >
+      <span>Sign me up for OZERO emails. See our privacy policy for details.</span>
+    </label>
+  </section>
+</template>
+
+<script setup lang="ts">
+import type { CheckoutContact } from '~~/types/checkout'
+import type { CheckoutFieldErrors } from '~~/utils/checkout'
+
+const contact = defineModel<CheckoutContact>('contact', { required: true })
+
+defineProps<{
+  errors: CheckoutFieldErrors<keyof CheckoutContact>
+}>()
+</script>

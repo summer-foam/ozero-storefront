@@ -24,11 +24,11 @@
         </div>
       </div>
 
-      <div class="mt-2 flex items-end justify-between gap-4">
+      <div class="mt-0.5 flex items-end justify-between gap-4">
         <label class="flex items-center gap-1.5 text-xs text-neutral-500">
           <span>Qty:</span>
           <select
-            class="h-7 w-14 border border-neutral-300 bg-white px-2 text-sm text-neutral-950"
+            class="h-6 w-14 border border-neutral-300 bg-white px-2 text-sm text-neutral-950"
             aria-label="Quantity"
             :value="item.quantity"
             @change="emit('updateQuantity', item.skuId, Number(($event.target as HTMLSelectElement).value))"

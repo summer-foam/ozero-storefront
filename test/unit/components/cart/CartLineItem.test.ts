@@ -91,6 +91,14 @@ describe('CartLineItem', () => {
     expect(wrapper.emitted('updateQuantity')).toEqual([['sku-1', 3]])
   })
 
+  it('uses a compact height for the quantity select', () => {
+    const wrapper = mountLineItem()
+    const selectClasses = wrapper.get('select').classes()
+
+    expect(selectClasses).toContain('h-6')
+    expect(selectClasses).not.toContain('h-7')
+  })
+
   it('shows subtotal price and subtotal strike price only when discounted', () => {
     const discounted = mountLineItem()
 

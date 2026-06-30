@@ -33,10 +33,31 @@
     >
       Checkout
     </UButton>
+
+    <div class="mt-3 grid gap-2">
+      <UButton
+        block
+        class="bg-brand text-white hover:bg-brand/90"
+        :loading="expressLoading === 'stripe'"
+        @click="emit('express', 'stripe')"
+      >
+        Stripe Express
+      </UButton>
+      <UButton
+        block
+        class="bg-[#0070ba] text-white hover:bg-[#005ea6]"
+        :loading="expressLoading === 'paypal'"
+        @click="emit('express', 'paypal')"
+      >
+        PayPal
+      </UButton>
+    </div>
   </aside>
 </template>
 
 <script setup lang="ts">
+import type { CheckoutPaymentProvider } from '~~/types/checkout'
+
 const { format } = useCurrency()
 
 defineProps<{
@@ -46,7 +67,11 @@ defineProps<{
   total: number
   currency: string
   loading?: boolean
+  expressLoading?: CheckoutPaymentProvider | null
 }>()
 
-const emit = defineEmits<{ checkout: [] }>()
+const emit = defineEmits<{
+  checkout: []
+  express: [provider: CheckoutPaymentProvider]
+}>()
 </script>

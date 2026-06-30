@@ -60,7 +60,7 @@ function mapReconChange(raw: any): CartReconChange | null {
 
 export function mapCartRecon(raw: any): CartReconResult {
   const changes = Array.isArray(raw?.changes)
-    ? raw.changes.map(mapReconChange).filter((change): change is CartReconChange => change !== null)
+    ? raw.changes.map(mapReconChange).filter((change: CartReconChange | null): change is CartReconChange => change !== null)
     : []
 
   return {

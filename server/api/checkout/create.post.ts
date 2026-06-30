@@ -1,6 +1,14 @@
-export default defineEventHandler(async () => {
-  throw createError({
-    statusCode: 501,
-    statusMessage: 'Checkout proxy is not implemented yet.'
+import { buildMockCheckoutCreateResponse } from '~~/server/utils/checkout-payment-contracts'
+
+export default defineEventHandler(async (event) => {
+  const body = await readBody<Record<string, any>>(event)
+
+  // TODO(backend): call /api/order/Cart_SettleAccounts after auth token
+  // injection and live payment environment are available.
+  return buildMockCheckoutCreateResponse({
+    email: String(body?.email ?? ''),
+    provider: body?.provider === 'paypal' ? 'paypal' : 'stripe',
+    total: Number(body?.total ?? 0),
+    currency: String(body?.currency ?? 'USD'),
   })
 })

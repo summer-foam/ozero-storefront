@@ -111,3 +111,6 @@ Backend field names from these endpoints must be normalized in `services/adapter
    - How you plan to implement it—what is the core approach and why you choose this solution   
 3. Do not write any code or modify any files until I explicitly say "You may begin."   
 4. Once a feature is completed, help me document it by placing the documentation in the `docs` directory and updating the `README.md` file.
+
+## Git Rules
+1. 

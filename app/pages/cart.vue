@@ -62,7 +62,9 @@
             :total="cart.grandTotal.value"
             :currency="cart.currency.value"
             :loading="checkoutLoading"
+            :express-loading="checkoutFlow.expressLoading.value"
             @checkout="checkout"
+            @express="checkoutFlow.startExpressCheckout"
           />
         </div>
       </div>
@@ -79,6 +81,7 @@
 import type { ProductCard } from '~~/types/product'
 
 const cart = useCart()
+const checkoutFlow = useCheckout()
 const notify = useNotify()
 const checkoutLoading = ref(false)
 
