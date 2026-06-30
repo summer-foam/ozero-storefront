@@ -1,51 +1,63 @@
 <template>
-  <aside class="border border-neutral-200 p-5">
-    <h2 class="text-base font-semibold text-neutral-950">Order summary</h2>
+  <aside class="space-y-5">
+    <h2 class="text-2xl font-semibold text-neutral-950">Summary</h2>
 
-    <dl class="mt-5 space-y-3 text-sm">
-      <div class="flex items-center justify-between">
-        <dt class="text-neutral-500">Subtotal</dt>
-        <dd class="font-medium text-neutral-950">{{ format(subtotal, currency) }}</dd>
-      </div>
-      <div class="flex items-center justify-between">
-        <dt class="text-neutral-500">Discount</dt>
-        <dd class="font-medium text-neutral-950">-{{ format(discount, currency) }}</dd>
-      </div>
-      <div class="flex items-center justify-between">
-        <dt class="text-neutral-500">Estimated shipping</dt>
-        <dd class="font-medium text-neutral-950">{{ format(shipping, currency) }}</dd>
-      </div>
-    </dl>
+    <!-- <div class="flex items-center gap-2 border border-neutral-200 bg-white px-4 py-3 text-xs font-semibold text-neutral-950">
+      <span class="inline-flex size-7 items-center justify-center bg-neutral-950 text-white">
+        <UIcon name="i-lucide-gift" class="size-4" />
+      </span>
+      <span>If you have a gift card, use it at checkout.</span>
+    </div> -->
 
-    <div class="mt-5 flex items-center justify-between border-t border-neutral-200 pt-5">
-      <span class="text-base font-semibold text-neutral-950">Total</span>
-      <span class="text-lg font-semibold text-neutral-950">{{ format(total, currency) }}</span>
+    <div class="border-neutral-200 bg-white">
+      <dl class="divide-y divide-neutral-200 text-sm">
+        <div class="flex items-center justify-between py-3">
+          <dt class="text-neutral-950">Subtotal</dt>
+          <dd class="font-medium text-neutral-950">{{ format(subtotal, currency) }}</dd>
+        </div>
+        <div
+          v-if="discount > 0"
+          class="flex items-center justify-between py-3"
+        >
+          <dt class="text-neutral-950">Discount</dt>
+          <dd class="font-medium text-neutral-950">-{{ format(discount, currency) }}</dd>
+        </div>
+        <div class="flex items-center justify-between py-3">
+          <dt class="flex items-center gap-1 text-neutral-950">
+            Shipping
+            <UIcon name="i-lucide-info" class="size-3.5 text-neutral-500" aria-hidden="true" />
+          </dt>
+          <dd class="font-medium text-neutral-950">{{ shippingLabel }}</dd>
+        </div>
+        <div class="flex items-center justify-between py-3">
+          <dt class="flex items-center gap-1 text-neutral-950">
+            Tax
+            <UIcon name="i-lucide-info" class="size-3.5 text-neutral-500" aria-hidden="true" />
+          </dt>
+          <dd class="text-right text-neutral-950">Calculated at checkout</dd>
+        </div>
+      </dl>
+
+      <div class="flex items-center justify-between border-t border-neutral-200 py-4">
+        <span class="font-semibold text-neutral-950">Estimated Total</span>
+        <span class="text-base font-semibold text-neutral-950">{{ currency }} {{ format(total, currency) }}</span>
+      </div>
     </div>
 
-    <UButton
-      block
-      color="neutral"
-      size="lg"
-      class="mt-5"
-      icon="i-lucide-lock"
-      :loading="loading"
-      @click="emit('checkout')"
-    >
-      Checkout
-    </UButton>
-
-    <div class="mt-3 grid gap-2">
+    <div class="grid gap-2">
       <UButton
         block
-        class="bg-brand text-white hover:bg-brand/90"
-        :loading="expressLoading === 'stripe'"
-        @click="emit('express', 'stripe')"
+        size="lg"
+        class="h-13 bg-brand font-semibold tracking-wide text-white hover:bg-brand/90"
+        :loading="loading"
+        @click="emit('checkout')"
       >
-        Stripe Express
+        CHECKOUT
       </UButton>
       <UButton
         block
-        class="bg-[#0070ba] text-white hover:bg-[#005ea6]"
+        size="lg"
+        class="h-13 bg-[#0070ba] text-lg font-semibold italic text-white hover:bg-[#005ea6]"
         :loading="expressLoading === 'paypal'"
         @click="emit('express', 'paypal')"
       >
@@ -60,7 +72,7 @@ import type { CheckoutPaymentProvider } from '~~/types/checkout'
 
 const { format } = useCurrency()
 
-defineProps<{
+const props = defineProps<{
   subtotal: number
   discount: number
   shipping: number
@@ -74,4 +86,6 @@ const emit = defineEmits<{
   checkout: []
   express: [provider: CheckoutPaymentProvider]
 }>()
+
+const shippingLabel = computed(() => props.shipping > 0 ? format(props.shipping, props.currency) : 'FREE')
 </script>

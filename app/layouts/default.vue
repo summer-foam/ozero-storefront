@@ -10,6 +10,7 @@
       <slot />
     </main>
     <AppFooter />
+    <SearchModal />
     <CartDrawer />
     <NewsletterPopup
       :model-value="isOpen"

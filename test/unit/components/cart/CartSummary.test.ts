@@ -27,15 +27,17 @@ function mountSummary() {
 }
 
 describe('CartSummary', () => {
-  it('emits express checkout provider actions', async () => {
+  it('shows checkout and PayPal actions without exposing Stripe Express on the cart page', async () => {
     const wrapper = mountSummary()
 
     expect(wrapper.text()).toContain('PayPal')
-    expect(wrapper.text()).toContain('Stripe Express')
+    expect(wrapper.text()).toContain('CHECKOUT')
+    expect(wrapper.text()).not.toContain('Stripe Express')
 
-    await wrapper.findAll('button').find(button => button.text().includes('Stripe Express'))?.trigger('click')
+    await wrapper.findAll('button').find(button => button.text().includes('CHECKOUT'))?.trigger('click')
     await wrapper.findAll('button').find(button => button.text().includes('PayPal'))?.trigger('click')
 
-    expect(wrapper.emitted('express')).toEqual([['stripe'], ['paypal']])
+    expect(wrapper.emitted('checkout')).toEqual([[]])
+    expect(wrapper.emitted('express')).toEqual([['paypal']])
   })
 })

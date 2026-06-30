@@ -1,6 +1,27 @@
 // TODO(backend): Placeholder mock. Delete this file once the backend is wired up and fetch via services/api/product.ts instead.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import bestSellersFixture from '~~/services/mocks/best-sellers.fixture.json'
+import newArrivalsFixture from '~~/services/mocks/new-arrivals.fixture.json'
+import homeFixture from '~~/services/mocks/home.fixture.json'
+import collectionProductsFixture from '~~/services/mocks/collection-products.fixture.json'
+
 const IMG = (id: string) => `https://images.unsplash.com/${id}?w=900&q=80&fit=crop&auto=format`
+
+// Every mock fixture that renders a product card links to /product/<keyName>, but
+// only `thermal-pro-glove` has a full PDP record below. Collect the card slugs from
+// each fixture so those cards resolve to the placeholder PDP (same fallback the
+// related-products use) instead of 404-ing.
+// TODO(backend): remove once real product records back every list; the live API 404s unknown slugs.
+function collectFixtureSlugs(): string[] {
+  const sources: any[] = [
+    ...(bestSellersFixture as any[]),
+    ...(newArrivalsFixture as any[]),
+    ...((homeFixture as any).homeNewProducts ?? []),
+    ...((homeFixture as any).bestSellers ?? []),
+    ...((collectionProductsFixture as any).redisProductModels ?? []),
+  ]
+  return sources.map(p => p?.keyName).filter((k): k is string => typeof k === 'string')
+}
 
 const RAW_PRODUCTS: Record<string, any> = {
   'thermal-pro-glove': {
@@ -100,6 +121,7 @@ const DEFAULT_SLUG = 'thermal-pro-glove'
 const KNOWN_SLUGS = new Set<string>([
   ...Object.keys(RAW_PRODUCTS),
   ...fetchRawRelatedProducts().map(p => String(p.keyName)),
+  ...collectFixtureSlugs(),
 ])
 
 // All product slugs that resolve to a PDP — consumed by the sitemap source route.

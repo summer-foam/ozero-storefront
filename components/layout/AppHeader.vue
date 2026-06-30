@@ -28,6 +28,7 @@
       </NuxtLink>
 
       <nav
+        aria-label="Main navigation"
         class="hidden items-center gap-8 text-xs uppercase tracking-[0.06em] md:flex [&_a]:transition-colors [&_a]:duration-[450ms] [&_a]:ease-premium"
         :class="isTransparent
           ? 'text-white/80 [&_a:hover]:text-white'
@@ -150,7 +151,7 @@
 
       <template #body>
         <!-- Layer 1 — primary navigation (always visible) -->
-        <nav class="flex flex-col">
+        <nav aria-label="Main navigation" class="flex flex-col">
           <NuxtLink
             v-for="link in navLinks"
             :key="link.to"
@@ -169,7 +170,7 @@
              SHOW_UTILITY_SECTIONS once the utility routes + locale switcher exist. -->
         <template v-if="SHOW_UTILITY_SECTIONS">
           <!-- Layer 2 — secondary / utility links -->
-          <nav class="mt-10 flex flex-col">
+          <nav aria-label="Utility navigation" class="mt-10 flex flex-col">
             <NuxtLink
               v-for="item in utilityLinks"
               :key="item.to"
@@ -233,8 +234,7 @@ interface HeaderAction {
 }
 
 const actions: HeaderAction[] = [
-  // TODO: SearchModal is a stub and not yet mounted in the layout — this only flips the store flag.
-  { key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => { ui.isSearchOpen = true } },
+  { key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => ui.openSearch() },
   // Links to the Phase-1 /account placeholder; becomes the real dashboard in Phase 2.
   { key: 'account', icon: 'i-lucide-user', label: 'Account', to: '/account' },
   { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', onSelect: () => cartStore.open() },

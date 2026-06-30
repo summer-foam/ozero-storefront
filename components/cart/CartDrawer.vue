@@ -30,7 +30,7 @@
           <span class="text-neutral-500">Subtotal</span>
           <span class="font-semibold">{{ format(cartStore.subtotal, cartStore.items[0]?.currency) }}</span>
         </div>
-        <UButton block color="neutral" @click="goToCheckout">Checkout</UButton>
+        <UButton block color="neutral" @click="goToCart">View bag</UButton>
       </div>
     </template>
   </USlideover>
@@ -64,8 +64,8 @@ function goToCollections() {
   navigateTo('/collections')
 }
 
-function goToCheckout() {
+function goToCart() {
   cartStore.close()
-  navigateTo('/checkout')
+  navigateTo('/cart')
 }
 </script>

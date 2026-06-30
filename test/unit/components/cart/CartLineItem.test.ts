@@ -42,6 +42,24 @@ function mountLineItem(item: CartItem = cartItem()) {
   })
 }
 
+function mountCompactLineItem(item: CartItem = cartItem()) {
+  return mount(CartLineItem, {
+    props: { item, compact: true },
+    global: {
+      stubs: {
+        NuxtImg: {
+          props: ['src', 'alt'],
+          template: '<img :src="src" :alt="alt" />',
+        },
+        UIcon: {
+          props: ['name'],
+          template: '<i :data-icon="name" />',
+        },
+      },
+    },
+  })
+}
+
 describe('CartLineItem', () => {
   it('renders structured color and size lines instead of duplicating the variant in the title', () => {
     const wrapper = mountLineItem()
@@ -49,8 +67,19 @@ describe('CartLineItem', () => {
     expect(wrapper.find('h2').text()).toBe('Winter Glove')
     expect(wrapper.text()).toContain('Color: Black')
     expect(wrapper.text()).toContain('Size: M')
-    expect(wrapper.text()).toContain('Qty:')
+    expect(wrapper.text()).toContain('Quantity')
+    expect(wrapper.text()).toContain('Save for Later')
+    expect(wrapper.text()).toContain('Edit')
+    expect(wrapper.text()).toContain('Remove')
     expect(wrapper.find('select').exists()).toBe(true)
+  })
+
+  it('keeps the compact drawer row label and remove icon behavior', () => {
+    const wrapper = mountCompactLineItem()
+
+    expect(wrapper.text()).toContain('Qty:')
+    expect(wrapper.text()).not.toContain('Save for Later')
+    expect(wrapper.find('button[aria-label="Remove Winter Glove"]').exists()).toBe(true)
   })
 
   it('filters material treatment from legacy variant fallback specs', () => {

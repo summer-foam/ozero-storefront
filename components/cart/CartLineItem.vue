@@ -1,41 +1,51 @@
 <template>
   <article
     class="relative grid border-b border-neutral-200"
-    :class="compact ? 'grid-cols-[56px_minmax(0,1fr)] gap-4 py-5' : 'grid-cols-[64px_minmax(0,1fr)] gap-5 py-6 sm:grid-cols-[72px_minmax(0,1fr)]'"
+    :class="compact ? 'grid-cols-[56px_minmax(0,1fr)] gap-4 py-5' : 'grid-cols-[112px_minmax(0,1fr)] gap-5 bg-white px-2 py-6 sm:grid-cols-[126px_minmax(0,1fr)]'"
   >
     <NuxtImg
       v-if="item.image"
       :src="item.image"
       :alt="item.title"
-      class="aspect-square w-full bg-neutral-100 object-cover"
-      :class="compact ? 'size-14' : 'size-16 sm:size-[72px]'"
+      class="w-full bg-neutral-100 object-cover"
+      :class="compact ? 'size-14' : 'h-36 sm:h-[148px]'"
     />
     <div
       v-else
-      class="aspect-square w-full bg-neutral-100"
-      :class="compact ? 'size-14' : 'size-16 sm:size-[72px]'"
+      role="img"
+      :aria-label="`${item.title} — no image available`"
+      class="w-full bg-neutral-100"
+      :class="compact ? 'size-14' : 'h-36 sm:h-[148px]'"
     />
 
     <div class="min-w-0 pr-8">
       <div class="min-w-0">
-        <h2 class="truncate text-sm font-semibold leading-5 text-neutral-950">{{ item.title }}</h2>
-        <div class="mt-0.5 space-y-0.5 text-xs leading-5 text-neutral-500">
+        <h2
+          class="font-semibold leading-5 text-neutral-950"
+          :class="compact ? 'truncate text-sm' : 'text-base'"
+        >
+          {{ item.title }}
+        </h2>
+        <div
+          class="space-y-0.5 leading-5 text-neutral-600"
+          :class="compact ? 'mt-0.5 text-xs' : 'mt-3 text-sm'"
+        >
           <p v-for="spec in specLines" :key="spec">{{ spec }}</p>
         </div>
       </div>
 
-      <div class="mt-0.5 flex items-end justify-between gap-4">
-        <label class="flex items-center gap-1.5 text-xs text-neutral-500">
-          <span>Qty:</span>
+      <div class="flex items-end justify-between gap-4" :class="compact ? 'mt-0.5' : 'mt-4'">
+        <div class="flex items-center gap-1.5 text-xs text-neutral-600">
+          <span aria-hidden="true">{{ compact ? 'Qty:' : 'Quantity' }}</span>
           <select
             class="h-6 w-14 border border-neutral-300 bg-white px-2 text-sm text-neutral-950"
-            aria-label="Quantity"
+            :aria-label="`Quantity for ${item.title}`"
             :value="item.quantity"
             @change="emit('updateQuantity', item.skuId, Number(($event.target as HTMLSelectElement).value))"
           >
             <option v-for="n in maxQty" :key="n" :value="n">{{ n }}</option>
           </select>
-        </label>
+        </div>
         <div class="shrink-0 text-right">
           <p
             v-if="originalSubtotal != null"
@@ -48,9 +58,30 @@
           </p>
         </div>
       </div>
+
+      <div
+        v-if="!compact"
+        class="mt-5 flex flex-col gap-3 text-xs text-neutral-700 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <p>Free returns online</p>
+        <div class="flex flex-wrap gap-3 text-sm text-neutral-950">
+          <button type="button" class="underline underline-offset-4" :aria-label="`Save ${item.title} for later`" @click="emit('save', item.skuId)">
+            Save for Later
+          </button>
+          <span class="text-neutral-300" aria-hidden="true">|</span>
+          <button type="button" class="underline underline-offset-4" :aria-label="`Edit ${item.title}`" @click="emit('edit', item.skuId)">
+            Edit
+          </button>
+          <span class="text-neutral-300" aria-hidden="true">|</span>
+          <button type="button" class="underline underline-offset-4" :aria-label="`Remove ${item.title}`" @click="emit('remove', item.skuId)">
+            Remove
+          </button>
+        </div>
+      </div>
     </div>
 
     <button
+      v-if="compact"
       type="button"
       :aria-label="`Remove ${item.title}`"
       class="absolute right-0 top-5 text-neutral-500 transition-colors hover:text-neutral-950"
@@ -73,6 +104,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   updateQuantity: [skuId: string, quantity: number]
   remove: [skuId: string]
+  save: [skuId: string]
+  edit: [skuId: string]
 }>()
 
 const maxQty = computed(() => props.item.maxQuantity ?? 10)
