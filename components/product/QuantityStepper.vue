@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-// TODO(phase2): max 暂为固定 10;接入真实库存后应按 variant.stock 驱动上限。
+// Cart flows pass CartItem.maxQuantity after reconciliation; PDP still uses the default until live stock is wired.
 withDefaults(defineProps<{ modelValue: number; min?: number; max?: number }>(), {
   min: 1,
   max: 10,

@@ -178,6 +178,10 @@ export function useProductPurchase(
       title: variantLabel ? `${p.title} — ${variantLabel}` : p.title,
       quantity: quantity.value,
       price: resolvePrice(p, selectedColor.value, selectedSize.value),
+      image: p.image,
+      variant: variantLabel,
+      currency: p.currency,
+      originalPrice: resolveOriginalPrice(p, selectedColor.value, selectedSize.value) ?? undefined,
     })
   }
 

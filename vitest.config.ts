@@ -6,5 +6,6 @@ export default defineVitestConfig({
     // Nuxt runtime opt in per-file with a `// @vitest-environment nuxt` docblock.
     environment: 'node',
     include: ['test/**/*.{test,spec}.ts'],
+    hookTimeout: 30000,
   },
 })

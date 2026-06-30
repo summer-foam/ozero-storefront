@@ -1,0 +1,32 @@
+<template>
+  <section v-if="products.length" class="mt-12">
+    <div class="mb-5 flex items-center justify-between gap-4">
+      <h2 class="text-lg font-semibold text-neutral-950">Recommended additions</h2>
+      <UButton to="/collections" variant="ghost" color="neutral" trailing-icon="i-lucide-arrow-right">
+        View all
+      </UButton>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div v-for="product in products" :key="product.id" class="space-y-3">
+        <ProductCard :product="product" />
+        <UButton
+          block
+          variant="outline"
+          color="neutral"
+          icon="i-lucide-plus"
+          @click="emit('add', product)"
+        >
+          Add
+        </UButton>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import type { ProductCard } from '~~/types/product'
+
+defineProps<{ products: ProductCard[] }>()
+const emit = defineEmits<{ add: [product: ProductCard] }>()
+</script>

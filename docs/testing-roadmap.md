@@ -20,11 +20,20 @@ work (especially component tests) doesn't have to rediscover the setup.
 
 ## Done
 
-Lightweight safety net over the pure transformation layer (13 files, 42 tests):
+Lightweight safety net over the pure transformation layer and high-value
+storefront state:
 
-- **Adapters (7):** product, cart, category, checkout, blog, home, search —
-  field mapping, fallback chains, defaults, type coercion, array degradation.
-- **Utils (6):** price, route, image, guards, schema, seo.
+- **Adapters:** product, cart, category, checkout, blog, home, search,
+  announcement, spec, analytics — field mapping, fallback chains, defaults,
+  type coercion, array degradation.
+- **Utils:** price, route, image, guards, schema, seo, collection filters, cart
+  totals/free-shipping/quantity clamp.
+- **Composable business flows (8 files, 21 tests):** cart totals/coupon flow,
+  PDP purchase selection/pricing/sold-out states, currency cookie helpers,
+  newsletter dismissal timing, product details navigation, announcement
+  rotation/dismissal, collection query/data flow, and homepage data aggregation.
+- **Thin pass-through composables:** `useSearch` and `useProduct` remain
+  intentionally untested until they own behavior beyond returning API functions.
 
 ## How to add component / composable tests (the mechanism is already wired)
 
@@ -44,8 +53,7 @@ No global config change is needed — the environment is opt-in per file.
 ## Next (by priority)
 
 1. Component tests for high-value UI (ProductCard, CartDrawer, SearchModal).
-2. Composable tests (useCart, useSearch, useCurrency).
-3. Pinia store tests (cart, ui, visitor).
-4. server/api route tests (checkout create, payment status).
-5. End-to-end happy path (Home → PLP → PDP → Cart → Checkout) with Playwright.
-6. CI integration (run `pnpm test` + `pnpm build:dev` on push).
+2. Pinia store tests (ui, visitor; cart core flow is covered).
+3. server/api route tests (checkout create, payment status).
+4. End-to-end happy path (Home → PLP → PDP → Cart → Checkout) with Playwright.
+5. CI integration (run `pnpm test` + `pnpm build:dev` on push).

@@ -1,0 +1,28 @@
+{
+  "SAVE10": {
+    "valid": true,
+    "code": "SAVE10",
+    "message": "SAVE10 applied.",
+    "discountType": "percent",
+    "discountValue": 10
+  },
+  "WELCOME5": {
+    "valid": true,
+    "code": "WELCOME5",
+    "message": "WELCOME5 applied.",
+    "discountType": "fixed",
+    "discountValue": 5
+  },
+  "FREESHIP": {
+    "valid": true,
+    "code": "FREESHIP",
+    "message": "Free shipping applied.",
+    "discountType": "free_shipping",
+    "discountValue": 0
+  },
+  "EXPIRED": {
+    "valid": false,
+    "code": "EXPIRED",
+    "message": "This promo code has expired."
+  }
+}

@@ -5,8 +5,26 @@ export interface CartItem {
   title: string
   quantity: number
   price: number
+  image: string
+  variant: string
+  currency: string
+  originalPrice?: number
+  maxQuantity?: number
 }
 
 export interface Cart {
   items: CartItem[]
+}
+
+export interface CartReconChange {
+  skuId: string
+  type: 'price' | 'stock' | 'removed'
+  message: string
+  newPrice?: number
+  newStock?: number
+}
+
+export interface CartReconResult {
+  changes: CartReconChange[]
+  ok: boolean
 }

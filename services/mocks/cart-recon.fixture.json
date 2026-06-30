@@ -1,0 +1,22 @@
+{
+  "changes": [
+    {
+      "skuId": "sku-price-change",
+      "type": "price",
+      "message": "A cart item price changed from $20.00 to $24.99.",
+      "newPrice": 24.99
+    },
+    {
+      "skuId": "sku-low-stock",
+      "type": "stock",
+      "message": "Only 2 units remain for one cart item.",
+      "newStock": 2
+    },
+    {
+      "skuId": "sku-removed",
+      "type": "removed",
+      "message": "A cart item is no longer available and was removed."
+    }
+  ],
+  "ok": false
+}

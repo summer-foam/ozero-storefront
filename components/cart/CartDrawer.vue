@@ -18,12 +18,26 @@
           :key="item.skuId"
           class="flex items-start justify-between gap-3 py-4"
         >
-          <div class="min-w-0">
+          <NuxtImg
+            v-if="item.image"
+            :src="item.image"
+            :alt="item.title"
+            class="size-16 shrink-0 bg-neutral-100 object-cover"
+          />
+          <div v-else class="size-16 shrink-0 bg-neutral-100" />
+
+          <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium">{{ item.title }}</p>
-            <p class="mt-1 text-xs text-neutral-500">Quantity {{ item.quantity }}</p>
+            <p v-if="item.variant" class="mt-1 text-xs text-neutral-500">{{ item.variant }}</p>
+            <QuantityStepper
+              :model-value="item.quantity"
+              :max="item.maxQuantity ?? 10"
+              class="mt-3"
+              @update:model-value="cartStore.updateQuantity(item.skuId, $event)"
+            />
           </div>
           <div class="flex flex-col items-end gap-1">
-            <span class="text-sm">{{ format(item.price * item.quantity) }}</span>
+            <span class="text-sm">{{ format(item.price * item.quantity, item.currency) }}</span>
             <button
               type="button"
               :aria-label="`Remove ${item.title}`"
@@ -41,7 +55,7 @@
       <div v-if="cartStore.items.length" class="w-full">
         <div class="mb-3 flex items-center justify-between text-sm">
           <span class="text-neutral-500">Subtotal</span>
-          <span class="font-semibold">{{ format(cartStore.subtotal) }}</span>
+          <span class="font-semibold">{{ format(cartStore.subtotal, cartStore.items[0]?.currency) }}</span>
         </div>
         <UButton block color="neutral" @click="goToCheckout">Checkout</UButton>
       </div>
@@ -52,11 +66,13 @@
 <script setup lang="ts">
 import type { CartItem } from '~~/types/cart'
 
-// TODO(phase2): CartItem 暂无 currency 字段,价格统一走显示币种(useCurrency)。
-// 引入多币种时给 CartItem 加 currency,并改用 format(x, item.currency)。
 const { format } = useCurrency()
 const cartStore = useCartStore()
 const notify = useNotify()
+
+onMounted(() => {
+  cartStore.hydrate()
+})
 
 const drawerOpen = computed({
   get: () => cartStore.isOpen,
