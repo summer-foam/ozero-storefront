@@ -63,3 +63,23 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]) {
     })),
   }
 }
+
+interface FAQSchemaItem {
+  question: string
+  answer: string
+}
+
+export function buildFAQPageSchema(items: FAQSchemaItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(item => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  }
+}

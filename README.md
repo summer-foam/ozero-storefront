@@ -276,9 +276,9 @@ ozero-storefront/
 │  ├─ plugins/
 │  └─ pages/
 │     ├─ index.vue
-│     ├─ about.vue
-│     ├─ contact.vue
-│     ├─ faq.vue
+│     ├─ about.vue            # 品牌故事 / 使命页
+│     ├─ contact.vue          # 联系表单 / 客服支持页
+│     ├─ faq.vue              # FAQ 分类手风琴 / 帮助中心页
 │     ├─ help.vue
 │     ├─ account/             # 账户占位页（Phase 1 placeholder）
 │     ├─ collections/[slug].vue
@@ -290,7 +290,7 @@ ozero-storefront/
 │     ├─ checkout.vue
 │     ├─ payment/
 │     ├─ blog/
-│     └─ policies/
+│     └─ policies/            # Shipping / Returns / Privacy / Terms
 ├─ components/
 │  ├─ blog/
 │  ├─ cart/
@@ -302,6 +302,7 @@ ozero-storefront/
 │  └─ ui/
 ├─ composables/
 ├─ config/                # nuxt-fonts 等配置
+├─ data/                  # 静态内容数据（FAQ / policy 占位文案）
 ├─ docs/                  # API 文档、schema、设计/计划文档
 ├─ i18n/
 ├─ public/
@@ -347,7 +348,7 @@ ozero-storefront/
 - `blog`：文章卡片、文章内容
 - `collection`：商品列表页 PLP（`/collections` 索引 + `/collections/[slug]` 价格/规格/颜色/可用性筛选、排序、分页商品网格，URL 驱动状态，桌面排序选择器显示 `Sort by` 标签，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)；筛选项展开/收起动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
 - `sections`：首页/专题页模块（首页 Hero 全屏轮播：手写横向滑动 + 克隆帧无缝循环 + 自动播放，已修复连续点「下一张」越界卡空白的缺陷，见 [`docs/hero-carousel.md`](docs/hero-carousel.md)）
-- `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)）
+- `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)；`PolicyPage` 统一渲染政策页标题、更新日期、目录锚点和正文，见 [`docs/faq-policy-pages.md`](docs/faq-policy-pages.md)）
 
 组件优先接收稳定类型，不直接依赖后端字段。
 
@@ -384,6 +385,13 @@ app/pages/collections/[slug].vue   -> /collections/winter-gloves
 app/pages/blog/[slug].vue          -> /blog/how-to-choose-gloves
 app/pages/search/index.vue         -> /search
 app/pages/search/[keyword].vue     -> /search/waterproof
+app/pages/about.vue                -> /about
+app/pages/contact.vue              -> /contact
+app/pages/faq.vue                  -> /faq
+app/pages/policies/shipping.vue    -> /policies/shipping
+app/pages/policies/returns.vue     -> /policies/returns
+app/pages/policies/privacy.vue     -> /policies/privacy
+app/pages/policies/terms.vue       -> /policies/terms
 ```
 
 页面中读取参数：
@@ -400,6 +408,9 @@ URL 约定：
 - 搜索页：`/search`、`/search/{keyword}`
 - Blog 详情：`/blog/{article-slug}`
 - 政策页：`/policies/{policy-type}`
+- FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 `data/support.ts`）
+- 品牌页：`/about`
+- 联系页：`/contact`（表单提交走 `server/api/contact.post.ts`）
 
 SEO 页面应优先使用语义化 slug，不建议直接暴露数据库 ID。
 
@@ -542,7 +553,7 @@ export function mapProductCard(raw: any): ProductCard {
 已覆盖纯转换层、购物车核心业务与高价值 composable：
 
 - **adapters：** product、cart、category、checkout、blog、home、search —— 字段映射、兜底链、默认值、类型转换、数组降级。
-- **utils：** price、route、image、guards、schema、seo、search route、cart totals/free-shipping/quantity clamp。
+- **utils：** price、route、image、guards、schema（Product / Breadcrumb / FAQPage）、seo、search route、cart totals/free-shipping/quantity clamp、contact 表单校验/提交 payload 映射。
 - **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
 - **stores/composables：** `ui` 搜索弹窗开关、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据。`useSearch` / `useProduct` 目前只是 API 函数透传，等承载实际行为后再补测试。
 
@@ -632,6 +643,7 @@ pnpm preview
 - 结账衔接 Checkout
 - 支付成功 / 失败页
 - Header / Footer
+- About / Contact
 - 政策页面
 - API client 和 adapter 层
 - 基础 SEO 配置

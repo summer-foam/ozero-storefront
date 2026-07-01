@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { compactObject, buildProductSchema, buildBreadcrumbSchema } from '../../../utils/schema'
+import { compactObject, buildProductSchema, buildBreadcrumbSchema, buildFAQPageSchema } from '../../../utils/schema'
 
 describe('compactObject', () => {
   it('drops undefined and null values', () => {
@@ -100,5 +100,34 @@ describe('buildBreadcrumbSchema', () => {
     expect(schema['@type']).toBe('BreadcrumbList')
     expect(schema.itemListElement).toHaveLength(3)
     expect(schema.itemListElement[2]).toMatchObject({ position: 3, name: 'Thermal Pro Glove' })
+  })
+})
+
+describe('buildFAQPageSchema', () => {
+  it('builds FAQPage questions with accepted answers', () => {
+    const schema = buildFAQPageSchema([
+      { question: 'How long does shipping take?', answer: 'Most orders arrive within 5-10 business days.' },
+      { question: 'Can I return my gloves?', answer: 'Returns are accepted within 30 days when items meet the policy.' },
+    ])
+
+    expect(schema['@type']).toBe('FAQPage')
+    expect(schema.mainEntity).toEqual([
+      {
+        '@type': 'Question',
+        name: 'How long does shipping take?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Most orders arrive within 5-10 business days.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I return my gloves?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Returns are accepted within 30 days when items meet the policy.',
+        },
+      },
+    ])
   })
 })

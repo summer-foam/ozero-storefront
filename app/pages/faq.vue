@@ -1,5 +1,164 @@
 <template>
-  <section class="container py-10">
-    <h1 class="text-2xl font-semibold">FAQ</h1>
-  </section>
+  <main class="bg-white text-neutral-950">
+    <section class="border-b border-neutral-200 bg-neutral-100">
+      <div class="container py-8 sm:py-10 lg:py-14">
+        <Breadcrumb :items="breadcrumbItems" />
+
+        <div class="mt-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+          <div class="max-w-3xl">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">OZERO Help</p>
+            <h1 class="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+              Frequently Asked Questions
+            </h1>
+            <p class="mt-5 max-w-2xl text-base leading-8 text-neutral-600">
+              Find quick answers about orders, shipping, returns, product care, payment, and account support.
+            </p>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-3">
+            <NuxtLink
+              v-for="action in quickActions"
+              :key="action.label"
+              :to="action.to"
+              class="group border border-neutral-300 bg-white p-5 transition hover:border-neutral-950 active:scale-[0.98]"
+            >
+              <UIcon :name="action.icon" class="size-5 text-brand" />
+              <span class="mt-4 block text-sm font-semibold">{{ action.label }}</span>
+              <span class="mt-2 block text-sm leading-6 text-neutral-600">{{ action.description }}</span>
+              <span class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950">
+                Open
+                <UIcon name="i-lucide-arrow-right" class="size-4 transition group-hover:translate-x-0.5" />
+              </span>
+            </NuxtLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container grid gap-10 py-12 lg:grid-cols-[280px_1fr] lg:py-16">
+      <aside class="lg:sticky lg:top-24 lg:self-start">
+        <nav aria-label="FAQ categories" class="border-y border-neutral-200 py-5">
+          <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Categories</h2>
+          <ol class="mt-4 space-y-3">
+            <li v-for="category in faqSections" :key="category.slug">
+              <NuxtLink
+                :to="`#${category.slug}`"
+                class="block text-sm leading-6 text-neutral-600 transition hover:text-neutral-950"
+              >
+                {{ category.title }}
+              </NuxtLink>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="mt-6 border border-neutral-200 p-5">
+          <UIcon name="i-lucide-headphones" class="size-5 text-brand" />
+          <h2 class="mt-4 text-sm font-semibold">Still need help?</h2>
+          <p class="mt-2 text-sm leading-6 text-neutral-600">
+            Send us your order number, product name, and a short description of the issue.
+          </p>
+          <NuxtLink
+            to="/contact"
+            class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950 transition hover:text-brand"
+          >
+            Contact customer care
+            <UIcon name="i-lucide-arrow-right" class="size-4" />
+          </NuxtLink>
+        </div>
+      </aside>
+
+      <div class="space-y-12">
+        <section
+          v-for="category in faqSections"
+          :id="category.slug"
+          :key="category.slug"
+          class="scroll-mt-28"
+        >
+          <div class="mb-5 border-b border-neutral-200 pb-5">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ category.items.length }} answers</p>
+            <h2 class="mt-2 text-2xl font-semibold tracking-tight">{{ category.title }}</h2>
+            <p class="mt-2 max-w-2xl text-sm leading-7 text-neutral-600">{{ category.description }}</p>
+          </div>
+
+          <UAccordion :items="category.accordionItems">
+            <template #body="{ item }">
+              <p class="pb-5 text-sm leading-7 text-neutral-600">{{ item.answer }}</p>
+            </template>
+          </UAccordion>
+        </section>
+      </div>
+    </section>
+  </main>
 </template>
+
+<script setup lang="ts">
+import { faqCategories } from '~~/data/support'
+import { buildBreadcrumbSchema, buildFAQPageSchema } from '~~/utils/schema'
+
+const { siteUrl } = useRuntimeConfig().public
+const baseUrl = String(siteUrl).replace(/\/$/, '')
+const canonicalUrl = `${baseUrl}/faq`
+
+const breadcrumbItems = [
+  { label: 'Home', to: '/' },
+  { label: 'FAQ' },
+]
+
+const quickActions = [
+  {
+    icon: 'i-lucide-package-search',
+    label: 'Track an order',
+    description: 'Review order status and shipment updates.',
+    to: '/account/orders',
+  },
+  {
+    icon: 'i-lucide-rotate-ccw',
+    label: 'Returns',
+    description: 'Check return window and refund timing.',
+    to: '/policies/returns',
+  },
+  {
+    icon: 'i-lucide-message-circle-question',
+    label: 'Contact us',
+    description: 'Send details to customer care.',
+    to: '/contact',
+  },
+]
+
+const faqSections = faqCategories.map(category => ({
+  ...category,
+  accordionItems: category.items.map(item => ({
+    label: item.question,
+    value: item.id,
+    answer: item.answer,
+  })),
+}))
+
+const faqSchema = buildFAQPageSchema(
+  faqCategories.flatMap(category =>
+    category.items.map(item => ({
+      question: item.question,
+      answer: item.answer,
+    }))
+  )
+)
+const breadcrumbSchema = buildBreadcrumbSchema([
+  { name: 'Home', url: `${baseUrl}/` },
+  { name: 'FAQ', url: canonicalUrl },
+])
+
+useSeoMeta({
+  title: 'FAQ',
+  description: 'Find answers to common OZERO questions about orders, shipping, returns, refunds, glove sizing, care, payment, and account support.',
+  ogTitle: 'OZERO FAQ',
+  ogDescription: 'Answers to common OZERO customer care questions about orders, shipping, returns, products, and payment.',
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    { type: 'application/ld+json', innerHTML: JSON.stringify(faqSchema) },
+    { type: 'application/ld+json', innerHTML: JSON.stringify(breadcrumbSchema) },
+  ],
+})
+</script>
