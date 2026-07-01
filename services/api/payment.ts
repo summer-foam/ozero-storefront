@@ -10,7 +10,7 @@ export interface ExpressPaymentRequest {
 
 export interface PaymentStatusRequest {
   provider: CheckoutPaymentProvider
-  paymentId: string
+  paymentId?: string
   orderNumber?: string
 }
 

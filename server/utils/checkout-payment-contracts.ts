@@ -6,6 +6,7 @@ interface MockCheckoutInput {
   provider: CheckoutPaymentProvider
   total: number
   currency?: string
+  mock?: boolean
 }
 
 interface MockExpressInput {
@@ -13,12 +14,14 @@ interface MockExpressInput {
   email: string
   amount: number
   currency: string
+  mock?: boolean
 }
 
 interface MockStatusInput {
   provider: CheckoutPaymentProvider
   paymentId: string
   orderNumber?: string
+  mock?: boolean
 }
 
 function mockId(prefix: string): string {
@@ -26,16 +29,17 @@ function mockId(prefix: string): string {
 }
 
 export function buildMockCheckoutCreateResponse(input: MockCheckoutInput): { ok: true, order: CheckoutOrderDraft } {
+  const isMock = input.mock ?? true
   return {
     ok: true,
     order: {
-      orderNumber: mockId('MOCK'),
+      orderNumber: mockId(isMock ? 'MOCK' : 'ORDER'),
       securityCode: mockId('SEC'),
       email: input.email,
       paymentProvider: input.provider,
       total: input.total,
       currency: input.currency ?? 'USD',
-      mock: true,
+      mock: isMock,
     },
   }
 }
@@ -50,7 +54,7 @@ export function buildMockExpressPaymentResponse(input: MockExpressInput): Paymen
     redirectUrl: input.provider === 'paypal' ? `/payment/success?provider=paypal&paymentId=${paymentId}` : '',
     clientSecret: input.provider === 'stripe' ? 'mock_stripe_client_secret' : '',
     status: 'created',
-    mock: true,
+    mock: input.mock ?? true,
   }
 }
 
@@ -62,6 +66,6 @@ export function buildMockPaymentStatusResponse(input: MockStatusInput): PaymentS
     orderNumber: input.orderNumber ?? mockId('MOCK'),
     email: '',
     currency: 'USD',
-    mock: true,
+    mock: input.mock ?? true,
   }
 }

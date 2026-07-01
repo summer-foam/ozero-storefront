@@ -2,6 +2,7 @@ import { buildMockPaymentStatusResponse } from '~~/server/utils/checkout-payment
 
 export default defineEventHandler((event) => {
   const query = getQuery(event)
+  const config = useRuntimeConfig()
   const provider = query.provider === 'paypal' ? 'paypal' : 'stripe'
 
   // TODO(backend): route Stripe paymentIntentId to
@@ -10,5 +11,6 @@ export default defineEventHandler((event) => {
     provider,
     paymentId: String(query.paymentId ?? ''),
     orderNumber: query.orderNumber ? String(query.orderNumber) : undefined,
+    mock: Boolean(config.public.useMock),
   })
 })

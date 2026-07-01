@@ -142,7 +142,7 @@ async function continueCheckout() {
 
   const order = await checkout.placeOrder()
   if (order) {
-    await navigateTo(`/payment/success?order=${encodeURIComponent(order.orderNumber)}&mock=true`)
+    await navigateTo(buildPaymentSuccessPath(order))
   }
 }
 

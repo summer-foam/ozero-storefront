@@ -66,4 +66,34 @@ describe('checkout and payment server contracts', () => {
       mock: true,
     })
   })
+
+  it('can build local checkout/payment contracts without forcing mock mode', () => {
+    expect(buildMockCheckoutCreateResponse({
+      email: 'shopper@example.com',
+      provider: 'stripe',
+      total: 128,
+      mock: false,
+    }).order).toMatchObject({
+      mock: false,
+    })
+
+    expect(buildMockExpressPaymentResponse({
+      provider: 'paypal',
+      email: 'shopper@example.com',
+      amount: 128,
+      currency: 'USD',
+      mock: false,
+    })).toMatchObject({
+      mock: false,
+    })
+
+    expect(buildMockPaymentStatusResponse({
+      provider: 'stripe',
+      paymentId: 'pi_mock',
+      orderNumber: 'OE26070101',
+      mock: false,
+    })).toMatchObject({
+      mock: false,
+    })
+  })
 })

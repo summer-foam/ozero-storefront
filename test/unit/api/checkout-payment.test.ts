@@ -7,11 +7,13 @@ import {
   createExpressPayment,
   getPaymentStatus,
 } from '../../../services/api/payment'
+import { getOrderDetail } from '../../../services/api/order'
 
 describe('checkout and payment local api wrappers', () => {
   const fetchMock = vi.fn()
 
   beforeEach(() => {
+    vi.unstubAllGlobals()
     fetchMock.mockReset()
     vi.stubGlobal('$fetch', fetchMock)
   })
@@ -55,6 +57,20 @@ describe('checkout and payment local api wrappers', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/payment/status', {
       method: 'GET',
       query: { provider: 'paypal', paymentId: 'PAYPAL-1' },
+    })
+  })
+
+  it('returns a mapped mock order detail for payment result pages', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { useMock: true } }))
+
+    await expect(getOrderDetail({
+      orderNumber: 'OE26070101',
+      email: 'shopper@example.com',
+    })).resolves.toMatchObject({
+      orderNumber: 'OE26070101',
+      email: 'shopper@example.com',
+      items: [expect.objectContaining({ title: expect.any(String) })],
+      totals: expect.objectContaining({ total: expect.any(Number) }),
     })
   })
 })

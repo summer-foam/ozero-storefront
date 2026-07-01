@@ -96,6 +96,7 @@ docs/*
 !docs/cart-skeleton-loading.md
 !docs/about-contact-pages.md
 !docs/faq-policy-pages.md
+!docs/payment-result-pages.md
 
 # Locally downloaded mock images (perf testing only)
 public/mock-images/

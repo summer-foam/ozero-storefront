@@ -2,6 +2,7 @@ import { buildMockExpressPaymentResponse } from '~~/server/utils/checkout-paymen
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<Record<string, any>>(event)
+  const config = useRuntimeConfig()
   const provider = body?.provider === 'paypal' ? 'paypal' : 'stripe'
 
   // TODO(backend): call /api/PayPal/CreatePayPalCheckout or
@@ -11,5 +12,6 @@ export default defineEventHandler(async (event) => {
     email: String(body?.email ?? ''),
     amount: Number(body?.amount ?? 0),
     currency: String(body?.currency ?? 'USD'),
+    mock: Boolean(config.public.useMock),
   })
 })

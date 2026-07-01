@@ -1,4 +1,5 @@
 import { fontsConfig } from './config/nuxt-fonts'
+import { parsePublicMockFlag } from './config/runtime-flags'
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
 const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || ''
@@ -9,7 +10,7 @@ const paypalClientId = process.env.NUXT_PUBLIC_PAYPAL_CLIENT_ID || ''
 // backend. Defaults to `true` so the storefront runs on review-friendly mock
 // data; set NUXT_PUBLIC_USE_MOCK=false to wire the real backend. TODO: flip the
 // default to false once all storefront endpoints are verified against live.
-const useMock = process.env.NUXT_PUBLIC_USE_MOCK !== 'true'
+const useMock = parsePublicMockFlag(process.env.NUXT_PUBLIC_USE_MOCK)
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
