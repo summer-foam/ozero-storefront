@@ -147,6 +147,19 @@ function normalizeProductCategory(raw: any): ProductDetail['category'] {
   return { title, slug }
 }
 
+function normalizeProductRating(raw: any): ProductDetail['rating'] {
+  const source = raw?.rating ?? raw?.review
+  if (!source) return undefined
+
+  const average = Number(source.average ?? source.avgStarsNum ?? source.avgRatings ?? 0)
+  const count = Number(source.count ?? source.reviewCount ?? 0)
+  if (!Number.isFinite(average) || average <= 0 || !Number.isFinite(count) || count <= 0) {
+    return undefined
+  }
+
+  return { average, count }
+}
+
 export function mapProductCard(raw?: RawProduct): ProductCard {
   const sku = defaultSku(raw)
   const image = String(raw?.coverImage ?? raw?.image ?? sku?.coverImage ?? '')
@@ -225,9 +238,7 @@ export function mapProductDetail(raw: any): ProductDetail {
     })),
   }))
 
-  const rating = raw?.rating
-    ? { average: Number(raw.rating.average ?? 0), count: Number(raw.rating.count ?? 0) }
-    : undefined
+  const rating = normalizeProductRating(raw)
 
   const images: string[] = (raw?.galleryImages ?? raw?.images
     ?? (raw?.coverImage ? [raw.coverImage] : [])).map((u: any) => String(u ?? ''))

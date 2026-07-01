@@ -1,33 +1,296 @@
 <template>
   <section class="container py-16">
-    <h2 class="text-xl font-bold tracking-tight">Reviews</h2>
-    <div v-if="rating" class="mt-3 flex items-center gap-3">
-      <span class="text-2xl font-bold">{{ rating.average }}</span>
-      <span class="text-[#FFA300]">{{ '★'.repeat(filledStars) }}<span class="text-neutral-300">{{ '☆'.repeat(5 - filledStars) }}</span></span>
-      <span class="text-sm text-neutral-500">Based on {{ rating.count }} reviews</span>
-    </div>
+    <div class="border-t border-neutral-200 pt-10">
+      <div class="flex flex-col gap-8 lg:grid lg:grid-cols-[18rem_1fr] lg:gap-12">
+        <aside>
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">Reviews</p>
+          <div v-if="rating" class="mt-3">
+            <div class="flex items-end gap-3">
+              <span class="text-5xl font-semibold leading-none tracking-tight tabular-nums">{{ rating.average.toFixed(1) }}</span>
+              <span class="pb-1 text-sm text-neutral-500">/ 5</span>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <span class="text-[23px] leading-none text-[#FFA300]" aria-hidden="true">{{ starString(rating.average) }}</span>
+              <span class="text-sm text-neutral-500">Based on {{ totalLabel }}</span>
+            </div>
+          </div>
+          <div v-else class="mt-3 text-sm text-neutral-500">No rating yet</div>
 
-    <!-- TODO(phase2): Wire up the real reviews backend. These are placeholder reviews for now. -->
-    <div class="mt-8 grid gap-6 md:grid-cols-3">
-      <figure v-for="review in placeholderReviews" :key="review.id" class="border-t border-neutral-200 pt-4">
-        <figcaption class="text-sm font-semibold">{{ review.author }}</figcaption>
-        <p class="mt-1 text-[#FFA300]">★★★★★</p>
-        <blockquote class="mt-2 text-sm leading-relaxed text-neutral-600">{{ review.body }}</blockquote>
-      </figure>
+          <dl v-if="normalizedDistribution.some(item => item.count > 0)" class="mt-6 space-y-2">
+            <div v-for="item in normalizedDistribution" :key="item.stars" class="grid grid-cols-[2.5rem_1fr_2rem] items-center gap-2 text-xs">
+              <dt class="text-neutral-500">{{ item.stars }} star</dt>
+              <dd class="h-1.5 overflow-hidden rounded-full bg-neutral-100">
+                <div class="h-full rounded-full bg-neutral-900" :style="{ width: `${item.percentage}%` }" />
+              </dd>
+              <dd class="text-right tabular-nums text-neutral-500">{{ item.count }}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <div>
+          <div v-if="loading && !reviews.length" class="space-y-4" aria-live="polite">
+            <p class="text-sm font-medium text-neutral-700">Loading reviews</p>
+            <div v-for="index in 3" :key="index" class="animate-pulse border-t border-neutral-200 pt-4">
+              <div class="h-4 w-1/3 rounded bg-neutral-100" />
+              <div class="mt-3 h-3 w-full rounded bg-neutral-100" />
+              <div class="mt-2 h-3 w-2/3 rounded bg-neutral-100" />
+            </div>
+          </div>
+
+          <div v-else-if="error && !reviews.length" class="border border-neutral-200 p-5">
+            <div class="flex gap-3">
+              <UIcon name="i-lucide-circle-alert" class="mt-0.5 size-5 shrink-0 text-neutral-700" />
+              <div>
+                <p class="text-sm font-semibold text-neutral-900">Reviews could not load</p>
+                <p class="mt-1 text-sm text-neutral-500">{{ error }}</p>
+                <button
+                  type="button"
+                  data-test="review-retry"
+                  class="mt-4 inline-flex h-10 items-center justify-center border border-neutral-900 px-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:bg-neutral-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+                  @click="$emit('retry')"
+                >
+                  Retry
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <EmptyState
+            v-else-if="!reviews.length"
+            icon="i-lucide-message-square"
+            title="No reviews yet"
+            description="Customer reviews will appear here after shoppers share feedback."
+          />
+
+          <template v-else>
+            <div class="border border-neutral-200 p-5">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h2 class="text-xl font-bold tracking-tight">Review Highlights</h2>
+                  <p v-if="highlights?.generatedFromReviews" class="mt-1 text-xs uppercase tracking-[0.12em] text-neutral-500">
+                    generated from customer reviews
+                  </p>
+                </div>
+                <div v-if="highlights?.themes.length" class="flex flex-wrap gap-2">
+                  <span
+                    v-for="theme in highlights.themes"
+                    :key="theme"
+                    class="rounded-sm border border-neutral-200 px-2 py-1 text-xs font-medium text-neutral-600"
+                  >
+                    {{ theme }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="mt-4 max-w-3xl text-sm leading-relaxed text-neutral-700">{{ highlights?.summary }}</p>
+
+              <div v-if="highlights?.fit" class="mt-6 border-t border-neutral-200 pt-5">
+                <div class="flex items-center justify-between gap-3">
+                  <p class="text-sm font-semibold text-neutral-900">How was the fit?</p>
+                  <p class="text-xs text-neutral-500">{{ highlights.fit.sampleSize }} review signals</p>
+                </div>
+                <div class="relative mt-4 h-1.5 rounded-full bg-neutral-200">
+                  <div
+                    class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-900"
+                    :style="{ left: `${fitPosition}%` }"
+                  />
+                </div>
+                <div class="mt-2 grid grid-cols-3 text-xs text-neutral-500">
+                  <span>Runs small</span>
+                  <span class="text-center font-medium text-neutral-900">{{ highlights.fit.label }}</span>
+                  <span class="text-right">Runs large</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-3 border-b border-t border-neutral-200 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p class="text-sm text-neutral-500">Showing {{ filteredReviews.length }} of {{ reviews.length }} loaded reviews</p>
+              <div class="flex flex-col gap-3 sm:flex-row">
+                <label class="flex items-center gap-2 text-sm text-neutral-600">
+                  <span>Filters</span>
+                  <USelect
+                    :model-value="starFilter"
+                    :items="starFilterItems"
+                    value-key="value"
+                    data-test="review-star-filter"
+                    class="w-40"
+                    aria-label="Filter reviews"
+                    @update:model-value="updateStarFilter"
+                  />
+                </label>
+                <label class="flex items-center gap-2 text-sm text-neutral-600">
+                  <span>Sort</span>
+                  <USelect
+                    :model-value="sort"
+                    :items="sortItems"
+                    value-key="value"
+                    data-test="review-sort"
+                    class="w-44"
+                    aria-label="Sort reviews"
+                    @update:model-value="updateSort"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <EmptyState
+              v-if="!filteredReviews.length"
+              icon="i-lucide-search-x"
+              title="No reviews match these filters"
+              description="Try a different star rating or show all loaded reviews."
+            />
+
+            <div v-else class="divide-y divide-neutral-200">
+              <article v-for="review in filteredReviews" :key="review.id" class="py-6">
+                <div class="flex flex-col gap-4 sm:flex-row sm:justify-between">
+                  <div>
+                    <p data-test="review-title" class="text-sm font-semibold text-neutral-900">{{ review.title || 'Customer review' }}</p>
+                    <p class="mt-1 text-[23px] leading-none text-[#FFA300]" aria-label="Review rating">{{ starString(review.rating) }}</p>
+                  </div>
+                  <div class="text-sm text-neutral-500 sm:text-right">
+                    <p class="font-medium text-neutral-900">{{ review.author }}</p>
+                    <p v-if="review.verifiedBuyer" class="mt-1 inline-flex items-center gap-1">
+                      <UIcon name="i-lucide-badge-check" class="size-4" />
+                      <span>Verified buyer</span>
+                    </p>
+                    <p v-if="review.createdAt" class="mt-1">{{ formatDate(review.createdAt) }}</p>
+                  </div>
+                </div>
+                <p class="mt-4 max-w-3xl text-sm leading-relaxed text-neutral-700">{{ review.body }}</p>
+                <div v-if="review.media.length" class="mt-4 flex flex-wrap gap-3">
+                  <div
+                    v-for="media in review.media"
+                    :key="media.url"
+                    class="flex size-20 items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-50"
+                  >
+                    <NuxtImg
+                      v-if="media.type === 'image'"
+                      :src="media.url"
+                      :alt="`${review.title || 'Customer review'} media`"
+                      class="size-full object-cover"
+                      loading="lazy"
+                    />
+                    <UIcon v-else name="i-lucide-play" class="size-6 text-neutral-500" />
+                  </div>
+                </div>
+                <p v-if="review.helpfulCount" class="mt-4 text-xs text-neutral-500">{{ review.helpfulCount }} found this helpful</p>
+              </article>
+            </div>
+
+            <div v-if="hasMore || loadingMore" class="mt-8 flex justify-center">
+              <button
+                type="button"
+                data-test="review-load-more"
+                class="inline-flex h-11 items-center justify-center border border-neutral-900 px-6 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:bg-neutral-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-wait disabled:opacity-60"
+                :disabled="loadingMore"
+                @click="$emit('load-more')"
+              >
+                {{ loadingMore ? 'Loading reviews' : 'Load more' }}
+              </button>
+            </div>
+          </template>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { ProductRating } from '~~/types/product'
+import type { ProductReview, ProductReviewDistribution, ProductReviewHighlights } from '~~/types/review'
 
-const props = defineProps<{ rating?: ProductRating }>()
+type StarFilter = 'all' | '1' | '2' | '3' | '4' | '5'
+type ReviewSort = 'newest' | 'highest' | 'lowest' | 'helpful'
 
-const filledStars = computed(() => Math.max(0, Math.min(5, Math.round(props.rating?.average ?? 0))))
+const props = withDefaults(defineProps<{
+  rating?: ProductRating
+  distribution?: readonly ProductReviewDistribution[]
+  reviews?: readonly ProductReview[]
+  highlights?: ProductReviewHighlights
+  totalCount?: number
+  hasMore?: boolean
+  loading?: boolean
+  loadingMore?: boolean
+  error?: string | null
+}>(), {
+  distribution: () => [],
+  reviews: () => [],
+  totalCount: 0,
+  hasMore: false,
+  loading: false,
+  loadingMore: false,
+  error: null,
+})
 
-const placeholderReviews = [
-  { id: 'r1', author: 'Marcus L.', body: 'Used them for winter bike commuting for a month — my hands stayed warm the whole time and the touchscreen works great.' },
-  { id: 'r2', author: 'Yuki T.', body: 'The palm grip is excellent and holds the handlebars securely. The fit runs slim, so I\'d recommend going up a size.' },
-  { id: 'r3', author: 'Priya S.', body: 'Solidly made with noticeable wind protection — well worth the price.' },
+defineEmits<{
+  retry: []
+  'load-more': []
+}>()
+
+const starFilter = ref<StarFilter>('all')
+const sort = ref<ReviewSort>('newest')
+
+const starFilterItems: { label: string, value: StarFilter }[] = [
+  { label: 'All stars', value: 'all' },
+  { label: '5 stars', value: '5' },
+  { label: '4 stars', value: '4' },
+  { label: '3 stars', value: '3' },
+  { label: '2 stars', value: '2' },
+  { label: '1 star', value: '1' },
 ]
+
+const sortItems: { label: string, value: ReviewSort }[] = [
+  { label: 'Newest', value: 'newest' },
+  { label: 'Highest rated', value: 'highest' },
+  { label: 'Lowest rated', value: 'lowest' },
+  { label: 'Most helpful', value: 'helpful' },
+]
+
+const normalizedDistribution = computed<ProductReviewDistribution[]>(() => {
+  if (props.distribution.length) return [...props.distribution]
+  return [5, 4, 3, 2, 1].map(stars => ({ stars: stars as 1 | 2 | 3 | 4 | 5, percentage: 0, count: 0 }))
+})
+
+const totalLabel = computed(() => {
+  const total = props.totalCount || props.rating?.count || props.reviews.length
+  return `${total} ${total === 1 ? 'review' : 'reviews'}`
+})
+
+const fitPosition = computed(() => {
+  const value = props.highlights?.fit?.value ?? 3
+  return Math.min(100, Math.max(0, ((value - 1) / 4) * 100))
+})
+
+const filteredReviews = computed(() => {
+  const filtered = props.reviews.filter((review) => {
+    if (starFilter.value === 'all') return true
+    return review.rating === Number(starFilter.value)
+  })
+
+  return [...filtered].sort((a, b) => {
+    if (sort.value === 'highest') return b.rating - a.rating
+    if (sort.value === 'lowest') return a.rating - b.rating
+    if (sort.value === 'helpful') return b.helpfulCount - a.helpfulCount
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  })
+})
+
+function starString(value: number): string {
+  const filled = Math.max(0, Math.min(5, Math.round(value)))
+  return `${'★'.repeat(filled)}${'☆'.repeat(5 - filled)}`
+}
+
+function updateStarFilter(value: unknown) {
+  starFilter.value = value as StarFilter
+}
+
+function updateSort(value: unknown) {
+  sort.value = value as ReviewSort
+}
+
+function formatDate(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(date)
+}
 </script>

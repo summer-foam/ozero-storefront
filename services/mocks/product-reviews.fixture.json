@@ -1,0 +1,80 @@
+{
+  "101": [
+    {
+      "id": 501,
+      "productId": 101,
+      "title": "Warm commute glove",
+      "details": "Very comfortable for winter commuting. The fit is perfect and the touchscreen fingertips work well.",
+      "contactName": "Maya L.",
+      "country": "US",
+      "isBuy": true,
+      "ratings": 5,
+      "praise": 8,
+      "fileUrl": "https://cdn.example.com/ozero-review-501.jpg",
+      "fileUrls": [],
+      "createDate": "2026-01-12T10:20:00Z"
+    },
+    {
+      "id": 502,
+      "productId": 101,
+      "title": "Good grip on cold rides",
+      "details": "The grip feels secure and they fit true to size. Touchscreen works better than my old pair.",
+      "contactName": "Ren K.",
+      "country": "CA",
+      "isBuy": true,
+      "ratings": 5,
+      "praise": 6,
+      "fileUrl": null,
+      "fileUrls": [],
+      "createDate": "2026-01-10T09:00:00Z"
+    },
+    {
+      "id": 503,
+      "productId": 101,
+      "title": "Solid winter layer",
+      "details": "Warm enough for morning walks and comfortable for longer errands.",
+      "contactName": "Priya S.",
+      "country": "US",
+      "isBuy": false,
+      "ratings": 5,
+      "praise": 3,
+      "fileUrl": null,
+      "fileUrls": [],
+      "createDate": "2026-01-08T16:45:00Z"
+    },
+    {
+      "id": 504,
+      "productId": 101,
+      "title": "Runs a little snug",
+      "details": "Great quality and windproof shell, but they run small. I would size up if between sizes.",
+      "contactName": "Jon M.",
+      "country": "UK",
+      "isBuy": true,
+      "ratings": 4,
+      "praise": 2,
+      "fileUrl": null,
+      "fileUrls": [],
+      "createDate": "2026-01-04T08:30:00Z"
+    },
+    {
+      "id": 505,
+      "productId": 101,
+      "title": "Reliable daily gloves",
+      "details": "Comfortable and durable after two weeks of daily use.",
+      "contactName": "Elena P.",
+      "country": "DE",
+      "isBuy": true,
+      "ratings": 5,
+      "praise": 1,
+      "fileUrl": null,
+      "fileUrls": [
+        {
+          "productReviewId": 505,
+          "fileUrl": "https://cdn.example.com/ozero-review-505.mp4",
+          "fileType": "video"
+        }
+      ],
+      "createDate": "2026-01-01T12:00:00Z"
+    }
+  ]
+}

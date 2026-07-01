@@ -49,7 +49,19 @@
       :image-src="product.images[1] || product.image"
     />
 
-    <ProductReviews :rating="product.rating" />
+    <ProductReviews
+      :rating="reviewRating"
+      :distribution="reviewDistribution"
+      :reviews="reviewItems"
+      :highlights="reviewHighlights"
+      :total-count="reviewTotalCount"
+      :has-more="reviewHasMore"
+      :loading="reviewPending"
+      :loading-more="reviewLoadingMore"
+      :error="reviewError"
+      @load-more="productReviews.loadMore"
+      @retry="productReviews.retry"
+    />
 
     <hr class="border-neutral-200">
     <ProductGridSection title="You May Also Like" :products="related || []" />
@@ -73,6 +85,7 @@
 import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
 import { ProductPurchaseKey, useProductPurchase } from '~~/composables/useProductPurchase'
 import { ProductDetailsNavKey, useProductDetailsNav } from '~~/composables/useProductDetailsNav'
+import { useProductReviews } from '~~/composables/useProductReviews'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
@@ -92,6 +105,16 @@ if (!product.value) {
 }
 
 const { data: related } = await useAsyncData(() => `product-related-${slug.value}`, () => fetchRelated())
+const productReviews = useProductReviews(() => product.value?.id, { pageSize: 6 })
+const reviewRating = computed(() => productReviews.rating.value ?? product.value?.rating)
+const reviewDistribution = computed(() => productReviews.distribution.value)
+const reviewItems = computed(() => productReviews.items.value)
+const reviewHighlights = computed(() => productReviews.highlights.value)
+const reviewTotalCount = computed(() => productReviews.totalCount.value || product.value?.rating?.count || 0)
+const reviewHasMore = computed(() => productReviews.hasMore.value)
+const reviewPending = computed(() => productReviews.pending.value)
+const reviewLoadingMore = computed(() => productReviews.loadingMore.value)
+const reviewError = computed(() => productReviews.error.value)
 
 // Shared purchase controller: drives the mobile header price, the panel
 // selectors/desktop button, and the mobile sticky bar from one source of truth.

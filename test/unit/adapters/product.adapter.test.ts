@@ -187,6 +187,16 @@ describe('mapProductDetail', () => {
     expect(detail.category).toEqual({ title: 'Men', slug: 'men' })
   })
 
+  it('maps backend review summary into the stable rating field', () => {
+    const detail = mapProductDetail({
+      id: 12,
+      productName: 'Review Glove',
+      review: { avgRatings: '4.7', avgStarsNum: 4.7, reviewCount: 88 },
+    })
+
+    expect(detail.rating).toEqual({ average: 4.7, count: 88 })
+  })
+
   it('maps live productSKUInfos and spec value maps into selectable variants', () => {
     const raw = {
       id: 10,
