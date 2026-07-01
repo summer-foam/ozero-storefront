@@ -176,6 +176,17 @@ describe('mapProductDetail', () => {
     expect(detail.rating).toEqual({ average: 4.8, count: 126 })
   })
 
+  it('maps category metadata for PDP breadcrumbs', () => {
+    const detail = mapProductDetail({
+      id: 11,
+      productName: 'Men Thermal Glove',
+      categoryName: 'Men',
+      categoryKeyName: 'men',
+    })
+
+    expect(detail.category).toEqual({ title: 'Men', slug: 'men' })
+  })
+
   it('maps live productSKUInfos and spec value maps into selectable variants', () => {
     const raw = {
       id: 10,

@@ -76,7 +76,13 @@ export interface ProductRating {
   count: number
 }
 
+export interface ProductCategoryRef {
+  title: string
+  slug: string
+}
+
 export interface ProductDetail extends ProductCard {
+  category?: ProductCategoryRef
   description: string
   subtitle: string
   images: string[]

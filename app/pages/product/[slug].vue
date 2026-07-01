@@ -106,9 +106,13 @@ provide(ProductDetailsNavKey, detailsNav)
 const { siteUrl } = useRuntimeConfig().public
 const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
 const canonicalUrl = computed(() => `${baseUrl.value}/product/${slug.value}`)
+const productCategory = computed(() => product.value?.category)
 
 const breadcrumbItems = computed(() => [
   { label: 'Home', to: '/' },
+  ...(productCategory.value
+    ? [{ label: productCategory.value.title, to: `/collections/${productCategory.value.slug}` }]
+    : []),
   { label: product.value?.title ?? '' },
 ])
 
@@ -141,6 +145,9 @@ useHead(() => {
   })
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: `${baseUrl.value}/` },
+    ...(productCategory.value
+      ? [{ name: productCategory.value.title, url: `${baseUrl.value}/collections/${productCategory.value.slug}` }]
+      : []),
     { name: product.value.title, url: canonicalUrl.value },
   ])
   return {

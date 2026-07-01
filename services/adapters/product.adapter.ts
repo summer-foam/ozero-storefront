@@ -47,6 +47,8 @@ export interface RawProduct {
   slug?: string
   productName?: string
   title?: string
+  categoryKeyName?: string
+  categoryName?: string
   coverImage?: string | null
   image?: string
   labels?: string | null
@@ -138,6 +140,13 @@ function swatchFromSpecValue(value?: string): string | undefined {
   return /^(#|rgb\(|rgba\(|hsl\(|hsla\()/i.test(v) ? v : undefined
 }
 
+function normalizeProductCategory(raw: any): ProductDetail['category'] {
+  const title = String(raw?.categoryName ?? raw?.category?.name ?? raw?.category?.title ?? '').trim()
+  const slug = String(raw?.categoryKeyName ?? raw?.category?.keyName ?? raw?.category?.slug ?? '').trim()
+  if (!title || !slug) return undefined
+  return { title, slug }
+}
+
 export function mapProductCard(raw?: RawProduct): ProductCard {
   const sku = defaultSku(raw)
   const image = String(raw?.coverImage ?? raw?.image ?? sku?.coverImage ?? '')
@@ -225,6 +234,7 @@ export function mapProductDetail(raw: any): ProductDetail {
 
   return {
     ...mapProductCard(raw),
+    category: normalizeProductCategory(raw),
     description: String(raw?.description ?? raw?.detailInfo ?? ''),
     subtitle: String(raw?.subTitle ?? raw?.subtitle ?? ''),
     images,

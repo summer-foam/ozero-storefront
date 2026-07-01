@@ -28,6 +28,8 @@ const RAW_PRODUCTS: Record<string, any> = {
     id: 101,
     keyName: 'thermal-pro-glove',
     productName: 'Thermal Pro Glove',
+    categoryName: 'Men',
+    categoryKeyName: 'men',
     subTitle: 'Constant temperature and windproof · Touchscreen compatible · Ideal for daily commuting',
     coverImage: IMG('photo-1675652807734-fdfbfea4fc4e'),
     galleryImages: [
