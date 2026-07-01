@@ -1,5 +1,7 @@
 <template>
-  <section class="py-8 md:py-10">
+  <CartPageSkeleton v-if="initializing" />
+
+  <section v-else class="py-8 md:py-10">
     <div class="container">
       <div class="mb-5 flex max-w-[800px] flex-wrap items-center justify-between gap-4">
         <h1 class="text-3xl font-semibold text-neutral-950">
@@ -57,8 +59,25 @@
               </div>
             </section>
 
+            <section
+              v-if="cart.recommendationsLoading.value"
+              class="mt-12"
+              aria-label="Loading recommended additions"
+            >
+              <div class="mb-5 flex items-center justify-between gap-4">
+                <SkeletonBlock class="h-6 w-48 rounded" />
+                <SkeletonBlock class="h-9 w-24 rounded" />
+              </div>
+              <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div v-for="n in 4" :key="n" class="space-y-3">
+                  <ProductCardSkeleton />
+                  <SkeletonBlock class="h-9 w-full rounded" />
+                </div>
+              </div>
+            </section>
+
             <CartRecommendations
-              v-if="cart.recommendations.value.length"
+              v-else-if="cart.recommendations.value.length"
               :products="cart.recommendations.value"
               @add="addRecommendation"
             />
@@ -78,8 +97,12 @@
           </div>
 
           <div class="space-y-5 lg:sticky lg:top-24">
+            <SkeletonBlock
+              v-if="shippingLoading"
+              class="h-24 w-full rounded"
+            />
             <CartFreeShipBar
-              v-if="cart.freeShipThreshold.value > 0"
+              v-else-if="cart.freeShipThreshold.value > 0"
               :amount-to-free-ship="cart.amountToFreeShip.value"
               :progress="cart.freeShipProgress.value"
               :currency="displayCurrency"
@@ -120,6 +143,8 @@ const cart = useCart()
 const checkoutFlow = useCheckout()
 const notify = useNotify()
 const checkoutLoading = ref(false)
+const initializing = ref(true)
+const shippingLoading = ref(false)
 const itemCountLabel = computed(() => `${cart.cartStore.count} Item${cart.cartStore.count === 1 ? '' : 's'}`)
 const displayCurrency = computed(() => cart.cartStore.items[0]?.currency ?? cart.currency.value)
 
@@ -159,16 +184,34 @@ async function startExpressCheckout(provider: CheckoutPaymentProvider) {
   await checkoutFlow.startExpressCheckout(provider)
 }
 
+async function loadShippingWithState() {
+  shippingLoading.value = true
+  try {
+    await cart.loadShipping()
+  } finally {
+    shippingLoading.value = false
+  }
+}
+
 onMounted(async () => {
   cart.cartStore.hydrate()
 
-  await Promise.all([
-    cart.loadShipping(),
-    cart.loadRecommendations(),
-  ])
+  if (!cart.cartStore.items.length) {
+    initializing.value = false
+    return
+  }
 
-  if (cart.cartStore.items.length) {
-    await cart.reconcile()
+  try {
+    await Promise.all([
+      loadShippingWithState(),
+      cart.loadRecommendations(),
+    ])
+
+    if (cart.cartStore.items.length) {
+      await cart.reconcile()
+    }
+  } finally {
+    initializing.value = false
   }
 })
 

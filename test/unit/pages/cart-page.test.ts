@@ -43,6 +43,10 @@ function stubs() {
       props: ['to'],
       template: '<a><slot /></a>',
     },
+    SkeletonBlock: {
+      props: ['class'],
+      template: '<span data-test="skeleton-block" :class="$props.class" />',
+    },
     UButton: {
       props: ['to', 'loading'],
       emits: ['click'],
@@ -73,6 +77,7 @@ describe('cart page', () => {
     })
     await flushPromises()
 
+    expect(wrapper.text()).not.toContain('Loading cart')
     expect(wrapper.text()).toContain('My Bag (1 Item)')
     expect(wrapper.text()).toContain('FREE standard shipping')
     expect(wrapper.text()).toContain('Define Cropped Jacket *Nulu')
@@ -80,6 +85,20 @@ describe('cart page', () => {
     expect(wrapper.text()).toContain('Sign in')
     expect(wrapper.text()).toContain('Summary')
     expect(wrapper.text()).toContain('PayPal')
+  })
+
+  it('shows a page skeleton while the first cart load is in progress', () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useCartStore()
+    store.addItem(item)
+
+    const wrapper = mount(CartPage, {
+      global: { plugins: [pinia], stubs: stubs() },
+    })
+
+    expect(wrapper.find('[role="status"]').text()).toContain('Loading cart')
+    expect(wrapper.text()).not.toContain('Define Cropped Jacket *Nulu')
   })
 
   it('keeps the empty cart state and continue shopping action', async () => {
@@ -92,6 +111,7 @@ describe('cart page', () => {
     })
     await flushPromises()
 
+    expect(wrapper.text()).not.toContain('Loading cart')
     expect(wrapper.text()).toContain('Your cart is empty')
     expect(wrapper.text()).toContain('Continue shopping')
   })
