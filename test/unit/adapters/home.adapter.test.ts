@@ -16,12 +16,17 @@ describe('mapHomeHero', () => {
       subtitle: 'Built for warmth and grip.',
       imageSrc: 'https://cdn/hero.jpg',
       primaryCta: { label: 'Shop Now', to: '/collections/winter-gloves' },
-      secondaryCta: { label: 'Explore All', to: '/collections' },
+      secondaryCta: { label: 'Explore All', to: '/' },
     })
   })
 
-  it('falls back to /collections when the banner has no link', () => {
-    expect(mapHomeHero({}).primaryCta.to).toBe('/collections')
+  it('falls back to / when the banner has no link', () => {
+    expect(mapHomeHero({}).primaryCta.to).toBe('/')
+  })
+
+  it('normalizes the removed collections index link to home', () => {
+    expect(mapHomeHero({ linkUrl: '/collections' }).primaryCta.to).toBe('/')
+    expect(mapHomeHero({ linkUrl: '/collections/' }).primaryCta.to).toBe('/')
   })
 })
 

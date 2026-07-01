@@ -12,7 +12,7 @@
         </p>
       </div>
 
-      <UButton variant="ghost" color="neutral" to="/collections" leading-icon="i-lucide-arrow-left">
+      <UButton variant="ghost" color="neutral" to="/" leading-icon="i-lucide-arrow-left">
         Continue shopping
       </UButton>
 
@@ -24,7 +24,7 @@
         class="mt-10 bg-white"
       >
         <template #action>
-          <UButton color="neutral" to="/collections">Continue shopping</UButton>
+          <UButton color="neutral" to="/">Continue shopping</UButton>
         </template>
       </EmptyState>
 

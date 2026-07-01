@@ -19,7 +19,14 @@ export interface RawHomeData {
 // supplies these defaults. TODO: source CTA labels from the backend (or a CMS)
 // once banner content is finalised.
 const DEFAULT_PRIMARY_CTA_LABEL = 'Shop Now'
-const SECONDARY_CTA: HomeHero['secondaryCta'] = { label: 'Explore All', to: '/collections' }
+const HOME_PATH = '/'
+const COLLECTIONS_INDEX_PATH = '/collections'
+const SECONDARY_CTA: HomeHero['secondaryCta'] = { label: 'Explore All', to: HOME_PATH }
+
+function normalizeHomeCtaPath(linkUrl?: string): string {
+  const target = String(linkUrl || HOME_PATH)
+  return target.replace(/\/$/, '') === COLLECTIONS_INDEX_PATH ? HOME_PATH : target
+}
 
 export function mapHomeHero(raw?: RawBanner): HomeHero {
   return {
@@ -29,7 +36,7 @@ export function mapHomeHero(raw?: RawBanner): HomeHero {
     imageSrc: String(raw?.image ?? ''),
     primaryCta: {
       label: DEFAULT_PRIMARY_CTA_LABEL,
-      to: String(raw?.linkUrl || '/collections')
+      to: normalizeHomeCtaPath(raw?.linkUrl)
     },
     secondaryCta: SECONDARY_CTA
   }

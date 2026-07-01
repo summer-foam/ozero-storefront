@@ -32,6 +32,10 @@ export default defineNuxtConfig({
       ]
     }
   },
+  routeRules: {
+    '/collections': { redirect: { to: '/', statusCode: 301 } },
+    '/collections/': { redirect: { to: '/', statusCode: 301 } }
+  },
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',

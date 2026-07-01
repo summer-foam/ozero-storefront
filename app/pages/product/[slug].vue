@@ -52,7 +52,7 @@
     <ProductReviews :rating="product.rating" />
 
     <hr class="border-neutral-200">
-    <ProductGridSection title="You May Also Like" :products="related || []" view-all-to="/collections" />
+    <ProductGridSection title="You May Also Like" :products="related || []" />
 
     <!-- Mobile sticky Add-to-Bag bar — desktop uses the panel's own button -->
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
@@ -109,7 +109,6 @@ const canonicalUrl = computed(() => `${baseUrl.value}/product/${slug.value}`)
 
 const breadcrumbItems = computed(() => [
   { label: 'Home', to: '/' },
-  { label: 'Gloves', to: '/collections' },
   { label: product.value?.title ?? '' },
 ])
 
@@ -142,8 +141,7 @@ useHead(() => {
   })
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: `${baseUrl.value}/` },
-    { name: 'Gloves', url: `${baseUrl.value}/collections` },
-    { name: product.value.title },
+    { name: product.value.title, url: canonicalUrl.value },
   ])
   return {
     // Override the site-wide og:type ('website', set in app.vue) with 'product'

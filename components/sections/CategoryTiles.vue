@@ -1,9 +1,8 @@
 <template>
   <section class="bg-neutral-100">
     <div class="container py-16 md:py-24">
-      <div class="mb-8 flex items-end justify-between">
+      <div class="mb-8">
         <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Shop by Category</h2>
-        <NuxtLink class="text-xs uppercase tracking-[0.1em] text-neutral-600 underline" to="/collections" aria-label="View all categories">View All</NuxtLink>
       </div>
       <!--
         2-column grid on mobile to break the swipe-carousel rhythm of the

@@ -7,7 +7,6 @@
       v-else
       elevated
       title="Best Sellers"
-      view-all-to="/collections"
       :products="bestSellers"
     />
     <EditorialBanner

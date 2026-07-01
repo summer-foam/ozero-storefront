@@ -11,7 +11,7 @@
       class="mt-10"
     >
       <template #action>
-        <UButton color="neutral" to="/collections">Browse products</UButton>
+        <UButton color="neutral" to="/">Browse products</UButton>
       </template>
     </EmptyState>
   </section>

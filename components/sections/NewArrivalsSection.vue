@@ -47,7 +47,6 @@ withDefaults(defineProps<{
   // doesn't clip) so the shadow/lift isn't clipped by overflow-x-auto.
   elevated?: boolean
 }>(), {
-  viewAllTo: '/collections',
   products: () => [],
   elevated: false,
 })

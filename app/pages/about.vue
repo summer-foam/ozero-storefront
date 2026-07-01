@@ -12,7 +12,7 @@
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
             <NuxtLink
-              to="/collections"
+              to="/"
               class="inline-flex items-center gap-2 bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950 transition hover:bg-neutral-200 active:scale-[0.98]"
             >
               Shop winter gloves
@@ -130,7 +130,7 @@
       </h2>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <NuxtLink
-          to="/collections"
+          to="/"
           class="inline-flex items-center gap-2 bg-neutral-950 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-neutral-800 active:scale-[0.98]"
         >
           Shop OZERO

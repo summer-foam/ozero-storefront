@@ -2,7 +2,7 @@
   <section v-if="products.length" class="mt-12">
     <div class="mb-5 flex items-center justify-between gap-4">
       <h2 class="text-lg font-semibold text-neutral-950">Recommended additions</h2>
-      <UButton to="/collections" variant="ghost" color="neutral" trailing-icon="i-lucide-arrow-right">
+      <UButton to="/" variant="ghost" color="neutral" trailing-icon="i-lucide-arrow-right">
         View all
       </UButton>
     </div>

@@ -24,7 +24,7 @@
       description="Browse collections while search results are being connected."
     >
       <template #action>
-        <UButton to="/collections" color="neutral" variant="outline">Browse products</UButton>
+        <UButton to="/" color="neutral" variant="outline">Browse products</UButton>
       </template>
     </EmptyState>
   </section>

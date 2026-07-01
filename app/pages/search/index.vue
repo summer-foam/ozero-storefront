@@ -23,7 +23,7 @@
       description="Enter a keyword above or browse collections."
     >
       <template #action>
-        <UButton to="/collections" color="neutral" variant="outline">Browse products</UButton>
+        <UButton to="/" color="neutral" variant="outline">Browse products</UButton>
       </template>
     </EmptyState>
   </section>

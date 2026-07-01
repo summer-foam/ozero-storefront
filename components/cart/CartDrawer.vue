@@ -9,7 +9,7 @@
         class="py-16"
       >
         <template #action>
-          <UButton color="neutral" @click="goToCollections">Continue shopping</UButton>
+          <UButton color="neutral" @click="goToHome">Continue shopping</UButton>
         </template>
       </EmptyState>
       <div v-else class="border-t border-neutral-200">
@@ -59,9 +59,9 @@ function removeItem(skuId: string) {
   if (item) notify.success(`Removed ${item.title} from cart`)
 }
 
-function goToCollections() {
+function goToHome() {
   cartStore.close()
-  navigateTo('/collections')
+  navigateTo('/')
 }
 
 function goToCart() {

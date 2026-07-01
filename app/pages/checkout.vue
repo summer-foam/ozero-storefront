@@ -19,7 +19,7 @@
         class="mt-12"
       >
         <template #action>
-          <UButton color="neutral" to="/collections">Continue shopping</UButton>
+          <UButton color="neutral" to="/">Continue shopping</UButton>
         </template>
       </EmptyState>
 

@@ -122,7 +122,6 @@ const canonicalUrl = computed(() => `${baseUrl.value}/collections/${slug.value}`
 
 const breadcrumbItems = computed(() => [
   { label: 'Home', to: '/' },
-  { label: 'Collections', to: '/collections' },
   { label: title.value },
 ])
 
@@ -135,7 +134,6 @@ useSeoMeta({
 useHead(() => {
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: `${baseUrl.value}/` },
-    { name: 'Collections', url: `${baseUrl.value}/collections` },
     { name: title.value, url: canonicalUrl.value },
   ])
   const links: { rel: string; href: string }[] = [

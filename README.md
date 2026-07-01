@@ -346,7 +346,7 @@ ozero-storefront/
 - `checkout`：四步结算页、订单摘要、Stripe/PayPal 标准与快捷支付预埋（实现说明见 [`docs/checkout-payment-flow.md`](docs/checkout-payment-flow.md)）；支付结果页 `/payment/success` / `/payment/failed` 已补齐状态轮询、订单明细、安全失败原因和后续 CTA，见 [`docs/payment-result-pages.md`](docs/payment-result-pages.md)
 - `search`：搜索弹窗、`/search` 落地页与 `/search/{keyword}` 结果占位页（Phase 1 不请求真实后端，见 [`docs/search-placeholder.md`](docs/search-placeholder.md)）
 - `blog`：文章卡片、文章内容
-- `collection`：商品列表页 PLP（`/collections` 索引 + `/collections/[slug]` 价格/规格/颜色/可用性筛选、排序、分页商品网格，URL 驱动状态，桌面排序选择器显示 `Sort by` 标签，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)；筛选项展开/收起动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
+- `collection`：商品列表页 PLP（`/collections/[slug]` 价格/规格/颜色/可用性筛选、排序、分页商品网格；精确访问 `/collections` 会 301 回首页，分类导航直接进入具体分类页；URL 驱动状态，桌面排序选择器显示 `Sort by` 标签，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)；筛选项展开/收起动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
 - `sections`：首页/专题页模块（首页 Hero 全屏轮播：手写横向滑动 + 克隆帧无缝循环 + 自动播放，已修复连续点「下一张」越界卡空白的缺陷，见 [`docs/hero-carousel.md`](docs/hero-carousel.md)）
 - `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)；`PolicyPage` 统一渲染政策页标题、更新日期、目录锚点和正文，见 [`docs/faq-policy-pages.md`](docs/faq-policy-pages.md)）
 
@@ -405,6 +405,7 @@ URL 约定：
 
 - 商品详情：`/product/{product-slug}`
 - 分类页：`/collections/{collection-slug}`
+- 分类索引：`/collections` 精确路径重定向到首页 `/`，不作为商品分类总览入口
 - 搜索页：`/search`、`/search/{keyword}`
 - Blog 详情：`/blog/{article-slug}`
 - 政策页：`/policies/{policy-type}`
