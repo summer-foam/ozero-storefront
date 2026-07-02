@@ -1,0 +1,23 @@
+{
+  "id": 1001,
+  "email": "shopper@example.com",
+  "firstName": "Mock",
+  "lastName": "Shopper",
+  "userName": "Mock Shopper",
+  "photo": "/generated/about-craft-glove-testing.png",
+  "company": "OZERO Test Lab",
+  "tel": "+1 555 0100",
+  "countryRegion": "United States",
+  "countryRegionCode": "US",
+  "province": "Colorado",
+  "provinceCode": "CO",
+  "city": "Denver",
+  "address1": "1200 Alpine Mockingbird Lane",
+  "address2": "Suite 8",
+  "zip": "80202",
+  "birthday": "1990-01-15",
+  "gender": 0,
+  "acceptsMarketing": true,
+  "totalSpent": 384,
+  "totalOrders": 3
+}

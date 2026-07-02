@@ -3,6 +3,12 @@ export interface Order {
   status: string
 }
 
+export interface OrderListResult {
+  orders: OrderSummary[]
+  pageCount: number
+  totalCount: number
+}
+
 export interface OrderAddress {
   country: string
   firstName: string
@@ -34,6 +40,19 @@ export interface OrderLineItem {
   price: number
   lineTotal: number
   currency: string
+}
+
+export interface OrderSummary {
+  id: string
+  orderNumber: string
+  status: string
+  statusCode: number
+  createdAt: string
+  totalQuantity: number
+  total: number
+  currency: string
+  currencySign: string
+  items: OrderLineItem[]
 }
 
 export interface OrderDetail {

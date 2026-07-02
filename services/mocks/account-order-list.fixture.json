@@ -1,0 +1,67 @@
+{
+  "pageCount": 1,
+  "totalCount": 2,
+  "orderViewResponses": [
+    {
+      "id": 9001,
+      "orderNum": "MOCK-26070101",
+      "orderState": 2,
+      "orderStateText": "Payment Received",
+      "createDate": "2026-07-01T08:20:00Z",
+      "realTotalPrice": 148,
+      "totalPrice": 148,
+      "currency": "USD",
+      "currencySign": "$",
+      "totalQuantity": 2,
+      "orderDetailResponses": [
+        {
+          "id": 1,
+          "productId": 1001,
+          "skuId": 2001,
+          "productName": "OZERO Thermal Glove",
+          "skuName": "Black / M",
+          "productImage": "/generated/about-craft-glove-testing.png",
+          "quantity": 1,
+          "discountPrice": 128,
+          "actualTotalPrice": 128
+        },
+        {
+          "id": 2,
+          "productId": 1002,
+          "skuId": 2002,
+          "productName": "OZERO Wool Liner",
+          "skuName": "Charcoal / One Size",
+          "productImage": "/generated/contact-support-winter-care.png",
+          "quantity": 1,
+          "discountPrice": 20,
+          "actualTotalPrice": 20
+        }
+      ]
+    },
+    {
+      "id": 9000,
+      "orderNum": "MOCK-26062401",
+      "orderState": 5,
+      "orderStateText": "Completed",
+      "createDate": "2026-06-24T12:10:00Z",
+      "realTotalPrice": 89,
+      "totalPrice": 89,
+      "currency": "USD",
+      "currencySign": "$",
+      "totalQuantity": 1,
+      "orderDetailResponses": [
+        {
+          "id": 3,
+          "productId": 1003,
+          "skuId": 2003,
+          "productName": "OZERO Winter Beanie",
+          "skuName": "Navy / One Size",
+          "productImage": "/generated/about-hero-workshop.png",
+          "quantity": 1,
+          "discountPrice": 89,
+          "actualTotalPrice": 89
+        }
+      ]
+    }
+  ]
+}

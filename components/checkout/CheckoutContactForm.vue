@@ -9,9 +9,13 @@
         autocomplete="email"
         class="mt-2 h-12 w-full border border-neutral-950 bg-white px-4 text-base outline-none focus:border-brand"
         :aria-invalid="Boolean(errors.email)"
+        @keydown="handleEmailKeydown"
       >
     </label>
     <p v-if="errors.email" class="mt-2 text-sm text-red-600">{{ errors.email }}</p>
+    <p v-if="emailSuggestion" class="mt-2 text-sm text-neutral-600">
+      Press Tab to use {{ emailSuggestion }}
+    </p>
 
     <label class="mt-4 flex items-start gap-3 text-sm text-neutral-800">
       <input
@@ -33,4 +37,15 @@ const contact = defineModel<CheckoutContact>('contact', { required: true })
 defineProps<{
   errors: CheckoutFieldErrors<keyof CheckoutContact>
 }>()
+
+const email = computed({
+  get: () => contact.value.email,
+  set: value => {
+    contact.value.email = value
+  },
+})
+const {
+  suggestion: emailSuggestion,
+  handleKeydown: handleEmailKeydown,
+} = useEmailDomainCompletion(email)
 </script>

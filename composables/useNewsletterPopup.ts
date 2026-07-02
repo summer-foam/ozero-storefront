@@ -15,7 +15,7 @@ export function useNewsletterPopup() {
   const trigger = ref<NewsletterPopupTrigger | null>(null)
   const route = useRoute()
   const { track } = useAnalytics()
-  let delayTimer: ReturnType<typeof window.setTimeout> | null = null
+  let delayTimer: number | null = null
 
   function getPagePath() {
     return route.fullPath || route.path || '/'

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1001,
+    "keyName": "ozero-thermal-glove",
+    "productName": "OZERO Thermal Glove",
+    "categoryKeyName": "gloves",
+    "categoryName": "Gloves",
+    "coverImage": "/generated/about-craft-glove-testing.png",
+    "sellingPrice": 128,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "id": 2001,
+      "skuId": 2001,
+      "isDefault": true,
+      "name": "Black / M",
+      "sellingPrice": 128,
+      "originalPrice": 148,
+      "stock": 24,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 1002,
+    "keyName": "ozero-wool-liner",
+    "productName": "OZERO Wool Liner",
+    "categoryKeyName": "liners",
+    "categoryName": "Liners",
+    "coverImage": "/generated/contact-support-winter-care.png",
+    "sellingPrice": 20,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "id": 2002,
+      "skuId": 2002,
+      "isDefault": true,
+      "name": "Charcoal / One Size",
+      "sellingPrice": 20,
+      "originalPrice": 0,
+      "stock": 50,
+      "currencyName": "USD"
+    }
+  }
+]

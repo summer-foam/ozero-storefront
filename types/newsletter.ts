@@ -15,7 +15,7 @@ export interface NewsletterSubscribeResult {
   message: string
 }
 
-export interface NewsletterAnalyticsPayload {
+export interface NewsletterAnalyticsPayload extends Record<string, unknown> {
   trigger?: NewsletterPopupTrigger | null
   offerCode: string
   offerLabel: string

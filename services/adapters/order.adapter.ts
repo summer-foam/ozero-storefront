@@ -1,4 +1,4 @@
-import type { OrderAddress, OrderDetail, OrderLineItem, OrderTotals } from '~~/types/order'
+import type { OrderAddress, OrderDetail, OrderLineItem, OrderListResult, OrderSummary, OrderTotals } from '~~/types/order'
 import { DEFAULT_CURRENCY } from '~~/utils/currency.config'
 import { normalizeCurrencyCode } from '~~/utils/price'
 
@@ -8,7 +8,7 @@ function finiteNumber(value: unknown, fallback = 0): number {
 }
 
 function unwrapData(raw: any): any {
-  if (raw && typeof raw === 'object' && 'data' in raw && ('msg' in raw || 'code' in raw || 'httpStatusCode' in raw)) {
+  if (raw && typeof raw === 'object' && 'data' in raw) {
     return raw.data
   }
   return raw
@@ -55,16 +55,47 @@ function mapOrderItem(raw: any, currency: string, index: number): OrderLineItem 
   }
 }
 
+function orderItems(data: any): any[] {
+  if (Array.isArray(data?.orderDetailResponses)) return data.orderDetailResponses
+  if (Array.isArray(data?.orderDetailResponse)) return data.orderDetailResponse
+  if (Array.isArray(data?.orderDetails)) return data.orderDetails
+  if (Array.isArray(data?.productInfo)) return data.productInfo
+  return []
+}
+
+export function mapOrderSummary(raw: any): OrderSummary {
+  const currency = normalizeCurrencyCode(raw?.currency ?? raw?.priceType ?? DEFAULT_CURRENCY)
+  const items = orderItems(raw).filter(Boolean).map((item: any, index: number) => mapOrderItem(item, currency, index))
+
+  return {
+    id: String(raw?.id ?? ''),
+    orderNumber: String(raw?.orderNum ?? raw?.orderNumber ?? ''),
+    status: String(raw?.orderStateText ?? raw?.status ?? ''),
+    statusCode: finiteNumber(raw?.orderState),
+    createdAt: String(raw?.createDate ?? raw?.createdAt ?? ''),
+    totalQuantity: finiteNumber(raw?.totalQuantity ?? items.reduce((sum, item) => sum + item.quantity, 0)),
+    total: finiteNumber(raw?.realTotalPrice ?? raw?.totalPrice ?? raw?.total),
+    currency,
+    currencySign: String(raw?.currencySign ?? raw?.currencySymbol ?? ''),
+    items,
+  }
+}
+
+export function mapOrderList(raw: any): OrderListResult {
+  const data = unwrapData(raw)
+  const orders = Array.isArray(data?.orderViewResponses) ? data.orderViewResponses : []
+
+  return {
+    orders: orders.filter(Boolean).map(mapOrderSummary),
+    pageCount: finiteNumber(data?.pageCount),
+    totalCount: finiteNumber(data?.totalCount),
+  }
+}
+
 export function mapOrderDetail(raw: any): OrderDetail {
   const data = unwrapData(raw)
   const currency = normalizeCurrencyCode(data?.currency ?? data?.priceType ?? DEFAULT_CURRENCY)
-  const items = Array.isArray(data?.orderDetailResponses)
-    ? data.orderDetailResponses
-    : Array.isArray(data?.orderDetailResponse)
-      ? data.orderDetailResponse
-      : Array.isArray(data?.productInfo)
-        ? data.productInfo
-        : []
+  const items = orderItems(data)
 
   return {
     orderNumber: String(data?.orderNum ?? data?.orderNumber ?? ''),

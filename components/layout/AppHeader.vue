@@ -39,6 +39,18 @@
 
       <div class="flex items-center gap-1">
         <div class="hidden gap-1 md:flex">
+          <UInput
+            placeholder="Search..."
+            icon="i-lucide-search"
+            variant="ghost"
+            size="sm"
+            aria-label="Search"
+            width="20px"
+            class="transition-colors duration-[450ms] ease-premium"
+            :ui="searchInputUi"
+            @focus="isSearchFocused = true"
+            @blur="isSearchFocused = false"
+          />
           <template v-for="action in actions" :key="action.key">
             <UChip
               v-if="action.key === 'cart'"
@@ -115,7 +127,7 @@
             variant="ghost"
             size="sm"
             aria-label="Open menu"
-            @click="isMenuOpen = true"
+            @click="openMenu"
           />
         </div>
       </div>
@@ -144,7 +156,7 @@
       }"
     >
       <template #title>
-        <NuxtLink to="/" aria-label="OZERO home" class="block h-8" @click="isMenuOpen = false">
+        <NuxtLink to="/" aria-label="OZERO home" class="block h-8" @click="closeMenu">
           <NuxtImg src="/logo/logo.svg" alt="OZERO" height="32" class="h-8 w-auto" />
         </NuxtLink>
       </template>
@@ -160,14 +172,13 @@
             :class="link.accent
               ? 'text-brand hover:text-brand/80'
               : 'text-neutral-900 hover:text-neutral-500'"
-            @click="isMenuOpen = false"
+            @click="closeMenu"
           >
             {{ link.label }}
           </NuxtLink>
         </nav>
 
-        <!-- Layers 2 & 3 are built but hidden until Phase 2 — flip
-             SHOW_UTILITY_SECTIONS once the utility routes + locale switcher exist. -->
+        <!-- Layers 2 & 3: account/help links plus the locale/currency footer. -->
         <template v-if="SHOW_UTILITY_SECTIONS">
           <!-- Layer 2 — secondary / utility links -->
           <nav aria-label="Utility navigation" class="mt-10 flex flex-col">
@@ -176,7 +187,7 @@
               :key="item.to"
               :to="item.to"
               class="py-2.5 text-sm text-neutral-600 transition-colors duration-[450ms] ease-premium hover:text-neutral-900"
-              @click="isMenuOpen = false"
+              @click="closeMenu"
             >
               {{ item.label }}
             </NuxtLink>
@@ -208,16 +219,15 @@ const navLinks = [
   { to: '/blog', label: 'Blog' },
 ]
 
-// The utility routes (account/orders/favorites/help) now exist as Phase-1
-// placeholders, so the menu's secondary section is visible. The locale/currency
+// The utility routes are available in the mobile menu. The locale/currency
 // footer remains a Phase-2 stub (see the "Change Location" TODO below).
 const SHOW_UTILITY_SECTIONS = true
 
-// These point at Phase-1 placeholder pages; swap their content for the real
-// account/help flows in Phase 2.
 const utilityLinks = [
   { to: '/account', label: 'Account' },
   { to: '/account/orders', label: 'My Orders' },
+  { to: '/account/settings', label: 'Settings' },
+  { to: '/account/address-book', label: 'Address Book' },
   { to: '/account/favorites', label: 'Saved Items' },
   { to: '/help', label: 'Help & Support' },
 ]
@@ -235,7 +245,6 @@ interface HeaderAction {
 
 const actions: HeaderAction[] = [
   { key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => ui.openSearch() },
-  // Links to the Phase-1 /account placeholder; becomes the real dashboard in Phase 2.
   { key: 'account', icon: 'i-lucide-user', label: 'Account', to: '/account' },
   { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', onSelect: () => cartStore.open() },
 ]
@@ -249,6 +258,35 @@ const route = useRoute()
 const isHeroPage = computed(() => route.meta.heroHeader === true)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
 
+// White search text/icon is only legible over the hero image while the field
+// is idle. Once focused, the user is typing against a bright backdrop, so we
+// give the input a solid white pill with dark text (lululemon-style expand).
+const isSearchFocused = ref(false)
+const searchInputUi = computed(() => {
+  if (isTransparent.value && !isSearchFocused.value) {
+    return {
+      base: '!text-white placeholder:!text-white/70 hover:!bg-white/10',
+      leadingIcon: '!text-white',
+    }
+  }
+  // Focused (or non-hero): solid pill so dark text stays legible even over the
+  // bright hero image the transparent header sits on.
+  return {
+    base: isTransparent.value
+      ? '!bg-white !text-neutral-800 placeholder:!text-neutral-400 shadow-sm'
+      : '!text-neutral-800 placeholder:!text-neutral-400',
+    leadingIcon: '!text-neutral-600',
+  }
+})
+
 const isMenuOpen = ref(false)
-watch(() => route.fullPath, () => { isMenuOpen.value = false })
+function openMenu() {
+  isMenuOpen.value = true
+}
+
+function closeMenu() {
+  isMenuOpen.value = false
+}
+
+watch(() => route.fullPath, closeMenu)
 </script>

@@ -2,7 +2,7 @@
 
 OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 
-第一期目标是 **适配现有后端 API**，完成官网/商城前台核心购物体验：Home、PLP、PDP、Search、Cart、Checkout 衔接、支付结果页、Blog 展示和政策页面。
+第一期目标是 **适配现有后端 API**，完成官网/商城前台核心购物体验：Home、PLP、PDP、Search、Cart、Checkout 衔接、支付结果页、Blog 展示、政策页面和用户账户体系。
 
 第二期计划单独开发独立 Blog/内容后端。第一期前端已经通过 `provider / api / adapter / types` 分层预留替换空间，后续切换 Blog 数据源时尽量不影响页面和组件。
 
@@ -31,7 +31,7 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 | UI 组件 | `@nuxt/ui` | 基础 UI 组件、图标、主题能力 |
 | 图片优化 | `@nuxt/image` | 商品图、Banner、响应式图片优化 |
 | SEO | `@nuxtjs/seo` | sitemap、robots、canonical、schema 等 |
-| 状态管理 | `@pinia/nuxt` | 购物车、UI 状态、访客状态 |
+| 状态管理 | `@pinia/nuxt` | 购物车、UI 状态、访客状态、账户登录态 |
 | 工具函数 | `@vueuse/nuxt` | 常用组合函数 |
 | 国际化预留 | `@nuxtjs/i18n` | 一期默认英文，预留多国家/多语言 |
 | 第三方脚本 | `@nuxt/scripts` | GTM、GA4、Meta Pixel、支付脚本等 |
@@ -192,6 +192,7 @@ NUXT_PUBLIC_PAYPAL_CLIENT_ID=
 Mock 数据层说明：
 
 - 后端接口尚未完全就绪时，`services/api` 层会根据 `NUXT_PUBLIC_USE_MOCK` 返回 `services/mocks/` 下的本地 fixtures（如 `home.fixture.json`、`best-sellers.fixture.json`）。
+- 账户体系需要测试真实 API wrapper 流程时，可设置 `NUXT_PUBLIC_API_BASE=/api/mock`，走 Nuxt 本地 mock route；测试账号为 `shopper@example.com` / `password-1`，见 [`docs/local-account-mock.md`](docs/local-account-mock.md)。
 - 默认 `NUXT_PUBLIC_USE_MOCK=true`，前端可独立开发；接通真实后端时设为 `false`。
 - 该开关只影响数据来源，不改变页面 → composable → api → adapter → 类型的分层流向。
 
@@ -271,7 +272,8 @@ ozero-storefront/
 │  │  └─ icons/
 │  ├─ layouts/
 │  │  ├─ default.vue
-│  │  └─ checkout.vue
+│  │  ├─ checkout.vue
+│  │  └─ auth.vue
 │  ├─ middleware/
 │  ├─ plugins/
 │  └─ pages/
@@ -280,7 +282,10 @@ ozero-storefront/
 │     ├─ contact.vue          # 联系表单 / 客服支持页
 │     ├─ faq.vue              # FAQ 分类手风琴 / 帮助中心页
 │     ├─ help.vue
-│     ├─ account/             # 账户占位页（Phase 1 placeholder）
+│     ├─ login.vue             # 登录页
+│     ├─ register.vue          # 注册页
+│     ├─ forgot-password.vue   # 找回 / 重置密码页
+│     ├─ account/              # 账户中心、订单、收藏、地址簿、设置
 │     ├─ collections/[slug].vue
 │     ├─ product/[slug].vue
 │     ├─ search/
@@ -294,6 +299,8 @@ ozero-storefront/
 ├─ components/
 │  ├─ blog/
 │  ├─ cart/
+│  ├─ account/
+│  ├─ auth/
 │  ├─ checkout/
 │  ├─ layout/
 │  ├─ product/
@@ -317,7 +324,7 @@ ozero-storefront/
 │  └─ providers/
 ├─ stores/
 ├─ test/
-│  └─ unit/               # adapters/ + utils/ 单元测试
+│  └─ unit/               # adapters/ + utils/ + stores/ + composables/ 单元测试
 ├─ types/
 └─ utils/
 ```
@@ -340,10 +347,12 @@ ozero-storefront/
 
 `components` 按业务域拆分：
 
-- `layout`：Header、Footer、导航、站点框架（账户/订单/收藏/帮助为 Phase 1 占位页，header 的二级菜单已接通，见 [`docs/account-placeholder.md`](docs/account-placeholder.md)）
+- `layout`：Header、Footer、导航、站点框架（账户入口已接通真实登录/账户中心，见 [`docs/account-system.md`](docs/account-system.md)）
+- `auth`：登录、注册、找回/重置密码表单与账户入口壳层；注册页仅收集邮箱与密码；认证页使用独立 `auth` layout，不显示全站 Header/Footer；邮箱输入支持 Tab 域名补全，见 [`docs/account-system.md`](docs/account-system.md)
+- `account`：账户 Dashboard、订单列表/详情、Saved Items、地址簿、账户设置，统一通过 `useAccount` 读取稳定类型；Dashboard 用户卡片提供 Logout 入口；Settings 使用只读 Account Details + modal 编辑（邮箱改动等待后端验证码接口），见 [`docs/account-system.md`](docs/account-system.md)
 - `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + Notify Me（lululemon 式：缺货颜色/尺码均仍可点击，选中后由提示 + Notify Me 承接），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404 + `Home / 分类 / 商品` 面包屑，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP Review Highlights：读取产品评论、规则化摘要、Fit 信号、23px #FFA300 评分星星、Nuxt UI USelect 筛选/排序和 Load more，见 [`docs/pdp-review-highlights.md`](docs/pdp-review-highlights.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
 - `cart`：侧滑 `CartDrawer` 保持 mini cart / 快速查看形态，独立 `/cart` 为 lululemon 式 My Bag 详情页，点击 Summary 的 `CHECKOUT` 后进入 `/checkout`；商品行、订单汇总、对账提示与静态 Saved Items 提示见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)（购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤、小计价格与紧凑 Qty 间距见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)；CartLineItem 数量选择器使用 Nuxt UI `USelect`，见 [`docs/cart-quantity-uselect.md`](docs/cart-quantity-uselect.md)；首次进入整页骨架 + 后续局部骨架策略见 [`docs/cart-skeleton-loading.md`](docs/cart-skeleton-loading.md)）
-- `checkout`：四步结算页、订单摘要、Stripe/PayPal 标准与快捷支付预埋（实现说明见 [`docs/checkout-payment-flow.md`](docs/checkout-payment-flow.md)）；支付结果页 `/payment/success` / `/payment/failed` 已补齐状态轮询、订单明细、安全失败原因和后续 CTA，见 [`docs/payment-result-pages.md`](docs/payment-result-pages.md)
+- `checkout`：四步结算页、订单摘要、Stripe/PayPal 标准与快捷支付预埋（实现说明见 [`docs/checkout-payment-flow.md`](docs/checkout-payment-flow.md)）；登录用户会预填邮箱/默认地址，游客流程保持可用；支付结果页 `/payment/success` / `/payment/failed` 已补齐状态轮询、订单明细、安全失败原因和后续 CTA，见 [`docs/payment-result-pages.md`](docs/payment-result-pages.md)
 - `search`：搜索弹窗、`/search` 落地页与 `/search/{keyword}` 结果占位页（Phase 1 不请求真实后端，见 [`docs/search-placeholder.md`](docs/search-placeholder.md)）
 - `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
 - `blog`：文章卡片、文章内容
@@ -360,6 +369,7 @@ ozero-storefront/
 - 购物车抽屉开关、购物车商品、数量、`localStorage` 持久化
 - 搜索弹窗开关
 - 访客 ID
+- 登录 token、当前用户和最近登录账户（`stores/auth.ts`，cookie 持久化）
 - 未来国家/币种选择
 
 页面局部状态优先放在页面或 composable 中。
@@ -386,6 +396,15 @@ app/pages/collections/[slug].vue   -> /collections/winter-gloves
 app/pages/blog/[slug].vue          -> /blog/how-to-choose-gloves
 app/pages/search/index.vue         -> /search
 app/pages/search/[keyword].vue     -> /search/waterproof
+app/pages/login.vue                -> /login
+app/pages/register.vue             -> /register
+app/pages/forgot-password.vue      -> /forgot-password
+app/pages/account/index.vue        -> /account
+app/pages/account/orders.vue       -> /account/orders
+app/pages/account/orders/[orderNumber].vue -> /account/orders/OE26032414
+app/pages/account/favorites.vue    -> /account/favorites
+app/pages/account/address-book.vue -> /account/address-book
+app/pages/account/settings.vue     -> /account/settings
 app/pages/about.vue                -> /about
 app/pages/contact.vue              -> /contact
 app/pages/faq.vue                  -> /faq
@@ -408,6 +427,7 @@ URL 约定：
 - 分类页：`/collections/{collection-slug}`
 - 分类索引：`/collections` 精确路径重定向到首页 `/`，不作为商品分类总览入口
 - 搜索页：`/search`、`/search/{keyword}`
+- 账户页：`/login`、`/register`、`/forgot-password`、`/account`、`/account/orders`、`/account/orders/{orderNumber}`、`/account/favorites`、`/account/address-book`、`/account/settings`
 - Blog 详情：`/blog/{article-slug}`
 - 政策页：`/policies/{policy-type}`
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 `data/support.ts`）
@@ -470,6 +490,8 @@ types/product.ts
 - 维护请求方法
 - 处理 query/body
 - 调用统一 `createApiClient`
+- 登录后自动通过 `createApiClient` 注入 `Authorization: Bearer <token>`
+- 识别后端 `HTTP 200 + {"message":"Login status invalid"}`，清理本地 token 并按 401 处理
 
 示例：
 
@@ -568,10 +590,10 @@ export function mapProductCard(raw: any): ProductCard {
 
 已覆盖纯转换层、购物车核心业务与高价值 composable：
 
-- **adapters：** product、cart、category、checkout、blog、home、search —— 字段映射、兜底链、默认值、类型转换、数组降级。
+- **adapters：** product、cart、category、checkout、blog、home、search、auth、member、order —— 字段映射、兜底链、默认值、类型转换、数组降级。
 - **utils：** price、route、image、guards、schema（Product / Breadcrumb / FAQPage）、seo、search route、cart totals/free-shipping/quantity clamp、contact 表单校验/提交 payload 映射。
 - **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
-- **stores/composables：** `ui` 搜索弹窗开关、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据。`useSearch` / `useProduct` 目前只是 API 函数透传，等承载实际行为后再补测试。
+- **stores/composables：** `ui` 搜索弹窗开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据。`useSearch` / `useProduct` 目前只是 API 函数透传，等承载实际行为后再补测试。
 
 ### 如何新增组件 / composable 测试
 
@@ -657,6 +679,7 @@ pnpm preview
 - 搜索页 Search
 - 购物车 Cart
 - 结账衔接 Checkout
+- 用户账户 Account（登录、注册、找回密码、订单、地址簿、Saved Items、账户设置）
 - 支付成功 / 失败页
 - Header / Footer
 - About / Contact

@@ -1,0 +1,34 @@
+[
+  {
+    "id": 501,
+    "customerId": 1001,
+    "countryRegion": "United States",
+    "firstName": "Mock",
+    "lastName": "Shopper",
+    "address": "1200 Alpine Mockingbird Lane",
+    "location": "Suite 8",
+    "city": "Denver",
+    "state": "CO",
+    "zipCode": "80202",
+    "phone": "+1 555 0100",
+    "isDefault": true,
+    "type": 0,
+    "createDate": "2026-06-18T09:30:00Z"
+  },
+  {
+    "id": 502,
+    "customerId": 1001,
+    "countryRegion": "United States",
+    "firstName": "OZERO",
+    "lastName": "Office",
+    "address": "45 Winter Gear Drive",
+    "location": "",
+    "city": "Boulder",
+    "state": "CO",
+    "zipCode": "80301",
+    "phone": "+1 555 0199",
+    "isDefault": false,
+    "type": 0,
+    "createDate": "2026-06-20T10:15:00Z"
+  }
+]
