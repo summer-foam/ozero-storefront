@@ -37,14 +37,15 @@
       <div class="flex items-end justify-between gap-4" :class="compact ? 'mt-0.5' : 'mt-4'">
         <div class="flex items-center gap-1.5 text-xs text-neutral-600">
           <span aria-hidden="true">{{ compact ? 'Qty:' : 'Quantity' }}</span>
-          <select
-            class="h-6 w-14 border border-neutral-300 bg-white px-2 text-sm text-neutral-950"
+          <USelect
+            :model-value="item.quantity"
+            :items="quantityItems"
+            value-key="value"
+            size="xs"
+            class="w-16"
             :aria-label="`Quantity for ${item.title}`"
-            :value="item.quantity"
-            @change="emit('updateQuantity', item.skuId, Number(($event.target as HTMLSelectElement).value))"
-          >
-            <option v-for="n in maxQty" :key="n" :value="n">{{ n }}</option>
-          </select>
+            @update:model-value="updateQuantity"
+          />
         </div>
         <div class="shrink-0 text-right">
           <p
@@ -109,6 +110,12 @@ const emit = defineEmits<{
 }>()
 
 const maxQty = computed(() => props.item.maxQuantity ?? 10)
+const quantityItems = computed(() =>
+  Array.from({ length: Math.max(maxQty.value, 0) }, (_, index) => {
+    const quantity = index + 1
+    return { label: String(quantity), value: quantity }
+  }),
+)
 const subtotal = computed(() => props.item.price * props.item.quantity)
 const originalSubtotal = computed(() =>
   props.item.originalPrice && props.item.originalPrice > props.item.price
@@ -148,5 +155,9 @@ function labelLegacySpec(value: string, index: number): string {
   if (index === 0) return `Color: ${value}`
   if (index === 1) return `Size: ${value}`
   return value
+}
+
+function updateQuantity(value: string | number) {
+  emit('updateQuantity', props.item.skuId, Number(value))
 }
 </script>

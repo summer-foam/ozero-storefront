@@ -37,6 +37,26 @@ function mountLineItem(item: CartItem = cartItem()) {
           props: ['name'],
           template: '<i :data-icon="name" />',
         },
+        USelect: {
+          name: 'USelect',
+          props: ['modelValue', 'items', 'valueKey', 'size'],
+          emits: ['update:modelValue'],
+          template: `
+            <select
+              :value="modelValue"
+              v-bind="$attrs"
+              @change="$emit('update:modelValue', $event.target.value)"
+            >
+              <option
+                v-for="item in items"
+                :key="item[valueKey]"
+                :value="item[valueKey]"
+              >
+                {{ item.label }}
+              </option>
+            </select>
+          `,
+        },
       },
     },
   })
@@ -55,6 +75,26 @@ function mountCompactLineItem(item: CartItem = cartItem()) {
           props: ['name'],
           template: '<i :data-icon="name" />',
         },
+        USelect: {
+          name: 'USelect',
+          props: ['modelValue', 'items', 'valueKey', 'size'],
+          emits: ['update:modelValue'],
+          template: `
+            <select
+              :value="modelValue"
+              v-bind="$attrs"
+              @change="$emit('update:modelValue', $event.target.value)"
+            >
+              <option
+                v-for="item in items"
+                :key="item[valueKey]"
+                :value="item[valueKey]"
+              >
+                {{ item.label }}
+              </option>
+            </select>
+          `,
+        },
       },
     },
   })
@@ -71,7 +111,7 @@ describe('CartLineItem', () => {
     expect(wrapper.text()).toContain('Save for Later')
     expect(wrapper.text()).toContain('Edit')
     expect(wrapper.text()).toContain('Remove')
-    expect(wrapper.find('select').exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'USelect' }).exists()).toBe(true)
   })
 
   it('keeps the compact drawer row label and remove icon behavior', () => {
@@ -109,23 +149,29 @@ describe('CartLineItem', () => {
     expect(wrapper.text()).not.toContain('Ash / 38L')
   })
 
-  it('emits quantity updates from a native select capped by maxQuantity', async () => {
+  it('emits quantity updates from a USelect capped by maxQuantity', async () => {
     const wrapper = mountLineItem()
-    const options = wrapper.findAll('option')
+    const quantitySelect = wrapper.getComponent({ name: 'USelect' })
 
-    expect(options.map(option => option.attributes('value'))).toEqual(['1', '2', '3', '4'])
+    expect(quantitySelect.props('items')).toEqual([
+      { label: '1', value: 1 },
+      { label: '2', value: 2 },
+      { label: '3', value: 3 },
+      { label: '4', value: 4 },
+    ])
+    expect(quantitySelect.props('modelValue')).toBe(2)
 
     await wrapper.get('select').setValue('3')
 
     expect(wrapper.emitted('updateQuantity')).toEqual([['sku-1', 3]])
   })
 
-  it('uses a compact height for the quantity select', () => {
+  it('uses a compact USelect size for the quantity selector', () => {
     const wrapper = mountLineItem()
-    const selectClasses = wrapper.get('select').classes()
+    const quantitySelect = wrapper.getComponent({ name: 'USelect' })
 
-    expect(selectClasses).toContain('h-6')
-    expect(selectClasses).not.toContain('h-7')
+    expect(quantitySelect.props('size')).toBe('xs')
+    expect(quantitySelect.classes()).toContain('w-16')
   })
 
   it('shows subtotal price and subtotal strike price only when discounted', () => {
