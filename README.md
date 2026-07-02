@@ -414,6 +414,20 @@ URL 约定：
 - 品牌页：`/about`
 - 联系页：`/contact`（表单提交走 `server/api/contact.post.ts`）
 
+### Newsletter 订阅折扣弹窗
+
+Newsletter 订阅折扣弹窗全局挂载在 `app/app.vue` 的 `UApp` 内，1.0 固定展示 `WELCOME15` / `15% off`，配置集中在 `config/newsletter-offer.ts`，并明确 `autoExchange: false`：订阅成功后只展示固定兑换码，不自动调用优惠券兑换接口。
+
+行为说明见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)。重点验证命令：
+
+```bash
+pnpm test test/unit/composables/useNewsletterPopup.test.ts
+pnpm test test/unit/api/newsletter.test.ts
+pnpm test test/unit/components/marketing/NewsletterPopup.test.ts
+pnpm test
+pnpm build:dev
+```
+
 SEO 页面应优先使用语义化 slug，不建议直接暴露数据库 ID。
 
 ## API 分层规范

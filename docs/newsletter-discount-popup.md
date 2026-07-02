@@ -45,6 +45,24 @@ Newsletter / 订阅折扣弹窗用于在用户首次访问或准备离站时收�
 9. checkout / payment 等关键转化页面不展示弹窗。
 10. 记录曝光、关闭、提交、成功、失败、复制兑换码埋点。
 
+## 实现状态
+
+已实现 Newsletter 订阅折扣弹窗 1.0，当前固定优惠配置为 `WELCOME15` / `15% off`，`autoExchange: false`。1.0 不会自动调用优惠券兑换接口，只在订阅成功后展示后台预设固定兑换码。
+
+已落地文件：
+
+| 文件 | 状态 |
+|---|---|
+| `config/newsletter-offer.ts` | 固定优惠配置，包含 `code`、`label`、`terms`、`autoExchange: false` |
+| `types/newsletter.ts` | 触发来源、优惠配置、订阅结果和埋点 payload 类型 |
+| `services/api/newsletter.ts` | `POST /Home/Subscribe` API 封装，使用 query `email`，不重复拼接 `/api` |
+| `composables/useNewsletterPopup.ts` | 8 秒延迟、桌面 exit-intent、manual 打开、7 天关闭冷却、订阅/会话/复制状态、checkout/payment 与全局浮层冲突屏蔽、本地埋点 |
+| `components/marketing/NewsletterPopup.vue` | 邮箱校验、真实订阅提交、loading、失败态、固定码成功态、复制兑换码、提交/成功/失败/复制埋点 |
+| `app/app.vue` | 在全局 `UApp` 内挂载弹窗，并把关闭、订阅、复制事件回写到本地状态 |
+| `test/unit/composables/useNewsletterPopup.test.ts` | 覆盖延迟、冷却、已订阅、session、exit-intent、checkout/payment 与搜索/购物车浮层屏蔽 |
+| `test/unit/api/newsletter.test.ts` | 覆盖固定优惠配置、订阅 API 路径/query、响应归一化 |
+| `test/unit/components/marketing/NewsletterPopup.test.ts` | 覆盖邮箱校验、loading、成功码展示、复制、失败态和埋点 |
+
 ## 推荐前端结构
 
 | 文件 | 职责 |

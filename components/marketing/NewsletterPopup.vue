@@ -57,7 +57,24 @@
 
             <!-- Success state -->
             <div v-if="submitted" class="py-8 text-center">
-              <p class="text-sm tracking-wide text-neutral-600">Thanks for signing up.</p>
+              <p class="text-sm leading-relaxed text-neutral-600">
+                Thanks for signing up. Use code
+                <span class="font-semibold text-neutral-900">{{ newsletterOffer.code }}</span>
+                for {{ newsletterOffer.label }} your first order.
+              </p>
+              <div class="mt-6 border border-neutral-200 px-5 py-4">
+                <p class="text-[10px] uppercase tracking-[0.14em] text-neutral-400">Your code</p>
+                <p class="mt-2 text-2xl font-semibold tracking-[0.12em] text-neutral-900">{{ newsletterOffer.code }}</p>
+              </div>
+              <button
+                type="button"
+                data-test="newsletter-copy-code"
+                class="mt-5 w-full rounded-full bg-neutral-900 py-4 text-xs uppercase tracking-[0.12em] text-white transition-colors hover:bg-neutral-700"
+                @click="copyCode"
+              >
+                Copy Code
+              </button>
+              <p class="mt-4 text-[10px] leading-relaxed text-neutral-400">{{ newsletterOffer.terms }}</p>
             </div>
 
             <!-- Default state -->
@@ -85,6 +102,7 @@
                   >
                 </div>
                 <p v-if="emailError" class="mt-1 text-xs text-red-500">{{ emailError }}</p>
+                <p v-if="submitError" class="mt-1 text-xs text-red-500">{{ submitError }}</p>
 
                 <p class="mt-4 text-xs leading-relaxed text-neutral-400">
                   By signing up, you agree to our
@@ -104,7 +122,7 @@
               </form>
 
               <p class="mt-5 text-[10px] leading-relaxed text-neutral-400">
-                *Discount is valid online for 14 days. Additional terms and conditions apply.
+                *{{ newsletterOffer.terms }}
               </p>
             </template>
           </div>
@@ -115,20 +133,31 @@
 </template>
 
 <script setup lang="ts">
+import { newsletterOffer } from '~~/config/newsletter-offer'
+import { useAnalytics } from '~~/composables/useAnalytics'
+import { subscribeNewsletter } from '~~/services/api/newsletter'
+import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
+
 const props = defineProps<{
   modelValue: boolean
   imageUrl?: string
   videoUrl?: string
+  trigger?: NewsletterPopupTrigger | null
 }>()
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
+  (e: 'subscribed'): void
+  (e: 'coupon-copy'): void
 }>()
 
 const email = ref('')
 const emailError = ref('')
+const submitError = ref('')
 const submitted = ref(false)
 const submitting = ref(false)
+const route = useRoute()
+const { track } = useAnalytics()
 
 const panelRef = ref<HTMLElement | null>(null)
 const emailInput = ref<HTMLInputElement | null>(null)
@@ -143,27 +172,50 @@ function validateEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
+function analyticsPayload(): NewsletterAnalyticsPayload {
+  return {
+    trigger: props.trigger,
+    offerCode: newsletterOffer.code,
+    offerLabel: newsletterOffer.label,
+    pagePath: route.fullPath || route.path || '/',
+  }
+}
+
 async function onSubmit() {
   emailError.value = ''
+  submitError.value = ''
+  const trimmedEmail = email.value.trim()
 
-  if (!email.value.trim()) {
+  if (!trimmedEmail) {
     emailError.value = 'Please enter your email address.'
     return
   }
-  if (!validateEmail(email.value)) {
+  if (!validateEmail(trimmedEmail)) {
     emailError.value = 'Please enter a valid email address.'
     return
   }
 
   submitting.value = true
+  track('newsletter_popup_submit', analyticsPayload())
   try {
-    // Placeholder: replace with real API call when backend is ready
-    await new Promise(resolve => setTimeout(resolve, 500))
+    await subscribeNewsletter(trimmedEmail)
     submitted.value = true
+    track('newsletter_popup_success', analyticsPayload())
+    emit('subscribed')
+  }
+  catch {
+    submitError.value = 'We could not sign you up right now. Please try again.'
+    track('newsletter_popup_error', analyticsPayload())
   }
   finally {
     submitting.value = false
   }
+}
+
+async function copyCode() {
+  await navigator.clipboard.writeText(newsletterOffer.code)
+  track('newsletter_coupon_copy', analyticsPayload())
+  emit('coupon-copy')
 }
 
 // Body scroll lock + focus management
