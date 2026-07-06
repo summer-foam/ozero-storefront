@@ -4,7 +4,9 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 import type { RawBroadcast } from '../../../services/adapters/announcement.adapter'
-import { useAnnouncementBar } from '../../../composables/useAnnouncementBar'
+import { useAnnouncementBar } from '~~/composables/useAnnouncementBar'
+import { useCookieConsent } from '~~/composables/useCookieConsent'
+import { CONSENT_COOKIE_NAME } from '~~/config/consent'
 
 const announcementMocks = vi.hoisted(() => ({
   getBroadcasts: vi.fn<() => Promise<RawBroadcast[]>>(),
@@ -36,6 +38,9 @@ describe('useAnnouncementBar', () => {
   beforeEach(async () => {
     vi.useFakeTimers()
     localStorage.clear()
+    document.cookie = `${CONSENT_COOKIE_NAME}=; Max-Age=0; path=/`
+    useState('ozero-cookie-consent-state').value = null
+    useState('ozero-cookie-preference-center-open').value = false
     announcementMocks.getBroadcasts.mockResolvedValue(broadcasts)
     await clearNuxtData('announcement-bar')
   })
@@ -59,7 +64,8 @@ describe('useAnnouncementBar', () => {
     wrapper.unmount()
   })
 
-  it('persists dismissal by content and hides the same content on the next mount', async () => {
+  it('persists dismissal by content and hides the same content on the next mount when preferences consent is granted', async () => {
+    useCookieConsent().savePreferences({ preferences: true, analytics: false, marketing: false })
     const first = await mountAnnouncementBar()
 
     first.bar.dismiss()
@@ -71,6 +77,21 @@ describe('useAnnouncementBar', () => {
     const second = await mountAnnouncementBar()
 
     expect(second.bar.visible.value).toBe(false)
+    second.wrapper.unmount()
+  })
+
+  it('does not persist dismissal before preferences consent', async () => {
+    const first = await mountAnnouncementBar()
+
+    first.bar.dismiss()
+    expect(first.bar.visible.value).toBe(false)
+    expect(localStorage.getItem('ozero:announcement-dismissed')).toBeNull()
+    first.wrapper.unmount()
+
+    await clearNuxtData('announcement-bar')
+    const second = await mountAnnouncementBar()
+
+    expect(second.bar.visible.value).toBe(true)
     second.wrapper.unmount()
   })
 

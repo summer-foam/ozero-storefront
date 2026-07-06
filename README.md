@@ -148,6 +148,9 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true
 NUXT_PUBLIC_USE_MOCK=true
 NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 NUXT_PUBLIC_PAYPAL_CLIENT_ID=
+NUXT_PUBLIC_GA4_MEASUREMENT_ID=
+NUXT_PUBLIC_GTM_CONTAINER_ID=
+NUXT_PUBLIC_META_PIXEL_ID=
 ```
 
 生产环境参考 `.env.production.example`：
@@ -159,6 +162,9 @@ NUXT_PUBLIC_SITE_URL=https://www.ozero.com
 NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 NUXT_PUBLIC_PAYPAL_CLIENT_ID=
+NUXT_PUBLIC_GA4_MEASUREMENT_ID=
+NUXT_PUBLIC_GTM_CONTAINER_ID=
+NUXT_PUBLIC_META_PIXEL_ID=
 ```
 
 | 变量 | 可见范围 | 说明 |
@@ -170,6 +176,9 @@ NUXT_PUBLIC_PAYPAL_CLIENT_ID=
 | `NUXT_PUBLIC_USE_MOCK` | 浏览器 + 服务端 | 是否在 API 层返回本地 mock fixtures（默认 `true`，设为 `false` 接真实后端） |
 | `NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | 浏览器 + 服务端 | Stripe 前端 SDK publishable key；为空时结算页保留 mock session |
 | `NUXT_PUBLIC_PAYPAL_CLIENT_ID` | 浏览器 + 服务端 | PayPal 前端 SDK client ID；为空时结算页保留 mock session |
+| `NUXT_PUBLIC_GA4_MEASUREMENT_ID` | 浏览器 + 服务端 | GA4 Measurement ID；仅在 analytics consent 后加载，默认留空 |
+| `NUXT_PUBLIC_GTM_CONTAINER_ID` | 浏览器 + 服务端 | GTM Container ID；仅在 analytics consent 后加载，默认留空 |
+| `NUXT_PUBLIC_META_PIXEL_ID` | 浏览器 + 服务端 | Meta Pixel ID；仅在 marketing consent 且未 Do Not Sell/Share 后加载，默认留空 |
 
 命令和环境文件对应关系：
 
@@ -295,13 +304,14 @@ ozero-storefront/
 │     ├─ checkout.vue
 │     ├─ payment/
 │     ├─ blog/
-│     └─ policies/            # Shipping / Returns / Privacy / Terms
+│     └─ policies/            # Shipping / Returns / Privacy / Cookies / Accessibility / Terms
 ├─ components/
 │  ├─ blog/
 │  ├─ cart/
 │  ├─ account/
 │  ├─ auth/
 │  ├─ checkout/
+│  ├─ compliance/          # Cookie 同意横幅、隐私偏好中心
 │  ├─ layout/
 │  ├─ product/
 │  ├─ search/
@@ -354,7 +364,8 @@ ozero-storefront/
 - `cart`：侧滑 `CartDrawer` 保持 mini cart / 快速查看形态，独立 `/cart` 为 lululemon 式 My Bag 详情页，点击 Summary 的 `CHECKOUT` 后进入 `/checkout`；商品行、订单汇总、对账提示与静态 Saved Items 提示见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)（购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤、小计价格与紧凑 Qty 间距见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)；CartLineItem 数量选择器使用 Nuxt UI `USelect`，见 [`docs/cart-quantity-uselect.md`](docs/cart-quantity-uselect.md)；首次进入整页骨架 + 后续局部骨架策略见 [`docs/cart-skeleton-loading.md`](docs/cart-skeleton-loading.md)）
 - `checkout`：四步结算页、订单摘要、Stripe/PayPal 标准与快捷支付预埋（实现说明见 [`docs/checkout-payment-flow.md`](docs/checkout-payment-flow.md)）；登录用户会预填邮箱/默认地址，游客流程保持可用；支付结果页 `/payment/success` / `/payment/failed` 已补齐状态轮询、订单明细、安全失败原因和后续 CTA，见 [`docs/payment-result-pages.md`](docs/payment-result-pages.md)
 - `search`：搜索弹窗、`/search` 落地页与 `/search/{keyword}` 结果占位页（Phase 1 不请求真实后端，见 [`docs/search-placeholder.md`](docs/search-placeholder.md)）
-- `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
+- `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；弹窗可作为第一方促销 UI 展示，但 analytics 事件与非必要持久化存储受 cookie consent 控制；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md) 和 [`docs/privacy-consent-compliance.md`](docs/privacy-consent-compliance.md)）
+- `compliance`：Cookie 同意横幅、隐私偏好中心、Do Not Sell/Share 控制；同意状态集中在 `useCookieConsent`，追踪脚本只在对应 consent 后加载，见 [`docs/privacy-consent-compliance.md`](docs/privacy-consent-compliance.md)）
 - `blog`：文章卡片、文章内容
 - `collection`：商品列表页 PLP（`/collections/[slug]` 价格/规格/颜色/可用性筛选、排序、分页商品网格；精确访问 `/collections` 会 301 回首页，分类导航直接进入具体分类页；URL 驱动状态，桌面排序选择器显示 `Sort by` 标签，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)；筛选项展开/收起动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
 - `sections`：首页/专题页模块（首页 Hero 全屏轮播：手写横向滑动 + 克隆帧无缝循环 + 自动播放，已修复连续点「下一张」越界卡空白的缺陷，见 [`docs/hero-carousel.md`](docs/hero-carousel.md)）
@@ -413,6 +424,8 @@ app/pages/faq.vue                  -> /faq
 app/pages/policies/shipping.vue    -> /policies/shipping
 app/pages/policies/returns.vue     -> /policies/returns
 app/pages/policies/privacy.vue     -> /policies/privacy
+app/pages/policies/cookies.vue     -> /policies/cookies
+app/pages/policies/accessibility.vue -> /policies/accessibility
 app/pages/policies/terms.vue       -> /policies/terms
 ```
 
@@ -433,7 +446,8 @@ URL 约定：
   - 用户中心订单列表行点击进入新的独立订单详情 `/orders/{orderNumber}`；`/account/orders/{orderNumber}` 保留为账户壳详情页路由。
   - 游客可通过 `/orders/track` 输入订单号 + 邮箱页内查询订单详情，见 [`docs/guest-order-lookup.md`](docs/guest-order-lookup.md)。
 - Blog 详情：`/blog/{article-slug}`
-- 政策页：`/policies/{policy-type}`
+- 政策页：`/policies/{policy-type}`，当前包括 shipping、returns、privacy、cookies、accessibility、terms
+- 合规控制：首次访问显示 Cookie consent banner；Footer 可重新打开 Cookie Preferences / Do Not Sell or Share；追踪脚本按 consent 加载，见 [`docs/privacy-consent-compliance.md`](docs/privacy-consent-compliance.md)
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 `data/support.ts`）
 - 品牌页：`/about`
 - 联系页：`/contact`（表单提交走 `server/api/contact.post.ts`）

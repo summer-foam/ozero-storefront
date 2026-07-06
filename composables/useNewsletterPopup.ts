@@ -15,10 +15,56 @@ export function useNewsletterPopup() {
   const trigger = ref<NewsletterPopupTrigger | null>(null)
   const route = useRoute()
   const { track } = useAnalytics()
+  const { allowsMarketing } = useCookieConsent()
   let delayTimer: number | null = null
+  let seenInMemory = false
+  let closedUntilInMemory = 0
+  let subscribedInMemory = false
 
   function getPagePath() {
     return route.fullPath || route.path || '/'
+  }
+
+  function canUseMarketingStorage() {
+    return import.meta.client && allowsMarketing()
+  }
+
+  function safeLocalStorageGet(key: string) {
+    try {
+      return canUseMarketingStorage() ? localStorage.getItem(key) : null
+    }
+    catch {
+      return null
+    }
+  }
+
+  function safeLocalStorageSet(key: string, value: string) {
+    if (!canUseMarketingStorage()) return
+    try {
+      localStorage.setItem(key, value)
+    }
+    catch {
+      // Storage unavailable — keep the popup functional without persistence.
+    }
+  }
+
+  function safeSessionStorageGet(key: string) {
+    try {
+      return canUseMarketingStorage() ? sessionStorage.getItem(key) : null
+    }
+    catch {
+      return null
+    }
+  }
+
+  function safeSessionStorageSet(key: string, value: string) {
+    if (!canUseMarketingStorage()) return
+    try {
+      sessionStorage.setItem(key, value)
+    }
+    catch {
+      // Storage unavailable — keep the popup functional without persistence.
+    }
   }
 
   function getVisitorId() {
@@ -47,16 +93,16 @@ export function useNewsletterPopup() {
   }
 
   function isSubscribed() {
-    return import.meta.client && localStorage.getItem(SUBSCRIBED_KEY) === 'true'
+    return subscribedInMemory || safeLocalStorageGet(SUBSCRIBED_KEY) === 'true'
   }
 
   function hasSeenThisSession() {
-    return import.meta.client && sessionStorage.getItem(SEEN_SESSION_KEY) === 'true'
+    return seenInMemory || safeSessionStorageGet(SEEN_SESSION_KEY) === 'true'
   }
 
   function isInCloseCooldown() {
-    if (!import.meta.client) return false
-    const closedUntil = Number(localStorage.getItem(CLOSED_UNTIL_KEY) || 0)
+    const persistedClosedUntil = Number(safeLocalStorageGet(CLOSED_UNTIL_KEY) || 0)
+    const closedUntil = Math.max(closedUntilInMemory, persistedClosedUntil)
     return Number.isFinite(closedUntil) && closedUntil > Date.now()
   }
 
@@ -85,9 +131,8 @@ export function useNewsletterPopup() {
 
     trigger.value = nextTrigger
     isOpen.value = true
-    if (import.meta.client) {
-      sessionStorage.setItem(SEEN_SESSION_KEY, 'true')
-    }
+    seenInMemory = true
+    safeSessionStorageSet(SEEN_SESSION_KEY, 'true')
     track('newsletter_popup_view', analyticsPayload(nextTrigger))
   }
 
@@ -96,20 +141,18 @@ export function useNewsletterPopup() {
 
     const activeTrigger = trigger.value
     isOpen.value = false
-    if (import.meta.client) {
-      localStorage.setItem(CLOSED_UNTIL_KEY, String(Date.now() + CLOSE_COOLDOWN_MS))
-    }
+    closedUntilInMemory = Date.now() + CLOSE_COOLDOWN_MS
+    safeLocalStorageSet(CLOSED_UNTIL_KEY, String(closedUntilInMemory))
     track('newsletter_popup_close', analyticsPayload(activeTrigger))
   }
 
   function markSubscribed() {
-    if (!import.meta.client) return
-    localStorage.setItem(SUBSCRIBED_KEY, 'true')
+    subscribedInMemory = true
+    safeLocalStorageSet(SUBSCRIBED_KEY, 'true')
   }
 
   function markCouponCopied() {
-    if (!import.meta.client) return
-    localStorage.setItem(COUPON_COPIED_KEY, 'true')
+    safeLocalStorageSet(COUPON_COPIED_KEY, 'true')
   }
 
   function onExitIntent(event: MouseEvent) {
@@ -130,5 +173,12 @@ export function useNewsletterPopup() {
     document.removeEventListener('mouseleave', onExitIntent)
   })
 
-  return { isOpen, trigger, open, close, markSubscribed, markCouponCopied }
+  return {
+    isOpen,
+    trigger,
+    open,
+    close,
+    markSubscribed,
+    markCouponCopied,
+  }
 }

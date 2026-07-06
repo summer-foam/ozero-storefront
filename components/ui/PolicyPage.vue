@@ -69,6 +69,26 @@
                 <span>{{ item }}</span>
               </li>
             </ul>
+            <div v-if="section.tableRows?.length" class="overflow-x-auto pt-2">
+              <table class="min-w-full border border-neutral-200 text-left text-xs">
+                <thead class="bg-neutral-100 text-neutral-950">
+                  <tr>
+                    <th scope="col" class="border-b border-neutral-200 px-3 py-2 font-semibold">Name</th>
+                    <th scope="col" class="border-b border-neutral-200 px-3 py-2 font-semibold">Purpose</th>
+                    <th scope="col" class="border-b border-neutral-200 px-3 py-2 font-semibold">Category</th>
+                    <th scope="col" class="border-b border-neutral-200 px-3 py-2 font-semibold">Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in section.tableRows" :key="row.name" class="border-t border-neutral-200 align-top">
+                    <th scope="row" class="px-3 py-3 font-semibold text-neutral-950">{{ row.name }}</th>
+                    <td class="px-3 py-3">{{ row.purpose }}</td>
+                    <td class="px-3 py-3">{{ row.category }}</td>
+                    <td class="px-3 py-3">{{ row.duration }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       </article>

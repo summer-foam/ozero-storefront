@@ -1,3 +1,5 @@
+import type { ConsentCategory } from '~~/types/consent'
+
 /** A storefront analytics event before it reaches any sink. */
 export interface AnalyticsEvent {
   name: string
@@ -6,6 +8,7 @@ export interface AnalyticsEvent {
 
 /** A destination for analytics events (backend log, GA4, debug bus, …). */
 export interface AnalyticsSink {
+  requiredConsent?: ConsentCategory[]
   send(event: AnalyticsEvent): void
 }
 

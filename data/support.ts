@@ -11,11 +11,19 @@ export interface FAQCategory {
   items: FAQItem[]
 }
 
+export interface PolicyTableRow {
+  name: string
+  purpose: string
+  category: string
+  duration: string
+}
+
 export interface PolicySection {
   slug: string
   title: string
   paragraphs: string[]
   bullets?: string[]
+  tableRows?: PolicyTableRow[]
 }
 
 export interface PolicyPageContent {
@@ -45,7 +53,7 @@ export const faqCategories: FAQCategory[] = [
       {
         id: 'order-change',
         question: 'Can I change or cancel an order after it is placed?',
-        answer: 'We begin preparing orders quickly. Contact customer care as soon as possible with your order number. We cannot guarantee changes after an order enters processing, but we will help when the package has not yet shipped.',
+        answer: 'We begin preparing orders quickly. Contact customer care as soon as possible with your order number. We cannot guarantee changes or cancellations once an order enters processing or ships; if the order has shipped, the Return, Refund, and Cancellation Policy will apply.',
       },
       {
         id: 'order-tracking',
@@ -154,7 +162,7 @@ export const faqCategories: FAQCategory[] = [
   },
 ]
 
-export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'terms', PolicyPageContent> = {
+export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'cookies' | 'accessibility' | 'terms', PolicyPageContent> = {
   shipping: {
     slug: 'shipping',
     title: 'Shipping Policy',
@@ -210,13 +218,13 @@ export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'terms', P
   },
   returns: {
     slug: 'returns',
-    title: 'Return Policy',
-    eyebrow: 'Returns and Refunds',
-    description: 'How eligible OZERO items can be returned, inspected, and refunded after delivery.',
-    updatedAt: 'July 1, 2026',
+    title: 'Return, Refund, and Cancellation Policy',
+    eyebrow: 'Returns, Refunds, and Cancellations',
+    description: 'How eligible OZERO items can be returned, inspected, refunded, or canceled before shipment when available.',
+    updatedAt: 'July 6, 2026',
     seo: {
-      title: 'Return Policy',
-      description: 'Learn about OZERO return eligibility, the 30-day return window, item condition requirements, refund timing, and exchange guidance.',
+      title: 'Return, Refund, and Cancellation Policy',
+      description: 'Learn about OZERO return eligibility, cancellation requests, the 30-day return window, item condition requirements, refund timing, and exchange guidance.',
     },
     sections: [
       {
@@ -256,10 +264,33 @@ export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'terms', P
         ],
       },
       {
+        slug: 'cancellations',
+        title: 'Order Cancellations',
+        paragraphs: [
+          'Contact customer care as soon as possible if you need to cancel an order. We cannot guarantee cancellation once an order enters processing, is packed, or ships.',
+          'If an order has already shipped, it cannot be canceled in transit. You may request a return after delivery if the item is eligible under this policy.',
+        ],
+      },
+      {
+        slug: 'damaged-wrong-items',
+        title: 'Damaged or Incorrect Items',
+        paragraphs: [
+          'If an item arrives damaged, defective, or different from what you ordered, contact customer care promptly with your order number and photos of the product, packaging, and shipping label when available.',
+          'When an issue is confirmed as an OZERO fulfillment error, we may offer a replacement, refund, or other appropriate resolution according to applicable law and item availability.',
+        ],
+      },
+      {
         slug: 'denied-returns',
         title: 'Denied or Incomplete Returns',
         paragraphs: [
           'If a return does not meet the policy requirements, we may decline the return or contact you for more information. Items sent back without approval or missing required information may take longer to process.',
+        ],
+      },
+      {
+        slug: 'consumer-law',
+        title: 'Consumer Law Rights',
+        paragraphs: [
+          'Nothing in this policy limits rights you may have under applicable consumer protection laws. If a required legal right differs from this policy, the legal right applies.',
         ],
       },
     ],
@@ -269,7 +300,7 @@ export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'terms', P
     title: 'Privacy Policy',
     eyebrow: 'Privacy and Data',
     description: 'How OZERO collects, uses, shares, and protects information when customers use the storefront.',
-    updatedAt: 'July 1, 2026',
+    updatedAt: 'July 6, 2026',
     seo: {
       title: 'Privacy Policy',
       description: 'Read how OZERO handles customer information, order data, analytics, cookies, privacy choices, and customer care requests.',
@@ -316,15 +347,16 @@ export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'terms', P
         slug: 'cookies',
         title: 'Cookies and Analytics',
         paragraphs: [
-          'The storefront may use cookies, pixels, tags, SDKs, and similar technologies to remember preferences, keep carts functional, understand site traffic, improve performance, and support advertising measurement.',
-          'You can manage browser cookie settings through your browser. Some features may not work correctly if required cookies are disabled.',
+          'The storefront may use cookies, pixels, tags, SDKs, local storage, and similar technologies to remember preferences, keep carts functional, understand site traffic, improve performance, and support advertising measurement where permitted.',
+          'Optional analytics and marketing technologies are controlled through the cookie consent banner and privacy preference center. You can also review the Cookie Policy for the current storage inventory and browser-control options.',
         ],
       },
       {
         slug: 'choices',
         title: 'Your Choices',
         paragraphs: [
-          'You may request access, correction, deletion, or other privacy rights where available under applicable law. You can also unsubscribe from promotional emails by using the unsubscribe link in those messages.',
+          'You may request access, correction, deletion, opt out of certain uses, or exercise other privacy rights where available under applicable law. You can also unsubscribe from promotional emails by using the unsubscribe link in those messages.',
+          'Use Cookie Preferences or the Do Not Sell or Share control in the footer to manage optional analytics, marketing, targeted advertising, sale, or sharing choices where applicable. If your browser sends a Global Privacy Control signal, we treat it as a request to disable marketing technologies where required by law.',
           'For privacy requests, contact customer care with enough information for us to verify and process your request.',
         ],
       },
@@ -346,12 +378,117 @@ export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'terms', P
       },
     ],
   },
+  cookies: {
+    slug: 'cookies',
+    title: 'Cookie Policy',
+    eyebrow: 'Privacy Choices',
+    description: 'How OZERO uses cookies, local storage, analytics technologies, and privacy preference controls across the storefront.',
+    updatedAt: 'July 6, 2026',
+    seo: {
+      title: 'Cookie Policy',
+      description: 'Review OZERO cookie categories, storage inventory, analytics and marketing consent choices, browser controls, and Do Not Sell or Share options.',
+    },
+    sections: [
+      {
+        slug: 'overview',
+        title: 'Overview',
+        paragraphs: [
+          'Cookies, local storage, pixels, tags, SDKs, and similar technologies help the storefront remember choices, keep shopping features working, measure performance, and support marketing where permitted.',
+          'You can accept all optional technologies, reject non-essential technologies, or manage categories in the privacy preference center. Strictly necessary technologies remain active because the storefront cannot operate correctly without them.',
+        ],
+      },
+      {
+        slug: 'categories',
+        title: 'Cookie Categories',
+        paragraphs: [
+          'Strictly necessary technologies support checkout, cart continuity, security, visitor identification needed for guest cart behavior, and saving your cookie choices.',
+          'Preferences technologies remember experience choices such as currency selection and dismissed announcements. Analytics technologies help us understand traffic and improve site performance. Marketing technologies support promotional measurement, remarketing, and non-essential newsletter popup storage.',
+        ],
+      },
+      {
+        slug: 'inventory',
+        title: 'Current Storefront Inventory',
+        paragraphs: [
+          'The storefront currently uses the following first-party cookies or browser storage. Future third-party analytics or advertising tags load only after the required consent category is granted and the related measurement ID is configured.',
+        ],
+        tableRows: [
+          { name: 'ozero_cookie_consent', purpose: 'Stores your cookie and privacy preference choices.', category: 'Strictly necessary', duration: 'Up to 180 days' },
+          { name: 'ozero_visitor_id', purpose: 'Keeps guest cart and visitor continuity working across storefront sessions.', category: 'Strictly necessary', duration: 'Up to 365 days' },
+          { name: 'ozero_cart_v1', purpose: 'Keeps cart items available while shopping and during checkout.', category: 'Strictly necessary', duration: 'Until cleared or cart changes' },
+          { name: 'ozero_currency', purpose: 'Remembers a selected display currency when preferences consent is enabled.', category: 'Preferences', duration: 'Up to 365 days' },
+          { name: 'ozero:announcement-dismissed', purpose: 'Remembers when a site announcement has been dismissed.', category: 'Preferences', duration: 'Until the announcement changes or storage is cleared' },
+          { name: 'newsletter_popup_*', purpose: 'Remembers newsletter popup status, cooldown, subscription, and copied coupon state.', category: 'Marketing', duration: 'Session to 7 days depending on action' },
+        ],
+      },
+      {
+        slug: 'choices',
+        title: 'Your Choices',
+        paragraphs: [
+          'You can reopen Cookie Preferences from the footer at any time. Changing preferences affects future collection and script loading. Some third-party scripts that were already loaded may require a page refresh before they are fully inactive.',
+          'You can also use browser settings to block or delete cookies. Blocking strictly necessary technologies may prevent cart, checkout, account, or preference features from working correctly.',
+        ],
+      },
+      {
+        slug: 'do-not-sell-share',
+        title: 'Do Not Sell or Share',
+        paragraphs: [
+          'Where applicable privacy laws provide a right to opt out of sale, sharing, or targeted advertising, use the Do Not Sell or Share control in the preference center. When enabled, marketing technologies remain disabled.',
+          'If your browser sends a Global Privacy Control signal, the storefront treats it as a request to disable marketing technologies where required by applicable law.',
+        ],
+      },
+    ],
+  },
+  accessibility: {
+    slug: 'accessibility',
+    title: 'Accessibility Statement',
+    eyebrow: 'Inclusive Shopping',
+    description: 'OZERO aims to provide a storefront experience that is usable by customers with diverse abilities, devices, and assistive technologies.',
+    updatedAt: 'July 6, 2026',
+    seo: {
+      title: 'Accessibility Statement',
+      description: 'Read OZERO accessibility goals, supported practices, known limitations, and how to contact customer care about accessibility barriers.',
+    },
+    sections: [
+      {
+        slug: 'commitment',
+        title: 'Our Commitment',
+        paragraphs: [
+          'OZERO is committed to improving storefront accessibility so customers can browse products, manage carts, review policies, and contact support with fewer barriers.',
+          'We aim to align with WCAG 2.2 AA where reasonably achievable while continuing to improve content, components, and purchasing flows over time.',
+        ],
+      },
+      {
+        slug: 'measures',
+        title: 'Accessibility Measures',
+        paragraphs: [
+          'The storefront uses semantic page structure, keyboard-accessible controls, visible focus states, skip links, descriptive page titles, alt text for meaningful imagery, and development-time accessibility tooling.',
+          'Interactive dialogs such as marketing and privacy preference overlays are designed with labeled controls, keyboard support, and focus management patterns.',
+        ],
+      },
+      {
+        slug: 'limitations',
+        title: 'Known Limitations and Ongoing Work',
+        paragraphs: [
+          'Some third-party services, payment providers, embedded media, or legacy content may not fully match our preferred accessibility standard. We review these areas as the storefront evolves.',
+          'Accessibility is an ongoing process. We prioritize issues that affect core shopping, checkout, account, support, and policy access.',
+        ],
+      },
+      {
+        slug: 'feedback',
+        title: 'Feedback and Support',
+        paragraphs: [
+          'If you experience an accessibility barrier, contact OZERO customer care through the contact page. Please include the page URL, device, browser, assistive technology if used, and a brief description of the issue.',
+          'We aim to review accessibility feedback within a reasonable timeframe and may follow up for additional details so we can investigate and improve the experience.',
+        ],
+      },
+    ],
+  },
   terms: {
     slug: 'terms',
     title: 'Terms of Service',
     eyebrow: 'Storefront Terms',
     description: 'Terms that apply when customers browse, purchase from, or interact with the OZERO storefront.',
-    updatedAt: 'July 1, 2026',
+    updatedAt: 'July 6, 2026',
     seo: {
       title: 'Terms of Service',
       description: 'Review the terms that apply to OZERO storefront use, accounts, orders, payments, product information, content, and customer responsibilities.',
@@ -385,8 +522,8 @@ export const policyPages: Record<'shipping' | 'returns' | 'privacy' | 'terms', P
         slug: 'shipping-returns',
         title: 'Shipping and Returns',
         paragraphs: [
-          'Shipping and delivery are governed by the Shipping Policy. Eligible returns and refunds are governed by the Return Policy.',
-          'Delivery estimates, return eligibility, and refund timing may vary by address, carrier, payment provider, product condition, and applicable law.',
+          'Shipping and delivery are governed by the Shipping Policy. Eligible returns, refunds, and cancellation requests are governed by the Return, Refund, and Cancellation Policy.',
+          'Delivery estimates, cancellation availability, return eligibility, and refund timing may vary by address, carrier, payment provider, product condition, and applicable law.',
         ],
       },
       {

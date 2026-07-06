@@ -6,6 +6,9 @@ const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || ''
 const privateApiBase = process.env.NUXT_API_BASE || publicApiBase
 const stripePublishableKey = process.env.NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
 const paypalClientId = process.env.NUXT_PUBLIC_PAYPAL_CLIENT_ID || ''
+const ga4MeasurementId = process.env.NUXT_PUBLIC_GA4_MEASUREMENT_ID || ''
+const gtmContainerId = process.env.NUXT_PUBLIC_GTM_CONTAINER_ID || ''
+const metaPixelId = process.env.NUXT_PUBLIC_META_PIXEL_ID || ''
 // Mock toggle: serve local fixtures from the API layer instead of hitting the
 // backend. Defaults to `true` so the storefront runs on review-friendly mock
 // data; set NUXT_PUBLIC_USE_MOCK=false to wire the real backend. TODO: flip the
@@ -72,7 +75,10 @@ export default defineNuxtConfig({
       apiBase: publicApiBase,
       useMock,
       stripePublishableKey,
-      paypalClientId
+      paypalClientId,
+      ga4MeasurementId,
+      gtmContainerId,
+      metaPixelId
     }
   },
   site: {

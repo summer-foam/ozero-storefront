@@ -25,6 +25,7 @@ function hashItems(items: Announcement[]): string {
  * default without an SSR-readable dismissal store.
  */
 export function useAnnouncementBar() {
+  const { hasConsent } = useCookieConsent()
   const { data, pending } = useAsyncData('announcement-bar', async () => {
     const raw = await getBroadcasts()
     return mapAnnouncements(raw)
@@ -64,7 +65,7 @@ export function useAnnouncementBar() {
     visible.value = false
     current.value = 0
     stop()
-    if (import.meta.client) {
+    if (import.meta.client && hasConsent('preferences')) {
       try {
         localStorage.setItem(DISMISS_KEY, hashItems(items.value))
       } catch {
@@ -74,13 +75,15 @@ export function useAnnouncementBar() {
   }
 
   onMounted(() => {
-    try {
-      if (localStorage.getItem(DISMISS_KEY) === hashItems(items.value)) {
-        visible.value = false
-        return
+    if (hasConsent('preferences')) {
+      try {
+        if (localStorage.getItem(DISMISS_KEY) === hashItems(items.value)) {
+          visible.value = false
+          return
+        }
+      } catch {
+        // ignore storage errors; default to showing the bar
       }
-    } catch {
-      // ignore storage errors; default to showing the bar
     }
     start()
   })

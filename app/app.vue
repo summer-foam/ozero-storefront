@@ -9,10 +9,13 @@
     <NewsletterPopup
       :model-value="isNewsletterOpen"
       :trigger="newsletterTrigger"
+      image-url="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=1200&q=80&fit=crop&auto=format"
       @update:model-value="handleNewsletterModelUpdate"
       @subscribed="markNewsletterSubscribed"
       @coupon-copy="markNewsletterCouponCopied"
     />
+    <CookieConsentBanner />
+    <PrivacyPreferenceCenter />
   </UApp>
 </template>
 

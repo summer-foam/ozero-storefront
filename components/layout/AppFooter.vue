@@ -1,6 +1,6 @@
 <template>
   <footer class="bg-neutral-950 text-white">
-    <div class="container grid grid-cols-2 gap-8 py-12 sm:grid-cols-4">
+    <div class="container grid grid-cols-2 gap-8 py-12 sm:grid-cols-5">
       <div class="col-span-2 sm:col-span-1">
         <NuxtImg
           src="/logo/logo-w.svg"
@@ -40,9 +40,40 @@
           <li><NuxtLink class="hover:text-white" to="/policies/terms">Terms</NuxtLink></li>
         </ul>
       </div>
+      <div>
+        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Legal</h2>
+        <ul class="flex flex-col gap-2 text-xs text-white">
+          <li><NuxtLink class="hover:text-white" to="/policies/cookies">Cookie Policy</NuxtLink></li>
+          <li><NuxtLink class="hover:text-white" to="/policies/accessibility">Accessibility</NuxtLink></li>
+          <li>
+            <button type="button" class="text-left hover:text-white" @click="openPreferenceCenter">
+              Cookie Preferences
+            </button>
+          </li>
+          <li>
+            <button type="button" class="text-left hover:text-white" @click="openDoNotSellShare">
+              Do Not Sell or Share
+            </button>
+          </li>
+        </ul>
+      </div>
     </div>
     <div class="border-t border-neutral-800 py-4 text-center text-xs text-white">
       © {{ new Date().getFullYear() }} OZERO. All rights reserved.
     </div>
   </footer>
 </template>
+
+<script setup lang="ts">
+const { openPreferenceCenter, savePreferences, categories } = useCookieConsent()
+
+function openDoNotSellShare() {
+  savePreferences({
+    preferences: categories.value.preferences,
+    analytics: categories.value.analytics,
+    marketing: false,
+    doNotSellOrShare: true,
+  })
+  openPreferenceCenter()
+}
+</script>

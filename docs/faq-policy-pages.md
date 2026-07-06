@@ -8,8 +8,10 @@ The FAQ and policy routes are static content pages for the Phase 1 storefront. T
 |---|---|
 | `/faq` | Categorized FAQ page with anchor navigation and accordion answers |
 | `/policies/shipping` | Shipping policy |
-| `/policies/returns` | Return policy |
+| `/policies/returns` | Return, refund, and cancellation policy |
 | `/policies/privacy` | Privacy policy |
+| `/policies/cookies` | Cookie policy and storage inventory |
+| `/policies/accessibility` | Accessibility statement |
 | `/policies/terms` | Terms of service |
 
 ## Content Source
@@ -17,7 +19,8 @@ The FAQ and policy routes are static content pages for the Phase 1 storefront. T
 All FAQ and policy content lives in `data/support.ts`.
 
 - `faqCategories` defines FAQ groups, anchor slugs, questions, and answers.
-- `policyPages` defines each policy page title, summary, update date, SEO copy, section anchors, paragraphs, and bullet lists.
+- `policyPages` defines each policy page title, summary, update date, SEO copy, section anchors, paragraphs, bullet lists, and optional table rows.
+- Cookie and accessibility compliance controls are documented in [`privacy-consent-compliance.md`](privacy-consent-compliance.md).
 - Page components import this data directly; no backend API or CMS provider is involved.
 
 This keeps copy replacement simple: update `data/support.ts`, then run the normal verification commands.
@@ -38,7 +41,7 @@ Policy routes share `components/ui/PolicyPage.vue`, which renders:
 - Breadcrumb.
 - Policy title, description, and last-updated date.
 - Sticky table of contents on desktop.
-- Anchor sections with paragraph and bullet-list support.
+- Anchor sections with paragraph, bullet-list, and optional table support.
 - Contact support callout.
 - Explicit SEO title, description, and canonical link per route.
 
