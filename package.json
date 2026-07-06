@@ -31,6 +31,7 @@
     "@unhead/vue": "^2.1.15",
     "@vueuse/nuxt": "^14.3.0",
     "better-sqlite3": "^12.11.1",
+    "eslint": "^10.6.0",
     "nuxt": "~4.4.6",
     "nuxt-ai-ready": "1.4.0",
     "nuxt-og-image": "6.6.0",

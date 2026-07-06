@@ -92,7 +92,7 @@
           color="neutral"
           :loading="pending"
           :label="`VIEW ITEMS (${totalCount})`"
-          @click="mobileFiltersOpen = false"
+          @click="closeMobileFilters"
         />
       </template>
     </USlideover>
@@ -110,6 +110,10 @@ const { category, spec, filters, products, totalCount, pageCount, hasMore, pendi
 
 const filtersVisible = useCookie<boolean>('plp-filters-visible', { default: () => true })
 const mobileFiltersOpen = ref(false)
+
+function closeMobileFilters() {
+  mobileFiltersOpen.value = false
+}
 
 // Title: prefer the resolved category name, fall back to a humanised slug.
 const title = computed(() =>

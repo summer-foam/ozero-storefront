@@ -45,6 +45,16 @@ export async function insertCart(body: Record<string, unknown>) {
   })
 }
 
+export async function insertVisitorsCart(visitorsLogo: string) {
+  const body = { visitorsLogo }
+  if (shouldUseMock()) return { ok: true, body }
+
+  return createApiClient()('/ShoppingCart/InsertVisitorsCart', {
+    method: 'POST',
+    body,
+  })
+}
+
 export async function validateCoupon(code: string, subtotal: number): Promise<CouponValidationResult> {
   const normalizedCode = code.trim().toUpperCase()
 

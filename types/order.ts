@@ -1,6 +1,28 @@
+export type OrderStatusKind =
+  | 'pending_payment'
+  | 'paid'
+  | 'processing'
+  | 'shipped'
+  | 'delivered'
+  | 'completed'
+  | 'cancelled'
+  | 'unknown'
+
+export interface OrderActionAvailability {
+  canContinuePayment: boolean
+  canConfirmReceipt: boolean
+  canRequestAfterSales: boolean
+}
+
 export interface Order {
   orderNumber: string
   status: string
+}
+
+export interface OrderListResult {
+  orders: OrderSummary[]
+  pageCount: number
+  totalCount: number
 }
 
 export interface OrderAddress {
@@ -36,11 +58,28 @@ export interface OrderLineItem {
   currency: string
 }
 
+export interface OrderSummary {
+  id: string
+  orderNumber: string
+  status: string
+  statusCode: number
+  statusKind: OrderStatusKind
+  actions: OrderActionAvailability
+  createdAt: string
+  totalQuantity: number
+  total: number
+  currency: string
+  currencySign: string
+  items: OrderLineItem[]
+}
+
 export interface OrderDetail {
   orderNumber: string
   email: string
   status: string
   statusCode: number
+  statusKind: OrderStatusKind
+  actions: OrderActionAvailability
   paymentType: string
   shippingMethod: string
   currency: string

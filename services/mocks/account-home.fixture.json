@@ -1,0 +1,86 @@
+{
+  "days": 128,
+  "recentOrders": [
+    {
+      "orderState": 2,
+      "orderCount": 1,
+      "orders": [
+        {
+          "id": 9001,
+          "orderNum": "MOCK-26070101",
+          "orderState": 2,
+          "orderStateText": "Payment Received",
+          "createDate": "2026-07-01T08:20:00Z",
+          "realTotalPrice": 148,
+          "currency": "USD",
+          "currencySign": "$",
+          "totalQuantity": 2,
+          "orderDetailResponses": [
+            {
+              "id": 1,
+              "productId": 1001,
+              "skuId": 2001,
+              "productName": "OZERO Thermal Glove",
+              "skuName": "Black / M",
+              "productImage": "/generated/about-craft-glove-testing.png",
+              "quantity": 1,
+              "discountPrice": 128,
+              "actualTotalPrice": 128
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orderState": 5,
+      "orderCount": 1,
+      "orders": [
+        {
+          "id": 9000,
+          "orderNum": "MOCK-26062401",
+          "orderState": 5,
+          "orderStateText": "Completed",
+          "createDate": "2026-06-24T12:10:00Z",
+          "realTotalPrice": 89,
+          "currency": "USD",
+          "currencySign": "$",
+          "totalQuantity": 1,
+          "orderDetailResponses": [
+            {
+              "id": 3,
+              "productId": 1003,
+              "skuId": 2003,
+              "productName": "OZERO Winter Beanie",
+              "skuName": "Navy / One Size",
+              "productImage": "/generated/about-hero-workshop.png",
+              "quantity": 1,
+              "discountPrice": 89,
+              "actualTotalPrice": 89
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 1001,
+      "keyName": "ozero-thermal-glove",
+      "productName": "OZERO Thermal Glove",
+      "categoryKeyName": "gloves",
+      "categoryName": "Gloves",
+      "coverImage": "/generated/about-craft-glove-testing.png",
+      "sellingPrice": 128,
+      "currencyName": "USD",
+      "defaultSKU": {
+        "id": 2001,
+        "skuId": 2001,
+        "isDefault": true,
+        "sellingPrice": 128,
+        "originalPrice": 148,
+        "stock": 24,
+        "currencyName": "USD"
+      }
+    }
+  ]
+}

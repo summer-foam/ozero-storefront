@@ -1,0 +1,49 @@
+{
+  "orderNum": "MOCK-26070101",
+  "email": "shopper@example.com",
+  "paymentType": "Stripe",
+  "orderState": 2,
+  "orderStateText": "Payment Received",
+  "shipMethod": "Free Shipping | 0",
+  "currency": "USD",
+  "currencySign": "$",
+  "productTotalPrice": 148,
+  "totalPrice": 148,
+  "realTotalPrice": 148,
+  "shipFee": 0,
+  "paymentHandFee": 0,
+  "totalDiscountsPirce": 0,
+  "shoppingCountry": "United States",
+  "shoppingFirstName": "Mock",
+  "shoppingLastName": "Shopper",
+  "shoppingAddress": "1200 Alpine Mockingbird Lane",
+  "shoppingApartment": "Suite 8",
+  "shoppingCity": "Denver",
+  "shoppingProvince": "CO",
+  "shoppingPostcode": "80202",
+  "shoppingTEL": "+1 555 0100",
+  "orderDetailResponses": [
+    {
+      "id": 1,
+      "productId": 1001,
+      "skuId": 2001,
+      "productName": "OZERO Thermal Glove",
+      "skuName": "Black / M",
+      "productImage": "/generated/about-craft-glove-testing.png",
+      "quantity": 1,
+      "discountPrice": 128,
+      "actualTotalPrice": 128
+    },
+    {
+      "id": 2,
+      "productId": 1002,
+      "skuId": 2002,
+      "productName": "OZERO Wool Liner",
+      "skuName": "Charcoal / One Size",
+      "productImage": "/generated/contact-support-winter-care.png",
+      "quantity": 1,
+      "discountPrice": 20,
+      "actualTotalPrice": 20
+    }
+  ]
+}

@@ -1,26 +1,39 @@
 <template>
-  <section class="container py-10">
-    <h1 class="text-2xl font-semibold">My Orders</h1>
+  <AccountLayout
+    title="Orders"
+    description="Track order status, totals and shipment details from your OZERO account."
+  >
+    <UAlert
+      v-if="error"
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      title="Orders unavailable"
+      description="We could not load your order history right now. Please try again."
+    />
 
-    <!-- TODO(Phase 2): replace with the real order-history list once the
-         orders API + auth flow lands. -->
+    <AccountOrders v-else-if="orders" :result="orders" />
+
     <EmptyState
-      icon="i-lucide-package"
-      title="Order history is coming soon"
-      description="Once you place an order, you'll be able to track it here."
-      class="mt-10"
-    >
-      <template #action>
-        <UButton color="neutral" to="/">Continue shopping</UButton>
-      </template>
-    </EmptyState>
-  </section>
+      v-else
+      icon="i-lucide-loader"
+      title="Loading orders"
+      description="Your order history is being prepared."
+      class="border border-neutral-200"
+    />
+  </AccountLayout>
 </template>
 
 <script setup lang="ts">
+const account = useAccount()
+
 useSeoMeta({
   title: 'My Orders',
   description: 'Track and review your OZERO orders.',
-  robots: 'noindex, nofollow',
+  robots: 'noindex,nofollow',
 })
+
+await account.ensureAccountSession()
+
+const { data: orders, error } = await useAsyncData('account-orders', () => account.loadOrders())
 </script>

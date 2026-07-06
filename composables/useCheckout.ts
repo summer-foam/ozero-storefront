@@ -6,7 +6,9 @@ import type {
   CheckoutShippingMethod,
   CheckoutStep,
 } from '~~/types/checkout'
+import type { AccountAddress } from '~~/types/account'
 import type { PaymentSession } from '~~/types/payment'
+import { getAccountAddresses } from '~~/services/api/member'
 import { calculateCartDiscountTotal } from '~~/utils/cart'
 import {
   CHECKOUT_STEPS,
@@ -47,14 +49,38 @@ function defaultAddress(): CheckoutAddress {
   }
 }
 
+function mapAccountAddressToCheckoutAddress(accountAddress: AccountAddress): CheckoutAddress {
+  return {
+    country: accountAddress.countryRegion || 'United States',
+    firstName: accountAddress.firstName,
+    lastName: accountAddress.lastName,
+    address1: accountAddress.address,
+    address2: accountAddress.address2,
+    city: accountAddress.city,
+    state: accountAddress.state,
+    zipCode: accountAddress.zipCode,
+    phone: accountAddress.phone,
+  }
+}
+
+function isCheckoutAddressUntouched(address: CheckoutAddress): boolean {
+  const emptyAddress = defaultAddress()
+  return (Object.keys(emptyAddress) as Array<keyof CheckoutAddress>)
+    .every(key => address[key] === emptyAddress[key])
+}
+
 export function useCheckout() {
   const route = useRoute()
   const cartStore = useCartStore()
+  const authStore = useAuthStore()
   const { currency } = useCurrency()
   const notify = useNotify()
 
   const currentStep = ref<CheckoutStep>(isCheckoutStep(route.query.step) ? route.query.step : 'contact')
-  const contact = reactive<CheckoutContact>(defaultContact())
+  const contact = reactive<CheckoutContact>({
+    ...defaultContact(),
+    email: authStore.currentUser?.email ?? '',
+  })
   const address = reactive<CheckoutAddress>(defaultAddress())
   const shippingMethods = ref<CheckoutShippingMethod[]>([])
   const selectedShippingMethodId = ref('standard')
@@ -68,6 +94,7 @@ export function useCheckout() {
     address: {},
     payment: {},
   })
+  let accountAddressPrefillAttempted = false
 
   const selectedShippingMethod = computed(() =>
     shippingMethods.value.find(method => method.id === selectedShippingMethodId.value) ?? null,
@@ -93,7 +120,33 @@ export function useCheckout() {
     return getPaymentSdkConfig(config.public)
   })
 
+  function prefillAccountEmail() {
+    const email = authStore.currentUser?.email
+    if (email && !contact.email) {
+      contact.email = email
+    }
+  }
+
+  async function prefillAccountCheckout() {
+    prefillAccountEmail()
+
+    if (!authStore.isAuthenticated || accountAddressPrefillAttempted) return
+
+    accountAddressPrefillAttempted = true
+
+    try {
+      const accountAddresses = await getAccountAddresses(0)
+      const accountAddress = accountAddresses.find(item => item.isDefault) ?? accountAddresses[0]
+      if (!accountAddress || !isCheckoutAddressUntouched(address)) return
+
+      Object.assign(address, mapAccountAddressToCheckoutAddress(accountAddress))
+    } catch {
+      // Account address prefill is optional; checkout must remain available.
+    }
+  }
+
   async function loadShippingMethods() {
+    void prefillAccountCheckout()
     shippingMethods.value = await getCheckoutShippingMethods()
     if (!shippingMethods.value.some(method => method.id === selectedShippingMethodId.value)) {
       selectedShippingMethodId.value = shippingMethods.value[0]?.id ?? ''
@@ -227,6 +280,7 @@ export function useCheckout() {
     errors,
     summary,
     sdkStatus,
+    prefillAccountCheckout,
     loadShippingMethods,
     selectShippingMethod,
     selectPaymentProvider,

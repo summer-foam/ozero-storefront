@@ -1,26 +1,43 @@
 <template>
-  <section class="container py-10">
-    <h1 class="text-2xl font-semibold">Account</h1>
+  <AccountLayout
+    title="Dashboard"
+    description="Review your account activity, recent orders and saved products."
+  >
+    <UAlert
+      v-if="error"
+      color="error"
+      variant="soft"
+      icon="i-lucide-circle-alert"
+      title="Account dashboard unavailable"
+      description="We could not load your account right now. Please try again."
+    />
 
-    <!-- TODO(Phase 2): replace this placeholder with the real account dashboard
-         once the auth/login flow lands (login, register, profile, addresses). -->
+    <AccountDashboard
+      v-else-if="dashboard"
+      :home="dashboard.home"
+      :profile="dashboard.profile"
+    />
+
     <EmptyState
-      icon="i-lucide-user"
-      title="Your account is coming soon"
-      description="Sign in, order tracking and saved items will be available here shortly."
-      class="mt-10"
-    >
-      <template #action>
-        <UButton color="neutral" to="/">Back to home</UButton>
-      </template>
-    </EmptyState>
-  </section>
+      v-else
+      icon="i-lucide-loader"
+      title="Loading account"
+      description="Your dashboard is being prepared."
+      class="border border-neutral-200"
+    />
+  </AccountLayout>
 </template>
 
 <script setup lang="ts">
+const account = useAccount()
+
 useSeoMeta({
-  title: 'Account',
+  title: 'Account Dashboard',
   description: 'Manage your OZERO account, orders and saved items.',
-  robots: 'noindex, nofollow',
+  robots: 'noindex,nofollow',
 })
+
+await account.ensureAccountSession()
+
+const { data: dashboard, error } = await useAsyncData('account-dashboard', () => account.loadDashboard())
 </script>
