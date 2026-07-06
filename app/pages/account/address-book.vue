@@ -17,9 +17,11 @@
       :addresses="addressBook.addresses"
       :profile="addressBook.profile"
       :saving="saving"
+      :deleting="deleting"
       :error="saveError"
       :message="saveMessage"
       @save="saveAddress"
+      @delete="deleteAddress"
     />
 
     <EmptyState
@@ -37,6 +39,7 @@ import type { SaveAccountAddressRequest } from '~~/services/api/member'
 
 const account = useAccount()
 const saving = ref(false)
+const deleting = ref(false)
 const saveError = ref('')
 const saveMessage = ref('')
 
@@ -77,6 +80,25 @@ async function saveAddress(body: SaveAccountAddressRequest) {
   }
   finally {
     saving.value = false
+  }
+}
+
+async function deleteAddress(id: string | number) {
+  deleting.value = true
+  saveError.value = ''
+  saveMessage.value = ''
+  try {
+    await account.deleteAddress(id)
+    saveMessage.value = 'Your address has been deleted.'
+    await refresh()
+  }
+  catch (error) {
+    saveError.value = error instanceof Error && error.message
+      ? error.message
+      : 'Please try deleting the address again.'
+  }
+  finally {
+    deleting.value = false
   }
 }
 </script>

@@ -100,6 +100,24 @@ export async function saveAccountAddress(body: SaveAccountAddressRequest) {
   })
 }
 
+export async function deleteAccountAddress(id: number | string) {
+  if (shouldUseMock()) return { msg: 'Address deleted.' }
+
+  const config = useRuntimeConfig()
+  const apiBase = String(config.public.apiBase ?? '').replace(/\/$/, '')
+  if (apiBase === '/api/mock') {
+    return createApiClient()('/Member/DeleteAddress', {
+      method: 'DELETE',
+      query: { id },
+    })
+  }
+
+  // TODO(backend): Replace this guard with the verified Tarbo member-address
+  // delete endpoint. The current Apifox member docs expose GetAddresses and
+  // SaveAddresses only, and probed DeleteAddress/DeleteAddresses routes return 404.
+  throw new Error('Address deletion needs a backend endpoint before it can be enabled.')
+}
+
 export async function getMemberHome(): Promise<AccountHome> {
   if (shouldUseMock()) return mapMemberHome(undefined)
 

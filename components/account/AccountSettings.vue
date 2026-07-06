@@ -49,14 +49,14 @@
             <dt class="text-base font-semibold text-neutral-950">Display Name</dt>
             <dd class="mt-1 truncate text-sm text-neutral-700">{{ displayName }}</dd>
           </div>
-          <button
+          <Ubutton
             type="button"
-            class="shrink-0 text-sm text-neutral-950 underline underline-offset-4 transition-colors hover:text-brand"
+            class="shrink-0 text-sm text-neutral-950 transition-colors hover:text-brand"
             aria-label="Edit display name"
             @click="openNameModal"
           >
             Edit
-          </button>
+          </Ubutton>
         </div>
 
         <div class="flex items-start justify-between gap-4 py-4">
@@ -64,14 +64,14 @@
             <dt class="text-base font-semibold text-neutral-950">Email</dt>
             <dd class="mt-1 truncate text-sm text-neutral-700">{{ profile.email || 'No email on file' }}</dd>
           </div>
-          <button
+          <Ubutton
             type="button"
-            class="shrink-0 text-sm text-neutral-950 underline underline-offset-4 transition-colors hover:text-brand"
+            class="shrink-0 text-sm text-neutral-950 transition-colors hover:text-brand"
             aria-label="Edit email"
             @click="openEmailModal"
           >
             Edit
-          </button>
+          </Ubutton>
         </div>
 
         <div class="flex items-start justify-between gap-4 py-4 last:pb-0">
@@ -79,14 +79,14 @@
             <dt class="text-base font-semibold text-neutral-950">Password</dt>
             <dd class="mt-1 text-sm tracking-[0.16em] text-neutral-700">************</dd>
           </div>
-          <button
+          <Ubutton
             type="button"
-            class="shrink-0 text-sm text-neutral-950 underline underline-offset-4 transition-colors hover:text-brand"
+            class="shrink-0 text-sm text-neutral-950 transition-colors hover:text-brand"
             aria-label="Edit password"
             @click="openPasswordModal"
           >
             Edit
-          </button>
+          </Ubutton>
         </div>
       </dl>
     </section>

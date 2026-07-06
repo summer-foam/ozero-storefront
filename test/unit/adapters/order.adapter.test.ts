@@ -45,6 +45,12 @@ describe('mapOrderDetail', () => {
       email: 'shopper@example.com',
       status: 'Payment Received',
       statusCode: 1,
+      statusKind: 'processing',
+      actions: {
+        canContinuePayment: false,
+        canConfirmReceipt: false,
+        canRequestAfterSales: false,
+      },
       paymentType: 'PayPal',
       shippingMethod: 'Free Shipping | 0',
       currency: 'USD',
@@ -84,12 +90,92 @@ describe('mapOrderDetail', () => {
     })
   })
 
+  it('unwraps detail envelopes and maps productInfo item aliases', () => {
+    const order = mapOrderDetail({
+      code: 200,
+      data: {
+        orderNumber: 'OE26070102',
+        status: 'Pending payment',
+        priceType: 'usd',
+        currencySymbol: '$',
+        productTotalPrice: 90,
+        couponDiscounts: 5,
+        shipping: 10,
+        paymentFee: 2,
+        total: 97,
+        shippingAddress: {
+          country: 'United States',
+          firstName: 'Grace',
+          lastName: 'Hopper',
+          address: '2 Main Street',
+          city: 'Austin',
+          province: 'TX',
+          postcode: '73301',
+          tel: '5550001111',
+        },
+        productInfo: [
+          {
+            productId: 44,
+            skuId: 55,
+            productName: 'OZERO Winter Hat',
+            keyName: 'Navy',
+            coverImg: '/hat.jpg',
+            qty: 3,
+            price: 30,
+          },
+        ],
+      },
+    })
+
+    expect(order).toMatchObject({
+      orderNumber: 'OE26070102',
+      statusKind: 'pending_payment',
+      actions: {
+        canContinuePayment: true,
+        canConfirmReceipt: false,
+        canRequestAfterSales: false,
+      },
+      currency: 'USD',
+      currencySign: '$',
+      totals: {
+        subtotal: 90,
+        discount: 5,
+        shipping: 10,
+        paymentFee: 2,
+        total: 97,
+      },
+      shippingAddress: {
+        firstName: 'Grace',
+        lastName: 'Hopper',
+        state: 'TX',
+      },
+      items: [
+        {
+          productId: '44',
+          skuId: '55',
+          title: 'OZERO Winter Hat',
+          variant: 'Navy',
+          image: '/hat.jpg',
+          quantity: 3,
+          price: 30,
+          lineTotal: 90,
+        },
+      ],
+    })
+  })
+
   it('returns safe defaults when optional order fields are missing', () => {
     expect(mapOrderDetail(undefined)).toEqual({
       orderNumber: '',
       email: '',
       status: '',
       statusCode: 0,
+      statusKind: 'pending_payment',
+      actions: {
+        canContinuePayment: true,
+        canConfirmReceipt: false,
+        canRequestAfterSales: false,
+      },
       paymentType: '',
       shippingMethod: '',
       currency: 'USD',
@@ -115,8 +201,35 @@ describe('mapOrderDetail', () => {
       items: [],
     })
   })
-})
+  it('normalizes action availability by order status', () => {
+    expect(mapOrderDetail({ orderState: 0, orderStateText: 'Pending payment' })).toMatchObject({
+      statusKind: 'pending_payment',
+      actions: {
+        canContinuePayment: true,
+        canConfirmReceipt: false,
+        canRequestAfterSales: false,
+      },
+    })
 
+    expect(mapOrderDetail({ orderState: 2, orderStateText: 'Awaiting receipt' })).toMatchObject({
+      statusKind: 'delivered',
+      actions: {
+        canContinuePayment: false,
+        canConfirmReceipt: true,
+        canRequestAfterSales: true,
+      },
+    })
+
+    expect(mapOrderDetail({ orderState: 3, orderStateText: 'Completed' })).toMatchObject({
+      statusKind: 'completed',
+      actions: {
+        canContinuePayment: false,
+        canConfirmReceipt: false,
+        canRequestAfterSales: true,
+      },
+    })
+  })
+})
 describe('mapOrderList', () => {
   it('unwraps the list envelope and maps order summaries', () => {
     expect(mapOrderList({
@@ -159,6 +272,12 @@ describe('mapOrderList', () => {
           orderNumber: 'OE26070101',
           status: 'Payment Received',
           statusCode: 1,
+          statusKind: 'processing',
+          actions: {
+            canContinuePayment: false,
+            canConfirmReceipt: false,
+            canRequestAfterSales: false,
+          },
           createdAt: '2026-07-01T08:00:00',
           totalQuantity: 2,
           total: 128.5,

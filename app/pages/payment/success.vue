@@ -17,7 +17,7 @@
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <UButton color="neutral" to="/">Continue shopping</UButton>
-          <UButton variant="outline" color="neutral" to="/account/orders">Track your order</UButton>
+          <UButton variant="outline" color="neutral" :to="orderDetailTo">Track your order</UButton>
           <UButton variant="ghost" color="neutral" to="/contact#contact-form">Contact support</UButton>
         </div>
       </div>
@@ -148,6 +148,8 @@ let statusTimer: ReturnType<typeof setTimeout> | null = null
 const displayOrderNumber = computed(() =>
   orderDetail.value?.orderNumber || statusResult.value?.orderNumber || parsed.value.orderNumber,
 )
+
+const orderDetailTo = computed(() => displayOrderNumber.value ? `/orders/${displayOrderNumber.value}` : '/account/orders')
 
 const statusKind = computed(() => statusResult.value ? classifyPaymentStatus(statusResult.value.status) : 'pending')
 

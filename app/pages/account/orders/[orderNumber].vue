@@ -1,31 +1,40 @@
 <template>
   <AccountLayout
     title="Order details"
-    :description="orderNumber ? `Order ${orderNumber}` : 'Review your order details.'"
+    description="Review shipment items, payment details and available order actions."
   >
-    <div class="mb-6">
-      <UButton to="/account/orders" variant="ghost" color="neutral" icon="i-lucide-arrow-left">
+    <div class="mb-5">
+      <UButton
+        to="/account/orders"
+        variant="ghost"
+        color="neutral"
+        icon="i-lucide-arrow-left"
+      >
         Back to orders
       </UButton>
     </div>
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      icon="i-lucide-circle-alert"
-      title="Order unavailable"
-      description="We could not load this order right now. Please try again."
-    />
+    <OrderDetailSkeleton v-if="detail.pending.value" />
 
-    <AccountOrderDetail v-else-if="order" :order="order" />
+    <ErrorState
+      v-else-if="detail.error.value"
+      code="Order unavailable"
+      title="We could not load this order"
+      :description="detail.error.value"
+    >
+      <template #actions>
+        <UButton color="neutral" @click="detail.refresh">Try again</UButton>
+        <UButton to="/account/orders" variant="outline" color="neutral">Back to orders</UButton>
+      </template>
+    </ErrorState>
 
-    <EmptyState
-      v-else
-      icon="i-lucide-loader"
-      title="Loading order"
-      description="Your order details are being prepared."
-      class="border border-neutral-200"
+    <OrderDetailView
+      v-else-if="detail.order.value"
+      :order="detail.order.value"
+      :action-loading="detail.actionLoading.value"
+      :after-sales-to="detail.afterSalesTo.value"
+      @continue-payment="detail.continuePayment"
+      @confirm-receipt="confirmReceipt"
     />
   </AccountLayout>
 </template>
@@ -34,20 +43,26 @@
 const route = useRoute()
 const account = useAccount()
 const authStore = useAuthStore()
-const orderNumber = String(route.params.orderNumber ?? '')
+const orderNumber = computed(() => String(route.params.orderNumber ?? ''))
 
 useSeoMeta({
-  title: orderNumber ? `Order ${orderNumber}` : 'Order Details',
-  description: 'Review your OZERO order details.',
+  title: () => orderNumber.value ? `Order ${orderNumber.value}` : 'Order details',
+  description: 'Review your OZERO order details, shipment items and order actions.',
   robots: 'noindex,nofollow',
 })
 
 await account.ensureAccountSession()
 
-const { data: order, error } = await useAsyncData(
-  () => `account-order-${orderNumber}`,
-  () => account.loadOrderDetail(orderNumber, {
-    email: authStore.currentUser?.email || undefined,
-  }),
-)
+const detail = useOrderDetail({
+  orderNumber: orderNumber.value,
+  email: authStore.currentUser?.email || undefined,
+  context: 'account',
+})
+
+await detail.load()
+
+function confirmReceipt() {
+  if (!window.confirm('Confirm that you have received this order?')) return
+  void detail.confirmReceipt()
+}
 </script>

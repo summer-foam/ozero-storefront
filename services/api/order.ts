@@ -1,6 +1,6 @@
 import type { OrderDetail, OrderListResult } from '~~/types/order'
 import { mapOrderDetail, mapOrderList } from '~~/services/adapters/order.adapter'
-import orderDetailFixture from '~~/services/mocks/order-detail.fixture.json'
+import { getMockOrderDetailPayload } from '~~/services/mocks/order-detail'
 
 export interface OrderDetailRequest {
   orderNumber: string
@@ -12,6 +12,22 @@ export interface OrderListRequest {
   pageSize?: number
   orderState?: number
   dateRange?: string[]
+}
+
+export type ContinueOrderPaymentRequest = OrderDetailRequest
+
+export interface ContinueOrderPaymentResult {
+  redirectTo: string
+  mock: boolean
+}
+
+export interface ConfirmOrderReceiptRequest {
+  orderNumber: string
+}
+
+export interface OrderActionResult {
+  ok: boolean
+  message: string
 }
 
 function shouldUseMock(): boolean {
@@ -49,21 +65,61 @@ export async function getOrderList(request: OrderListRequest = {}): Promise<Orde
 }
 
 export async function getOrderDetail(query: OrderDetailRequest): Promise<OrderDetail> {
-  if (shouldUseMock()) {
-    return mapOrderDetail({
-      ...orderDetailFixture,
-      orderNum: query.orderNumber || orderDetailFixture.orderNum,
-      email: query.email || orderDetailFixture.email,
-    })
-  }
+  const orderNumber = query.orderNumber.trim()
+  const email = query.email?.trim()
 
+  if (shouldUseMock()) return mapOrderDetail(getMockOrderDetailPayload({ orderNumber, email }))
+
+  // TODO: Verify Tarbo guest/no-token access for this endpoint before relying on it for production order tracking.
   const raw = await createApiClient()('/order/GetOrderDetailDataSource', {
     method: 'GET',
     query: {
-      orderNum: query.orderNumber,
-      ...(query.email ? { email: query.email } : {}),
+      orderNum: orderNumber,
+      ...(email ? { email } : {}),
     },
   })
 
   return mapOrderDetail(raw)
+}
+
+export async function continueOrderPayment(query: ContinueOrderPaymentRequest): Promise<ContinueOrderPaymentResult> {
+  if (shouldUseMock()) {
+    const params = new URLSearchParams({
+      order: query.orderNumber,
+      provider: 'stripe',
+      mock: 'true',
+    })
+    if (query.email) params.set('email', query.email)
+
+    return {
+      redirectTo: `/payment/success?${params.toString()}`,
+      mock: true,
+    }
+  }
+
+  // TODO: Replace this with Tarbo's live payment-resume endpoint once the order payment contract is verified.
+  return {
+    redirectTo: `/payment/success?order=${encodeURIComponent(query.orderNumber)}`,
+    mock: false,
+  }
+}
+
+export async function confirmOrderReceipt(request: ConfirmOrderReceiptRequest): Promise<OrderActionResult> {
+  if (shouldUseMock()) {
+    return {
+      ok: true,
+      message: `Order ${request.orderNumber} was marked as received.`,
+    }
+  }
+
+  // TODO: Verify whether Tarbo expects /order/OrderCompleted or /member/OrderCompleted before enabling live writes.
+  await createApiClient()('/order/OrderCompleted', {
+    method: 'PUT',
+    query: { orderNum: request.orderNumber },
+  })
+
+  return {
+    ok: true,
+    message: 'Order was marked as received.',
+  }
 }

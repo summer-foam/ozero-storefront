@@ -98,6 +98,7 @@ docs/*
 !docs/faq-policy-pages.md
 !docs/payment-result-pages.md
 !docs/newsletter-discount-popup.md
+!docs/guest-order-lookup.md
 
 # Locally downloaded mock images (perf testing only)
 public/mock-images/

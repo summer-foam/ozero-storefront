@@ -171,6 +171,12 @@ describe('mapMemberHome', () => {
               orderNumber: 'OE26070101',
               status: 'Payment Received',
               statusCode: 1,
+              statusKind: 'processing',
+              actions: {
+                canContinuePayment: false,
+                canConfirmReceipt: false,
+                canRequestAfterSales: false,
+              },
               createdAt: '2026-07-01T08:00:00',
               totalQuantity: 2,
               total: 128.5,

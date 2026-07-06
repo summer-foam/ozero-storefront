@@ -30,6 +30,12 @@ const profile: AccountProfile = {
   totalOrders: 2,
 }
 
+const buttonStub = {
+  props: ['disabled', 'label', 'loading'],
+  emits: ['click'],
+  template: '<button type="button" :disabled="disabled || loading" @click="$emit(\'click\')"><slot>{{ label }}</slot></button>',
+}
+
 function mountSettings() {
   return mount(AccountSettings, {
     props: {
@@ -41,11 +47,8 @@ function mountSettings() {
           props: ['title', 'description'],
           template: '<div><strong>{{ title }}</strong><p>{{ description }}</p><slot /></div>',
         },
-        UButton: {
-          props: ['disabled', 'label', 'loading'],
-          emits: ['click'],
-          template: '<button type="button" :disabled="disabled || loading" @click="$emit(\'click\')"><slot>{{ label }}</slot></button>',
-        },
+        UButton: buttonStub,
+        Ubutton: buttonStub,
         UIcon: true,
         UModal: {
           props: ['open'],

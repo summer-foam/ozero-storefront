@@ -7,6 +7,7 @@ import type {
 import type { OrderDetailRequest, OrderListRequest } from '~~/services/api/order'
 import {
   changeAccountPassword,
+  deleteAccountAddress,
   getAccountAddresses,
   getAccountProfile,
   getMemberHome,
@@ -132,6 +133,10 @@ export function useAccount() {
     return withAccountRequest(() => saveAccountAddress(body))
   }
 
+  async function deleteAddress(id: string | number) {
+    return withAccountRequest(() => deleteAccountAddress(id))
+  }
+
   async function submitPassword(body: ChangePasswordRequest) {
     return withAccountRequest(() => changeAccountPassword(body))
   }
@@ -151,6 +156,7 @@ export function useAccount() {
     loadSavedItems,
     submitProfile,
     submitAddress,
+    deleteAddress,
     submitPassword,
     toggleSavedItem,
   }

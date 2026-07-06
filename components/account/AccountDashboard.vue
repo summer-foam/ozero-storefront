@@ -47,7 +47,7 @@
         <NuxtLink
           v-for="order in recentOrders"
           :key="order.orderNumber"
-          :to="`/account/orders/${order.orderNumber}`"
+          :to="`/orders/{orderNumber}`"
           class="grid gap-3 p-4 transition-colors hover:bg-neutral-50 sm:grid-cols-[1fr_auto] sm:items-center"
         >
           <div class="min-w-0">

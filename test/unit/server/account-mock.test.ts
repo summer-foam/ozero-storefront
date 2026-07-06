@@ -60,6 +60,12 @@ describe('account mock API contracts', () => {
     })
 
     expect(handleAccountMockRequest({
+      method: 'DELETE',
+      path: '/Member/DeleteAddress',
+      query: { id: 1 },
+    }).body).toEqual({ msg: 'Address deleted.' })
+
+    expect(handleAccountMockRequest({
       method: 'GET',
       path: '/member/GetMemberHomeData',
     }).body).toMatchObject({
@@ -91,7 +97,7 @@ describe('account mock API contracts', () => {
       data: {
         orderViewResponses: expect.arrayContaining([
           expect.objectContaining({
-            orderNum: 'MOCK-26070101',
+            orderNum: 'MOCK-PENDING',
           }),
         ]),
       },

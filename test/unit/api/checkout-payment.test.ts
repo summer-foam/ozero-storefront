@@ -7,7 +7,7 @@ import {
   createExpressPayment,
   getPaymentStatus,
 } from '../../../services/api/payment'
-import { getOrderDetail } from '../../../services/api/order'
+import { getOrderDetail, continueOrderPayment, confirmOrderReceipt } from '../../../services/api/order'
 
 describe('checkout and payment local api wrappers', () => {
   const fetchMock = vi.fn()
@@ -64,13 +64,32 @@ describe('checkout and payment local api wrappers', () => {
     vi.stubGlobal('useRuntimeConfig', () => ({ public: { useMock: true } }))
 
     await expect(getOrderDetail({
-      orderNumber: 'OE26070101',
+      orderNumber: 'MOCK-PENDING',
       email: 'shopper@example.com',
     })).resolves.toMatchObject({
-      orderNumber: 'OE26070101',
+      orderNumber: 'MOCK-PENDING',
       email: 'shopper@example.com',
-      items: [expect.objectContaining({ title: expect.any(String) })],
+      statusKind: 'pending_payment',
+      actions: expect.objectContaining({ canContinuePayment: true }),
+      items: expect.arrayContaining([expect.objectContaining({ title: expect.any(String) })]),
       totals: expect.objectContaining({ total: expect.any(Number) }),
+    })
+  })
+
+  it('returns mock order action results', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { useMock: true } }))
+
+    await expect(continueOrderPayment({
+      orderNumber: 'MOCK-PENDING',
+      email: 'shopper@example.com',
+    })).resolves.toMatchObject({
+      redirectTo: expect.stringContaining('/payment/success?'),
+      mock: true,
+    })
+
+    await expect(confirmOrderReceipt({ orderNumber: 'MOCK-SHIPPED' })).resolves.toEqual({
+      ok: true,
+      message: 'Order MOCK-SHIPPED was marked as received.',
     })
   })
 })

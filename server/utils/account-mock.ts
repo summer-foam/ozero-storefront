@@ -1,20 +1,20 @@
 import accountAddresses from '~~/services/mocks/account-addresses.fixture.json'
 import accountHome from '~~/services/mocks/account-home.fixture.json'
-import accountOrderDetail from '~~/services/mocks/account-order-detail.fixture.json'
 import accountOrderList from '~~/services/mocks/account-order-list.fixture.json'
 import accountProfile from '~~/services/mocks/account-profile.fixture.json'
 import accountSavedItems from '~~/services/mocks/account-saved-items.fixture.json'
+import { getMockOrderDetailPayload } from '~~/services/mocks/order-detail'
 
 export interface AccountMockRequest {
   method: string
   path: string
-  body?: Record<string, any> | null
-  query?: Record<string, any>
+  body?: Record<string, unknown> | null
+  query?: Record<string, unknown>
 }
 
 export interface AccountMockResponse {
   statusCode: number
-  body: Record<string, any>
+  body: Record<string, unknown>
 }
 
 const MOCK_TOKEN = 'mock-account-token'
@@ -41,7 +41,7 @@ function authUser() {
   }
 }
 
-function login(body: Record<string, any> | null | undefined): AccountMockResponse {
+function login(body: Record<string, unknown> | null | undefined): AccountMockResponse {
   const account = String(body?.Account ?? body?.account ?? body?.email ?? '').trim().toLowerCase()
   const password = String(body?.PassWord ?? body?.password ?? '')
 
@@ -58,12 +58,11 @@ function login(body: Record<string, any> | null | undefined): AccountMockRespons
   }
 }
 
-function orderDetail(query: Record<string, any> | undefined): AccountMockResponse {
-  return envelope({
-    ...accountOrderDetail,
-    orderNum: String(query?.orderNum ?? query?.orderNumber ?? accountOrderDetail.orderNum),
-    email: String(query?.email ?? accountOrderDetail.email),
-  })
+function orderDetail(query: Record<string, unknown> | undefined): AccountMockResponse {
+  return envelope(getMockOrderDetailPayload({
+    orderNumber: String(query?.orderNum ?? query?.orderNumber ?? ''),
+    email: query?.email ? String(query.email) : undefined,
+  }))
 }
 
 export function handleAccountMockRequest(request: AccountMockRequest): AccountMockResponse {
@@ -100,6 +99,8 @@ export function handleAccountMockRequest(request: AccountMockRequest): AccountMo
       return envelope(accountAddresses)
     case 'POST /member/saveaddresses':
       return message('Address saved.')
+    case 'DELETE /member/deleteaddress':
+      return message('Address deleted.')
     case 'GET /member/getmemberhomedata':
       return envelope(accountHome)
     case 'POST /member/getcollect':
@@ -112,6 +113,8 @@ export function handleAccountMockRequest(request: AccountMockRequest): AccountMo
       return envelope(accountOrderList)
     case 'GET /order/getorderdetaildatasource':
       return orderDetail(request.query)
+    case 'PUT /order/ordercompleted':
+      return message('Order marked as received.')
     default:
       return {
         statusCode: 404,

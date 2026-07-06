@@ -24,6 +24,7 @@
       <div>
         <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">Help</h2>
         <ul class="flex flex-col gap-2 text-xs text-white">
+          <li><NuxtLink class="hover:text-white" to="/orders/track">Track Order</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/faq">FAQ</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/policies/shipping">Shipping</NuxtLink></li>
           <li><NuxtLink class="hover:text-white" to="/policies/returns">Returns</NuxtLink></li>
