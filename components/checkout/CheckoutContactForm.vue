@@ -1,24 +1,39 @@
 <template>
   <section class="border border-neutral-200 bg-white p-6">
     <h2 class="text-2xl font-semibold text-neutral-950">Contact</h2>
-    <label class="mt-5 block text-sm font-medium text-neutral-950">
-      Email address (for order notification)
-      <input
+    <UFormField
+      class="mt-5"
+      name="email"
+      label="Email address (for order notification)"
+      :error="errors.email || undefined"
+      :ui="{
+        label: 'text-sm font-medium text-neutral-950',
+        error: 'mt-2 text-sm text-red-600',
+      }"
+    >
+      <UInput
         v-model="contact.email"
         type="email"
         autocomplete="email"
-        class="mt-2 h-12 w-full border border-neutral-950 bg-white px-4 text-base outline-none focus:border-brand"
-        :aria-invalid="Boolean(errors.email)"
+        color="neutral"
+        fixed
+        class="w-full"
+        :ui="{
+          base: 'h-12 rounded-none px-4 text-base ring-neutral-950 focus-visible:ring-brand focus-visible:outline-brand',
+        }"
         @keydown="handleEmailKeydown"
-      >
-    </label>
-    <p v-if="errors.email" class="mt-2 text-sm text-red-600">{{ errors.email }}</p>
+      />
+    </UFormField>
     <p v-if="emailSuggestion" class="mt-2 text-sm text-neutral-600">
       Press Tab to use {{ emailSuggestion }}
     </p>
 
-    <label class="mt-4 flex items-start gap-3 text-sm text-neutral-800">
+    <label
+      class="mt-4 flex items-start gap-3 text-sm text-neutral-800"
+      for="checkout-accepts-marketing"
+    >
       <input
+        id="checkout-accepts-marketing"
         v-model="contact.acceptsMarketing"
         type="checkbox"
         class="mt-0.5 size-4 border border-neutral-500 accent-[var(--color-brand)]"
