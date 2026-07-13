@@ -473,7 +473,7 @@ URL 约定：
 - 合规控制：首次访问显示 Cookie consent banner；Footer 可重新打开 Cookie Preferences / Do Not Sell or Share；追踪脚本按 consent 加载，见 [`docs/privacy-consent-compliance.md`](docs/privacy-consent-compliance.md)
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 `data/support.ts`）
 - 品牌页：`/about`
-- 联系页：`/contact`（表单提交走 `server/api/contact.post.ts`）
+- 联系页：`/contact`（表单提交走 `server/api/contact.post.ts`；所有表单标签使用显式 `for`/`id` 关联；请求异常从 `unknown` 收窄为联系表单错误结构）
 
 ### Newsletter 订阅折扣弹窗
 

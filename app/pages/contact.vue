@@ -56,9 +56,10 @@
         </div>
 
         <div class="mt-8 grid gap-5 sm:grid-cols-2">
-          <label class="block text-sm font-medium text-neutral-950">
+          <label for="contact-name" class="block text-sm font-medium text-neutral-950">
             Name
             <input
+              id="contact-name"
               v-model="form.name"
               type="text"
               autocomplete="name"
@@ -68,9 +69,10 @@
             <span v-if="errors.name" class="mt-1 block text-sm text-red-600">{{ errors.name }}</span>
           </label>
 
-          <label class="block text-sm font-medium text-neutral-950">
+          <label for="contact-email" class="block text-sm font-medium text-neutral-950">
             Email
             <input
+              id="contact-email"
               v-model="form.email"
               type="email"
               autocomplete="email"
@@ -81,9 +83,10 @@
           </label>
         </div>
 
-        <label class="mt-5 block text-sm font-medium text-neutral-950">
+        <label for="contact-subject" class="mt-5 block text-sm font-medium text-neutral-950">
           Topic
           <select
+            id="contact-subject"
             v-model="form.subject"
             class="mt-2 h-12 w-full border border-neutral-300 bg-white px-4 text-base outline-none transition focus:border-neutral-950"
             :aria-invalid="Boolean(errors.subject)"
@@ -100,9 +103,10 @@
           <span v-if="errors.subject" class="mt-1 block text-sm text-red-600">{{ errors.subject }}</span>
         </label>
 
-        <label class="mt-5 block text-sm font-medium text-neutral-950">
+        <label for="contact-message" class="mt-5 block text-sm font-medium text-neutral-950">
           Message
           <textarea
+            id="contact-message"
             v-model="form.message"
             rows="6"
             class="mt-2 w-full resize-y border border-neutral-300 bg-white px-4 py-3 text-base outline-none transition focus:border-neutral-950"
@@ -111,9 +115,10 @@
           <span v-if="errors.message" class="mt-1 block text-sm text-red-600">{{ errors.message }}</span>
         </label>
 
-        <label class="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+        <label for="contact-company" class="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
           Company
           <input
+            id="contact-company"
             v-model="form.company"
             type="text"
             name="company"
@@ -188,6 +193,14 @@
 <script setup lang="ts">
 import type { ContactFormErrors, ContactFormInput, ContactSubmitResponse } from '~~/types/contact'
 
+interface ContactRequestError {
+  data?: {
+    data?: { errors?: ContactFormErrors }
+    statusMessage?: string
+  }
+  statusMessage?: string
+}
+
 const supportShortcuts = [
   {
     icon: 'i-lucide-package-search',
@@ -241,12 +254,13 @@ async function submitContact() {
     submitMessage.value = result.message
     form.message = ''
   }
-  catch (error: any) {
-    const responseErrors = error?.data?.data?.errors
+  catch (error: unknown) {
+    const requestError = error as ContactRequestError
+    const responseErrors = requestError.data?.data?.errors
     if (responseErrors && typeof responseErrors === 'object') {
       errors.value = responseErrors
     }
-    submitError.value = String(error?.data?.statusMessage || error?.statusMessage || 'We could not send your message right now. Please try again later.')
+    submitError.value = String(requestError.data?.statusMessage || requestError.statusMessage || 'We could not send your message right now. Please try again later.')
   }
   finally {
     submitting.value = false

@@ -50,5 +50,10 @@ describe('about and contact pages', () => {
     expect(wrapper.find('form[aria-label="Contact customer care"]').exists()).toBe(true)
     expect(wrapper.find('input[name="company"][tabindex="-1"]').exists()).toBe(true)
     expect(wrapper.find('img[src="/generated/contact-support-winter-care.png"]').exists()).toBe(true)
+
+    for (const id of ['contact-name', 'contact-email', 'contact-subject', 'contact-message', 'contact-company']) {
+      expect(wrapper.find(`label[for="${id}"]`).exists()).toBe(true)
+      expect(wrapper.find(`#${id}`).exists()).toBe(true)
+    }
   })
 })

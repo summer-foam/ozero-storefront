@@ -16,6 +16,8 @@ This document describes the Phase 1 `/about` and `/contact` storefront pages.
 
 - Support shortcuts for order support and product advice.
 - Validated contact form with name, email, topic, message, and honeypot field.
+- Explicit `for`/`id` associations for every form label and control, including the honeypot field.
+- Type-safe request error handling that catches `unknown` values and narrows the expected contact error response shape.
 - Safe contact defaults: service hours and online support language, without an invented street address or phone number.
 - Success and failure feedback states.
 - Page-level `title`, `description`, and Open Graph metadata.
@@ -83,4 +85,4 @@ Current contact details intentionally avoid unverifiable business data. When rea
 Coverage added:
 
 - `test/unit/utils/contact.test.ts`: contact validation, honeypot detection, subject options, and Tarbo payload mapping.
-- `test/unit/pages/about-contact.test.ts`: page content, CTA/image references, contact form surface, and honeypot field presence.
+- `test/unit/pages/about-contact.test.ts`: page content, CTA/image references, contact form surface, honeypot field presence, and explicit label/control associations.
