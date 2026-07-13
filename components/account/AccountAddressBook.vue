@@ -264,7 +264,7 @@ const form = reactive<SaveAccountAddressRequest>({
   type: 0,
 })
 
-watch(() => props.message, (message) => {
+watch(() => props.message, (message: string | undefined) => {
   if (!message) return
   if (pendingSave.value) {
     formModalOpen.value = false
@@ -278,7 +278,7 @@ watch(() => props.message, (message) => {
   }
 })
 
-watch(() => props.error, (error) => {
+watch(() => props.error, (error: string | undefined) => {
   if (!error) return
   pendingSave.value = false
   pendingDelete.value = false

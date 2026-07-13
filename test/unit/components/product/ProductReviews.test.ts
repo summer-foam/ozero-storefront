@@ -117,6 +117,14 @@ describe('ProductReviews', () => {
     expect(wrapper.findAllComponents(USelectStub)).toHaveLength(2)
   })
 
+  it('gives review controls accessible names without wrapping component controls in labels', () => {
+    const wrapper = mountReviews()
+
+    expect(wrapper.find('[data-test="review-star-filter"]').attributes('aria-label')).toBe('Filter reviews')
+    expect(wrapper.find('[data-test="review-sort"]').attributes('aria-label')).toBe('Sort reviews')
+    expect(wrapper.findAll('label')).toHaveLength(0)
+  })
+
   it('filters loaded reviews by star rating', async () => {
     const wrapper = mountReviews()
 

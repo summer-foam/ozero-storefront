@@ -16,7 +16,7 @@
           </div>
           <div v-else class="mt-3 text-sm text-neutral-500">No rating yet</div>
 
-          <dl v-if="normalizedDistribution.some(item => item.count > 0)" class="mt-6 space-y-2">
+          <dl v-if="normalizedDistribution.some((item: { count: number; }) => item.count > 0)" class="mt-6 space-y-2">
             <div v-for="item in normalizedDistribution" :key="item.stars" class="grid grid-cols-[2.5rem_1fr_2rem] items-center gap-2 text-xs">
               <dt class="text-neutral-500">{{ item.stars }} star</dt>
               <dd class="h-1.5 overflow-hidden rounded-full bg-neutral-100">
@@ -106,7 +106,7 @@
             <div class="mt-8 flex flex-col gap-3 border-b border-t border-neutral-200 py-4 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-sm text-neutral-500">Showing {{ filteredReviews.length }} of {{ reviews.length }} loaded reviews</p>
               <div class="flex flex-col gap-3 sm:flex-row">
-                <label class="flex items-center gap-2 text-sm text-neutral-600">
+                <div class="flex items-center gap-2 text-sm text-neutral-600">
                   <span>Filters</span>
                   <USelect
                     :model-value="starFilter"
@@ -117,8 +117,8 @@
                     aria-label="Filter reviews"
                     @update:model-value="updateStarFilter"
                   />
-                </label>
-                <label class="flex items-center gap-2 text-sm text-neutral-600">
+                </div>
+                <div class="flex items-center gap-2 text-sm text-neutral-600">
                   <span>Sort</span>
                   <USelect
                     :model-value="sort"
@@ -129,7 +129,7 @@
                     aria-label="Sort reviews"
                     @update:model-value="updateSort"
                   />
-                </label>
+                </div>
               </div>
             </div>
 
