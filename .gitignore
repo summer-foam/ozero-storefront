@@ -99,6 +99,8 @@ docs/*
 !docs/payment-result-pages.md
 !docs/newsletter-discount-popup.md
 !docs/guest-order-lookup.md
+!docs/app-header-search.md
+!docs/app-header-navigation.md
 
 # Locally downloaded mock images (perf testing only)
 public/mock-images/

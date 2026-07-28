@@ -8,7 +8,7 @@
       isHeroPage ? '-mb-14' : '',
     ]"
   >
-    <div class="container flex h-14 items-center justify-between">
+    <div class="container flex h-14 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
       <NuxtLink to="/" aria-label="OZERO home" class="relative block h-8">
         <NuxtImg
           src="/logo/logo.svg"
@@ -37,7 +37,7 @@
         <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink>
       </nav>
 
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-1 md:justify-self-end">
         <div class="hidden gap-1 md:flex">
           <UInput
             placeholder="Search..."
@@ -51,7 +51,7 @@
             @focus="isSearchFocused = true"
             @blur="isSearchFocused = false"
           />
-          <template v-for="action in actions" :key="action.key">
+          <template v-for="action in desktopActions" :key="action.key">
             <UChip
               v-if="action.key === 'cart'"
               :show="cartStore.count > 0"
@@ -249,8 +249,10 @@ const actions: HeaderAction[] = [
   { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', onSelect: () => cartStore.open() },
 ]
 
-// Mobile top bar shows Search + Cart only; Account moves into the menu's
-// (Phase 2) utility section, so it's filtered out here.
+// Desktop already exposes the search input, so only Account + Cart remain as
+// standalone actions. Mobile keeps Search + Cart because it has no input field.
+const desktopActions = computed(() => actions.filter((action) => action.key !== 'search'))
+
 const mobileActions = computed(() => actions.filter((action) => action.key !== 'account'))
 
 const { y } = useWindowScroll()
