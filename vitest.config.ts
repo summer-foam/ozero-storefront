@@ -7,5 +7,6 @@ export default defineVitestConfig({
     environment: 'node',
     include: ['test/**/*.{test,spec}.ts'],
     hookTimeout: 30000,
+    setupFiles: ['./test/msw/setup.ts'],
   },
 })

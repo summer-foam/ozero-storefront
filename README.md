@@ -37,7 +37,7 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 | 第三方脚本 | `@nuxt/scripts` | GTM、GA4、Meta Pixel、支付脚本等 |
 | 无障碍 | `@nuxt/a11y` | 开发期 a11y 审计与提示 |
 | OG image | `nuxt-og-image` | 动态社交分享图能力（一期默认关闭） |
-| 测试 | `Vitest` + `@nuxt/test-utils` | 适配器/工具层单元测试 |
+| 测试 | `Vitest` + `@nuxt/test-utils` + `MSW` | 单元测试与 Tarbo HTTP 契约测试 |
 | 开发语言 | `TypeScript` | 类型约束和可维护性 |
 | 包管理器 | `pnpm` | 统一依赖安装方式 |
 | HTTP 请求 | Nuxt `$fetch` | 不使用 axios |
@@ -195,6 +195,7 @@ Mock 数据层说明：
 - 账户体系需要测试真实 API wrapper 流程时，可设置 `NUXT_PUBLIC_API_BASE=/api/mock`，走 Nuxt 本地 mock route；测试账号为 `shopper@example.com` / `password-1`，见 [`docs/local-account-mock.md`](docs/local-account-mock.md)。
 - 默认 `NUXT_PUBLIC_USE_MOCK=true`，前端可独立开发；接通真实后端时设为 `false`。
 - 该开关只影响数据来源，不改变页面 → composable → api → adapter → 类型的分层流向。
+- Vitest 使用 `msw/node` 在 Node 内拦截真实 `$fetch`，只验证 Tarbo HTTP 契约，不影响开发环境 fixtures 或 Nuxt 本地 mock route；详见 [`docs/msw-testing.md`](docs/msw-testing.md)。
 
 字体配置说明：
 
@@ -324,7 +325,8 @@ ozero-storefront/
 │  └─ providers/
 ├─ stores/
 ├─ test/
-│  └─ unit/               # adapters/ + utils/ + stores/ + composables/ 单元测试
+│  ├─ msw/                # 全局严格 Tarbo 请求拦截与默认 handlers
+│  └─ unit/               # 单元测试与 API HTTP 契约测试
 ├─ types/
 └─ utils/
 ```
@@ -582,13 +584,14 @@ export function mapProductCard(raw: any): ProductCard {
 
 ## 测试策略
 
-详见 [`docs/testing-roadmap.md`](docs/testing-roadmap.md)。
+详见 [`docs/testing-roadmap.md`](docs/testing-roadmap.md)；Tarbo 请求契约测试的约定与扩展方式见 [`docs/msw-testing.md`](docs/msw-testing.md)。
 
 ### 当前已接入
 
 - **运行器：** Vitest，配置在 `vitest.config.ts`（通过 `@nuxt/test-utils` 的 `defineVitestConfig`）。
 - **默认环境：** `node`（纯函数、无 DOM，最快）。
-- **测试位置：** `test/unit/`，按源码路径镜像（当前 `adapters/` 与 `utils/`）。
+- **HTTP 拦截：** `msw/node` 由 `test/msw/setup.ts` 全局启动，并以 `onUnhandledRequest: 'error'` 阻止未注册请求访问网络。
+- **测试位置：** `test/unit/` 按源码路径镜像；共享请求 handlers 放在 `test/msw/`。
 - **命令：** `pnpm test`（单次）、`pnpm test:watch`（watch）。
 - **提交门禁：** Claude Code `PreToolUse` 钩子（`.claude/hooks/pre-commit-test.mjs`，在 gitignore 的 `.claude/settings.local.json` 中接线）会在 Claude 执行 `git commit` 前运行 `pnpm test`，失败则阻止提交。
 
@@ -598,6 +601,14 @@ export function mapProductCard(raw: any): ProductCard {
 - **utils：** price、route、image、guards、schema（Product / Breadcrumb / FAQPage）、seo、search route、cart totals/free-shipping/quantity clamp、contact 表单校验/提交 payload 映射。
 - **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
 - **stores/composables：** `ui` 搜索弹窗开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据。`useSearch` / `useProduct` 目前只是 API 函数透传，等承载实际行为后再补测试。
+- **Tarbo HTTP 契约：** 使用真实 `$fetch` 验证 Auth、Newsletter、Reviews 的 URL、Method、Header、Query/Body、响应映射，以及 HTTP / 网络 / 登录状态错误；服务存在 fixture 分支时强制 `useMock=false`。
+
+### 如何新增 Tarbo API 契约测试
+
+1. 在 `test/msw/handlers.ts` 用精确 Method + URL 添加默认成功 handler，并校验后端依赖的 Header、Query 和 Body。
+2. 在 `test/unit/api/` 调用真实 service API；需要绕过 fixture 时将测试 runtime config 的 `useMock` 设为 `false`。
+3. 用 `server.use(...)` 在单个测试中覆盖 400/500、网络错误或特殊业务响应。每个测试后 handler 会自动恢复。
+4. 不添加 catch-all passthrough；未注册请求必须直接失败，防止测试越过固定 mock。
 
 ### 如何新增组件 / composable 测试
 

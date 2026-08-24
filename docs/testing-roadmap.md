@@ -8,6 +8,8 @@ work (especially component tests) doesn't have to rediscover the setup.
 - **Runner:** Vitest, configured in `vitest.config.ts` via `@nuxt/test-utils`'
   `defineVitestConfig`.
 - **Default environment:** `node` (pure functions, no DOM — fastest).
+- **HTTP contracts:** `msw/node` starts globally from `test/msw/setup.ts` with
+  `onUnhandledRequest: 'error'`. See [`msw-testing.md`](msw-testing.md).
 - **Tests live in:** `test/unit/`, mirroring source paths. Use **relative imports**
   (source files only `import type` from `~~/...`, which esbuild strips, so no
   alias resolution is required at runtime).

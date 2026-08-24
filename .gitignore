@@ -101,6 +101,7 @@ docs/*
 !docs/guest-order-lookup.md
 !docs/app-header-search.md
 !docs/app-header-navigation.md
+!docs/msw-testing.md
 
 # Locally downloaded mock images (perf testing only)
 public/mock-images/
