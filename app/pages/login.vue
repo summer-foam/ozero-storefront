@@ -1,11 +1,5 @@
 <template>
-  <AuthShell
-    eyebrow="OZERO account"
-    title="Built for warm returns."
-    description="Sign in to keep checkout details, order history and account support close at hand."
-  >
-    <LoginForm :redirect-to="redirectTo" />
-  </AuthShell>
+  <LoginForm :redirect-to="redirectTo" />
 </template>
 
 <script setup lang="ts">

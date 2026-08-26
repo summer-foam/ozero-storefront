@@ -1,5 +1,10 @@
 <template>
-  <main class="min-h-[100dvh] bg-neutral-50">
+  <main
+    id="main-content"
+    data-auth-shell
+    tabindex="-1"
+    class="min-h-[100dvh] bg-neutral-50 outline-none"
+  >
     <div class="grid min-h-[100dvh] lg:grid-cols-[minmax(0,0.95fr)_minmax(460px,1fr)]">
       <section class="order-2 relative isolate h-44 overflow-hidden bg-neutral-950 sm:h-56 lg:order-1 lg:h-auto">
         <NuxtImg
@@ -23,19 +28,27 @@
           >
             Back
           </UButton>
-          <p class="text-xs font-medium uppercase tracking-[0.18em] text-white/58">{{ eyebrow }}</p>
-          <h1 class="mt-3 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-            {{ title }}
-          </h1>
-          <p class="mt-4 max-w-md text-sm leading-6 text-white/72 sm:text-base">
-            {{ description }}
-          </p>
+          <Transition name="auth-hero" mode="out-in">
+            <div :key="pageKey" data-auth-hero>
+              <p class="text-xs font-medium uppercase tracking-[0.18em] text-white/58">{{ eyebrow }}</p>
+              <h1 class="mt-3 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+                {{ title }}
+              </h1>
+              <p class="mt-4 max-w-md text-sm leading-6 text-white/72 sm:text-base">
+                {{ description }}
+              </p>
+            </div>
+          </Transition>
         </div>
       </section>
 
       <section class="order-1 flex min-h-[calc(100dvh-11rem)] items-center bg-white px-5 py-10 sm:px-8 lg:order-2 lg:min-h-[100dvh] lg:px-12">
         <div class="mx-auto w-full max-w-md">
-          <slot />
+          <Transition name="auth-form" mode="out-in">
+            <div :key="pageKey" data-auth-form>
+              <slot />
+            </div>
+          </Transition>
         </div>
       </section>
     </div>
@@ -47,6 +60,7 @@ withDefaults(defineProps<{
   eyebrow: string
   title: string
   description: string
+  pageKey: string
   imageSrc?: string
 }>(), {
   imageSrc: '/generated/about-hero-winter-gloves.png',
@@ -64,3 +78,64 @@ function goBack() {
   }
 }
 </script>
+
+<style scoped>
+.auth-hero-enter-active,
+.auth-form-enter-active {
+  will-change: transform, opacity, filter;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease-out,
+    filter 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-hero-leave-active,
+.auth-form-leave-active {
+  will-change: transform, opacity, filter;
+  transition:
+    transform 180ms cubic-bezier(0.7, 0, 0.84, 0),
+    opacity 160ms ease-in,
+    filter 180ms cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.auth-hero-enter-from {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(8px);
+}
+
+.auth-hero-leave-to {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(-5px);
+}
+
+.auth-form-enter-from {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(12px);
+}
+
+.auth-form-leave-to {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(-7px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-hero-enter-active,
+  .auth-hero-leave-active,
+  .auth-form-enter-active,
+  .auth-form-leave-active {
+    transition-duration: 1ms;
+  }
+
+  .auth-hero-enter-from,
+  .auth-hero-leave-to,
+  .auth-form-enter-from,
+  .auth-form-leave-to {
+    filter: none;
+    transform: none;
+  }
+}
+</style>

@@ -1,11 +1,5 @@
 <template>
-  <AuthShell
-    eyebrow="OZERO account"
-    title="Recover your account securely."
-    description="Use your account email to start password recovery and return to your OZERO checkout."
-  >
-    <ForgotPasswordForm />
-  </AuthShell>
+  <ForgotPasswordForm />
 </template>
 
 <script setup lang="ts">

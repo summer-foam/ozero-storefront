@@ -102,6 +102,7 @@ docs/*
 !docs/app-header-search.md
 !docs/app-header-navigation.md
 !docs/msw-testing.md
+!docs/auth-page-transitions.md
 
 # Locally downloaded mock images (perf testing only)
 public/mock-images/

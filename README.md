@@ -620,6 +620,8 @@ export function mapProductCard(raw: any): ProductCard {
 
 无需改全局配置，环境按文件 opt-in。
 
+登录、注册与忘记密码页面使用持久认证外壳和仅限认证路由内部的过渡动画；实现边界、动效参数与回归检查见 [`docs/auth-page-transitions.md`](docs/auth-page-transitions.md)。
+
 ### 后续优先级
 
 1. 高价值 UI 组件测试（ProductCard、CartDrawer、SearchModal）。

@@ -1,11 +1,5 @@
 <template>
-  <AuthShell
-    eyebrow="OZERO account"
-    title="Start with a warmer checkout."
-    description="Create an account for faster checkout, saved profile details and order visibility."
-  >
-    <RegisterForm :redirect-to="redirectTo" />
-  </AuthShell>
+  <RegisterForm :redirect-to="redirectTo" />
 </template>
 
 <script setup lang="ts">
