@@ -18,6 +18,20 @@ const authShellStubs = {
 }
 
 describe('auth page transitions', () => {
+  it('returns home from the auth shell even when another auth route is in browser history', async () => {
+    const wrapper = await mountSuspended(App, { route: '/login' })
+    const router = useRouter()
+
+    await router.push('/register')
+    await flushPromises()
+    await wrapper.get('button[aria-label="Go back"]').trigger('click')
+
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.path).toBe('/')
+    })
+    wrapper.unmount()
+  })
+
   it('keeps the auth shell mounted while moving between auth routes', async () => {
     const wrapper = await mountSuspended(App, { route: '/login' })
     const shell = wrapper.find('[data-auth-shell]')

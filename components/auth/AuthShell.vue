@@ -69,13 +69,7 @@ withDefaults(defineProps<{
 const router = useRouter()
 
 function goBack() {
-  // Prefer real history; fall back to home when opened directly (no referrer in stack).
-  if (window.history.length > 1) {
-    router.back()
-  }
-  else {
-    router.push('/')
-  }
+  router.push('/')
 }
 </script>
 
