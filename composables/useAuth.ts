@@ -1,4 +1,4 @@
-import type { ForgotPasswordRequest, LoginRequest, RegisterRequest, ResetPasswordRequest } from '~~/types/auth'
+import type { LoginRequest, RegisterRequest } from '~~/types/auth'
 import {
   forgotPassword as forgotPasswordApi,
   login as loginApi,

@@ -1,7 +1,7 @@
 import { buildMockCheckoutCreateResponse } from '~~/server/utils/checkout-payment-contracts'
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody<Record<string, any>>(event)
+  const body = await readBody<Record<string, unknown>>(event)
   const config = useRuntimeConfig()
 
   // TODO(backend): call /api/order/Cart_SettleAccounts after auth token

@@ -13,7 +13,7 @@ vi.mock('#app', () => ({
     if (key === 'ozero_auth_token') return nuxtMocks.tokenCookie
     return { value: null }
   },
-  createError: (input: any) => {
+  createError: (input: { statusMessage: string, [key: string]: unknown }) => {
     const error = new Error(input.statusMessage)
     return Object.assign(error, input)
   },

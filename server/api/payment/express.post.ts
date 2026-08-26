@@ -1,7 +1,7 @@
 import { buildMockExpressPaymentResponse } from '~~/server/utils/checkout-payment-contracts'
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody<Record<string, any>>(event)
+  const body = await readBody<Record<string, unknown>>(event)
   const config = useRuntimeConfig()
   const provider = body?.provider === 'paypal' ? 'paypal' : 'stripe'
 

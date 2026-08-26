@@ -643,6 +643,8 @@ pnpm build:dev
 
 其中 `pnpm test` 在 Claude 执行 `git commit` 前会由本地 `PreToolUse` 钩子自动运行（失败即阻止提交）；`pnpm build:dev` 是构建级别的质量门禁。
 
+最近一次 ESLint 与关键业务链路人工审查见 [`docs/eslint-code-review-2026-08-24.md`](docs/eslint-code-review-2026-08-24.md)；其中支付、金额、游客订单授权与测试隔离问题仍为待处理项，不应视为已修复。
+
 PR 检查建议：
 
 - 页面是否响应式

@@ -147,8 +147,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
-  (e: 'subscribed'): void
-  (e: 'coupon-copy'): void
+  (e: 'subscribed' | 'coupon-copy'): void
 }>()
 
 const email = ref('')

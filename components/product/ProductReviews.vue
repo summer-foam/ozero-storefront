@@ -106,9 +106,10 @@
             <div class="mt-8 flex flex-col gap-3 border-b border-t border-neutral-200 py-4 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-sm text-neutral-500">Showing {{ filteredReviews.length }} of {{ reviews.length }} loaded reviews</p>
               <div class="flex flex-col gap-3 sm:flex-row">
-                <label class="flex items-center gap-2 text-sm text-neutral-600">
+                <div class="flex items-center gap-2 text-sm text-neutral-600">
                   <span>Filters</span>
                   <USelect
+                    id="review-star-filter"
                     :model-value="starFilter"
                     :items="starFilterItems"
                     value-key="value"
@@ -117,10 +118,11 @@
                     aria-label="Filter reviews"
                     @update:model-value="updateStarFilter"
                   />
-                </label>
-                <label class="flex items-center gap-2 text-sm text-neutral-600">
+                </div>
+                <div class="flex items-center gap-2 text-sm text-neutral-600">
                   <span>Sort</span>
                   <USelect
+                    id="review-sort"
                     :model-value="sort"
                     :items="sortItems"
                     value-key="value"
@@ -129,7 +131,7 @@
                     aria-label="Sort reviews"
                     @update:model-value="updateSort"
                   />
-                </label>
+                </div>
               </div>
             </div>
 

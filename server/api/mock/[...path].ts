@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const method = getMethod(event)
   const body = method === 'GET' || method === 'HEAD'
     ? null
-    : await readBody<Record<string, any>>(event).catch(() => null)
+    : await readBody<Record<string, unknown>>(event).catch(() => null)
   const result = handleAccountMockRequest({
     method,
     path: `/${path ?? ''}`,

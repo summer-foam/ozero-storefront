@@ -1,9 +1,10 @@
 <template>
   <section class="border border-neutral-200 bg-white p-6">
     <h2 class="text-2xl font-semibold text-neutral-950">Contact</h2>
-    <label class="mt-5 block text-sm font-medium text-neutral-950">
+    <label for="checkout-email" class="mt-5 block text-sm font-medium text-neutral-950">
       Email address (for order notification)
       <input
+        id="checkout-email"
         v-model="contact.email"
         type="email"
         autocomplete="email"
@@ -17,8 +18,9 @@
       Press Tab to use {{ emailSuggestion }}
     </p>
 
-    <label class="mt-4 flex items-start gap-3 text-sm text-neutral-800">
+    <label for="checkout-marketing" class="mt-4 flex items-start gap-3 text-sm text-neutral-800">
       <input
+        id="checkout-marketing"
         v-model="contact.acceptsMarketing"
         type="checkbox"
         class="mt-0.5 size-4 border border-neutral-500 accent-[var(--color-brand)]"

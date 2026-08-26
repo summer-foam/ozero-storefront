@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuthStore } from '../../../stores/auth'
-import type { AuthUser } from '../../../types/auth'
+import type { AuthUser, RememberedAccount } from '../../../types/auth'
 
 const cookieMocks = vi.hoisted(() => ({
-  jar: {} as Record<string, { value: any }>,
+  jar: {} as Record<string, { value: unknown }>,
   navigateTo: vi.fn(),
   authApi: {
     login: vi.fn(),
@@ -54,7 +54,7 @@ const user: AuthUser = {
 describe('useAuthStore', () => {
   beforeEach(() => {
     for (const key of Object.keys(cookieMocks.jar)) {
-      delete cookieMocks.jar[key]
+      Reflect.deleteProperty(cookieMocks.jar, key)
     }
     cookieMocks.navigateTo.mockReset()
     Object.values(cookieMocks.authApi).forEach(mock => mock.mockReset())
@@ -82,7 +82,7 @@ describe('useAuthStore', () => {
       contact: 'Ryo',
       country: 'US',
       password: 'do-not-store',
-    } as any)
+    } as RememberedAccount & { contact: string, country: string, password: string })
 
     expect(store.rememberedAccount).toEqual({
       email: 'shopper@example.com',
@@ -111,7 +111,7 @@ describe('useAuthStore', () => {
 describe('useAuth composable', () => {
   beforeEach(() => {
     for (const key of Object.keys(cookieMocks.jar)) {
-      delete cookieMocks.jar[key]
+      Reflect.deleteProperty(cookieMocks.jar, key)
     }
     cookieMocks.navigateTo.mockReset()
     Object.values(cookieMocks.authApi).forEach(mock => mock.mockReset())
