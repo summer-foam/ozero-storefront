@@ -8,7 +8,7 @@
     >
       <template #actions>
         <UButton to="/" color="primary">Back to home</UButton>
-        <UButton to="/search/" color="neutral" variant="outline">Browse products</UButton>
+        <UButton to="/search" color="neutral" variant="outline">Browse products</UButton>
       </template>
     </ErrorState>
 

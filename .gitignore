@@ -92,7 +92,7 @@ tmp_screenshot.py
 
 # Docs
 docs/*
-!docs/search-placeholder.md
+!docs/search.md
 !docs/cart-skeleton-loading.md
 !docs/about-contact-pages.md
 !docs/faq-policy-pages.md
