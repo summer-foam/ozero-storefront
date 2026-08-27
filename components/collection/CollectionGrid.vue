@@ -1,6 +1,10 @@
 <template>
   <div class="grid grid-cols-2 gap-x-4 gap-y-8 transition-all duration-300 md:grid-cols-3" :class="colClass">
-    <ProductCard v-for="p in products" :key="p.id" :product="p" />
+    <ProductCard
+      v-for="(p, index) in products"
+      :key="p.id || p.slug || index"
+      :product="p"
+    />
     <template v-if="loading">
       <ProductCardSkeleton v-for="n in skeletonCount" :key="`sk-${n}`" />
     </template>

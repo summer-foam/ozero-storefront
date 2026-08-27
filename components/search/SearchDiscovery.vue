@@ -23,7 +23,11 @@
           <ProductCardSkeleton v-for="item in skeletonCount" :key="`skeleton-${item}`" />
         </template>
         <template v-else>
-          <ProductCard v-for="product in products" :key="product.id" :product="product" />
+          <ProductCard
+            v-for="(product, index) in products"
+            :key="product.id || product.slug || index"
+            :product="product"
+          />
         </template>
       </div>
     </div>

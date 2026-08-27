@@ -66,12 +66,15 @@ describe('SearchResults', () => {
     expect(wrapper.find('[data-product-skeleton="true"]').exists()).toBe(true)
   })
 
-  it('renders the result count, product grid, and load-more action when another page exists', () => {
+  it('renders the result count and emits Load More when another page exists', async () => {
     const wrapper = mountResults({ products, totalCount: 2, hasMore: true })
 
     expect(wrapper.get('[role="status"]').text()).toContain('2 results')
     expect(wrapper.get('[data-collection-grid="true"]').text()).toContain('Winter Glove')
     expect(wrapper.get('button').text()).toBe('Load more')
+    await wrapper.get('button').trigger('click')
+
+    expect(wrapper.emitted('loadMore')).toEqual([[]])
   })
 
   it('shows the named discovery slot for a successful empty search', () => {
@@ -95,6 +98,17 @@ describe('SearchResults', () => {
 
     expect(wrapper.get('[data-collection-grid="true"]').text()).toContain('Winter Glove')
     expect(wrapper.text()).toContain('Page two unavailable')
+    await wrapper.get('button').trigger('click')
+
+    expect(wrapper.emitted('retry')).toEqual([[]])
+  })
+
+  it('shows a retryable local failure instead of discovery when restoration fails without products', async () => {
+    const wrapper = mountResults({ appendError: 'Page two unavailable' })
+
+    expect(wrapper.text()).toContain('Page two unavailable')
+    expect(wrapper.find('[data-empty-state="true"]').exists()).toBe(false)
+    expect(wrapper.find('[data-discovery-slot="true"]').exists()).toBe(false)
     await wrapper.get('button').trigger('click')
 
     expect(wrapper.emitted('retry')).toEqual([[]])

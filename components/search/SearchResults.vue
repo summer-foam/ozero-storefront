@@ -14,6 +14,16 @@
       </template>
     </ErrorState>
 
+    <ErrorState
+      v-else-if="appendError && !products.length"
+      title="We couldn't restore search results"
+      :description="appendError"
+    >
+      <template #actions>
+        <UButton type="button" color="neutral" @click="emit('retry')">Try again</UButton>
+      </template>
+    </ErrorState>
+
     <template v-else-if="products.length">
       <p class="mb-5 text-sm text-neutral-600">{{ resultCountLabel }}</p>
       <CollectionGrid :products="products" :loading="pending" />
@@ -66,7 +76,7 @@ const emit = defineEmits<{
 const resultCountLabel = computed(() => `${props.totalCount} ${props.totalCount === 1 ? 'result' : 'results'}`)
 const statusMessage = computed(() => {
   if (props.pending) return 'Loading search results'
-  if (props.initialError) return 'Search results unavailable'
+  if (props.initialError || (props.appendError && !props.products.length)) return 'Search results unavailable'
   return `${resultCountLabel.value} for “${props.keyword}”`
 })
 </script>

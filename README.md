@@ -290,8 +290,8 @@ ozero-storefront/
 │     ├─ collections/[slug].vue
 │     ├─ product/[slug].vue
 │     ├─ search/
-│     │  ├─ index.vue          # Search 占位落地页
-│     │  └─ [keyword].vue      # Search 关键词结果占位页
+│     │  ├─ index.vue          # Search 落地页与热门词/推荐商品
+│     │  └─ [keyword].vue      # Search 关键词商品结果与分页恢复
 │     ├─ cart.vue
 │     ├─ checkout.vue
 │     ├─ payment/
@@ -600,7 +600,7 @@ export function mapProductCard(raw: any): ProductCard {
 - **adapters：** product、cart、category、checkout、blog、home、search、auth、member、order —— 字段映射、兜底链、默认值、类型转换、数组降级。
 - **utils：** price、route、image、guards、schema（Product / Breadcrumb / FAQPage）、seo、search route、cart totals/free-shipping/quantity clamp、contact 表单校验/提交 payload 映射。
 - **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
-- **stores/composables：** `ui` 搜索弹窗开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据。`useSearch` / `useProduct` 目前只是 API 函数透传，等承载实际行为后再补测试。
+- **stores/composables：** `ui` 搜索弹窗开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据，以及 `useSearchDiscovery` 的按币种缓存/请求去重与 `useSearchResults` 的有界分页累积/局部重试。
 - **Tarbo HTTP 契约：** 使用真实 `$fetch` 验证 Auth、Newsletter、Reviews 的 URL、Method、Header、Query/Body、响应映射，以及 HTTP / 网络 / 登录状态错误；服务存在 fixture 分支时强制 `useMock=false`。
 
 ### 如何新增 Tarbo API 契约测试

@@ -2,7 +2,7 @@
 
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref, type Ref } from 'vue'
+import { nextTick, ref, type Ref } from 'vue'
 import { useSearchDiscovery } from '../../../composables/useSearchDiscovery'
 
 const searchMocks = vi.hoisted(() => ({
@@ -24,6 +24,14 @@ const discovery = {
     sellingPrice: 59,
     currencyName: 'USD',
   }],
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise
+  })
+  return { promise, resolve }
 }
 
 describe('useSearchDiscovery', () => {
@@ -71,5 +79,27 @@ describe('useSearchDiscovery', () => {
     expect(searchDiscovery.data.value.words).toEqual(['winter gloves'])
     expect(searchDiscovery.error.value).toBe('')
     expect(searchMocks.getSearchDiscovery).toHaveBeenCalledTimes(2)
+  })
+
+  it('deduplicates concurrent same-currency loads and shares pending state', async () => {
+    const request = deferred<typeof discovery>()
+    searchMocks.getSearchDiscovery.mockReturnValue(request.promise)
+    const first = useSearchDiscovery()
+    const second = useSearchDiscovery()
+
+    const firstLoad = first.load()
+    const secondLoad = second.load()
+    await nextTick()
+    const pendingDuringRequest = [first.pending.value, second.pending.value]
+
+    request.resolve(discovery)
+    await Promise.all([firstLoad, secondLoad])
+
+    expect(searchMocks.getSearchDiscovery).toHaveBeenCalledTimes(1)
+    expect(pendingDuringRequest).toEqual([true, true])
+    expect(first.pending.value).toBe(false)
+    expect(second.pending.value).toBe(false)
+    expect(first.error.value).toBe('')
+    expect(second.error.value).toBe('')
   })
 })

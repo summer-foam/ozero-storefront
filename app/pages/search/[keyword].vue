@@ -59,7 +59,10 @@ const {
   refresh: refreshDiscovery,
 } = useSearchDiscovery()
 const shouldLoadDiscovery = computed(() =>
-  !results.pending.value && !results.initialError.value && results.products.value.length === 0,
+  !results.pending.value
+  && !results.initialError.value
+  && !results.appendError.value
+  && results.products.value.length === 0,
 )
 
 watch(keyword, (value) => {

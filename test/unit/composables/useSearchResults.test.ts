@@ -2,7 +2,7 @@
 
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref, type Ref } from 'vue'
+import { computed, nextTick, ref, type Ref } from 'vue'
 import type { Router } from 'vue-router'
 import { useSearchResults } from '../../../composables/useSearchResults'
 
@@ -36,6 +36,14 @@ function response(page: number) {
     },
     eventId: page === 1 ? 'winter-event' : '',
   }
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise
+  })
+  return { promise, resolve }
 }
 
 describe('useSearchResults', () => {
@@ -72,6 +80,34 @@ describe('useSearchResults', () => {
     expect(results.totalCount.value).toBe(3)
     expect(results.pageCount.value).toBe(3)
     expect(results.hasMore.value).toBe(true)
+  })
+
+  it.each([
+    { reportedPageCount: 3, expectedRequests: 3 },
+    { reportedPageCount: 100, expectedRequests: 50 },
+  ])('bounds an oversized page restore at $reportedPageCount backend pages / $expectedRequests requests', async ({ reportedPageCount, expectedRequests }) => {
+    routerPush?.mockRestore()
+    await useRouter().push({ path: '/search/oversized', query: { page: '1000000' } })
+    routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
+    searchMocks.searchProducts.mockImplementation(async (body) => {
+      if (body.pageIndex > expectedRequests) throw new Error('requested beyond bounded depth')
+      const raw = response(body.pageIndex)
+      raw.models.totalCount = reportedPageCount * 12
+      raw.models.pageCount = reportedPageCount
+      return raw
+    })
+
+    const keyword = `oversized-${reportedPageCount}`
+    const results = useSearchResults(ref(keyword))
+    await expect.poll(() => results.pending.value).toBe(false)
+
+    const matchingCalls = searchMocks.searchProducts.mock.calls.filter(([body]) => body.keyWord === keyword)
+    expect(matchingCalls).toHaveLength(expectedRequests)
+    expect(matchingCalls.at(-1)).toEqual([{
+      keyWord: keyword, pageIndex: expectedRequests, pageSize: 12,
+    }, 'USD'])
+    expect(results.appendError.value).toBe('')
+    expect(results.hasMore.value).toBe(false)
   })
 
   it('retains prior products when a later page fails', async () => {
@@ -121,5 +157,60 @@ describe('useSearchResults', () => {
     await results.retry()
 
     expect(searchMocks.searchProducts).toHaveBeenCalledTimes(callsBeforeRetry + 1)
+  })
+
+  it('suppresses products from the previous route keyword while the new keyword loads', async () => {
+    const nextResponse = deferred<ReturnType<typeof response>>()
+    searchMocks.searchProducts.mockImplementation(async body =>
+      body.keyWord === 'summer' ? nextResponse.promise : response(body.pageIndex))
+    const routeKeyword = computed(() => String(useRoute().params.keyword ?? ''))
+    const results = useSearchResults(routeKeyword)
+    await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-1'])
+
+    routerPush?.mockRestore()
+    await useRouter().push({ path: '/search/summer', query: {} })
+    await expect.poll(() => searchMocks.searchProducts.mock.calls.some(([body]) => body.keyWord === 'summer')).toBe(true)
+    await nextTick()
+    const productsWhileLoading = results.products.value.map(product => product.slug)
+
+    nextResponse.resolve(response(2))
+    await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-2'])
+    expect(productsWhileLoading).toEqual([])
+  })
+
+  it('suppresses products from the previous currency while the new currency loads', async () => {
+    const cadResponse = deferred<ReturnType<typeof response>>()
+    searchMocks.searchProducts.mockImplementation(async (body, requestedCurrency) =>
+      requestedCurrency === 'CAD' ? cadResponse.promise : response(body.pageIndex))
+    const results = useSearchResults(ref('currency-change'))
+    await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-1'])
+
+    currency.value = 'CAD'
+    await expect.poll(() => searchMocks.searchProducts.mock.calls.some(([, requestedCurrency]) => requestedCurrency === 'CAD')).toBe(true)
+    await nextTick()
+    const productsWhileLoading = results.products.value.map(product => product.slug)
+
+    cadResponse.resolve(response(2))
+    await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-2'])
+    expect(productsWhileLoading).toEqual([])
+  })
+
+  it('preserves accumulated products while only the requested page depth changes', async () => {
+    const pageTwoResponse = deferred<ReturnType<typeof response>>()
+    searchMocks.searchProducts.mockImplementation(async (body) => {
+      if (body.pageIndex === 2) return pageTwoResponse.promise
+      return response(body.pageIndex)
+    })
+    const results = useSearchResults(ref('page-change'))
+    await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-1'])
+
+    routerPush?.mockRestore()
+    await useRouter().push({ path: '/search/winter', query: { page: '2' } })
+    await expect.poll(() => searchMocks.searchProducts.mock.calls.some(([body]) => body.pageIndex === 2)).toBe(true)
+    const productsWhileLoading = results.products.value.map(product => product.slug)
+
+    pageTwoResponse.resolve(response(2))
+    await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-2'])
+    expect(productsWhileLoading).toEqual(['glove-1'])
   })
 })

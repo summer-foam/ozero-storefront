@@ -1,6 +1,7 @@
 // @vitest-environment nuxt
 
 import { mount } from '@vue/test-utils'
+import { defineComponent } from 'vue'
 import { describe, expect, it } from 'vitest'
 import SearchDiscovery from '~~/components/search/SearchDiscovery.vue'
 import type { SearchDiscovery as SearchDiscoveryData } from '~~/types/search'
@@ -18,6 +19,12 @@ const discovery: SearchDiscoveryData = {
   }],
 }
 
+const ProductCardStub = defineComponent({
+  name: 'ProductCardStub',
+  props: ['product'],
+  template: '<article data-product-card="true">{{ product.title }}</article>',
+})
+
 function mountDiscovery(props: Partial<InstanceType<typeof SearchDiscovery>['$props']> = {}) {
   return mount(SearchDiscovery, {
     props: {
@@ -29,10 +36,7 @@ function mountDiscovery(props: Partial<InstanceType<typeof SearchDiscovery>['$pr
     },
     global: {
       stubs: {
-        ProductCard: {
-          props: ['product'],
-          template: '<article>{{ product.title }}</article>',
-        },
+        ProductCard: ProductCardStub,
         ProductCardSkeleton: {
           template: '<div data-product-skeleton="true" />',
         },
@@ -66,6 +70,31 @@ describe('SearchDiscovery', () => {
     const wrapper = mountDiscovery({ compact: true, pending: true })
 
     expect(wrapper.findAll('[data-product-skeleton="true"]')).toHaveLength(4)
+  })
+
+  it('caps wide discovery at eight recommended products', () => {
+    const products = Array.from({ length: 10 }, (_, index) => ({
+      ...discovery.products[0]!,
+      id: String(index + 1),
+      slug: `trail-gloves-${index + 1}`,
+      title: `Trail Gloves ${index + 1}`,
+    }))
+
+    const wrapper = mountDiscovery({ data: { ...discovery, products }, compact: false })
+
+    expect(wrapper.findAll('[data-product-card="true"]')).toHaveLength(8)
+  })
+
+  it('uses slug and index render keys when recommended products have no id', () => {
+    const products = [
+      { ...discovery.products[0]!, id: '', slug: 'slug-fallback' },
+      { ...discovery.products[0]!, id: '', slug: '', title: 'Index fallback' },
+    ]
+
+    const wrapper = mountDiscovery({ data: { ...discovery, products } })
+    const cards = wrapper.findAllComponents(ProductCardStub)
+
+    expect(cards.map(card => card.vm.$.vnode.key)).toEqual(['slug-fallback', 1])
   })
 
   it('shows an inline error and emits retry', async () => {

@@ -5,10 +5,13 @@ import { normalizeCurrencyCode } from '~~/utils/price'
 import { normalizeSearchKeyword, normalizeSearchPage } from '~~/utils/search'
 
 const PAGE_SIZE = 12
+const MAX_ACCUMULATED_PAGES = 50
 const FALLBACK_ERROR = 'Unable to load search results.'
 
 interface AccumulatedSearchResult extends SearchResult {
   appendError?: string
+  keywordKey: string
+  currencyKey: string
 }
 
 function readableError(error: unknown) {
@@ -29,24 +32,31 @@ export function useSearchResults(keyword: Ref<string>) {
   const route = useRoute()
   const router = useRouter()
   const { currency } = useCurrency()
-  const page = computed(() => normalizeSearchPage(route.query.page))
+  const page = computed(() => Math.min(normalizeSearchPage(route.query.page), MAX_ACCUMULATED_PAGES))
   const currencyKey = computed(() => normalizeCurrencyCode(currency.value))
   const normalizedKeyword = computed(() => normalizeSearchKeyword(keyword.value))
 
   const { data, pending, error, refresh } = useAsyncData(
     () => `search-results-${normalizedKeyword.value}-${page.value}-${currencyKey.value}`,
     async (): Promise<AccumulatedSearchResult> => {
+      const requestKeyword = normalizedKeyword.value
+      const requestCurrency = currencyKey.value
+      const requestedPage = page.value
       const mappedPages: SearchResult[] = []
       let appendError = ''
+      let firstPageCount: number | undefined
 
-      for (let pageIndex = 1; pageIndex <= page.value; pageIndex += 1) {
+      for (let pageIndex = 1; pageIndex <= requestedPage; pageIndex += 1) {
         try {
           const raw = await searchProducts({
-            keyWord: keyword.value,
+            keyWord: requestKeyword,
             pageIndex,
             pageSize: PAGE_SIZE,
-          }, currencyKey.value)
-          mappedPages.push(mapSearchResult(raw))
+          }, requestCurrency)
+          const mapped = mapSearchResult(raw)
+          mappedPages.push(mapped)
+          firstPageCount ??= mapped.pageCount
+          if (pageIndex >= firstPageCount) break
         } catch (cause) {
           if (pageIndex === 1) throw cause
           appendError = readableError(cause)
@@ -57,6 +67,8 @@ export function useSearchResults(keyword: Ref<string>) {
       const last = mappedPages[mappedPages.length - 1]
       const eventId = mappedPages.map(result => result.eventId).find((value): value is string => Boolean(value))
       return {
+        keywordKey: requestKeyword,
+        currencyKey: requestCurrency,
         products: uniqueProducts(mappedPages),
         totalCount: last?.totalCount ?? 0,
         pageCount: last?.pageCount ?? 0,
@@ -68,14 +80,20 @@ export function useSearchResults(keyword: Ref<string>) {
     { watch: [keyword, page, currency] },
   )
 
-  const products = computed(() => data.value?.products ?? [])
-  const totalCount = computed(() => data.value?.totalCount ?? 0)
-  const pageCount = computed(() => data.value?.pageCount ?? 0)
-  const blogPosts = computed(() => data.value?.blogPosts ?? [])
-  const eventId = computed(() => data.value?.eventId)
+  const activeData = computed(() => {
+    const result = data.value
+    return result?.keywordKey === normalizedKeyword.value && result.currencyKey === currencyKey.value
+      ? result
+      : undefined
+  })
+  const products = computed(() => activeData.value?.products ?? [])
+  const totalCount = computed(() => activeData.value?.totalCount ?? 0)
+  const pageCount = computed(() => activeData.value?.pageCount ?? 0)
+  const blogPosts = computed(() => activeData.value?.blogPosts ?? [])
+  const eventId = computed(() => activeData.value?.eventId)
   const initialError = computed(() => error.value ? readableError(error.value) : '')
-  const appendError = computed(() => data.value?.appendError ?? '')
-  const hasMore = computed(() => page.value < pageCount.value)
+  const appendError = computed(() => activeData.value?.appendError ?? '')
+  const hasMore = computed(() => page.value < Math.min(pageCount.value, MAX_ACCUMULATED_PAGES))
 
   function loadMore() {
     if (!hasMore.value) return
