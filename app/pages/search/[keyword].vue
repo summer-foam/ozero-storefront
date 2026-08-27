@@ -2,7 +2,7 @@
   <section class="container py-10">
     <div class="max-w-2xl">
       <h1 class="text-3xl font-semibold text-neutral-950">{{ heading }}</h1>
-      <p class="mt-2 text-sm text-neutral-500">Search results will appear here as the storefront search integration is connected.</p>
+      <p class="mt-2 text-sm text-neutral-500">Find products, collections, and stories from OZERO.</p>
 
       <form class="mt-6 flex flex-col gap-3 sm:flex-row" @submit.prevent="submitSearch">
         <UInput
@@ -17,16 +17,28 @@
       </form>
     </div>
 
-    <!-- TODO(backend): Replace this placeholder with /api/Search/GetSearchDataSource results. -->
-    <EmptyState
-      icon="i-lucide-search-x"
-      title="No live results yet"
-      description="Browse collections while search results are being connected."
+    <SearchResults
+      :keyword="keyword"
+      :products="results.products.value"
+      :total-count="results.totalCount.value"
+      :pending="results.pending.value"
+      :initial-error="results.initialError.value"
+      :append-error="results.appendError.value"
+      :has-more="results.hasMore.value"
+      @retry="results.retry"
+      @load-more="results.loadMore"
     >
-      <template #action>
-        <UButton to="/" color="neutral" variant="outline">Browse products</UButton>
+      <template #discovery>
+        <SearchDiscovery
+          :data="discoveryData"
+          :pending="discoveryPending"
+          :error="discoveryError"
+          :compact="false"
+          @select="selectDiscoveryWord"
+          @retry="refreshDiscovery"
+        />
       </template>
-    </EmptyState>
+    </SearchResults>
   </section>
 </template>
 
@@ -38,17 +50,38 @@ const route = useRoute()
 const keyword = computed(() => normalizeSearchKeyword(String(route.params.keyword ?? '')))
 const keywordInput = ref(keyword.value)
 const heading = computed(() => keyword.value ? `Search results for "${keyword.value}"` : 'Search results')
+const results = await useSearchResults(keyword)
+const {
+  data: discoveryData,
+  pending: discoveryPending,
+  error: discoveryError,
+  load: loadDiscovery,
+  refresh: refreshDiscovery,
+} = useSearchDiscovery()
+const shouldLoadDiscovery = computed(() =>
+  !results.pending.value && !results.initialError.value && results.products.value.length === 0,
+)
 
 watch(keyword, (value) => {
   keywordInput.value = value
 })
 
+watch(shouldLoadDiscovery, (isEmpty) => {
+  if (isEmpty) void loadDiscovery()
+}, { immediate: true })
+
 useSeoMeta({
   title: () => keyword.value ? `Search: ${keyword.value} - OZERO` : 'Search - OZERO',
   description: () => keyword.value ? `Search OZERO for ${keyword.value}.` : 'Search OZERO products, collections, and stories.',
+  robots: 'noindex,follow',
 })
 
 async function submitSearch() {
   await navigateTo(buildSearchPath(keywordInput.value))
+}
+
+function selectDiscoveryWord(word: string) {
+  keywordInput.value = word
+  return submitSearch()
 }
 </script>
