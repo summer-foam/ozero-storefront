@@ -1,6 +1,74 @@
-export async function searchProducts(body: Record<string, unknown>) {
+import { useRuntimeConfig } from '#app'
+import type { RawProduct } from '~~/services/adapters/product.adapter'
+import searchDiscoveryFixture from '~~/services/mocks/search-discovery.fixture.json'
+
+export interface SearchProductsRequest {
+  keyWord: string
+  pageIndex: number
+  pageSize: number
+}
+
+interface RawSearchResponse {
+  models: {
+    productModels: RawProduct[]
+    totalCount: number
+    pageCount: number
+  }
+  blogModels: {
+    models: unknown[]
+    totalCount: number
+    pageCount: number
+  }
+  eventId: string
+}
+
+function buildMockSearchResponse(body: SearchProductsRequest): RawSearchResponse {
+  const keyword = body.keyWord.trim().toLowerCase()
+  const products = (searchDiscoveryFixture.products as RawProduct[]).filter((product) => {
+    const searchable = [product.productName, product.keyName, product.labels]
+      .filter((value): value is string => typeof value === 'string')
+      .join(' ')
+      .toLowerCase()
+    return searchable.includes(keyword)
+  })
+  const pageIndex = Math.max(1, body.pageIndex)
+  const pageSize = Math.max(1, body.pageSize)
+  const totalCount = products.length
+  const pageCount = Math.ceil(totalCount / pageSize)
+  const start = (pageIndex - 1) * pageSize
+
+  return {
+    models: {
+      productModels: products.slice(start, start + pageSize),
+      totalCount,
+      pageCount,
+    },
+    blogModels: {
+      models: [],
+      totalCount: 0,
+      pageCount: 0,
+    },
+    eventId: 'mock-search',
+  }
+}
+
+export async function searchProducts(body: SearchProductsRequest, currency: string) {
+  const config = useRuntimeConfig()
+  if (config.public.useMock) return buildMockSearchResponse(body)
+
   return createApiClient()('/Search/GetSearchDataSource', {
     method: 'POST',
-    body
+    headers: { currency },
+    body,
+  })
+}
+
+export async function getSearchDiscovery(currency: string) {
+  const config = useRuntimeConfig()
+  if (config.public.useMock) return searchDiscoveryFixture
+
+  return createApiClient()('/Search/GetSearchProductDataSourceList', {
+    method: 'GET',
+    headers: { currency },
   })
 }
