@@ -1,7 +1,7 @@
 # Storefront Search Design
 
 **Date:** 2026-08-27  
-**Status:** Approved in chat; awaiting written-spec review
+**Status:** Approved
 
 ## Goal
 
@@ -183,4 +183,3 @@ After implementation:
 - replace the placeholder-focused search documentation with a current search integration document under `docs/`;
 - update `README.md` with the available search flow and its documentation link;
 - document the backend response compatibility behavior and the intentionally deferred blog rendering.
-
