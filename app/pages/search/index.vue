@@ -45,7 +45,7 @@ const {
   refresh: refreshDiscovery,
 } = useSearchDiscovery()
 
-await loadDiscovery()
+void loadDiscovery()
 
 async function submitSearch() {
   await navigateTo(buildSearchPath(keyword.value))
