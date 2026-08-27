@@ -45,11 +45,12 @@
             variant="ghost"
             size="sm"
             aria-label="Search"
+            aria-haspopup="dialog"
+            readonly
             width="20px"
-            class="transition-colors duration-[450ms] ease-premium"
+            class="cursor-pointer transition-colors duration-[450ms] ease-premium"
             :ui="searchInputUi"
-            @focus="isSearchFocused = true"
-            @blur="isSearchFocused = false"
+            @focus="openDesktopSearch"
           />
           <template v-for="action in desktopActions" :key="action.key">
             <UChip
@@ -260,23 +261,23 @@ const route = useRoute()
 const isHeroPage = computed(() => route.meta.heroHeader === true)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
 
-// White search text/icon is only legible over the hero image while the field
-// is idle. Once focused, the user is typing against a bright backdrop, so we
-// give the input a solid white pill with dark text (lululemon-style expand).
-const isSearchFocused = ref(false)
+// Release focus before opening the dialog. Otherwise UModal can restore focus
+// to this trigger on close, fire the focus handler again, and reopen itself.
+function openDesktopSearch(event: FocusEvent) {
+  const input = event.currentTarget as HTMLInputElement | null
+  input?.blur()
+  ui.openSearch()
+}
+
 const searchInputUi = computed(() => {
-  if (isTransparent.value && !isSearchFocused.value) {
+  if (isTransparent.value) {
     return {
       base: '!text-white placeholder:!text-white/70 hover:!bg-white/10',
       leadingIcon: '!text-white',
     }
   }
-  // Focused (or non-hero): solid pill so dark text stays legible even over the
-  // bright hero image the transparent header sits on.
   return {
-    base: isTransparent.value
-      ? '!bg-white !text-neutral-800 placeholder:!text-neutral-400 shadow-sm'
-      : '!text-neutral-800 placeholder:!text-neutral-400',
+    base: '!text-neutral-800 placeholder:!text-neutral-400',
     leadingIcon: '!text-neutral-600',
   }
 })
