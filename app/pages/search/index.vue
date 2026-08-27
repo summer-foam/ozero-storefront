@@ -17,15 +17,14 @@
       </form>
     </div>
 
-    <EmptyState
-      icon="i-lucide-search"
-      title="Start a search"
-      description="Enter a keyword above or browse collections."
-    >
-      <template #action>
-        <UButton to="/" color="neutral" variant="outline">Browse products</UButton>
-      </template>
-    </EmptyState>
+    <SearchDiscovery
+      :data="discoveryData"
+      :pending="discoveryPending"
+      :error="discoveryError"
+      :compact="false"
+      @select="selectDiscoveryWord"
+      @retry="refreshDiscovery"
+    />
   </section>
 </template>
 
@@ -38,8 +37,22 @@ useSeoMeta({
 })
 
 const keyword = ref('')
+const {
+  data: discoveryData,
+  pending: discoveryPending,
+  error: discoveryError,
+  load: loadDiscovery,
+  refresh: refreshDiscovery,
+} = useSearchDiscovery()
+
+await loadDiscovery()
 
 async function submitSearch() {
   await navigateTo(buildSearchPath(keyword.value))
+}
+
+function selectDiscoveryWord(word: string) {
+  keyword.value = word
+  return submitSearch()
 }
 </script>
