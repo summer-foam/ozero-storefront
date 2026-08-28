@@ -22,7 +22,8 @@ const discovery: SearchDiscoveryData = {
 const ProductCardStub = defineComponent({
   name: 'ProductCardStub',
   props: ['product'],
-  template: '<article data-product-card="true">{{ product.title }}</article>',
+  emits: ['click'],
+  template: '<button type="button" data-product-card="true" @click="$emit(\'click\')">{{ product.title }}</button>',
 })
 
 function mountDiscovery(props: Partial<InstanceType<typeof SearchDiscovery>['$props']> = {}) {
@@ -70,6 +71,14 @@ describe('SearchDiscovery', () => {
     const wrapper = mountDiscovery({ compact: true, pending: true })
 
     expect(wrapper.findAll('[data-product-skeleton="true"]')).toHaveLength(4)
+  })
+
+  it('emits navigation when a recommended product is followed', async () => {
+    const wrapper = mountDiscovery({ compact: true })
+
+    await wrapper.get('[data-product-card="true"]').trigger('click')
+
+    expect(wrapper.emitted('navigate')).toEqual([[]])
   })
 
   it('caps wide discovery at eight recommended products', () => {

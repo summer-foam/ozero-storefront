@@ -33,9 +33,9 @@ function mountResults(props: Partial<InstanceType<typeof SearchResults>['$props'
     global: {
       stubs: {
         CollectionGrid: {
-          props: ['products', 'loading'],
+          props: ['products', 'loading', 'columns'],
           template: `
-            <div data-collection-grid="true">
+            <div data-collection-grid="true" :data-columns="columns">
               <article v-for="product in products" :key="product.id">{{ product.title }}</article>
               <div v-if="loading" data-product-skeleton="true" />
             </div>
@@ -75,6 +75,18 @@ describe('SearchResults', () => {
     await wrapper.get('button').trigger('click')
 
     expect(wrapper.emitted('loadMore')).toEqual([[]])
+  })
+
+  it('renders product results in an explicit four-column grid', () => {
+    const wrapper = mountResults({ products, totalCount: 1 })
+
+    expect(wrapper.get('[data-collection-grid="true"]').attributes('data-columns')).toBe('4')
+  })
+
+  it('announces append loading without implying existing results disappeared', () => {
+    const wrapper = mountResults({ products, totalCount: 2, pending: true, hasMore: true })
+
+    expect(wrapper.get('[role="status"]').text()).toContain('Loading more search results')
   })
 
   it('shows the named discovery slot for a successful empty search', () => {

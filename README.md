@@ -349,13 +349,13 @@ ozero-storefront/
 
 `components` 按业务域拆分：
 
-- `layout`：Header、Footer、导航、站点框架（账户入口已接通真实登录/账户中心，见 [`docs/account-system.md`](docs/account-system.md)）；桌面端顶栏只读搜索框和移动端搜索按钮统一打开全局 `SearchModal`，见 [`docs/app-header-search.md`](docs/app-header-search.md)；桌面端主导航使用等宽外轨三栏布局保持绝对居中，见 [`docs/app-header-navigation.md`](docs/app-header-navigation.md)
+- `layout`：Header、Footer、导航、站点框架（账户入口已接通真实登录/账户中心，见 [`docs/account-system.md`](docs/account-system.md)）；桌面端顶栏只读搜索框和移动端搜索按钮统一打开全局右侧 `SearchModal` 搜索侧栏（桌面最大 560px、移动端全宽），见 [`docs/app-header-search.md`](docs/app-header-search.md)；桌面端主导航使用等宽外轨三栏布局保持绝对居中，见 [`docs/app-header-navigation.md`](docs/app-header-navigation.md)
 - `auth`：登录、注册、找回/重置密码表单与账户入口壳层；注册页仅收集邮箱与密码；认证页使用独立 `auth` layout，不显示全站 Header/Footer；邮箱输入支持 Tab 域名补全，见 [`docs/account-system.md`](docs/account-system.md)
 - `account`：账户 Dashboard、订单列表/详情、Saved Items、地址簿、账户设置，统一通过 `useAccount` 读取稳定类型；订单详情支持 `/account/orders/{orderNumber}` 与独立 `/orders/{orderNumber}` 双入口，游客订单查询页 `/orders/track` 支持订单号 + 邮箱页内查询（mock-first，live guest 接口待验证），见 [`docs/guest-order-lookup.md`](docs/guest-order-lookup.md)；Dashboard 用户卡片提供 Logout 入口；Address Book 使用新增/编辑地址弹窗与删除确认弹窗（真实删除端点待后端确认）；Settings 使用只读 Account Details + modal 编辑（邮箱改动等待后端验证码接口），见 [`docs/account-system.md`](docs/account-system.md)
 - `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + Notify Me（lululemon 式：缺货颜色/尺码均仍可点击，选中后由提示 + Notify Me 承接），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404 + `Home / 分类 / 商品` 面包屑，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP Review Highlights：读取产品评论、规则化摘要、Fit 信号、23px #FFA300 评分星星、Nuxt UI USelect 筛选/排序和 Load more，见 [`docs/pdp-review-highlights.md`](docs/pdp-review-highlights.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
 - `cart`：侧滑 `CartDrawer` 保持 mini cart / 快速查看形态，独立 `/cart` 为 lululemon 式 My Bag 详情页，点击 Summary 的 `CHECKOUT` 后进入 `/checkout`；商品行、订单汇总、对账提示与静态 Saved Items 提示见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)（购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤、小计价格与紧凑 Qty 间距见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)；CartLineItem 数量选择器使用 Nuxt UI `USelect`，见 [`docs/cart-quantity-uselect.md`](docs/cart-quantity-uselect.md)；首次进入整页骨架 + 后续局部骨架策略见 [`docs/cart-skeleton-loading.md`](docs/cart-skeleton-loading.md)）
 - `checkout`：四步结算页、订单摘要、Stripe/PayPal 标准与快捷支付预埋（实现说明见 [`docs/checkout-payment-flow.md`](docs/checkout-payment-flow.md)）；登录用户会预填邮箱/默认地址，游客流程保持可用；支付结果页 `/payment/success` / `/payment/failed` 已补齐状态轮询、订单明细、安全失败原因和后续 CTA，见 [`docs/payment-result-pages.md`](docs/payment-result-pages.md)
-- `search`：提交后执行的商品搜索（`/search` 与 `/search/{keyword}`）、共享热门搜索词/推荐商品（Phase 1 暂不渲染博客结果），见 [`docs/search.md`](docs/search.md)
+- `search`：右侧搜索侧栏负责精简搜索框、热门词和双列推荐商品，提交后进入独立 `/search/{keyword}` 结果页；结果页使用明确的四列桌面网格并保留分页恢复与局部重试（Phase 1 暂不渲染博客结果），见 [`docs/search.md`](docs/search.md)
 - `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
 - `blog`：文章卡片、文章内容
 - `collection`：商品列表页 PLP（`/collections/[slug]` 价格/规格/颜色/可用性筛选、排序、分页商品网格；精确访问 `/collections` 会 301 回首页，分类导航直接进入具体分类页；URL 驱动状态，桌面排序选择器显示 `Sort by` 标签，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)；筛选项展开/收起动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
@@ -369,7 +369,7 @@ ozero-storefront/
 `stores` 只放全局状态：
 
 - 购物车抽屉开关、购物车商品、数量、`localStorage` 持久化
-- 搜索弹窗开关
+- 搜索侧栏开关
 - 访客 ID
 - 登录 token、当前用户和最近登录账户（`stores/auth.ts`，cookie 持久化）
 - 未来国家/币种选择
@@ -600,7 +600,7 @@ export function mapProductCard(raw: any): ProductCard {
 - **adapters：** product、cart、category、checkout、blog、home、search、auth、member、order —— 字段映射、兜底链、默认值、类型转换、数组降级。
 - **utils：** price、route、image、guards、schema（Product / Breadcrumb / FAQPage）、seo、search route、cart totals/free-shipping/quantity clamp、contact 表单校验/提交 payload 映射。
 - **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
-- **stores/composables：** `ui` 搜索弹窗开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据，以及 `useSearchDiscovery` 的按币种缓存/请求去重与 `useSearchResults` 的有界分页累积/局部重试。
+- **stores/composables：** `ui` 搜索侧栏开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据，以及 `useSearchDiscovery` 的按币种缓存/请求去重与 `useSearchResults` 的有界分页累积/局部重试。
 - **Tarbo HTTP 契约：** 使用真实 `$fetch` 验证 Auth、Newsletter、Reviews 的 URL、Method、Header、Query/Body、响应映射，以及 HTTP / 网络 / 登录状态错误；服务存在 fixture 分支时强制 `useMock=false`。
 
 ### 如何新增 Tarbo API 契约测试

@@ -1,53 +1,76 @@
 <template>
-  <UModal v-model:open="ui.isSearchOpen" :ui="{ content: 'sm:max-w-3xl' }">
+  <USlideover
+    v-model:open="ui.isSearchOpen"
+    side="right"
+    title="Search OZERO"
+    description="Find products, collections, and stories."
+    :content="{ onOpenAutoFocus: preventDrawerAutoFocus }"
+    :ui="{
+      overlay: 'bg-neutral-950/45 backdrop-blur-[1px]',
+      content: 'w-full max-w-[560px] bg-white shadow-2xl ring-0 sm:max-w-[560px]',
+    }"
+  >
     <template #content>
-      <form class="p-6" @submit.prevent="submitSearch">
-        <div class="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <p class="text-lg font-semibold text-neutral-950">Search OZERO</p>
-            <p class="mt-1 text-sm text-neutral-500">Find products, collections, and stories.</p>
+      <form
+        class="flex h-dvh min-h-0 flex-col overflow-hidden bg-white"
+        role="search"
+        aria-label="Search OZERO"
+        @submit.prevent="submitSearch"
+      >
+        <header class="shrink-0 border-b border-neutral-200 px-5 py-4 sm:px-6 sm:py-5">
+          <div class="flex items-center gap-3">
+            <UInput
+              id="drawer-search-input"
+              v-model="keyword"
+              aria-label="Search products"
+              icon="i-lucide-search"
+              placeholder="Search products"
+              size="xl"
+              class="min-w-0 flex-1"
+              :ui="{
+                base: 'h-12 bg-neutral-50 text-base ring-1 ring-inset ring-neutral-200 transition-shadow placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-neutral-950',
+                trailing: 'pe-1',
+              }"
+            >
+              <template #trailing>
+                <UButton
+                  icon="i-lucide-arrow-right"
+                  type="submit"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  square
+                  aria-label="Submit search"
+                />
+              </template>
+            </UInput>
+
+            <button
+              ref="closeButton"
+              type="button"
+              class="flex size-12 shrink-0 cursor-pointer items-center justify-center text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+              aria-label="Close search"
+              @click="ui.closeSearch()"
+            >
+              <UIcon name="i-lucide-x" class="size-5" aria-hidden="true" />
+            </button>
           </div>
-          <UButton
-            icon="i-lucide-x"
-            type="button"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            aria-label="Close search"
-            @click="ui.closeSearch()"
+        </header>
+
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 sm:px-6">
+          <SearchDiscovery
+            :data="discoveryData"
+            :pending="discoveryPending"
+            :error="discoveryError"
+            compact
+            @select="selectDiscoveryWord"
+            @navigate="followDiscoveryProduct"
+            @retry="refreshDiscovery"
           />
         </div>
-
-        <UInput
-          v-model="keyword"
-          icon="i-lucide-search"
-          placeholder="Search products"
-          size="xl"
-          :ui="{ base: 'ring-neutral-300 focus-visible:ring-neutral-900' }"
-        />
-
-        <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            to="/search"
-            label="Open search"
-            @click="ui.closeSearch()"
-          />
-          <UButton color="neutral" type="submit" label="Search" />
-        </div>
-
-        <SearchDiscovery
-          :data="discoveryData"
-          :pending="discoveryPending"
-          :error="discoveryError"
-          compact
-          @select="selectDiscoveryWord"
-          @retry="refreshDiscovery"
-        />
       </form>
     </template>
-  </UModal>
+  </USlideover>
 </template>
 
 <script setup lang="ts">
@@ -55,6 +78,7 @@ import { buildSearchPath } from '~~/utils/search'
 
 const ui = useUiStore()
 const keyword = ref('')
+const closeButton = ref<HTMLButtonElement | null>(null)
 const {
   data: discoveryData,
   pending: discoveryPending,
@@ -79,5 +103,15 @@ async function submitSearch() {
 function selectDiscoveryWord(word: string) {
   keyword.value = word
   return submitSearch()
+}
+
+function followDiscoveryProduct() {
+  ui.closeSearch()
+  keyword.value = ''
+}
+
+function preventDrawerAutoFocus(event: Event) {
+  event.preventDefault()
+  nextTick(() => closeButton.value?.focus())
 }
 </script>

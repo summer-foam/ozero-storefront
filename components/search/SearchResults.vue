@@ -1,11 +1,12 @@
 <template>
-  <section class="mt-10" aria-label="Search results">
+  <section class="mt-12 pb-10" aria-label="Search results">
     <p class="sr-only" role="status" aria-live="polite">
       {{ statusMessage }}
     </p>
 
     <ErrorState
       v-if="initialError"
+      class="border border-neutral-200 bg-neutral-50"
       title="We couldn't load search results"
       :description="initialError"
     >
@@ -16,6 +17,7 @@
 
     <ErrorState
       v-else-if="appendError && !products.length"
+      class="border border-neutral-200 bg-neutral-50"
       title="We couldn't restore search results"
       :description="appendError"
     >
@@ -25,33 +27,59 @@
     </ErrorState>
 
     <template v-else-if="products.length">
-      <p class="mb-5 text-sm text-neutral-600">{{ resultCountLabel }}</p>
-      <CollectionGrid :products="products" :loading="pending" />
+      <header class="mb-7 flex items-end justify-between gap-4 border-b border-neutral-200 pb-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Products</p>
+          <h2 class="mt-1 text-lg font-semibold tracking-tight text-neutral-950">{{ resultCountLabel }}</h2>
+        </div>
+      </header>
+      <CollectionGrid :products="products" :loading="pending" :columns="4" />
 
-      <div v-if="appendError" class="mt-6 flex items-center gap-3" role="alert">
-        <p class="text-sm text-neutral-600">{{ appendError }}</p>
-        <UButton type="button" color="neutral" variant="outline" size="sm" @click="emit('retry')">
+      <div
+        v-if="appendError"
+        class="mt-8 flex flex-col items-start gap-3 border border-neutral-200 bg-neutral-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+        role="alert"
+      >
+        <p class="text-sm text-neutral-700">{{ appendError }}</p>
+        <UButton type="button" color="neutral" variant="outline" size="sm" class="min-h-11" @click="emit('retry')">
           Try again
         </UButton>
       </div>
 
-      <div v-else-if="hasMore" class="mt-8 flex justify-center">
-        <UButton type="button" color="neutral" variant="outline" :loading="pending" @click="emit('loadMore')">
+      <div v-else-if="hasMore" class="mt-12 flex justify-center border-t border-neutral-200 pt-8">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="outline"
+          size="lg"
+          class="min-w-40"
+          :loading="pending"
+          :disabled="pending"
+          @click="emit('loadMore')"
+        >
           Load more
         </UButton>
       </div>
     </template>
 
-    <CollectionGrid v-else-if="pending" :products="products" :loading="true" />
+    <div v-else-if="pending">
+      <div class="mb-7 border-b border-neutral-200 pb-4" aria-hidden="true">
+        <div class="h-3 w-20 animate-pulse bg-neutral-200 motion-reduce:animate-none" />
+        <div class="mt-2 h-5 w-28 animate-pulse bg-neutral-200 motion-reduce:animate-none" />
+      </div>
+      <CollectionGrid :products="products" :loading="true" :columns="4" />
+    </div>
 
-    <EmptyState
-      v-else
-      icon="i-lucide-search-x"
-      :title="`No results for “${keyword}”`"
-      description="Try another search or explore our recommendations."
-    >
-      <slot name="discovery" />
-    </EmptyState>
+    <div v-else class="border-t border-neutral-200">
+      <EmptyState
+        icon="i-lucide-search-x"
+        :title="`No results for “${keyword}”`"
+        description="Try another search or explore our recommendations."
+      />
+      <div class="border-t border-neutral-200">
+        <slot name="discovery" />
+      </div>
+    </div>
   </section>
 </template>
 
@@ -75,6 +103,7 @@ const emit = defineEmits<{
 
 const resultCountLabel = computed(() => `${props.totalCount} ${props.totalCount === 1 ? 'result' : 'results'}`)
 const statusMessage = computed(() => {
+  if (props.pending && props.products.length) return 'Loading more search results'
   if (props.pending) return 'Loading search results'
   if (props.initialError || (props.appendError && !props.products.length)) return 'Search results unavailable'
   return `${resultCountLabel.value} for “${props.keyword}”`

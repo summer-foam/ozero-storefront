@@ -9,6 +9,19 @@ Phase 1 provides submitted product search plus shared popular search terms and r
 - Product search is submit-only. Typing does not call the product-search endpoint; a discovery-term click follows the same submit navigation path. The result page reads the route keyword and then loads results.
 - The optional `page` query is normalized and drives pagination. “Load more” pushes the next page while preserving unrelated query parameters. Accumulated restoration is capped at 50 pages and stops earlier at the first successful response's reported `pageCount`, bounding SSR work from user-controlled deep links.
 
+## Global search drawer
+
+`components/search/SearchModal.vue` retains its historical component name but renders a right-side `USlideover` rather than a centered modal. Desktop content is capped at 560px; narrow viewports use the full available width. The drawer provides the overlay, Escape/outside-click dismissal, focus containment, and document scroll locking supplied by Nuxt UI.
+
+The drawer is split into two regions:
+
+- A fixed top search form contains the labelled product input, an icon submit action, and a 48px close target. Opening focus moves to the close button instead of the input, keeping keyboard focus inside the drawer without triggering an unwanted mobile keyboard or conflicting with the desktop header trigger.
+- An independently scrolling discovery body renders touch-sized popular-search chips followed by four recommended products in a two-column grid. Loading uses four product skeletons and discovery failures retain an inline retry action.
+
+Submitting the form or selecting a popular term closes the drawer, clears its local keyword, and follows `buildSearchPath()` to the dedicated result route. Recommended cards continue to navigate directly to their product pages, while emitting a navigation event so the global drawer closes and clears its local keyword before the route is revealed.
+
+`SearchResults.vue` keeps result retrieval on the dedicated page. It renders an explicit four-column desktop collection grid, separates the result count from the grid with a section header, distinguishes initial loading from append loading in its live announcement, and preserves existing products when an append retry is needed. Successful empty searches place shared discovery recommendations below the empty-state message instead of constraining them inside the centered empty-state action area.
+
 ## Backend request contracts
 
 Product results use `POST /api/Search/GetSearchDataSource` through `searchProducts`:
@@ -43,12 +56,12 @@ Live requests always include the normalized currency code in the `currency` head
 
 ## Loading, empty, error, and retry states
 
-- Loading: result pages show a product-grid skeleton; discovery shows recommendation skeleton cards. An accessible live status announces loading.
+- Loading: result pages show a product-grid skeleton; discovery shows recommendation skeleton cards. The accessible live status distinguishes initial loading from “Loading more search results” while existing products remain visible.
 - Empty: after a successful request with no products, the page shows an empty state and the shared discovery module.
 - Initial error: a first-page failure shows “We couldn't load search results” with a “Try again” action. Retry re-runs the active async-data request.
 - Append error: if a later page fails, existing products remain visible and an inline alert offers “Try again”. If restoration fails before any product can be accumulated, the result area shows a retryable local error instead of a misleading empty state or discovery recommendations.
 - Discovery error: the discovery section keeps its shell and shows an inline error with a retry action. Discovery failures do not route through the global error page.
-- Modal focus: opening the global search modal autofocuses its search input, preserving immediate keyboard submission.
+- Drawer focus: the search input is intentionally not autofocus-enabled. Initial focus moves to the close button, `USlideover` contains focus while open, and dismissal restores focus without forcing a mobile keyboard to appear.
 - The global 404 error page’s “Browse products” action links to `/search`; search API failures remain local to the search result/discovery UI.
 
 ## Blog rendering boundary
@@ -57,7 +70,7 @@ Live requests always include the normalized currency code in the `currency` head
 
 ## Verification and quality gates
 
-Focused coverage spans the search API, adapter, utilities, composables, components, and route pages. It covers request contracts, response compatibility, bounded pagination, stale-data suppression, duplicate handling, focus behavior, and local loading/error transitions.
+Focused coverage spans the search API, adapter, utilities, composables, components, and route pages. It covers request contracts, response compatibility, bounded pagination, stale-data suppression, duplicate handling, drawer placement/navigation cleanup, explicit result-grid layout, accessible append loading, and local loading/error transitions.
 
 Run the focused search tests while working on this flow:
 
