@@ -20,7 +20,6 @@
 
         <UInput
           v-model="keyword"
-          autofocus
           icon="i-lucide-search"
           placeholder="Search products"
           size="xl"
