@@ -69,8 +69,31 @@ describe('SearchDiscovery', () => {
 
   it('shows compact discovery skeletons while loading', () => {
     const wrapper = mountDiscovery({ compact: true, pending: true })
+    const skeletons = wrapper.findAll('[data-product-skeleton="true"]')
 
-    expect(wrapper.findAll('[data-product-skeleton="true"]')).toHaveLength(4)
+    expect(skeletons).toHaveLength(4)
+    expect(skeletons.every(skeleton => skeleton.classes().includes('search-discovery-card--compact'))).toBe(true)
+    expect(wrapper.get('[data-search-recommendations]').classes()).toEqual(expect.arrayContaining([
+      'mt-3',
+      'gap-x-3',
+      'gap-y-4',
+    ]))
+  })
+
+  it('applies the height-capped card treatment only to compact recommendations', () => {
+    const compactWrapper = mountDiscovery({ compact: true })
+
+    expect(compactWrapper.get('[data-product-card="true"]').classes()).toContain('search-discovery-card--compact')
+
+    const wideWrapper = mountDiscovery({ compact: false })
+    expect(wideWrapper.get('[data-product-card="true"]').classes()).not.toContain('search-discovery-card--compact')
+    expect(wideWrapper.get('[data-search-recommendations]').classes()).toEqual(expect.arrayContaining([
+      'mt-4',
+      'gap-x-4',
+      'gap-y-7',
+      'sm:grid-cols-3',
+      'lg:grid-cols-4',
+    ]))
   })
 
   it('emits navigation when a recommended product is followed', async () => {

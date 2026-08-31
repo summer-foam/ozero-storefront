@@ -1,5 +1,7 @@
 // @vitest-environment nuxt
 
+import { stat } from 'node:fs/promises'
+import { relative, resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const apiMocks = vi.hoisted(() => ({ request: vi.fn() }))
@@ -56,5 +58,21 @@ describe('search API', () => {
     expect(result.models.pageCount).toBeGreaterThan(1)
     expect(discovery.words).toContain('winter gloves')
     expect(apiMocks.request).not.toHaveBeenCalled()
+  })
+
+  it('publishes mock discovery product images that exist under public', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { useMock: true } }))
+    const { getSearchDiscovery } = await import('../../../services/api/search')
+
+    const discovery = await getSearchDiscovery('USD')
+    const publicRoot = resolve(process.cwd(), 'public')
+    expect(discovery.products.length).toBeGreaterThan(0)
+    const imageChecks = discovery.products.map(async (product) => {
+      const imagePath = resolve(publicRoot, product.coverImage.replace(/^[\\/]+/, ''))
+      expect(relative(publicRoot, imagePath)).not.toMatch(/^\.\.(?:[\\/]|$)/)
+      expect((await stat(imagePath)).isFile()).toBe(true)
+    })
+
+    await Promise.all(imageChecks)
   })
 })

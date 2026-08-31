@@ -40,6 +40,10 @@ The selected currency is sent as the `currency` request header. Discovery data u
 
 `useSearchDiscovery` owns shared discovery data. It loads popular `words` and recommended products, caches them per normalized currency, exposes pending/error state, and supports an explicit refresh. Concurrent same-currency loads share one in-flight promise stored on the current Nuxt app instance, keeping SSR requests isolated while avoiding duplicate client-session requests.
 
+The search drawer keeps recommendations in a compact 2×2 grid. In compact mode, `SearchDiscovery` caps each image area between `8rem` and `10rem` using `20dvh`, fits the complete product image inside that area, limits titles to two lines, and tightens section/grid spacing. This keeps all four recommended cards visible at the 1366×768 laptop target while leaving the full search-page card proportions unchanged. Loading skeletons receive the same compact sizing to prevent layout shifts.
+
+On the keyword result route, the empty-result discovery watcher starts after the page mounts. The server-rendered empty discovery shell therefore hydrates before client-side recommendations populate it, avoiding DOM hydration mismatches when an empty result URL is opened directly.
+
 `useSearchResults` owns keyword result loading. It loads every page from 1 through the bounded route depth, maps each response, de-duplicates accumulated products, exposes counts/event ID and typed `blogPosts`, and controls `loadMore`/`retry`. Internal results carry their normalized keyword and currency identity: data from a previous keyword/currency is hidden during a new request, while page-only increments keep the already-rendered products visible. A later-page failure keeps previously loaded products and becomes an append error; a first-page failure becomes an initial error.
 
 ## Response compatibility and blog contamination
@@ -50,7 +54,9 @@ Blog data is read only from `blogModels.models`. Entries without a non-empty tit
 
 ## Mock mode and currency
 
-When `config.public.useMock` is enabled, both API functions avoid the network. Discovery uses `services/mocks/search-discovery.fixture.json`; product search filters that fixture locally by product name, key name, or labels and applies the requested page and page size. Mock product responses include an empty blog page and `eventId: "mock-search"`.
+When `config.public.useMock` is enabled, both API functions avoid the network. Discovery uses `services/mocks/search-discovery.fixture.json`, while submitted product searches use the dedicated `services/mocks/search-results.fixture.json`. The search fixture contains 15 products and supports the discovery terms `winter gloves`, `work gloves`, `touchscreen gloves`, and `ski gloves` through each product's name, key name, or labels. The local API applies the requested page and page size, so a broad `glove` search previews the normal 12-item first page and a 3-item second page. Mock product responses include an empty blog page and `eventId: "mock-search"`.
+
+Both submitted-result and discovery fixture images reference files already available under `public/generated/`, keeping development preview independent from remote image hosts. The search API test verifies every discovery image URL resolves to a file under `public/`. Set `NUXT_PUBLIC_USE_MOCK=false` to exercise the live Tarbo search endpoints instead.
 
 Live requests always include the normalized currency code in the `currency` header. Discovery caching and result request keys are currency-aware so changing currency does not reuse another currency’s data.
 
@@ -71,6 +77,8 @@ Live requests always include the normalized currency code in the `currency` head
 ## Verification and quality gates
 
 Focused coverage spans the search API, adapter, utilities, composables, components, and route pages. It covers request contracts, response compatibility, bounded pagination, stale-data suppression, duplicate handling, drawer placement/navigation cleanup, explicit result-grid layout, accessible append loading, and local loading/error transitions.
+
+The local Playwright regression covers desktop header-drawer submission, the 12-to-15-item “Load more” flow with unique product links, direct empty-result navigation plus discovery recommendations, the `/search` landing page, and mobile drawer focus/submission. Each scenario also fails on browser console errors, page errors, failed requests, or local HTTP responses with status 400 or higher. Blog-result presentation remains outside this Phase 1 browser scope.
 
 Run the focused search tests while working on this flow:
 

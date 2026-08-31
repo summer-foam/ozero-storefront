@@ -1,9 +1,9 @@
 {
   "words": ["winter gloves", "work gloves", "touchscreen gloves", "ski gloves"],
   "products": [
-    { "id": 101, "keyName": "alpine-insulated-glove", "productName": "Alpine Insulated Glove", "coverImage": "/mock-images/product-1.jpg", "sellingPrice": 59, "currencyName": "USD" },
-    { "id": 103, "keyName": "trail-grip-glove", "productName": "Trail Grip Glove", "coverImage": "/mock-images/product-3.jpg", "sellingPrice": 39, "currencyName": "USD" },
-    { "id": 104, "keyName": "thermal-liner-glove", "productName": "Thermal Liner Glove", "coverImage": "/mock-images/product-4.jpg", "sellingPrice": 24, "currencyName": "USD" },
-    { "id": 114, "keyName": "heated-touch-glove", "productName": "Heated Touch Glove", "coverImage": "/mock-images/product-14.jpg", "sellingPrice": 129, "currencyName": "USD" }
+    { "id": 101, "keyName": "alpine-insulated-glove", "productName": "Alpine Insulated Glove", "coverImage": "/generated/about-hero-winter-gloves.png", "sellingPrice": 59, "currencyName": "USD" },
+    { "id": 103, "keyName": "trail-grip-glove", "productName": "Trail Grip Glove", "coverImage": "/generated/about-craft-glove-testing.png", "sellingPrice": 39, "currencyName": "USD" },
+    { "id": 104, "keyName": "thermal-liner-glove", "productName": "Thermal Liner Glove", "coverImage": "/generated/contact-support-winter-care.png", "sellingPrice": 24, "currencyName": "USD" },
+    { "id": 114, "keyName": "heated-touch-glove", "productName": "Heated Touch Glove", "coverImage": "/generated/about-hero-winter-gloves.png", "sellingPrice": 129, "currencyName": "USD" }
   ]
 }

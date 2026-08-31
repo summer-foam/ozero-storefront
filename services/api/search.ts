@@ -1,6 +1,7 @@
 import { useRuntimeConfig } from '#app'
 import type { RawProduct } from '~~/services/adapters/product.adapter'
 import searchDiscoveryFixture from '~~/services/mocks/search-discovery.fixture.json'
+import searchResultsFixture from '~~/services/mocks/search-results.fixture.json'
 
 export interface SearchProductsRequest {
   keyWord: string
@@ -24,7 +25,7 @@ interface RawSearchResponse {
 
 function buildMockSearchResponse(body: SearchProductsRequest): RawSearchResponse {
   const keyword = body.keyWord.trim().toLowerCase()
-  const products = (searchDiscoveryFixture.products as RawProduct[]).filter((product) => {
+  const products = (searchResultsFixture as RawProduct[]).filter((product) => {
     const searchable = [product.productName, product.keyName, product.labels]
       .filter((value): value is string => typeof value === 'string')
       .join(' ')

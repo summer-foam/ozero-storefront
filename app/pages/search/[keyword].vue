@@ -69,9 +69,11 @@ watch(keyword, (value) => {
   keywordInput.value = value
 })
 
-watch(shouldLoadDiscovery, (isEmpty) => {
-  if (isEmpty) void loadDiscovery()
-}, { immediate: true })
+onMounted(() => {
+  watch(shouldLoadDiscovery, (isEmpty) => {
+    if (isEmpty) void loadDiscovery()
+  }, { immediate: true })
+})
 
 useSeoMeta({
   title: () => keyword.value ? `Search: ${keyword.value} - OZERO` : 'Search - OZERO',

@@ -1,0 +1,227 @@
+[
+  {
+    "id": 201,
+    "keyName": "alpine-shell-winter-gloves",
+    "productName": "Alpine Shell Winter Gloves",
+    "coverImage": "/generated/about-hero-winter-gloves.png",
+    "labels": "winter gloves ski gloves touchscreen gloves",
+    "sellingPrice": 79,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 79,
+      "originalPrice": 99,
+      "stock": 24,
+      "currencyName": "USD"
+    },
+    "productSKUInfos": [
+      { "sellingPrice": 79, "stock": 24, "coverImage": "/generated/about-hero-winter-gloves.png" },
+      { "sellingPrice": 79, "stock": 18, "coverImage": "/generated/about-craft-glove-testing.png" }
+    ]
+  },
+  {
+    "id": 202,
+    "keyName": "summit-pro-ski-mittens",
+    "productName": "Summit Pro Ski Mittens",
+    "coverImage": "/generated/contact-support-winter-care.png",
+    "labels": "winter gloves ski gloves mittens",
+    "sellingPrice": 109,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 109,
+      "stock": 16,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 203,
+    "keyName": "ridgeline-heated-ski-gloves",
+    "productName": "Ridgeline Heated Ski Gloves",
+    "coverImage": "/generated/about-craft-glove-testing.png",
+    "labels": "winter gloves ski gloves heated gloves",
+    "sellingPrice": 139,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 139,
+      "originalPrice": 169,
+      "stock": 9,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 204,
+    "keyName": "stormguard-waterproof-winter-gloves",
+    "productName": "StormGuard Waterproof Winter Gloves",
+    "coverImage": "/generated/about-hero-winter-gloves.png",
+    "labels": "winter gloves ski gloves waterproof gloves",
+    "sellingPrice": 89,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 89,
+      "stock": 31,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 205,
+    "keyName": "thermal-touchscreen-liner-gloves",
+    "productName": "Thermal Touchscreen Liner Gloves",
+    "coverImage": "/generated/contact-support-winter-care.png",
+    "labels": "winter gloves touchscreen gloves liner gloves",
+    "sellingPrice": 32,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 32,
+      "originalPrice": 39,
+      "stock": 52,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 206,
+    "keyName": "city-commuter-touchscreen-gloves",
+    "productName": "City Commuter Touchscreen Gloves",
+    "coverImage": "/generated/about-craft-glove-testing.png",
+    "labels": "touchscreen gloves commuter gloves everyday gloves",
+    "sellingPrice": 49,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 49,
+      "stock": 40,
+      "currencyName": "USD"
+    },
+    "productSKUInfos": [
+      { "sellingPrice": 49, "stock": 40, "coverImage": "/generated/about-craft-glove-testing.png" },
+      { "sellingPrice": 49, "stock": 22, "coverImage": "/generated/contact-support-winter-care.png" }
+    ]
+  },
+  {
+    "id": 207,
+    "keyName": "workshield-leather-work-gloves",
+    "productName": "WorkShield Leather Work Gloves",
+    "coverImage": "/generated/about-craft-glove-testing.png",
+    "labels": "work gloves leather gloves utility gloves",
+    "sellingPrice": 45,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 45,
+      "stock": 37,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 208,
+    "keyName": "gripmax-impact-work-gloves",
+    "productName": "GripMax Impact Work Gloves",
+    "coverImage": "/generated/contact-support-winter-care.png",
+    "labels": "work gloves impact gloves grip gloves",
+    "sellingPrice": 56,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 56,
+      "originalPrice": 68,
+      "stock": 28,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 209,
+    "keyName": "flexguard-utility-work-gloves",
+    "productName": "FlexGuard Utility Work Gloves",
+    "coverImage": "/generated/about-hero-winter-gloves.png",
+    "labels": "work gloves utility gloves flexible gloves",
+    "sellingPrice": 36,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 36,
+      "stock": 61,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 210,
+    "keyName": "trail-grip-hiking-gloves",
+    "productName": "Trail Grip Hiking Gloves",
+    "coverImage": "/generated/about-craft-glove-testing.png",
+    "labels": "outdoor gloves hiking gloves grip gloves",
+    "sellingPrice": 42,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 42,
+      "originalPrice": 52,
+      "stock": 34,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 211,
+    "keyName": "coldfront-insulated-work-gloves",
+    "productName": "ColdFront Insulated Work Gloves",
+    "coverImage": "/generated/contact-support-winter-care.png",
+    "labels": "work gloves winter gloves insulated gloves",
+    "sellingPrice": 64,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 64,
+      "stock": 19,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 212,
+    "keyName": "aerofit-lightweight-running-gloves",
+    "productName": "AeroFit Lightweight Running Gloves",
+    "coverImage": "/generated/about-hero-winter-gloves.png",
+    "labels": "running gloves lightweight gloves sport gloves touchscreen gloves",
+    "sellingPrice": 29,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 29,
+      "stock": 73,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 213,
+    "keyName": "polar-expedition-mittens",
+    "productName": "Polar Expedition Mittens",
+    "coverImage": "/generated/contact-support-winter-care.png",
+    "labels": "winter gloves ski gloves expedition mittens",
+    "sellingPrice": 119,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 119,
+      "originalPrice": 149,
+      "stock": 11,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 214,
+    "keyName": "everyday-merino-knit-gloves",
+    "productName": "Everyday Merino Knit Gloves",
+    "coverImage": "/generated/about-craft-glove-testing.png",
+    "labels": "winter gloves knit gloves merino gloves everyday gloves",
+    "sellingPrice": 38,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 38,
+      "stock": 46,
+      "currencyName": "USD"
+    }
+  },
+  {
+    "id": 215,
+    "keyName": "frostguard-kids-snow-gloves",
+    "productName": "FrostGuard Kids Snow Gloves",
+    "coverImage": "/generated/about-hero-winter-gloves.png",
+    "labels": "winter gloves ski gloves kids gloves snow gloves",
+    "sellingPrice": 35,
+    "currencyName": "USD",
+    "defaultSKU": {
+      "sellingPrice": 35,
+      "originalPrice": 44,
+      "stock": 38,
+      "currencyName": "USD"
+    }
+  }
+]

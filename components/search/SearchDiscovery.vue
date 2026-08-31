@@ -1,5 +1,5 @@
 <template>
-  <section :class="compact ? 'py-7' : 'mt-12'" aria-label="Search discovery">
+  <section :class="compact ? 'py-5' : 'mt-12'" aria-label="Search discovery">
     <div>
       <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Popular searches</h2>
       <div v-if="data.words.length" class="mt-3 flex flex-wrap gap-2">
@@ -16,20 +16,29 @@
       </div>
     </div>
 
-    <div :class="compact ? 'mt-8' : 'mt-12'">
+    <div :class="compact ? 'mt-6' : 'mt-12'">
       <div class="flex items-end justify-between gap-4">
         <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Recommended for you</h2>
         <span v-if="compact" class="text-xs text-neutral-400">Curated by OZERO</span>
       </div>
-      <div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-7" :class="gridClass">
+      <div
+        class="grid grid-cols-2"
+        :class="gridClass"
+        data-search-recommendations
+      >
         <template v-if="pending">
-          <ProductCardSkeleton v-for="item in skeletonCount" :key="`skeleton-${item}`" />
+          <ProductCardSkeleton
+            v-for="item in skeletonCount"
+            :key="`skeleton-${item}`"
+            :class="{ 'search-discovery-card--compact': compact }"
+          />
         </template>
         <template v-else>
           <ProductCard
             v-for="(product, index) in products"
             :key="product.id || product.slug || index"
             :product="product"
+            :class="{ 'search-discovery-card--compact': compact }"
             @click="emit('navigate')"
           />
         </template>
@@ -75,5 +84,30 @@ const emit = defineEmits<{
 const productLimit = computed(() => props.compact ? 4 : 8)
 const products = computed<ProductCard[]>(() => props.data.products.slice(0, productLimit.value))
 const skeletonCount = computed(() => productLimit.value)
-const gridClass = computed(() => props.compact ? '' : 'sm:grid-cols-3 lg:grid-cols-4')
+const gridClass = computed(() => props.compact
+  ? 'mt-3 gap-x-3 gap-y-4'
+  : 'mt-4 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4')
 </script>
+
+<style scoped>
+:deep(.search-discovery-card--compact > div:first-child) {
+  aspect-ratio: auto;
+  height: clamp(8rem, 20vh, 10rem);
+  height: clamp(8rem, 20dvh, 10rem);
+}
+
+:deep(.search-discovery-card--compact > div:first-child > img) {
+  object-fit: contain;
+}
+
+:deep(.search-discovery-card--compact > div:last-child) {
+  margin-top: 0.5rem;
+}
+
+:deep(.search-discovery-card--compact > div:last-child > p) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+</style>
