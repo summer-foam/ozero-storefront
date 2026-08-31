@@ -1,16 +1,17 @@
 // @vitest-environment nuxt
 
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, nextTick, ref, type Ref } from 'vue'
 import type { Router } from 'vue-router'
 import { useSearchResults } from '../../../composables/useSearchResults'
 
 const searchMocks = vi.hoisted(() => ({
+  createSearchApi: vi.fn(),
   searchProducts: vi.fn<(body: { keyWord: string; pageIndex: number; pageSize: number }, currency: string) => Promise<unknown>>(),
 }))
 
-mockNuxtImport('searchProducts', () => searchMocks.searchProducts)
+mockNuxtImport('createSearchApi', () => searchMocks.createSearchApi)
 
 let currency: Ref<string>
 mockNuxtImport('useCurrency', () => () => ({ currency }))
@@ -38,6 +39,34 @@ function response(page: number) {
   }
 }
 
+function paginatedGloveResponse(page: number) {
+  const firstProduct = page === 1 ? 1 : 13
+  const productCount = page === 1 ? 12 : 3
+  return {
+    models: {
+      productModels: Array.from({ length: productCount }, (_, index) => {
+        const id = firstProduct + index
+        return {
+          id,
+          keyName: `glove-${id}`,
+          productName: `Glove ${id}`,
+          coverImage: `/glove-${id}.jpg`,
+          sellingPrice: id * 10,
+          currencyName: 'USD',
+        }
+      }),
+      totalCount: 15,
+      pageCount: 2,
+    },
+    blogModels: {
+      models: [],
+      totalCount: 0,
+      pageCount: 0,
+    },
+    eventId: 'glove-event',
+  }
+}
+
 function deferred<T>() {
   let resolve!: (value: T) => void
   const promise = new Promise<T>((resolvePromise) => {
@@ -56,17 +85,25 @@ describe('useSearchResults', () => {
     await clearNuxtState()
     currency = ref('USD')
     searchMocks.searchProducts.mockImplementation(async (body) => response(body.pageIndex))
+    searchMocks.createSearchApi.mockReturnValue({
+      searchProducts: searchMocks.searchProducts,
+    })
     await useRouter().push({ path: '/search/winter', query: {} })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it('loads and accumulates each requested page in order', async () => {
     routerPush?.mockRestore()
     await useRouter().push({ path: '/search/winter', query: { page: '2' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
+    searchMocks.searchProducts.mockImplementation(async (body) => paginatedGloveResponse(body.pageIndex))
 
     const results = useSearchResults(ref('winter'))
-    await expect.poll(() => results.products.value.length).toBe(2)
+    await expect.poll(() => results.products.value.length).toBe(15)
 
     expect(searchMocks.searchProducts).toHaveBeenNthCalledWith(1, {
       keyWord: 'winter', pageIndex: 1, pageSize: 12,
@@ -74,12 +111,41 @@ describe('useSearchResults', () => {
     expect(searchMocks.searchProducts).toHaveBeenNthCalledWith(2, {
       keyWord: 'winter', pageIndex: 2, pageSize: 12,
     }, 'USD')
-    expect(results.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-2'])
-    expect(results.blogPosts.value.map(post => post.slug)).toEqual(['winter-care'])
-    expect(results.eventId.value).toBe('winter-event')
-    expect(results.totalCount.value).toBe(3)
-    expect(results.pageCount.value).toBe(3)
+    expect(results.products.value.map(product => product.slug)).toEqual(
+      Array.from({ length: 15 }, (_, index) => `glove-${index + 1}`),
+    )
+    expect(results.blogPosts.value).toEqual([])
+    expect(results.eventId.value).toBe('glove-event')
+    expect(results.totalCount.value).toBe(15)
+    expect(results.pageCount.value).toBe(2)
+    expect(results.hasMore.value).toBe(false)
+  })
+
+  it('keeps Load more available until the final 3 products finish loading', async () => {
+    const pageTwoResponse = deferred<ReturnType<typeof paginatedGloveResponse>>()
+    searchMocks.searchProducts.mockImplementation(async (body) => {
+      if (body.pageIndex === 2) return pageTwoResponse.promise
+      return paginatedGloveResponse(body.pageIndex)
+    })
+    const results = useSearchResults(ref('glove'))
+    await expect.poll(() => results.products.value.length).toBe(12)
     expect(results.hasMore.value).toBe(true)
+
+    routerPush?.mockRestore()
+    await useRouter().push({ path: '/search/glove', query: { page: '2' } })
+    await expect.poll(() => searchMocks.searchProducts.mock.calls.some(([body]) =>
+      body.keyWord === 'glove' && body.pageIndex === 2)).toBe(true)
+
+    expect(results.products.value).toHaveLength(12)
+    expect(results.hasMore.value).toBe(true)
+
+    pageTwoResponse.resolve(paginatedGloveResponse(2))
+    await expect.poll(() => results.products.value.length).toBe(15)
+
+    expect(results.products.value.map(product => product.slug)).toEqual(
+      Array.from({ length: 15 }, (_, index) => `glove-${index + 1}`),
+    )
+    expect(results.hasMore.value).toBe(false)
   })
 
   it.each([
@@ -114,26 +180,39 @@ describe('useSearchResults', () => {
     routerPush?.mockRestore()
     await useRouter().push({ path: '/search/winter', query: { page: '2' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
+    let pageTwoAttempts = 0
+    const cause = new Error('[nuxt] instance unavailable on page two')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     searchMocks.searchProducts.mockImplementation(async (body) => {
-      if (body.pageIndex === 2) throw new Error('page two offline')
-      return response(body.pageIndex)
+      if (body.pageIndex === 2 && pageTwoAttempts++ === 0) throw cause
+      return paginatedGloveResponse(body.pageIndex)
     })
 
     const results = useSearchResults(ref('append-error'))
-    await expect.poll(() => results.appendError.value).toBe('page two offline')
+    await expect.poll(() => results.appendError.value).toBe('Unable to load more results.')
 
-    expect(results.products.value.map(product => product.slug)).toEqual(['glove-1'])
+    expect(results.products.value).toHaveLength(12)
     expect(results.initialError.value).toBe('')
+    expect(consoleError).toHaveBeenCalledWith('[search results] later page request failed', cause)
+
+    await results.retry()
+
+    expect(results.products.value).toHaveLength(15)
+    expect(results.appendError.value).toBe('')
+    expect(results.hasMore.value).toBe(false)
   })
 
   it('exposes an initial error when the first page fails', async () => {
-    searchMocks.searchProducts.mockRejectedValueOnce(new Error('search unavailable'))
+    const cause = new Error('[nuxt] instance unavailable on first page')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    searchMocks.searchProducts.mockRejectedValueOnce(cause)
 
     const results = useSearchResults(ref('initial-error'))
-    await expect.poll(() => results.initialError.value).toBe('search unavailable')
+    await expect.poll(() => results.initialError.value).toBe('Unable to load search results.')
 
     expect(results.products.value).toEqual([])
     expect(results.appendError.value).toBe('')
+    expect(consoleError).toHaveBeenCalledWith('[search results] initial request failed', cause)
   })
 
   it('pushes the next page without dropping unrelated route query values', async () => {
@@ -212,5 +291,19 @@ describe('useSearchResults', () => {
     pageTwoResponse.resolve(response(2))
     await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-2'])
     expect(productsWhileLoading).toEqual(['glove-1'])
+  })
+
+  it('initializes the search API synchronously before async result requests', async () => {
+    let setupActive = true
+    searchMocks.createSearchApi.mockImplementation(() => {
+      if (!setupActive) throw new Error('search API initialized after setup')
+      return { searchProducts: searchMocks.searchProducts }
+    })
+
+    const results = useSearchResults(ref('setup-safe'))
+    setupActive = false
+    await expect.poll(() => results.products.value.length).toBe(1)
+
+    expect(searchMocks.createSearchApi).toHaveBeenCalledTimes(1)
   })
 })

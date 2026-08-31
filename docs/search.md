@@ -24,7 +24,7 @@ Submitting the form or selecting a popular term closes the drawer, clears its lo
 
 ## Backend request contracts
 
-Product results use `POST /api/Search/GetSearchDataSource` through `searchProducts`:
+Product results use `POST /api/Search/GetSearchDataSource` through the `searchProducts` method returned by `createSearchApi()`:
 
 ```ts
 {
@@ -36,15 +36,17 @@ Product results use `POST /api/Search/GetSearchDataSource` through `searchProduc
 
 The selected currency is sent as the `currency` request header. Discovery data uses `GET /api/Search/GetSearchProductDataSourceList`, also with the `currency` header. The API wrapper preserves these endpoint names and request fields exactly.
 
+`createSearchApi()` reads Nuxt runtime config and creates the shared API client synchronously while its consuming composable is still in setup. Its returned async methods close over those dependencies and do not call Nuxt composables when a later Promise microtask, retry, or page-accumulation loop runs. Mock mode is captured at the same time and does not create an unused network client.
+
 ## Composable responsibilities
 
-`useSearchDiscovery` owns shared discovery data. It loads popular `words` and recommended products, caches them per normalized currency, exposes pending/error state, and supports an explicit refresh. Concurrent same-currency loads share one in-flight promise stored on the current Nuxt app instance, keeping SSR requests isolated while avoiding duplicate client-session requests.
+`useSearchDiscovery` owns shared discovery data. It synchronously creates its search API during setup, then loads popular `words` and recommended products from delayed UI actions without depending on an active Nuxt context. Results are cached per normalized currency, pending/error state is exposed locally, and explicit refresh supports Retry recovery. Concurrent same-currency loads share one in-flight promise stored on the current Nuxt app instance, keeping SSR requests isolated while avoiding duplicate client-session requests.
 
 The search drawer keeps recommendations in a compact 2×2 grid. In compact mode, `SearchDiscovery` caps each image area between `8rem` and `10rem` using `20dvh`, fits the complete product image inside that area, limits titles to two lines, and tightens section/grid spacing. This keeps all four recommended cards visible at the 1366×768 laptop target while leaving the full search-page card proportions unchanged. Loading skeletons receive the same compact sizing to prevent layout shifts.
 
 On the keyword result route, the empty-result discovery watcher starts after the page mounts. The server-rendered empty discovery shell therefore hydrates before client-side recommendations populate it, avoiding DOM hydration mismatches when an empty result URL is opened directly.
 
-`useSearchResults` owns keyword result loading. It loads every page from 1 through the bounded route depth, maps each response, de-duplicates accumulated products, exposes counts/event ID and typed `blogPosts`, and controls `loadMore`/`retry`. Internal results carry their normalized keyword and currency identity: data from a previous keyword/currency is hidden during a new request, while page-only increments keep the already-rendered products visible. A later-page failure keeps previously loaded products and becomes an append error; a first-page failure becomes an initial error.
+`useSearchResults` owns keyword result loading. It synchronously creates its search API before `useAsyncData`, then loads every page from 1 through the bounded route depth, maps each response, de-duplicates accumulated products, exposes counts/event ID and typed `blogPosts`, and controls `loadMore`/`retry`. Internal results carry their normalized keyword, currency identity, and last successfully loaded page: data from a previous keyword/currency is hidden during a new request, while page-only increments keep the already-rendered products and Load more state visible. The control is hidden only after the final requested page succeeds. A later-page failure keeps previously loaded products and becomes an append error; a first-page failure becomes an initial error. Opening `?page=2` directly therefore restores pages 1 and 2 (12 + 3 products in the mock `glove` fixture), while a failed second page keeps the first 12 and remains retryable.
 
 ## Response compatibility and blog contamination
 
@@ -64,9 +66,10 @@ Live requests always include the normalized currency code in the `currency` head
 
 - Loading: result pages show a product-grid skeleton; discovery shows recommendation skeleton cards. The accessible live status distinguishes initial loading from “Loading more search results” while existing products remain visible.
 - Empty: after a successful request with no products, the page shows an empty state and the shared discovery module.
-- Initial error: a first-page failure shows “We couldn't load search results” with a “Try again” action. Retry re-runs the active async-data request.
-- Append error: if a later page fails, existing products remain visible and an inline alert offers “Try again”. If restoration fails before any product can be accumulated, the result area shows a retryable local error instead of a misleading empty state or discovery recommendations.
-- Discovery error: the discovery section keeps its shell and shows an inline error with a retry action. Discovery failures do not route through the global error page.
+- Initial error: a first-page failure shows “We couldn't load search results” with the stable description “Unable to load search results.” and a “Try again” action. Retry re-runs the active async-data request.
+- Append error: if a later page fails, existing products remain visible with the stable message “Unable to load more results.” and an inline “Try again” action. If restoration fails before any product can be accumulated, the result area shows a retryable local error instead of a misleading empty state or discovery recommendations.
+- Discovery error: the discovery section keeps its shell and shows “Unable to load recommendations.” with an inline Retry action. Discovery failures do not route through the global error page.
+- Technical errors: framework, network, and backend exception text is logged with a search-specific console label for diagnostics and is never copied into user-visible state.
 - Drawer focus: the search input is intentionally not autofocus-enabled. Initial focus moves to the close button, `USlideover` contains focus while open, and dismissal restores focus without forcing a mobile keyboard to appear.
 - The global 404 error page’s “Browse products” action links to `/search`; search API failures remain local to the search result/discovery UI.
 
@@ -76,7 +79,7 @@ Live requests always include the normalized currency code in the `currency` head
 
 ## Verification and quality gates
 
-Focused coverage spans the search API, adapter, utilities, composables, components, and route pages. It covers request contracts, response compatibility, bounded pagination, stale-data suppression, duplicate handling, drawer placement/navigation cleanup, explicit result-grid layout, accessible append loading, and local loading/error transitions.
+Focused coverage spans the search API, adapter, utilities, composables, components, and route pages. It covers synchronous API dependency capture, request contracts, response compatibility, 12+3 pagination and direct `?page=2` restoration, last-successful-page Load more state, later-page retention/retry, stable public errors with technical logging, discovery recovery, stale-data suppression, duplicate handling, drawer placement/navigation cleanup, explicit result-grid layout, accessible append loading, and local loading/error transitions.
 
 The local Playwright regression covers desktop header-drawer submission, the 12-to-15-item “Load more” flow with unique product links, direct empty-result navigation plus discovery recommendations, the `/search` landing page, and mobile drawer focus/submission. Each scenario also fails on browser console errors, page errors, failed requests, or local HTTP responses with status 400 or higher. Blog-result presentation remains outside this Phase 1 browser scope.
 

@@ -5,6 +5,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, nextTick, ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SearchKeywordPage from '~~/app/pages/search/[keyword].vue'
+import type { SearchDiscovery as SearchDiscoveryData } from '~~/types/search'
 
 const pageMocks = vi.hoisted(() => ({
   navigateTo: vi.fn(),
@@ -16,6 +17,22 @@ const resultProducts = ref<unknown[]>([])
 const resultPending = ref(false)
 const resultInitialError = ref('')
 const resultAppendError = ref('')
+const discoveryData = ref<SearchDiscoveryData>({ words: [], products: [] })
+const discoveryPending = ref(false)
+const discoveryError = ref('')
+
+const loadedDiscovery: SearchDiscoveryData = {
+  words: ['winter gloves'],
+  products: [{
+    id: 'recommended-glove',
+    slug: 'recommended-glove',
+    title: 'Recommended Glove',
+    image: '/recommended-glove.jpg',
+    price: 49,
+    currency: 'USD',
+    available: true,
+  }],
+}
 
 mockNuxtImport('navigateTo', () => pageMocks.navigateTo)
 mockNuxtImport('useSearchResults', () => () => ({
@@ -29,9 +46,9 @@ mockNuxtImport('useSearchResults', () => () => ({
   loadMore: vi.fn(),
 }))
 mockNuxtImport('useSearchDiscovery', () => () => ({
-  data: ref({ words: [], products: [] }),
-  pending: ref(false),
-  error: ref(''),
+  data: discoveryData,
+  pending: discoveryPending,
+  error: discoveryError,
   load: pageMocks.loadDiscovery,
   refresh: pageMocks.refreshDiscovery,
 }))
@@ -49,7 +66,15 @@ const stubs = {
   SearchResults: {
     template: '<section><slot name="discovery" /></section>',
   },
-  SearchDiscovery: true,
+  SearchDiscovery: {
+    props: ['data'],
+    template: `
+      <section data-keyword-discovery="true">
+        <span v-for="word in data.words" :key="word">{{ word }}</span>
+        <article v-for="product in data.products" :key="product.id">{{ product.title }}</article>
+      </section>
+    `,
+  },
 }
 
 async function mountPage() {
@@ -68,6 +93,9 @@ describe('search keyword page', () => {
     resultPending.value = false
     resultInitialError.value = ''
     resultAppendError.value = ''
+    discoveryData.value = { words: [], products: [] }
+    discoveryPending.value = false
+    discoveryError.value = ''
     pageMocks.navigateTo.mockResolvedValue(undefined)
     await useRouter().push({ path: '/search/winter', query: { page: '3', source: 'header' } })
   })
@@ -97,6 +125,21 @@ describe('search keyword page', () => {
     resultAppendError.value = ''
     await nextTick()
     expect(pageMocks.loadDiscovery).toHaveBeenCalledTimes(1)
+
+    wrapper.unmount()
+  })
+
+  it('renders discovery content after a successful empty search', async () => {
+    pageMocks.loadDiscovery.mockImplementation(async () => {
+      discoveryData.value = loadedDiscovery
+      return loadedDiscovery
+    })
+
+    const wrapper = await mountPage()
+
+    expect(pageMocks.loadDiscovery).toHaveBeenCalledTimes(1)
+    expect(wrapper.get('[data-keyword-discovery="true"]').text()).toContain('winter gloves')
+    expect(wrapper.get('[data-keyword-discovery="true"]').text()).toContain('Recommended Glove')
 
     wrapper.unmount()
   })

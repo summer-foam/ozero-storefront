@@ -1,15 +1,16 @@
 // @vitest-environment nuxt
 
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref, type Ref } from 'vue'
 import { useSearchDiscovery } from '../../../composables/useSearchDiscovery'
 
 const searchMocks = vi.hoisted(() => ({
+  createSearchApi: vi.fn(),
   getSearchDiscovery: vi.fn<(currency: string) => Promise<unknown>>(),
 }))
 
-mockNuxtImport('getSearchDiscovery', () => searchMocks.getSearchDiscovery)
+mockNuxtImport('createSearchApi', () => searchMocks.createSearchApi)
 
 let currency: Ref<string>
 mockNuxtImport('useCurrency', () => () => ({ currency }))
@@ -40,6 +41,28 @@ describe('useSearchDiscovery', () => {
     await clearNuxtState()
     currency = ref('USD')
     searchMocks.getSearchDiscovery.mockResolvedValue(discovery)
+    searchMocks.createSearchApi.mockReturnValue({
+      getSearchDiscovery: searchMocks.getSearchDiscovery,
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('initializes the search API synchronously before delayed discovery loads', async () => {
+    let setupActive = true
+    searchMocks.createSearchApi.mockImplementation(() => {
+      if (!setupActive) throw new Error('search API initialized after setup')
+      return { getSearchDiscovery: searchMocks.getSearchDiscovery }
+    })
+
+    const searchDiscovery = useSearchDiscovery()
+    setupActive = false
+    await searchDiscovery.load()
+
+    expect(searchMocks.createSearchApi).toHaveBeenCalledTimes(1)
+    expect(searchDiscovery.data.value.words).toEqual(['winter gloves'])
   })
 
   it('caches search discovery separately for each currency', async () => {
@@ -63,16 +86,19 @@ describe('useSearchDiscovery', () => {
   })
 
   it('keeps an empty discovery after a failure and refresh retries it', async () => {
+    const cause = new Error('[nuxt] instance unavailable during request')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     searchMocks.getSearchDiscovery
-      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(cause)
       .mockResolvedValueOnce(discovery)
     const searchDiscovery = useSearchDiscovery()
 
     await searchDiscovery.load()
 
     expect(searchDiscovery.data.value).toEqual({ words: [], products: [] })
-    expect(searchDiscovery.error.value).toBeTruthy()
+    expect(searchDiscovery.error.value).toBe('Unable to load recommendations.')
     expect(searchDiscovery.pending.value).toBe(false)
+    expect(consoleError).toHaveBeenCalledWith('[search discovery] request failed', cause)
 
     await searchDiscovery.refresh()
 

@@ -53,23 +53,28 @@ function buildMockSearchResponse(body: SearchProductsRequest): RawSearchResponse
   }
 }
 
-export async function searchProducts(body: SearchProductsRequest, currency: string) {
+export function createSearchApi() {
   const config = useRuntimeConfig()
-  if (config.public.useMock) return buildMockSearchResponse(body)
+  const apiClient = config.public.useMock ? undefined : createApiClient()
 
-  return createApiClient()('/Search/GetSearchDataSource', {
-    method: 'POST',
-    headers: { currency },
-    body,
-  })
-}
+  async function searchProducts(body: SearchProductsRequest, currency: string) {
+    if (config.public.useMock) return buildMockSearchResponse(body)
 
-export async function getSearchDiscovery(currency: string) {
-  const config = useRuntimeConfig()
-  if (config.public.useMock) return searchDiscoveryFixture
+    return apiClient!('/Search/GetSearchDataSource', {
+      method: 'POST',
+      headers: { currency },
+      body,
+    })
+  }
 
-  return createApiClient()('/Search/GetSearchProductDataSourceList', {
-    method: 'GET',
-    headers: { currency },
-  })
+  async function getSearchDiscovery(currency: string) {
+    if (config.public.useMock) return searchDiscoveryFixture
+
+    return apiClient!('/Search/GetSearchProductDataSourceList', {
+      method: 'GET',
+      headers: { currency },
+    })
+  }
+
+  return { searchProducts, getSearchDiscovery }
 }

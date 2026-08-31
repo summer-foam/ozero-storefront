@@ -2,21 +2,18 @@ import { mapSearchDiscovery } from '~~/services/adapters/search.adapter'
 import type { SearchDiscovery } from '~~/types/search'
 import { normalizeCurrencyCode } from '~~/utils/price'
 
-const FALLBACK_ERROR = 'Unable to load search discovery.'
+const DISCOVERY_ERROR = 'Unable to load recommendations.'
 const SEARCH_DISCOVERY_IN_FLIGHT = Symbol('search-discovery-in-flight')
 
 type SearchDiscoveryNuxtApp = ReturnType<typeof useNuxtApp> & {
   [SEARCH_DISCOVERY_IN_FLIGHT]?: Map<string, Promise<SearchDiscovery>>
 }
 
-function readableError(error: unknown) {
-  return error instanceof Error && error.message ? error.message : FALLBACK_ERROR
-}
-
 export function useSearchDiscovery() {
   const nuxtApp = useNuxtApp() as SearchDiscoveryNuxtApp
   const inFlight = nuxtApp[SEARCH_DISCOVERY_IN_FLIGHT] ??= new Map()
   const { currency } = useCurrency()
+  const { getSearchDiscovery } = createSearchApi()
   const cache = useState<Record<string, SearchDiscovery>>('search-discovery-cache', () => ({}))
   const pendingKeys = useState<Record<string, boolean>>('search-discovery-pending', () => ({}))
   const errors = useState<Record<string, string>>('search-discovery-errors', () => ({}))
@@ -43,7 +40,8 @@ export function useSearchDiscovery() {
         cache.value = { ...cache.value, [key]: loaded }
         return loaded
       } catch (cause) {
-        errors.value = { ...errors.value, [key]: readableError(cause) }
+        console.error('[search discovery] request failed', cause)
+        errors.value = { ...errors.value, [key]: DISCOVERY_ERROR }
         return cache.value[key] ?? { words: [], products: [] }
       } finally {
         if (inFlight.get(key) === request) inFlight.delete(key)
