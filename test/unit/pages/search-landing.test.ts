@@ -129,4 +129,18 @@ describe('search landing page', () => {
 
     wrapper.unmount()
   })
+
+  it('describes the currently supported product search scope', async () => {
+    pageMocks.load.mockResolvedValue({ words: [], products: [] })
+    discoveryPending.value = false
+    const wrapper = mount(defineComponent({
+      components: { SearchLandingPage },
+      template: '<Suspense><SearchLandingPage /></Suspense>',
+    }), { global: { stubs } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Find OZERO products.')
+    expect(wrapper.text()).not.toContain('collections, and stories')
+    wrapper.unmount()
+  })
 })

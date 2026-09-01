@@ -141,4 +141,24 @@ describe('SearchModal', () => {
 
     expect(wrapper.get('[data-search-input="true"]').attributes('aria-label')).toBe('Search products')
   })
+
+  it('describes the currently supported product search scope', () => {
+    const SearchSlideoverStub = defineComponent({
+      name: 'USlideover',
+      props: ['open', 'description'],
+      template: '<aside v-if="open" :data-description="description"><slot name="content" /></aside>',
+    })
+    const wrapper = mount(SearchModal, {
+      global: {
+        stubs: {
+          USlideover: SearchSlideoverStub,
+          UInput: true,
+          UButton: true,
+          SearchDiscovery: true,
+        },
+      },
+    })
+
+    expect(wrapper.getComponent(SearchSlideoverStub).props('description')).toBe('Find OZERO products.')
+  })
 })

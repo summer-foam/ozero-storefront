@@ -54,4 +54,12 @@ describe('search adapters', () => {
     expect(discovery.words).toEqual(['winter', 'work'])
     expect(discovery.products[0]).toMatchObject({ slug: 'thermal-glove', title: 'Thermal Glove' })
   })
+
+  it('ignores malformed words and deduplicates them without changing the first label', () => {
+    const discovery = mapSearchDiscovery({
+      words: [' Winter ', null, 42, { word: 'object' }, 'winter', 'WINTER GLOVES', ' winter gloves ', 'work'],
+    })
+
+    expect(discovery.words).toEqual(['Winter', 'WINTER GLOVES', 'work'])
+  })
 })

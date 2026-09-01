@@ -68,9 +68,14 @@ describe('SearchDiscovery', () => {
   })
 
   it('shows compact discovery skeletons while loading', () => {
-    const wrapper = mountDiscovery({ compact: true, pending: true })
+    const wrapper = mountDiscovery({
+      compact: true,
+      pending: true,
+      data: { words: [], products: [] },
+    })
     const skeletons = wrapper.findAll('[data-product-skeleton="true"]')
 
+    expect(wrapper.findAll('[data-search-word-skeleton="true"]')).toHaveLength(4)
     expect(skeletons).toHaveLength(4)
     expect(skeletons.every(skeleton => skeleton.classes().includes('search-discovery-card--compact'))).toBe(true)
     expect(wrapper.get('[data-search-recommendations]').classes()).toEqual(expect.arrayContaining([
@@ -78,6 +83,29 @@ describe('SearchDiscovery', () => {
       'gap-x-3',
       'gap-y-4',
     ]))
+  })
+
+  it('renders no discovery shell after an empty response', () => {
+    const wrapper = mountDiscovery({ data: { words: [], products: [] } })
+
+    expect(wrapper.find('section').exists()).toBe(false)
+    expect(wrapper.text()).toBe('')
+  })
+
+  it('hides recommendations when only popular terms are available', () => {
+    const wrapper = mountDiscovery({ data: { words: ['winter gloves'], products: [] } })
+
+    expect(wrapper.text()).toContain('Popular searches')
+    expect(wrapper.text()).not.toContain('Recommended for you')
+    expect(wrapper.find('[data-search-recommendations]').exists()).toBe(false)
+  })
+
+  it('hides popular searches when only recommendations are available', () => {
+    const wrapper = mountDiscovery({ data: { words: [], products: discovery.products } })
+
+    expect(wrapper.text()).not.toContain('Popular searches')
+    expect(wrapper.text()).toContain('Recommended for you')
+    expect(wrapper.find('[data-product-card="true"]').exists()).toBe(true)
   })
 
   it('applies the height-capped card treatment only to compact recommendations', () => {
@@ -117,6 +145,18 @@ describe('SearchDiscovery', () => {
     expect(wrapper.findAll('[data-product-card="true"]')).toHaveLength(8)
   })
 
+  it('caps popular terms for compact and wide layouts', () => {
+    const words = Array.from({ length: 12 }, (_, index) => `popular term ${index + 1}`)
+
+    const compactWrapper = mountDiscovery({ data: { ...discovery, words }, compact: true })
+    expect(compactWrapper.findAll('[data-search-word]')).toHaveLength(6)
+    expect(compactWrapper.text()).not.toContain('popular term 7')
+
+    const wideWrapper = mountDiscovery({ data: { ...discovery, words }, compact: false })
+    expect(wideWrapper.findAll('[data-search-word]')).toHaveLength(10)
+    expect(wideWrapper.text()).not.toContain('popular term 11')
+  })
+
   it('uses slug and index render keys when recommended products have no id', () => {
     const products = [
       { ...discovery.products[0]!, id: '', slug: 'slug-fallback' },
@@ -129,10 +169,13 @@ describe('SearchDiscovery', () => {
     expect(cards.map(card => card.vm.$.vnode.key)).toEqual(['slug-fallback', 1])
   })
 
-  it('shows an inline error and emits retry', async () => {
+  it('replaces discovery content with an error and emits retry', async () => {
     const wrapper = mountDiscovery({ error: 'Unavailable' })
 
     expect(wrapper.text()).toContain('Unavailable')
+    expect(wrapper.text()).not.toContain('Popular searches')
+    expect(wrapper.text()).not.toContain('Recommended for you')
+    expect(wrapper.find('[data-product-card="true"]').exists()).toBe(false)
     await wrapper.findAll('button').find(button => button.text() === 'Retry')!.trigger('click')
 
     expect(wrapper.emitted('retry')).toEqual([[]])

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildSearchPath, normalizeSearchKeyword, normalizeSearchPage } from '../../../utils/search'
+import {
+  buildSearchMetaDescription,
+  buildSearchPath,
+  normalizeSearchKeyword,
+  normalizeSearchPage,
+} from '../../../utils/search'
 
 describe('search route helpers', () => {
   it('normalizes empty search terms to the search landing route', () => {
@@ -10,6 +15,11 @@ describe('search route helpers', () => {
   it('encodes non-empty keywords as dynamic search routes', () => {
     expect(normalizeSearchKeyword(' winter gloves ')).toBe('winter gloves')
     expect(buildSearchPath(' winter gloves ')).toBe('/search/winter%20gloves')
+  })
+
+  it('builds product-only SEO descriptions with and without a keyword', () => {
+    expect(buildSearchMetaDescription(' winter ')).toBe('Search OZERO for winter.')
+    expect(buildSearchMetaDescription('   ')).toBe('Search OZERO products.')
   })
 
   it('normalizes search page query values', () => {

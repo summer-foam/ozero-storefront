@@ -3,7 +3,7 @@
     v-model:open="ui.isSearchOpen"
     side="right"
     title="Search OZERO"
-    description="Find products, collections, and stories."
+    description="Find OZERO products."
     :content="{ onOpenAutoFocus: preventDrawerAutoFocus }"
     :ui="{
       overlay: 'bg-neutral-950/45 backdrop-blur-[1px]',

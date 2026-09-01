@@ -2,7 +2,7 @@
   <section class="container py-10">
     <div class="max-w-2xl">
       <h1 class="text-3xl font-semibold text-neutral-950">{{ heading }}</h1>
-      <p class="mt-2 text-sm text-neutral-500">Find products, collections, and stories from OZERO.</p>
+      <p class="mt-2 text-sm text-neutral-500">Find OZERO products.</p>
 
       <form class="mt-6 flex flex-col gap-3 sm:flex-row" @submit.prevent="submitSearch">
         <UInput
@@ -31,7 +31,7 @@
       <template #discovery>
         <SearchDiscovery
           :data="discoveryData"
-          :pending="discoveryPending"
+          :pending="discoveryUiPending"
           :error="discoveryError"
           :compact="false"
           @select="selectDiscoveryWord"
@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { buildSearchPath, normalizeSearchKeyword } from '~~/utils/search'
+import { buildSearchMetaDescription, buildSearchPath, normalizeSearchKeyword } from '~~/utils/search'
 
 const route = useRoute()
 
@@ -64,6 +64,11 @@ const shouldLoadDiscovery = computed(() =>
   && !results.appendError.value
   && results.products.value.length === 0,
 )
+const discoveryRequestSettled = ref(false)
+const discoveryUiPending = computed(() =>
+  discoveryPending.value
+  || (shouldLoadDiscovery.value && !discoveryRequestSettled.value),
+)
 
 watch(keyword, (value) => {
   keywordInput.value = value
@@ -71,13 +76,18 @@ watch(keyword, (value) => {
 
 onMounted(() => {
   watch(shouldLoadDiscovery, (isEmpty) => {
-    if (isEmpty) void loadDiscovery()
+    if (!isEmpty) return
+
+    discoveryRequestSettled.value = false
+    void Promise.resolve(loadDiscovery()).finally(() => {
+      discoveryRequestSettled.value = true
+    })
   }, { immediate: true })
 })
 
 useSeoMeta({
   title: () => keyword.value ? `Search: ${keyword.value} - OZERO` : 'Search - OZERO',
-  description: () => keyword.value ? `Search OZERO for ${keyword.value}.` : 'Search OZERO products, collections, and stories.',
+  description: () => buildSearchMetaDescription(keyword.value),
   robots: 'noindex,follow',
 })
 

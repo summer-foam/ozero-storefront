@@ -67,9 +67,13 @@ const stubs = {
     template: '<section><slot name="discovery" /></section>',
   },
   SearchDiscovery: {
-    props: ['data'],
+    props: ['data', 'pending'],
     template: `
-      <section data-keyword-discovery="true">
+      <section
+        v-if="pending || data.words.length || data.products.length"
+        data-keyword-discovery="true"
+        :data-pending="String(pending)"
+      >
         <span v-for="word in data.words" :key="word">{{ word }}</span>
         <article v-for="product in data.products" :key="product.id">{{ product.title }}</article>
       </section>
@@ -140,6 +144,44 @@ describe('search keyword page', () => {
     expect(pageMocks.loadDiscovery).toHaveBeenCalledTimes(1)
     expect(wrapper.get('[data-keyword-discovery="true"]').text()).toContain('winter gloves')
     expect(wrapper.get('[data-keyword-discovery="true"]').text()).toContain('Recommended Glove')
+
+    wrapper.unmount()
+  })
+
+  it('keeps discovery loading feedback visible while an empty search starts recommendations', async () => {
+    pageMocks.loadDiscovery.mockReturnValue(new Promise(() => {}))
+
+    const wrapper = await mountPage()
+
+    expect(pageMocks.loadDiscovery).toHaveBeenCalledTimes(1)
+    expect(wrapper.get('[data-keyword-discovery="true"]').attributes('data-pending')).toBe('true')
+
+    wrapper.unmount()
+  })
+
+  it('clears discovery loading feedback after an empty discovery request settles', async () => {
+    let resolveDiscovery!: (value: SearchDiscoveryData) => void
+    pageMocks.loadDiscovery.mockReturnValue(new Promise((resolve) => {
+      resolveDiscovery = resolve
+    }))
+
+    const wrapper = await mountPage()
+
+    expect(wrapper.get('[data-keyword-discovery="true"]').attributes('data-pending')).toBe('true')
+
+    resolveDiscovery({ words: [], products: [] })
+    await flushPromises()
+
+    expect(wrapper.find('[data-keyword-discovery="true"]').exists()).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('describes the currently supported product search scope', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.text()).toContain('Find OZERO products.')
+    expect(wrapper.text()).not.toContain('collections, and stories')
 
     wrapper.unmount()
   })

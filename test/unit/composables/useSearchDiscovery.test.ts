@@ -85,6 +85,66 @@ describe('useSearchDiscovery', () => {
     expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith('CAD')
   })
 
+  it('refreshes expired discovery while keeping cached content visible', async () => {
+    let now = 1_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
+    const searchDiscovery = useSearchDiscovery()
+
+    await searchDiscovery.load()
+    now += 10 * 60 * 1000 - 1
+    await searchDiscovery.load()
+    expect(searchMocks.getSearchDiscovery).toHaveBeenCalledTimes(1)
+
+    const refreshed = {
+      ...discovery,
+      words: ['heated gloves'],
+    }
+    const request = deferred<typeof refreshed>()
+    searchMocks.getSearchDiscovery.mockReturnValueOnce(request.promise)
+    now += 2
+
+    const refresh = searchDiscovery.load()
+    await nextTick()
+
+    expect(searchDiscovery.pending.value).toBe(false)
+    expect(searchDiscovery.data.value.words).toEqual(['winter gloves'])
+
+    request.resolve(refreshed)
+    await refresh
+
+    expect(searchMocks.getSearchDiscovery).toHaveBeenCalledTimes(2)
+    expect(searchDiscovery.data.value.words).toEqual(['heated gloves'])
+  })
+
+  it('loads discovery automatically when currency changes', async () => {
+    const searchDiscovery = useSearchDiscovery()
+    await searchDiscovery.load()
+
+    currency.value = 'CAD'
+    await nextTick()
+    await expect.poll(() => searchMocks.getSearchDiscovery.mock.calls.length).toBe(2)
+
+    expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith('CAD')
+  })
+
+  it('keeps cached discovery visible when a background refresh fails', async () => {
+    let now = 1_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const searchDiscovery = useSearchDiscovery()
+    await searchDiscovery.load()
+
+    const cause = new Error('refresh failed')
+    searchMocks.getSearchDiscovery.mockRejectedValueOnce(cause)
+    now += 10 * 60 * 1000 + 1
+
+    await searchDiscovery.load()
+
+    expect(searchDiscovery.data.value.words).toEqual(['winter gloves'])
+    expect(searchDiscovery.error.value).toBe('')
+    expect(consoleError).toHaveBeenCalledWith('[search discovery] request failed', cause)
+  })
+
   it('keeps an empty discovery after a failure and refresh retries it', async () => {
     const cause = new Error('[nuxt] instance unavailable during request')
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})

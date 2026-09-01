@@ -2,7 +2,7 @@
   <section class="container py-10">
     <div class="max-w-2xl">
       <h1 class="text-3xl font-semibold text-neutral-950">Search</h1>
-      <p class="mt-2 text-sm text-neutral-500">Find products, collections, and stories from OZERO.</p>
+      <p class="mt-2 text-sm text-neutral-500">Find OZERO products.</p>
 
       <form class="mt-6 flex flex-col gap-3 sm:flex-row" @submit.prevent="submitSearch">
         <UInput
@@ -29,11 +29,11 @@
 </template>
 
 <script setup lang="ts">
-import { buildSearchPath } from '~~/utils/search'
+import { buildSearchMetaDescription, buildSearchPath } from '~~/utils/search'
 
 useSeoMeta({
   title: 'Search - OZERO',
-  description: 'Search OZERO products, collections, and stories.',
+  description: buildSearchMetaDescription(),
 })
 
 const keyword = ref('')

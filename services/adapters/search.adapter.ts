@@ -39,11 +39,15 @@ function uniqueProducts(values: unknown[]) {
 export function mapSearchDiscovery(raw: unknown): SearchDiscovery {
   const source = record(raw)
   const seenWords = new Set<string>()
-  const words = array(source?.words).map(String).map(word => word.trim()).filter((word) => {
-    if (!word || seenWords.has(word)) return false
-    seenWords.add(word)
-    return true
-  })
+  const words = array(source?.words)
+    .filter((value): value is string => typeof value === 'string')
+    .map(word => word.trim())
+    .filter((word) => {
+      const key = word.toLowerCase()
+      if (!word || seenWords.has(key)) return false
+      seenWords.add(key)
+      return true
+    })
   return { words, products: uniqueProducts(array(source?.products)) }
 }
 
