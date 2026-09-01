@@ -1,6 +1,6 @@
 import type { ProductCard } from '~~/types/product'
 
-export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'newest' | 'best-selling'
+export type SortKey = 'featured' | 'best-selling' | 'newest'
 
 export interface CollectionFilters {
   sort: SortKey
@@ -17,4 +17,5 @@ export interface CollectionResult {
   products: ProductCard[]
   totalCount: number
   pageCount: number
+  banner?: string
 }

@@ -20,7 +20,16 @@ mockNuxtImport('getSpecs', () => collectionMocks.getSpecs)
 mockNuxtImport('getCategoryProducts', () => collectionMocks.getCategoryProducts)
 
 const categories: RawCategory[] = [
-  { id: 1, keyName: 'gloves', name: 'Gloves', seoDescription: 'Winter gloves', productCount: 3 },
+  {
+    id: 1,
+    keyName: 'gloves',
+    name: 'Gloves',
+    seoDescription: 'Winter gloves',
+    productCount: 3,
+    childeCategroys: [
+      { id: 2, keyName: 'winter-gloves', name: 'Winter Gloves', productCount: 2 },
+    ],
+  },
 ]
 
 const specs: RawSpecsResponse = {
@@ -45,6 +54,7 @@ function response(page: number): RawCollectionResponse {
         productSKUInfos: [{ id: `sku-${page}`, stock: page === 2 ? 0 : 5 }],
       },
     ],
+    adsVMs: page === 1 ? [{ image: '/banners/gloves.jpg' }] : [],
   }
 }
 
@@ -66,7 +76,7 @@ describe('useCollection', () => {
 
   it('parses route filters, loads metadata, and accumulates product pages', async () => {
     routerPush.mockRestore()
-    await useRouter().push({ path: '/collections/gloves', query: { page: '2', sort: 'price-asc', spec_10: '20' } })
+    await useRouter().push({ path: '/collections/gloves', query: { page: '2', sort: 'newest', spec_10: '20' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
     const collection = useCollection(ref('gloves'))
     await expect.poll(() => collection.category.value?.slug).toBe('gloves')
@@ -74,7 +84,7 @@ describe('useCollection', () => {
 
     expect(collection.filters.value).toMatchObject({
       page: 2,
-      sort: 'price-asc',
+      sort: 'newest',
       specs: { 10: ['20'] },
     })
     expect(collection.category.value).toMatchObject({ slug: 'gloves', title: 'Gloves' })
@@ -82,23 +92,32 @@ describe('useCollection', () => {
     expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-2'])
     expect(collection.totalCount.value).toBe(3)
     expect(collection.hasMore.value).toBe(true)
+    expect(collection.banner.value).toBe('/banners/gloves.jpg')
     expect(collectionMocks.getCategoryProducts).toHaveBeenCalledTimes(2)
   })
 
-  it('filters unavailable products locally when availability is requested', async () => {
+  it('loads every backend page before applying the availability filter', async () => {
     routerPush.mockRestore()
     await useRouter().push({ path: '/collections/gloves', query: { page: '2', availability: 'in-stock' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
     const collection = useCollection(ref('gloves'))
-    await expect.poll(() => collection.products.value.length).toBe(1)
+    await expect.poll(() => collection.products.value.length).toBe(2)
 
-    expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1'])
-    expect(collection.totalCount.value).toBe(1)
+    expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-3'])
+    expect(collection.totalCount.value).toBe(2)
+    expect(collection.pageCount.value).toBe(1)
   })
 
-  it('pushes normalized query updates and resets pagination for non-page updates', async () => {
+  it('resolves metadata for a nested category slug', async () => {
+    const collection = useCollection(ref('winter-gloves'))
+
+    await expect.poll(() => collection.category.value?.slug).toBe('winter-gloves')
+    expect(collection.category.value?.title).toBe('Winter Gloves')
+  })
+
+  it('pushes normalized query updates and fetches only the next page when loading more', async () => {
     routerPush.mockRestore()
-    await useRouter().push({ path: '/collections/gloves', query: { page: '2', sort: 'price-desc' } })
+    await useRouter().push({ path: '/collections/gloves', query: { page: '2', sort: 'best-selling' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
     const collection = useCollection(ref('gloves'))
     await expect.poll(() => collection.pageCount.value).toBe(3)
@@ -106,7 +125,13 @@ describe('useCollection', () => {
     collection.update({ sort: 'newest' })
     expect(routerPush).toHaveBeenLastCalledWith({ query: { sort: 'newest' } })
 
-    collection.loadMore()
-    expect(routerPush).toHaveBeenLastCalledWith({ query: { sort: 'price-desc', page: '3' } })
+    const callsBeforeLoadMore = collectionMocks.getCategoryProducts.mock.calls.length
+    await collection.loadMore()
+    expect(routerPush).toHaveBeenLastCalledWith({ query: { sort: 'best-selling', page: '3' } })
+    expect(collectionMocks.getCategoryProducts.mock.calls.length - callsBeforeLoadMore).toBe(1)
+    expect(collectionMocks.getCategoryProducts.mock.calls.at(-1)?.[0]).toMatchObject({
+      page: { pageIndex: 3, pageSize: 12 },
+    })
+    expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-2', 'glove-3'])
   })
 })

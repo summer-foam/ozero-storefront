@@ -12,6 +12,12 @@ export interface ProductCard {
   currency: string
   /** True when the product has at least one purchasable SKU. */
   available: boolean
+  /** Present only when a card can be added without choosing product options. */
+  quickAdd?: {
+    skuId: string
+    variant: string
+    maxQuantity?: number
+  }
 }
 
 export interface ProductColor {

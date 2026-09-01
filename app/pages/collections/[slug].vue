@@ -5,9 +5,8 @@
       :description="category?.description"
       :count="totalCount"
       :breadcrumb="breadcrumbItems"
+      :banner="banner"
     />
-    <!-- TODO(backend): CollectionHeader supports banner, but GetCategroys has no banner field yet;
-         pass :banner="..." here once the backend provides a category banner. -->
 
     <section class="container py-8">
       <CollectionToolbar
@@ -57,12 +56,12 @@
           />
 
           <template v-else>
-            <CollectionGrid :products="products" :loading="pending" :columns="filtersVisible ? 3 : 4" />
+            <CollectionGrid :products="products" :loading="pending || loadingMore" :columns="filtersVisible ? 3 : 4" />
             <LoadMoreButton
               :shown="products.length"
               :total="totalCount"
               :has-more="hasMore"
-              :loading="pending"
+              :loading="loadingMore"
               @load="loadMore"
             />
           </template>
@@ -105,7 +104,7 @@ import { buildBreadcrumbSchema } from '~~/utils/schema'
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
 
-const { category, spec, filters, products, totalCount, pageCount, hasMore, pending, error, refresh, update, loadMore }
+const { category, spec, filters, products, totalCount, pageCount, banner, hasMore, pending, loadingMore, error, refresh, update, loadMore }
   = useCollection(slug)
 
 const filtersVisible = useCookie<boolean>('plp-filters-visible', { default: () => true })
@@ -122,7 +121,9 @@ const title = computed(() =>
 
 const { siteUrl } = useRuntimeConfig().public
 const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
-const canonicalUrl = computed(() => `${baseUrl.value}/collections/${slug.value}`)
+const collectionUrl = computed(() => `${baseUrl.value}/collections/${slug.value}`)
+const pageUrl = (page: number) => page > 1 ? `${collectionUrl.value}?page=${page}` : collectionUrl.value
+const canonicalUrl = computed(() => pageUrl(filters.value.page))
 
 const breadcrumbItems = computed(() => [
   { label: 'Home', to: '/' },
@@ -138,17 +139,17 @@ useSeoMeta({
 useHead(() => {
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', url: `${baseUrl.value}/` },
-    { name: title.value, url: canonicalUrl.value },
+    { name: title.value, url: collectionUrl.value },
   ])
   const links: { rel: string; href: string }[] = [
-    // Canonical excludes filter/page query so paginated/filtered views consolidate.
+    // Filters/sort are excluded, while pagination remains self-referencing.
     { rel: 'canonical', href: canonicalUrl.value },
   ]
   if (filters.value.page > 1) {
-    links.push({ rel: 'prev', href: `${canonicalUrl.value}?page=${filters.value.page - 1}` })
+    links.push({ rel: 'prev', href: pageUrl(filters.value.page - 1) })
   }
   if (filters.value.page < pageCount.value) {
-    links.push({ rel: 'next', href: `${canonicalUrl.value}?page=${filters.value.page + 1}` })
+    links.push({ rel: 'next', href: pageUrl(filters.value.page + 1) })
   }
   return {
     link: links,

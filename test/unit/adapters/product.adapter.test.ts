@@ -97,6 +97,39 @@ describe('mapProductCard', () => {
 
     expect(result.available).toBe(false)
   })
+
+  it('exposes quick-add data only for a single purchasable SKU', () => {
+    const single = mapProductCard({
+      id: 1,
+      productName: 'Single SKU Glove',
+      productSKUInfos: [
+        { id: 101, name: 'Default', sellingPrice: 49, stockQuantity: 3 },
+      ],
+    })
+    const multiple = mapProductCard({
+      id: 2,
+      productSKUInfos: [
+        { id: 201, name: 'Small', stockQuantity: 2 },
+        { id: 202, name: 'Large', stockQuantity: 2 },
+      ],
+    })
+
+    expect(single.quickAdd).toEqual({ skuId: '101', variant: 'Default', maxQuantity: 3 })
+    expect(multiple.quickAdd).toBeUndefined()
+  })
+
+  it('requires option selection when a multi-SKU product has only one SKU in stock', () => {
+    const result = mapProductCard({
+      id: 3,
+      productSKUInfos: [
+        { id: 301, name: 'Small', stockQuantity: 0 },
+        { id: 302, name: 'Large', stockQuantity: 2 },
+      ],
+    })
+
+    expect(result.available).toBe(true)
+    expect(result.quickAdd).toBeUndefined()
+  })
 })
 
 describe('mapBestSeller', () => {

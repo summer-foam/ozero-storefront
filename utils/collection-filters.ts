@@ -4,14 +4,11 @@ type QueryValue = string | (string | null)[] | null | undefined
 type Query = Record<string, QueryValue>
 
 export const SORT_OPTIONS: { key: SortKey; label: string; value: number }[] = [
-  { key: 'featured', label: 'Featured', value: 0 },
-  { key: 'price-asc', label: 'Price: Low to High', value: 1 },
-  { key: 'price-desc', label: 'Price: High to Low', value: 2 },
-  { key: 'newest', label: 'Newest', value: 3 },
-  { key: 'best-selling', label: 'Best Selling', value: 4 },
+  { key: 'featured', label: 'Featured', value: 2 },
+  { key: 'best-selling', label: 'Best Selling', value: 0 },
+  { key: 'newest', label: 'Date, New to Old', value: 1 },
 ]
-// TODO(backend): confirm the GetCategroysProduct `sortBy` integer enum against the
-// live API before setting NUXT_PUBLIC_USE_MOCK=false.
+// Verified against tarbo.com/category/bras and its live category API on 2026-09-01.
 
 export const DEFAULT_SORT: SortKey = 'featured'
 const IN_STOCK_VALUE = 'in-stock'
@@ -24,7 +21,7 @@ function first(v: QueryValue): string | undefined {
 }
 
 export function sortByValue(sort: SortKey): number {
-  return SORT_OPTIONS.find(o => o.key === sort)?.value ?? 0
+  return SORT_OPTIONS.find(o => o.key === sort)?.value ?? 2
 }
 
 export function parseFilters(query: Query): CollectionFilters {
@@ -41,10 +38,10 @@ export function parseFilters(query: Query): CollectionFilters {
   }
 
   const price = first(query.price)
-  if (price && /^\d+-\d+$/.test(price)) {
-    const [min, max] = price.split('-').map(Number)
-    filters.minPrice = min
-    filters.maxPrice = max
+  const priceMatch = price?.match(/^(\d*)-(\d*)$/)
+  if (priceMatch && (priceMatch[1] || priceMatch[2])) {
+    filters.minPrice = priceMatch[1] ? Number(priceMatch[1]) : undefined
+    filters.maxPrice = priceMatch[2] ? Number(priceMatch[2]) : undefined
   }
 
   for (const [key, value] of Object.entries(query)) {
@@ -62,8 +59,8 @@ export function filtersToQuery(filters: CollectionFilters): Record<string, strin
   const query: Record<string, string> = {}
   if (filters.sort !== DEFAULT_SORT) query.sort = filters.sort
   if (filters.page > 1) query.page = String(filters.page)
-  if (filters.minPrice != null && filters.maxPrice != null) {
-    query.price = `${filters.minPrice}-${filters.maxPrice}`
+  if (filters.minPrice != null || filters.maxPrice != null) {
+    query.price = `${filters.minPrice ?? ''}-${filters.maxPrice ?? ''}`
   }
   if (filters.inStockOnly) query.availability = IN_STOCK_VALUE
   for (const [id, values] of Object.entries(filters.specs)) {

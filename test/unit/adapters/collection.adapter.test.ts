@@ -18,4 +18,13 @@ describe('mapCollectionResult', () => {
   it('returns safe defaults for empty/missing input', () => {
     expect(mapCollectionResult(undefined)).toEqual({ products: [], totalCount: 0, pageCount: 0 })
   })
+
+  it('maps the first category ad image as the collection banner', () => {
+    expect(mapCollectionResult({
+      adsVMs: [
+        { title: 'Winter', image: '/banners/winter.jpg' },
+        { title: 'Backup', image: '/banners/backup.jpg' },
+      ],
+    }).banner).toBe('/banners/winter.jpg')
+  })
 })

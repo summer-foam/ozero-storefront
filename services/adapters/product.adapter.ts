@@ -57,6 +57,9 @@ export interface RawProduct {
   currencyName?: string
   description?: string
   detailInfo?: string | null
+  sort?: number
+  sales?: string | number | null
+  createDate?: string
   defaultSKU?: RawSku | null
   productSKUInfos?: RawSku[] | null
   productSKUSpecValues?: Array<{ skuId?: number | string; specValueIds?: Record<string, number | string> }> | null
@@ -168,6 +171,13 @@ export function mapProductCard(raw?: RawProduct): ProductCard {
     .map(s => s?.coverImage)
     .find((img): img is string => typeof img === 'string' && img.length > 0 && img !== image)
   const price = Number(raw?.sellingPrice ?? sku?.sellingPrice ?? raw?.price ?? 0)
+  const cardSkus = (raw?.productSKUInfos?.length
+    ? raw.productSKUInfos
+    : raw?.defaultSKU ? [raw.defaultSKU] : [])
+    .filter(item => String(item?.skuId ?? item?.id ?? ''))
+  const quickAddSku = cardSkus.length === 1 && isSkuAvailable(cardSkus[0]) ? cardSkus[0] : undefined
+  const quickAddId = String(quickAddSku?.skuId ?? quickAddSku?.id ?? '')
+  const maxQuantity = normalizeOptionalNumber(quickAddSku?.stock ?? quickAddSku?.stockQuantity)
   return {
     id: String(raw?.id ?? ''),
     slug: String(raw?.keyName ?? raw?.slug ?? raw?.id ?? ''),
@@ -178,6 +188,15 @@ export function mapProductCard(raw?: RawProduct): ProductCard {
     originalPrice: normalizeOriginalPrice(sku?.originalPrice, price),
     currency: String(raw?.currencyName ?? sku?.currencyName ?? 'USD'),
     available: isProductAvailable(raw),
+    ...(quickAddId
+      ? {
+          quickAdd: {
+            skuId: quickAddId,
+            variant: String(quickAddSku?.name ?? ''),
+            ...(maxQuantity != null ? { maxQuantity } : {}),
+          },
+        }
+      : {}),
   }
 }
 
