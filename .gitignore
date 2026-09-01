@@ -100,6 +100,7 @@ docs/*
 !docs/newsletter-discount-popup.md
 !docs/guest-order-lookup.md
 !docs/app-header-search.md
+!docs/collection-plp.md
 !docs/app-header-navigation.md
 !docs/msw-testing.md
 !docs/auth-page-transitions.md

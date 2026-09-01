@@ -288,7 +288,9 @@ ozero-storefront/
 │     ├─ register.vue          # 注册页
 │     ├─ forgot-password.vue   # 找回 / 重置密码页
 │     ├─ account/              # 账户中心、订单、收藏、地址簿、设置
-│     ├─ collections/[slug].vue
+│     ├─ collections/
+│     │  ├─ all.vue              # 全部分类入口（含子分类）
+│     │  └─ [slug].vue           # 分类 PLP
 │     ├─ product/[slug].vue
 │     ├─ search/
 │     │  ├─ index.vue          # Search 落地页与热门词/推荐商品
@@ -359,7 +361,7 @@ ozero-storefront/
 - `search`：右侧搜索侧栏负责精简搜索框、热门词和双列推荐商品；不提供输入联想或逐字请求。热门词按币种缓存 10 分钟，切换币种自动取数，过期刷新保留已有内容；异常词被过滤并按大小写无关去重，侧栏/完整页面分别最多显示 6/10 条。紧凑模式采用 2×2 推荐网格和视口高度自适应缩略图，使 1366×768 笔记本首屏可见 4 张完整推荐卡片。Discovery 的热门词与推荐商品可独立显示，加载时同时提供词条/商品骨架，错误状态替代空内容，完整空响应不保留空标题或网格。提交后进入独立 `/search/{keyword}` 结果页；搜索 API 在 setup 阶段同步捕获 Nuxt config/client，结果页使用明确的四列桌面网格并支持 12+3 分页累积、`?page=2` 深链恢复、后续页保留/重试及稳定用户错误提示，空结果推荐在页面挂载后加载并由页面级骨架保持 SSR hydration 一致（Phase 1 文案只描述商品搜索，暂不渲染博客结果），见 [`docs/search.md`](docs/search.md)
 - `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
 - `blog`：文章卡片、文章内容
-- `collection`：商品列表页 PLP（`/collections/[slug]` 价格/规格/颜色/可用性筛选、排序、分页商品网格；精确访问 `/collections` 会 301 回首页，分类导航直接进入具体分类页；URL 驱动状态，桌面排序选择器显示 `Sort by` 标签，mock 优先，见 [`docs/collection-plp.md`](docs/collection-plp.md)；筛选项展开/收起动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
+- `collection`：商品列表页 PLP（`/collections/[slug]` 支持价格/规格/颜色筛选，以及与 Tarbo 线上一致的 Featured / Best Selling / Date, New to Old 三种排序、精确库存聚合、增量 Load More、分类 Banner 与分页 SEO；`/collections/all` 为顶级/子分类入口；ProductCard 支持悬浮图、单 SKU 安全快速加购、多规格 Choose Options 和售罄态；精确访问 `/collections` 仍 301 回首页；详见 [`docs/collection-plp.md`](docs/collection-plp.md)，筛选项动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
 - `sections`：首页/专题页模块（首页 Hero 全屏轮播：手写横向滑动 + 克隆帧无缝循环 + 自动播放，已修复连续点「下一张」越界卡空白的缺陷，见 [`docs/hero-carousel.md`](docs/hero-carousel.md)）
 - `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)；`PolicyPage` 统一渲染政策页标题、更新日期、目录锚点和正文，见 [`docs/faq-policy-pages.md`](docs/faq-policy-pages.md)）
 
@@ -396,6 +398,7 @@ Nuxt 使用文件路由。方括号代表动态参数。
 ```text
 app/pages/product/[slug].vue       -> /product/ozero-thermal-gloves
 app/pages/collections/[slug].vue   -> /collections/winter-gloves
+app/pages/collections/all.vue      -> /collections/all
 app/pages/blog/[slug].vue          -> /blog/how-to-choose-gloves
 app/pages/search/index.vue         -> /search
 app/pages/search/[keyword].vue     -> /search/waterproof
@@ -430,7 +433,7 @@ URL 约定：
 
 - 商品详情：`/product/{product-slug}`
 - 分类页：`/collections/{collection-slug}`
-- 分类索引：`/collections` 精确路径重定向到首页 `/`，不作为商品分类总览入口
+- 分类索引：`/collections/all` 展示全部顶级分类及子分类；`/collections` 精确路径仍重定向到首页 `/`
 - 搜索页：`/search`、`/search/{keyword}`
 - 账户页：`/login`、`/register`、`/forgot-password`、`/account`、`/account/orders`、`/account/orders/{orderNumber}`、`/orders/{orderNumber}`、`/orders/track`、`/account/favorites`、`/account/address-book`、`/account/settings`
   - 用户中心订单列表行点击进入新的独立订单详情 `/orders/{orderNumber}`；`/account/orders/{orderNumber}` 保留为账户壳详情页路由。
@@ -625,7 +628,7 @@ export function mapProductCard(raw: any): ProductCard {
 
 ### 后续优先级
 
-1. 高价值 UI 组件测试（ProductCard、CartDrawer、SearchModal）。
+1. 高价值 UI 组件测试（CartDrawer、SearchModal；ProductCard 核心分支已覆盖）。
 2. Pinia store 测试（ui、visitor；`cart` 核心流已覆盖）。
 3. `server/api` 路由测试（结算创建、支付状态）。
 4. E2E 主链路（Home → PLP → PDP → Cart → Checkout），建议 Playwright。
