@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mapCategory } from '../../../services/adapters/category.adapter'
+import { findCategoryBySlug, mapCategory } from '../../../services/adapters/category.adapter'
 
 describe('mapCategory', () => {
   it('maps backend fields to the stable Category shape', () => {
@@ -35,5 +35,21 @@ describe('mapCategory', () => {
       title: 'Winter Gloves',
       description: 'Warm gloves for cold days.',
     })
+  })
+
+  it('recursively maps child categories and finds a nested slug', () => {
+    const category = mapCategory({
+      id: 1,
+      keyName: 'gloves',
+      name: 'Gloves',
+      childeCategroys: [
+        { id: 2, keyName: 'winter-gloves', name: 'Winter Gloves', productCount: 8 },
+      ],
+    })
+
+    expect(category.children).toEqual([
+      { id: '2', slug: 'winter-gloves', title: 'Winter Gloves', productCount: 8 },
+    ])
+    expect(findCategoryBySlug([category], 'winter-gloves')).toEqual(category.children?.[0])
   })
 })
