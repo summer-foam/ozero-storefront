@@ -2,6 +2,7 @@ import type { RawCategory } from '~~/services/adapters/category.adapter'
 import type { RawCollectionResponse } from '~~/services/adapters/collection.adapter'
 import categoriesFixture from '~~/services/mocks/categories.fixture.json'
 import collectionProductsFixture from '~~/services/mocks/collection-products.fixture.json'
+import { getMockCollectionCategoryKeys } from '~~/config/storefront-collections'
 
 interface CollectionRequestBody {
   page?: { pageIndex?: number; pageSize?: number }
@@ -46,9 +47,14 @@ export function applyMockCollectionQuery(
   const minPrice = Number(body.minPrice ?? 0)
   const maxPrice = Number(body.maxPrice ?? 0)
   const categoryKey = String(body.keyName ?? '')
+  const groupedCategoryKeys = getMockCollectionCategoryKeys(categoryKey)
   const specs = body.specList ?? []
   const products = [...(fixture.redisProductModels ?? [])]
-    .filter(product => !categoryKey || !product.categoryKeyName || product.categoryKeyName === categoryKey)
+    .filter((product) => {
+      if (!categoryKey) return true
+      if (groupedCategoryKeys) return groupedCategoryKeys.includes(String(product.categoryKeyName ?? ''))
+      return !product.categoryKeyName || product.categoryKeyName === categoryKey
+    })
     .filter((product) => {
       const price = productPrice(product)
       return (!minPrice || price >= minPrice) && (!maxPrice || price <= maxPrice)

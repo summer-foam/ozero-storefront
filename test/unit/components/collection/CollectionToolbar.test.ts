@@ -30,5 +30,6 @@ describe('CollectionToolbar', () => {
     const wrapper = mountToolbar()
 
     expect(wrapper.text()).toContain('Sort by')
+    expect(wrapper.get('select').attributes('aria-label')).toBe('Sort products')
   })
 })

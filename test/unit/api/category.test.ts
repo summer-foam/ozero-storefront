@@ -80,4 +80,21 @@ describe('applyMockCollectionQuery', () => {
     expect(applyMockCollectionQuery(fixture, { ...baseBody, sortBy: 1 }).redisProductModels?.map(p => p.keyName))
       .toEqual(['middle-green', 'new-blue', 'old-red'])
   })
+
+  it('groups mock categories for storefront collections and preserves intentional empty collections', () => {
+    const women = applyMockCollectionQuery(fixture, {
+      page: { pageIndex: 1, pageSize: 12 },
+      keyName: 'women',
+    })
+    const sale = applyMockCollectionQuery(fixture, {
+      page: { pageIndex: 1, pageSize: 12 },
+      keyName: 'sale',
+    })
+
+    expect(women.redisProductModels?.map(product => product.keyName))
+      .toEqual(['old-red', 'work-glove', 'middle-green', 'new-blue'])
+    expect(women.totalCount).toBe(4)
+    expect(sale.redisProductModels).toEqual([])
+    expect(sale.totalCount).toBe(0)
+  })
 })

@@ -7,6 +7,7 @@
         :model-value="currentSort"
         :items="sortItems"
         value-key="value"
+        aria-label="Sort products"
         class="mt-3 w-full"
         @update:model-value="emit('update:sort', $event as SortKey)"
       />

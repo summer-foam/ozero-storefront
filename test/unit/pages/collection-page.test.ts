@@ -12,24 +12,37 @@ const pageMocks = vi.hoisted(() => ({
   loadMore: vi.fn(),
   refresh: vi.fn(),
   update: vi.fn(),
+  navigateTo: vi.fn(),
+  showError: vi.fn(),
 }))
 
 const filters = ref({ sort: 'featured' as const, page: 2, specs: {} })
 const loadingMore = ref(true)
+const loadMoreError = ref<string | null>(null)
+const pageCount = ref(3)
+const category = ref<{ id: string; slug: string; title: string; description: string } | null>({
+  id: '1',
+  slug: 'winter',
+  title: 'Winter Gloves',
+  description: 'Warm hands.',
+})
 
 mockNuxtImport('useHead', () => pageMocks.useHead)
 mockNuxtImport('useSeoMeta', () => pageMocks.useSeoMeta)
+mockNuxtImport('navigateTo', () => pageMocks.navigateTo)
+mockNuxtImport('showError', () => pageMocks.showError)
 mockNuxtImport('useCollection', () => () => ({
-  category: ref({ id: '1', slug: 'winter', title: 'Winter Gloves', description: 'Warm hands.' }),
+  category,
   spec: ref({ facets: [], maxPrice: 100 }),
   filters,
   products: ref([{ id: '1', slug: 'glove', title: 'Glove', image: '/g.jpg', price: 49, currency: 'USD', available: true }]),
   totalCount: ref(24),
-  pageCount: ref(3),
+  pageCount,
   banner: ref('/banners/winter.jpg'),
   hasMore: ref(true),
   pending: ref(false),
   loadingMore,
+  loadMoreError,
   error: ref(null),
   refresh: pageMocks.refresh,
   update: pageMocks.update,
@@ -48,8 +61,8 @@ const stubs = {
     template: '<div data-collection-grid :data-loading="String(loading)" />',
   },
   LoadMoreButton: {
-    props: ['loading'],
-    template: '<button data-load-more :data-loading="String(loading)" />',
+    props: ['loading', 'error'],
+    template: '<button data-load-more :data-loading="String(loading)" :data-error="error || undefined" />',
   },
   EmptyState: { template: '<div />' },
   ErrorState: { template: '<div />' },
@@ -71,6 +84,10 @@ describe('collection page', () => {
     vi.clearAllMocks()
     filters.value = { sort: 'featured', page: 2, specs: {} }
     loadingMore.value = true
+    loadMoreError.value = null
+    pageCount.value = 3
+    category.value = { id: '1', slug: 'winter', title: 'Winter Gloves', description: 'Warm hands.' }
+    pageMocks.navigateTo.mockResolvedValue(undefined)
     await useRouter().push('/collections/winter?page=2')
   })
 
@@ -91,6 +108,31 @@ describe('collection page', () => {
     expect(head.link).toContainEqual({ rel: 'canonical', href: 'https://www.ozero.com/collections/winter?page=2' })
     expect(head.link).toContainEqual({ rel: 'prev', href: 'https://www.ozero.com/collections/winter' })
     expect(head.link).toContainEqual({ rel: 'next', href: 'https://www.ozero.com/collections/winter?page=3' })
+    wrapper.unmount()
+  })
+
+  it('redirects an out-of-range page to the last page while preserving filters', async () => {
+    filters.value = { sort: 'newest', page: 9, specs: { 10: ['20'] } }
+    pageCount.value = 3
+    await useRouter().push('/collections/winter?page=9&sort=newest&spec_10=20')
+
+    const wrapper = await mountPage()
+
+    expect(pageMocks.navigateTo).toHaveBeenCalledWith({
+      path: '/collections/winter',
+      query: { sort: 'newest', page: '3', spec_10: '20' },
+    }, { replace: true, redirectCode: 302 })
+    wrapper.unmount()
+  })
+
+  it('shows a Nuxt 404 without rejecting client-side setup for an unknown collection slug', async () => {
+    category.value = null
+    const wrapper = await mountPage()
+
+    expect(pageMocks.showError).toHaveBeenCalledWith(expect.objectContaining({
+      statusCode: 404,
+      statusMessage: 'Collection not found',
+    }))
     wrapper.unmount()
   })
 })

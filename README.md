@@ -361,7 +361,7 @@ ozero-storefront/
 - `search`：右侧搜索侧栏负责精简搜索框、热门词和双列推荐商品；不提供输入联想或逐字请求。热门词按币种缓存 10 分钟，切换币种自动取数，过期刷新保留已有内容；异常词被过滤并按大小写无关去重，侧栏/完整页面分别最多显示 6/10 条。紧凑模式采用 2×2 推荐网格和视口高度自适应缩略图，使 1366×768 笔记本首屏可见 4 张完整推荐卡片。Discovery 的热门词与推荐商品可独立显示，加载时同时提供词条/商品骨架，错误状态替代空内容，完整空响应不保留空标题或网格。提交后进入独立 `/search/{keyword}` 结果页；搜索 API 在 setup 阶段同步捕获 Nuxt config/client，结果页使用明确的四列桌面网格并支持 12+3 分页累积、`?page=2` 深链恢复、后续页保留/重试及稳定用户错误提示，空结果推荐在页面挂载后加载并由页面级骨架保持 SSR hydration 一致（Phase 1 文案只描述商品搜索，暂不渲染博客结果），见 [`docs/search.md`](docs/search.md)
 - `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
 - `blog`：文章卡片、文章内容
-- `collection`：商品列表页 PLP（`/collections/[slug]` 支持价格/规格/颜色筛选，以及与 Tarbo 线上一致的 Featured / Best Selling / Date, New to Old 三种排序、精确库存聚合、增量 Load More、分类 Banner 与分页 SEO；`/collections/all` 为顶级/子分类入口；ProductCard 支持悬浮图、单 SKU 安全快速加购、多规格 Choose Options 和售罄态；精确访问 `/collections` 仍 301 回首页；详见 [`docs/collection-plp.md`](docs/collection-plp.md)，筛选项动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
+- `collection`：商品列表页 PLP（`/collections/[slug]` 支持价格/规格/颜色筛选，以及与 Tarbo 线上一致的 Featured / Best Selling / Date, New to Old 三种排序；桌面与移动端排序选择器均提供可访问名称；支持精确库存聚合、可重试的增量 Load More 与分页 SEO；站内营销集合由集中注册表补齐元数据，后端分类优先，任意无效 slug 仍返回 404 且客户端导航不产生未捕获异常；超范围页码 302 到最后有效页；分类 Banner 数据已映射但视觉展示仍停用；`/collections/all` 为顶级/子分类入口；ProductCard 支持悬浮图、单 SKU 安全快速加购、多规格 Choose Options 和售罄态；精确访问 `/collections` 仍 301 回首页；详见 [`docs/collection-plp.md`](docs/collection-plp.md)，筛选项动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
 - `sections`：首页/专题页模块（首页 Hero 全屏轮播：手写横向滑动 + 克隆帧无缝循环 + 自动播放，已修复连续点「下一张」越界卡空白的缺陷，见 [`docs/hero-carousel.md`](docs/hero-carousel.md)）
 - `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)；`PolicyPage` 统一渲染政策页标题、更新日期、目录锚点和正文，见 [`docs/faq-policy-pages.md`](docs/faq-policy-pages.md)）
 
@@ -584,7 +584,7 @@ export function mapProductCard(raw: any): ProductCard {
 
 具体 SEO 数据优先从后端字段或 adapter 后的稳定模型中读取。
 
-动态页面（如 PDP）通过 `sitemap.sources` 接入 sitemap 动态源（`server/api/__sitemap__/urls.ts`）写入 `sitemap.xml`；当前枚举 mock 商品 slug，Phase 2 切真实商品列表 API。未知商品 slug 返回真正的 404（经全局 `error.vue`），避免 soft-404。
+动态 PDP 通过 `sitemap.sources` 接入 `server/api/__sitemap__/urls.ts` 写入 `sitemap.xml`，当前枚举 mock 商品 slug，Phase 2 切真实商品列表 API；Collection 则由 `nuxt.config.ts` 复用 `config/storefront-collections.ts` 的站内路由注册表生成静态 sitemap URL。未知商品或集合 slug 返回真正的 404（经全局 `error.vue`），避免 soft-404。
 
 ## 测试策略
 

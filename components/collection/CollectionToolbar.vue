@@ -28,6 +28,7 @@
         :model-value="sort"
         :items="sortItems"
         value-key="value"
+        aria-label="Sort products"
         class="hidden w-42 lg:block"
         @update:model-value="emit('update:sort', $event as SortKey)"
       />

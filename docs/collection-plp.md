@@ -39,7 +39,9 @@ app/pages/collections/all.vue
 
 - `mapCategory()` 递归映射 `childeCategroys` 为 `Category.children`。
 - `findCategoryBySlug()` 可定位任意层级分类，子分类 PLP 不再退回 humanised slug 标题。
-- `GetCategroysProduct.adsVMs[]` 的第一张有效图片映射为 `CollectionResult.banner`，由 `CollectionHeader` 使用 `NuxtImg` 展示。
+- `config/storefront-collections.ts` 维护站内导航、首页和活动素材明确使用、但分类树不一定返回的营销集合。后端分类元数据始终优先；只有注册过的 slug 才允许使用营销集合兜底，因此任意未知 slug 仍返回 404。
+- 兜底只补充稳定的前端 `Category` 元数据，请求商品时仍把原始 slug 作为 `keyName` 传给真实后端，不会把不同集合静默改写为另一个接口参数。
+- `GetCategroysProduct.adsVMs[]` 的第一张有效图片已映射为 `CollectionResult.banner`；`CollectionHeader` 的视觉展示当前仍停用，启用前不要把数据映射误判为已渲染 Banner。
 - 分类 `imageUrl` 保留给分类卡片，不与 PLP 横幅混用。
 
 ## URL 筛选契约
@@ -68,6 +70,10 @@ Apifox 原始导出的 `SortBy` 定义仅列出 `[0, 1]`，且没有成员说明
 
 旧链接中的 `?sort=price-asc` 或 `?sort=price-desc` 会安全回退到 Featured，不再向后端发送未验证的排序值。
 
+### 排序控件可访问性
+
+桌面工具栏与移动端筛选抽屉的排序选择器都使用 `Sort products` 作为可访问名称。可见的 `Sort by` / `Sort By` 文案保持不变，但辅助技术不再依赖未关联的相邻文本来识别组合框。
+
 ## 可用性筛选
 
 `GetCategroysProduct` 没有库存筛选参数。为避免只过滤“已加载页面”造成错误总数，启用 `availability=in-stock` 时采用前端精确聚合：
@@ -85,6 +91,7 @@ Apifox 原始导出的 `SortBy` 定义仅列出 `[0, 1]`，且没有成员说明
 - 点击 Load More 时只请求下一页并追加，不重新请求前面页面。
 - 商品按 id/slug 去重，防止后端分页重叠。
 - `pending` 处理首屏/筛选变化，`loadingMore` 单独驱动按钮和追加 skeleton。
+- 追加请求失败时保留已经加载的商品，在按钮区域显示内联错误，并将操作切换为 `TRY AGAIN`；重试成功后才更新页码 URL。
 - 浏览器回到较小页码时，视图按 `page * 12` 截取已经缓存的结果。
 
 ## ProductCard
@@ -118,6 +125,8 @@ Apifox 原始导出的 `SortBy` 定义仅列出 `[0, 1]`，且没有成员说明
 - 过滤后分页；
 - Banner、SKU、库存和规格元数据保留。
 
+Mock 环境中的营销集合使用同一注册表定义确定性聚合：`women` / `men` 聚合现有四类 fixture 商品，`ski-gloves` 复用 `winter-gloves` fixture，`beanie-scarf` / `sale` 是有效但当前为空的集合。真实后端环境不使用这些 Mock 聚合规则。
+
 fixture 的分类归属、销量、创建时间和 SKU 数据用于本地演示，不代表真实商品数据。
 
 ## SEO
@@ -129,6 +138,11 @@ PLP 输出 title、description、BreadcrumbList、canonical、prev 和 next：
 - filter/sort 参数从 canonical 中移除，但保留当前页码。
 - 第 2 页的 prev 指向不带 `?page=1` 的第一页 URL。
 - BreadcrumbList 的分类节点始终指向分类第一页。
+- 分类元数据和商品分页会在页面输出 SEO 前完成解析；不存在的分类 slug 在 SSR 阶段抛出 Nuxt 404，在客户端导航时通过 `showError()` 进入同一全局错误页，避免 setup Promise 产生未捕获异常，也不再生成可索引的空 PLP。
+- 当请求页码大于当前 `pageCount` 时，以 302 重定向到最后一个有效页；筛选和排序参数继续保留。空分类的最后有效页按第 1 页处理。
+- `nuxt.config.ts` 从同一营销集合注册表生成静态 sitemap URL，保证 Header、Footer 和活动素材中的动态集合路由进入 sitemap；新增站内营销集合时只需更新一处注册表。
+
+分页重定向使用 302 而不是永久重定向，因为分类总页数会随商品上下架和筛选结果变化。重定向完成后，canonical、prev 和 next 均依据规范化后的页码生成。
 
 `/collections/all` 使用独立 canonical 和 BreadcrumbList。
 
@@ -150,7 +164,11 @@ PLP 输出 title、description、BreadcrumbList、canonical、prev 和 next：
 - `test/unit/adapters/collection.adapter.test.ts`
 - `test/unit/adapters/product.adapter.test.ts`
 - `test/unit/components/collection/CollectionIndexGrid.test.ts`
+- `test/unit/components/collection/CollectionFilters.test.ts`
+- `test/unit/components/collection/CollectionToolbar.test.ts`
+- `test/unit/components/collection/LoadMoreButton.test.ts`
 - `test/unit/components/product/ProductCard.test.ts`
+- `test/unit/config/storefront-collections.test.ts`
 - `test/unit/pages/collection-page.test.ts`
 - `test/unit/utils/collection-filters.test.ts`
 

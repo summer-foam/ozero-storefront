@@ -1,11 +1,17 @@
 import { fontsConfig } from './config/nuxt-fonts'
 import { parsePublicMockFlag } from './config/runtime-flags'
+import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
 const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || ''
 const privateApiBase = process.env.NUXT_API_BASE || publicApiBase
 const stripePublishableKey = process.env.NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
 const paypalClientId = process.env.NUXT_PUBLIC_PAYPAL_CLIENT_ID || ''
+const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
+  loc: `/collections/${collection.slug}`,
+  changefreq: 'weekly' as const,
+  priority: 0.7 as const,
+}))
 // Mock toggle: serve local fixtures from the API layer instead of hitting the
 // backend. Defaults to `true` so the storefront runs on review-friendly mock
 // data; set NUXT_PUBLIC_USE_MOCK=false to wire the real backend. TODO: flip the
@@ -102,7 +108,9 @@ export default defineNuxtConfig({
     domains: ['images.unsplash.com'],
   },
   sitemap: {
-    // Dynamic source: server route enumerates product detail page URLs.
+    // Known collection routes stay statically visible to sitemap/link-checker;
+    // the dynamic server source currently enumerates product detail URLs.
+    urls: collectionSitemapUrls,
     sources: ['/api/__sitemap__/urls'],
   },
   ogImage: {

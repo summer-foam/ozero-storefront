@@ -78,7 +78,7 @@ describe('useCollection', () => {
     routerPush.mockRestore()
     await useRouter().push({ path: '/collections/gloves', query: { page: '2', sort: 'newest', spec_10: '20' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
-    const collection = useCollection(ref('gloves'))
+    const collection = await useCollection(ref('gloves'))
     await expect.poll(() => collection.category.value?.slug).toBe('gloves')
     await expect.poll(() => collection.products.value.length).toBe(2)
 
@@ -100,7 +100,7 @@ describe('useCollection', () => {
     routerPush.mockRestore()
     await useRouter().push({ path: '/collections/gloves', query: { page: '2', availability: 'in-stock' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
-    const collection = useCollection(ref('gloves'))
+    const collection = await useCollection(ref('gloves'))
     await expect.poll(() => collection.products.value.length).toBe(2)
 
     expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-3'])
@@ -109,17 +109,30 @@ describe('useCollection', () => {
   })
 
   it('resolves metadata for a nested category slug', async () => {
-    const collection = useCollection(ref('winter-gloves'))
+    const collection = await useCollection(ref('winter-gloves'))
 
     await expect.poll(() => collection.category.value?.slug).toBe('winter-gloves')
     expect(collection.category.value?.title).toBe('Winter Gloves')
+  })
+
+  it('resolves an explicit storefront collection omitted by the backend category tree', async () => {
+    const collection = await useCollection(ref('men'))
+
+    expect(collection.category.value).toMatchObject({
+      id: 'storefront-men',
+      slug: 'men',
+      title: 'Men',
+    })
+    expect(collectionMocks.getCategoryProducts).toHaveBeenCalledWith(expect.objectContaining({
+      keyName: 'men',
+    }))
   })
 
   it('pushes normalized query updates and fetches only the next page when loading more', async () => {
     routerPush.mockRestore()
     await useRouter().push({ path: '/collections/gloves', query: { page: '2', sort: 'best-selling' } })
     routerPush = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined as Awaited<ReturnType<Router['push']>>)
-    const collection = useCollection(ref('gloves'))
+    const collection = await useCollection(ref('gloves'))
     await expect.poll(() => collection.pageCount.value).toBe(3)
 
     collection.update({ sort: 'newest' })
@@ -133,5 +146,23 @@ describe('useCollection', () => {
       page: { pageIndex: 3, pageSize: 12 },
     })
     expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-2', 'glove-3'])
+  })
+
+  it('keeps existing products and exposes a retryable error when loading more fails', async () => {
+    const collection = await useCollection(ref('gloves'))
+    await expect.poll(() => collection.products.value.length).toBe(1)
+
+    collectionMocks.getCategoryProducts.mockRejectedValueOnce(new Error('network unavailable'))
+    routerPush.mockClear()
+    await collection.loadMore()
+
+    expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1'])
+    expect(collection.loadMoreError.value).toBe("We couldn't load more products. Please try again.")
+    expect(routerPush).not.toHaveBeenCalled()
+
+    await collection.loadMore()
+    expect(collection.loadMoreError.value).toBeNull()
+    expect(routerPush).toHaveBeenLastCalledWith({ query: { page: '2' } })
+    expect(collection.products.value.map(product => product.slug)).toEqual(['glove-1', 'glove-2'])
   })
 })

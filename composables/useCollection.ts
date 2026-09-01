@@ -5,6 +5,7 @@ import { mapCollectionResult } from '~~/services/adapters/collection.adapter'
 import { parseFilters, filtersToQuery, filtersToBody } from '~~/utils/collection-filters'
 import type { CollectionFilters, CollectionResult } from '~~/types/collection'
 import type { ProductCard } from '~~/types/product'
+import { resolveStorefrontCollection } from '~~/config/storefront-collections'
 
 const PAGE_SIZE = 12
 const PAGE_REQUEST_CONCURRENCY = 4
@@ -23,19 +24,21 @@ function uniqueProducts(products: ProductCard[]): ProductCard[] {
   })
 }
 
-export function useCollection(slug: Ref<string>) {
+export async function useCollection(slug: Ref<string>) {
   const route = useRoute()
   const router = useRouter()
 
   const filters = computed(() => parseFilters(route.query))
   const filterKey = computed(() => JSON.stringify(filtersToQuery({ ...filters.value, page: 1 })))
 
-  const { data: metaData } = useAsyncData(
+  const metaRequest = useAsyncData(
     () => `collection-meta-${slug.value}`,
     async () => {
       const [cats, specs] = await Promise.all([getCategories(), getSpecs()])
       const categories = cats.map(mapCategory)
-      return { category: findCategoryBySlug(categories, slug.value), spec: mapSpecData(specs) }
+      const category = findCategoryBySlug(categories, slug.value)
+        ?? resolveStorefrontCollection(slug.value)
+      return { category, spec: mapSpecData(specs) }
     },
     { watch: [slug] },
   )
@@ -57,7 +60,7 @@ export function useCollection(slug: Ref<string>) {
     return pages
   }
 
-  const { data: result, pending, error, refresh } = useAsyncData<CollectionState>(
+  const resultRequest = useAsyncData<CollectionState>(
     () => `collection-products-${slug.value}-${filterKey.value}`,
     async () => {
       const filter = filters.value
@@ -85,7 +88,12 @@ export function useCollection(slug: Ref<string>) {
     { watch: [slug, filterKey] },
   )
 
+  const [metaState, resultState] = await Promise.all([metaRequest, resultRequest])
+  const { data: metaData, pending: metaPending, error: metaError } = metaState
+  const { data: result, pending: resultPending, error: resultError } = resultState
+
   const loadingMore = ref(false)
+  const loadMoreError = ref<string | null>(null)
   const category = computed(() => metaData.value?.category ?? null)
   const spec = computed(() => metaData.value?.spec ?? { facets: [], maxPrice: 0 })
   const products = computed(() => (result.value?.products ?? []).slice(0, filters.value.page * PAGE_SIZE))
@@ -93,6 +101,12 @@ export function useCollection(slug: Ref<string>) {
   const pageCount = computed(() => result.value?.pageCount ?? 0)
   const banner = computed(() => result.value?.banner)
   const hasMore = computed(() => filters.value.page < pageCount.value)
+  const pending = computed(() => metaPending.value || resultPending.value)
+  const error = computed(() => metaError.value ?? resultError.value)
+
+  watch([slug, filterKey], () => {
+    loadMoreError.value = null
+  })
 
   function update(partial: Partial<CollectionFilters>) {
     const next: CollectionFilters = { ...filters.value, ...partial }
@@ -103,6 +117,7 @@ export function useCollection(slug: Ref<string>) {
   async function loadMore() {
     if (!hasMore.value || loadingMore.value || !result.value) return
     const nextPage = filters.value.page + 1
+    loadMoreError.value = null
     loadingMore.value = true
     try {
       if (!filters.value.inStockOnly && nextPage > result.value.loadedServerPage) {
@@ -117,9 +132,16 @@ export function useCollection(slug: Ref<string>) {
         }
       }
       await update({ page: nextPage })
+    } catch {
+      loadMoreError.value = "We couldn't load more products. Please try again."
     } finally {
       loadingMore.value = false
     }
+  }
+
+  async function refresh() {
+    loadMoreError.value = null
+    await Promise.all([metaState.refresh(), resultState.refresh()])
   }
 
   return {
@@ -133,6 +155,7 @@ export function useCollection(slug: Ref<string>) {
     hasMore,
     pending,
     loadingMore,
+    loadMoreError,
     error,
     refresh,
     update,

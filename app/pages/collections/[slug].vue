@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="category">
     <CollectionHeader
       :title="title"
       :description="category?.description"
@@ -62,6 +62,7 @@
               :total="totalCount"
               :has-more="hasMore"
               :loading="loadingMore"
+              :error="loadMoreError"
               @load="loadMore"
             />
           </template>
@@ -96,16 +97,61 @@
       </template>
     </USlideover>
   </div>
+
+  <div v-else-if="error" class="container py-16">
+    <ErrorState
+      title="Something went wrong"
+      description="We couldn't load this collection. Please try again."
+    >
+      <template #actions>
+        <UButton color="neutral" label="Retry" @click="() => refresh()" />
+      </template>
+    </ErrorState>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { buildBreadcrumbSchema } from '~~/utils/schema'
+import { filtersToQuery } from '~~/utils/collection-filters'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
 
-const { category, spec, filters, products, totalCount, pageCount, banner, hasMore, pending, loadingMore, error, refresh, update, loadMore }
-  = useCollection(slug)
+const { category, spec, filters, products, totalCount, pageCount, banner, hasMore, pending, loadingMore, loadMoreError, error, refresh, update, loadMore }
+  = await useCollection(slug)
+
+let redirectingPage = false
+
+async function enforceCollectionRoute() {
+  if (pending.value || error.value) return
+
+  if (!category.value) {
+    const notFound = createError({ statusCode: 404, statusMessage: 'Collection not found' })
+    if (import.meta.client) showError(notFound)
+    else throw notFound
+    return
+  }
+
+  const lastPage = Math.max(pageCount.value, 1)
+  if (filters.value.page <= lastPage || redirectingPage) return
+
+  redirectingPage = true
+  try {
+    await navigateTo({
+      path: route.path,
+      query: filtersToQuery({ ...filters.value, page: lastPage }),
+    }, { replace: true, redirectCode: 302 })
+  } finally {
+    redirectingPage = false
+  }
+}
+
+await enforceCollectionRoute()
+
+watch(
+  [category, pageCount, pending, error, () => filters.value.page],
+  () => { void enforceCollectionRoute() },
+)
 
 const filtersVisible = useCookie<boolean>('plp-filters-visible', { default: () => true })
 const mobileFiltersOpen = ref(false)

@@ -23,12 +23,13 @@ const facets: FilterFacet[] = [
   },
 ]
 
-function mountFilters() {
+function mountFilters(showSort = false) {
   return mount(CollectionFilters, {
     props: {
       facets,
       maxPrice: 200,
       filters,
+      showSort,
     },
     global: {
       stubs: {
@@ -45,7 +46,9 @@ function mountFilters() {
           emits: ['update:modelValue'],
           template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
         },
-        USelect: true,
+        USelect: {
+          template: '<select />',
+        },
         UCheckbox: {
           props: ['modelValue', 'label'],
           emits: ['update:modelValue'],
@@ -57,6 +60,12 @@ function mountFilters() {
 }
 
 describe('CollectionFilters', () => {
+  it('labels the mobile sort selector', () => {
+    const wrapper = mountFilters(true)
+
+    expect(wrapper.get('select').attributes('aria-label')).toBe('Sort products')
+  })
+
   it('renders animated collapsible bodies and animated section icons', async () => {
     const wrapper = mountFilters()
     const priceButton = wrapper.get('button[aria-expanded="false"]')
