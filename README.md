@@ -150,7 +150,7 @@ NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 NUXT_PUBLIC_PAYPAL_CLIENT_ID=
 ```
 
-开发环境默认连接 Tarbo 后端 `https://api.tarbo.shop/api`，并关闭通用 API mock；PDP 商品详情在 Phase 1 仍由统一本地 mock 目录提供，待上线后再切真实详情接口。
+开发环境默认连接 Tarbo 后端 `https://api.tarbo.shop/api`，并关闭通用 API mock；PDP 商品详情通过 `GET /api/product/GetProductDetailDataSource` 接入，规格、评价摘要、SKU 图片与视频模型由 adapter 统一映射，视频分页接口按需补充。详情接入说明见 [`docs/pdp-api-integration.md`](docs/pdp-api-integration.md)。
 PDP 首发购买区支持按 SKU 库存限制数量和 Add to Bag；Notify Me 暂缓，Save 保留现有占位入口，Size Guide 入口保留。
 
 生产环境参考 `.env.production.example`：
@@ -486,7 +486,7 @@ services/adapters
 ```text
 app/pages/product/[slug].vue
   ↓
-useProduct()
+useProductDetail()
   ↓
 services/api/product.ts
   ↓
@@ -510,9 +510,9 @@ types/product.ts
 
 ```ts
 export async function getProductDetail(params: Record<string, string | number>) {
-  return createApiClient()('/Product/GetProductDetailDataSource', {
+  return createApiClient()('/product/GetProductDetailDataSource', {
     method: 'GET',
-    query: params
+    query: params,
   })
 }
 ```
@@ -608,7 +608,7 @@ export function mapProductCard(raw: any): ProductCard {
 - **utils：** price、route、image、guards、schema（Product / Breadcrumb / FAQPage）、seo、search route、cart totals/free-shipping/quantity clamp、contact 表单校验/提交 payload 映射。
 - **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
 - **stores/composables：** `ui` 搜索侧栏开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据，以及 `useSearchDiscovery` 的按币种 10 分钟缓存/过期后台刷新/请求去重与 `useSearchResults` 的有界分页累积/局部重试。
-- **Tarbo HTTP 契约：** 使用真实 `$fetch` 验证 Auth、Newsletter、Reviews 的 URL、Method、Header、Query/Body、响应映射，以及 HTTP / 网络 / 登录状态错误；服务存在 fixture 分支时强制 `useMock=false`。
+- **Tarbo HTTP 契约：** 使用真实 `$fetch` 验证 Auth、Newsletter、PDP Detail、PDP Video、Reviews 的 URL、Method、Header、Query/Body、响应映射，以及 HTTP / 网络 / 登录状态错误；服务存在 fixture 分支时强制 `useMock=false`。
 
 ### 如何新增 Tarbo API 契约测试
 

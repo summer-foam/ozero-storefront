@@ -120,4 +120,34 @@ export const handlers: HttpHandler[] = [
       totalCount: 1,
     })
   }),
+  http.get(`${TARBO_API_BASE}/product/GetProductDetailDataSource`, ({ request }) => {
+    const url = new URL(request.url)
+    if (url.searchParams.get('keyName') !== 'winter-glove') {
+      return badRequest('Product keyName is invalid.')
+    }
+
+    return HttpResponse.json({
+      id: 101,
+      keyName: 'winter-glove',
+      productName: 'Winter Glove',
+      subtitle: 'Production PDP',
+      productSKUInfos: [],
+      productSKUSpecValues: [],
+      productSKUSpecs: [],
+      videoModels: [],
+      videoVMs: [],
+    })
+  }),
+  http.post(`${TARBO_API_BASE}/product/GetProductVideo`, async ({ request }) => {
+    const body = await request.json() as Record<string, unknown>
+    if (body.productId !== 101 || body.pageIndex !== 1 || body.pageSize !== 6) {
+      return badRequest('Video payload is invalid.')
+    }
+
+    return HttpResponse.json({
+      videoVMs: [{ id: 7001, productId: 101, url: 'https://cdn.example.com/glove.mp4' }],
+      pageCount: 1,
+      totalCount: 1,
+    })
+  }),
 ]

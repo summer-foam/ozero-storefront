@@ -10,6 +10,8 @@ import type {
   ProductSpecGroup,
   ProductVariant,
 } from '~~/types/product'
+import type { RawProductVideo } from '~~/services/adapters/video.adapter'
+import { mapProductVideos } from '~~/services/adapters/video.adapter'
 
 export interface RawSku {
   id?: number | string
@@ -27,6 +29,7 @@ export interface RawSku {
   currencyName?: string
   currencySign?: string
   coverImage?: string | null
+  images?: Array<{ url?: string | null; maxUrl?: string | null }> | null
 }
 
 interface RawSkuSpecValue {
@@ -56,7 +59,13 @@ export interface RawProduct {
   price?: number
   currencyName?: string
   description?: string
-  detailInfo?: string | null
+  detailInfo?: string | {
+    description?: string | null
+    fiveDescription?: string | null
+    detail?: string | null
+    detailWAP?: string | null
+    specificationsDictionary?: Array<{ parameter?: string | null; value?: string | null }> | null
+  } | null
   sort?: number
   sales?: string | number | null
   createDate?: string
@@ -64,6 +73,10 @@ export interface RawProduct {
   productSKUInfos?: RawSku[] | null
   productSKUSpecValues?: Array<{ skuId?: number | string; specValueIds?: Record<string, number | string> }> | null
   productSKUSpecs?: RawSkuSpec[] | null
+  products?: RawProduct[] | null
+  productModels?: RawProduct[] | null
+  videoModels?: RawProductVideo[] | null
+  videoVMs?: RawProductVideo[] | null
 }
 
 // Home/category product lists carry price + image on the default SKU rather than
@@ -131,11 +144,16 @@ function specValueIdForRole(
 ): string {
   if (!ids) return ''
   const specName = spec?.name
-  if (specName && ids[specName] != null) return String(ids[specName])
-  const byKey = Object.entries(ids).find(([key]) => isRole(key))
-  if (byKey) return String(byKey[1])
-  const allowed = new Set((spec?.specValues ?? []).map(v => String(v?.id ?? '')))
-  return Object.values(ids).map(String).find(id => allowed.has(id)) ?? ''
+  const direct = specName && ids[specName] != null
+    ? ids[specName]
+    : Object.entries(ids).find(([key]) => isRole(key))?.[1]
+  if (direct == null) return ''
+
+  const normalized = String(direct)
+  const matched = (spec?.specValues ?? []).find(value =>
+    [value?.id, value?.name, value?.value].some(candidate => String(candidate ?? '') === normalized),
+  )
+  return matched?.id != null ? String(matched.id) : normalized
 }
 
 function swatchFromSpecValue(value?: string): string | undefined {
@@ -201,7 +219,7 @@ export function mapProductCard(raw?: RawProduct): ProductCard {
 }
 
 export function mapProductDetail(raw: any): ProductDetail {
-  // TODO(backend): 确认后端实际字段名,这里按 raw?.x ?? 别名 兜底
+  const detailInfo = raw?.detailInfo && typeof raw.detailInfo === 'object' ? raw.detailInfo : undefined
   const skuSpecValues = new Map<string, Record<string, unknown>>(
     (raw?.productSKUSpecValues ?? []).map((item: any) => [String(item?.skuId ?? ''), item?.specValueIds ?? {}]),
   )
@@ -247,29 +265,66 @@ export function mapProductDetail(raw: any): ProductDetail {
     }
   })
 
-  const features: ProductFeature[] = (raw?.featureList ?? raw?.features ?? []).map((f: any) => ({
+  const featureSource = raw?.featureList ?? raw?.features ?? []
+  const features: ProductFeature[] = featureSource.map((f: any) => ({
     icon: String(f?.icon ?? ''),
     title: String(f?.title ?? ''),
     description: String(f?.desc ?? f?.description ?? ''),
   }))
+  if (!features.length && detailInfo?.fiveDescription) {
+    features.push({
+      icon: 'i-lucide-circle-check',
+      title: 'Product details',
+      description: String(detailInfo.fiveDescription),
+    })
+  }
 
-  const specGroups: ProductSpecGroup[] = (raw?.specGroups ?? []).map((g: any) => ({
+  const rawSpecGroups = raw?.specGroups ?? []
+  const specGroups: ProductSpecGroup[] = rawSpecGroups.length
+    ? rawSpecGroups.map((g: any) => ({
     title: String(g?.title ?? ''),
     items: (g?.specs ?? g?.items ?? []).map((i: any) => ({
       label: String(i?.label ?? ''),
       value: String(i?.value ?? ''),
     })),
-  }))
+    }))
+    : (detailInfo?.specificationsDictionary ?? []).length
+      ? [{
+          title: 'Specifications',
+          items: detailInfo.specificationsDictionary.map((item: { parameter?: string | null; value?: string | null }) => ({
+            label: String(item?.parameter ?? ''),
+            value: String(item?.value ?? ''),
+          })),
+        }]
+      : []
 
   const rating = normalizeProductRating(raw)
 
-  const images: string[] = (raw?.galleryImages ?? raw?.images
-    ?? (raw?.coverImage ? [raw.coverImage] : [])).map((u: any) => String(u ?? ''))
+  const skuSources = [raw?.defaultSKU, ...(raw?.productSKUInfos ?? [])].filter(Boolean)
+  const images = [...new Set([
+    ...(Array.isArray(raw?.galleryImages) ? raw.galleryImages : Array.isArray(raw?.images) ? raw.images : []),
+    raw?.coverImage,
+    ...skuSources.flatMap((sku: any) => [
+      sku?.coverImage,
+      ...(sku?.images ?? []).map((image: any) => image?.maxUrl ?? image?.url),
+    ]),
+  ].map(value => String(value ?? '')).filter(Boolean))]
+  const videos = mapProductVideos([
+    ...(raw?.videoModels ?? []),
+    ...(raw?.videoVMs ?? []),
+  ])
+  const description = String(
+    raw?.description
+      ?? detailInfo?.description
+      ?? detailInfo?.detail
+      ?? detailInfo?.detailWAP
+      ?? (typeof raw?.detailInfo === 'string' ? raw.detailInfo : ''),
+  )
 
   return {
     ...mapProductCard(raw),
     category: normalizeProductCategory(raw),
-    description: String(raw?.description ?? raw?.detailInfo ?? ''),
+    description,
     subtitle: String(raw?.subTitle ?? raw?.subtitle ?? ''),
     images,
     colors,
@@ -278,6 +333,7 @@ export function mapProductDetail(raw: any): ProductDetail {
     features,
     specGroups,
     rating,
+    videos,
   }
 }
 

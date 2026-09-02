@@ -302,6 +302,58 @@ describe('mapProductDetail', () => {
     ])
   })
 
+  it('maps the Tarbo PDP response shape, including detail specs and videos', () => {
+    const detail = mapProductDetail({
+      id: 501,
+      keyName: 'tarbo-glove',
+      productName: 'Tarbo Glove',
+      subtitle: 'A production subtitle',
+      categoryName: 'Winter Gloves',
+      categoryKeyName: 'winter-gloves',
+      productSKUInfos: [{
+        id: 801,
+        name: 'Black / M',
+        sellingPrice: 39,
+        originalPrice: 49,
+        stockQuantity: 4,
+        currencyName: 'USD',
+        coverImage: 'cover.jpg',
+        images: [{ url: 'detail.jpg', maxUrl: 'detail-large.jpg' }],
+      }],
+      productSKUSpecValues: [{ skuId: 801, specValueIds: { Color: '#000000', Size: 'M' } }],
+      productSKUSpecs: [
+        { name: 'Color', specValues: [{ id: 11, name: 'Black', value: '#000000', sort: 0 }] },
+        { name: 'Size', specValues: [{ id: 21, name: 'M', value: 'M', sort: 0 }] },
+      ],
+      detailInfo: {
+        description: 'Short production description',
+        fiveDescription: 'Warm\nWind resistant',
+        specificationsDictionary: [
+          { parameter: 'Shell', value: 'Nylon' },
+        ],
+      },
+      review: { avgRatings: '4.8', avgStarsNum: 4.8, reviewCount: 12 },
+      videoModels: [{ id: 901, title: 'Product story', isCover: true, coverImg: 'video-cover.jpg', url: 'story.mp4' }],
+      videoVMs: [{ id: 902, productId: 501, coverImgPC: 'creator-cover.jpg', coverImgWAP: 'creator-cover-mobile.jpg', url: 'creator.mp4', durationSeconds: 15, celebrityName: 'Ava', pinned: true, sort: 1 }],
+    })
+
+    expect(detail.subtitle).toBe('A production subtitle')
+    expect(detail.images).toEqual(['cover.jpg', 'detail-large.jpg'])
+    expect(detail.colors).toEqual([{ id: '11', name: 'Black', swatch: '#000000', image: undefined }])
+    expect(detail.sizes).toEqual([{ id: '21', label: 'M' }])
+    expect(detail.variants[0]).toMatchObject({ skuId: '801', colorId: '11', sizeId: '21', price: 39, available: true })
+    expect(detail.description).toBe('Short production description')
+    expect(detail.features).toEqual([
+      { icon: 'i-lucide-circle-check', title: 'Product details', description: 'Warm\nWind resistant' },
+    ])
+    expect(detail.specGroups).toEqual([{ title: 'Specifications', items: [{ label: 'Shell', value: 'Nylon' }] }])
+    expect(detail.rating).toEqual({ average: 4.8, count: 12 })
+    expect(detail.videos).toEqual([
+      { id: '901', title: 'Product story', coverImage: 'video-cover.jpg', url: 'story.mp4', isCover: true },
+      { id: '902', title: 'Ava', coverImage: 'creator-cover.jpg', url: 'creator.mp4', durationSeconds: 15, celebrityName: 'Ava', celebrityMessage: '', pinned: true },
+    ])
+  })
+
   it('defaults extended fields to safe empties', () => {
     const detail = mapProductDetail({ id: 1 })
     expect(detail.subtitle).toBe('')
@@ -312,5 +364,6 @@ describe('mapProductDetail', () => {
     expect(detail.features).toEqual([])
     expect(detail.specGroups).toEqual([])
     expect(detail.rating).toBeUndefined()
+    expect(detail.videos).toEqual([])
   })
 })

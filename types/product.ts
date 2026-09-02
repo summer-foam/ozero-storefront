@@ -84,6 +84,25 @@ export interface ProductRating {
   count: number
 }
 
+export interface ProductVideo {
+  id: string
+  title: string
+  coverImage: string
+  url: string
+  isCover?: boolean
+  durationSeconds?: number
+  celebrityName?: string
+  celebrityMessage?: string
+  pinned?: boolean
+}
+
+export interface ProductVideoPage {
+  videos: ProductVideo[]
+  pageCount: number
+  totalCount: number
+  hasMore: boolean
+}
+
 export interface ProductCategoryRef {
   title: string
   slug: string
@@ -100,4 +119,5 @@ export interface ProductDetail extends ProductCard {
   features: ProductFeature[]
   specGroups: ProductSpecGroup[]
   rating?: ProductRating
+  videos: ProductVideo[]
 }

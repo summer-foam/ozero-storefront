@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { login, verifyToken } from '../../../services/api/auth'
 import { createApiClient } from '../../../services/api/client'
 import { subscribeNewsletter } from '../../../services/api/newsletter'
+import { getProductDetail, getProductVideos } from '../../../services/api/product'
 import { getProductReviews } from '../../../services/api/review'
 import { TARBO_API_BASE } from '../../msw/constants'
 import { server } from '../../msw/server'
@@ -87,6 +88,19 @@ describe('Tarbo API contracts through MSW', () => {
       reviewResponses: [
         expect.objectContaining({ productId: 101, ratings: 5 }),
       ],
+    })
+  })
+
+  it('sends the PDP keyName query and video pagination body', async () => {
+    await expect(getProductDetail({ keyName: 'winter-glove' })).resolves.toMatchObject({
+      id: 101,
+      keyName: 'winter-glove',
+    })
+
+    await expect(getProductVideos({ productId: 101, pageIndex: 1, pageSize: 6 })).resolves.toEqual({
+      videoVMs: [{ id: 7001, productId: 101, url: 'https://cdn.example.com/glove.mp4' }],
+      pageCount: 1,
+      totalCount: 1,
     })
   })
 

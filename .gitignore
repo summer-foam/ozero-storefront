@@ -102,6 +102,7 @@ docs/*
 !docs/app-header-search.md
 !docs/collection-plp.md
 !docs/app-header-navigation.md
+!docs/pdp-api-integration.md
 !docs/msw-testing.md
 !docs/auth-page-transitions.md
 !docs/eslint-code-review-2026-08-24.md
