@@ -19,7 +19,8 @@
 </template>
 
 <script setup lang="ts">
-// Cart flows pass CartItem.maxQuantity after reconciliation; PDP still uses the default until live stock is wired.
+// Cart flows and the PDP purchase controller pass the current SKU stock when
+// available; the default remains a safe fallback for incomplete API payloads.
 withDefaults(defineProps<{ modelValue: number; min?: number; max?: number }>(), {
   min: 1,
   max: 10,

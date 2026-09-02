@@ -163,7 +163,7 @@ useHead(() => {
     availability: inStock.value ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     url: canonicalUrl.value,
     brand: 'OZERO',
-    sku: product.value.id,
+    sku: product.value.variants[0]?.skuId ?? product.value.id,
     rating: product.value.rating,
   })
   const breadcrumbSchema = buildBreadcrumbSchema([

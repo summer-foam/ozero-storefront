@@ -43,6 +43,8 @@ export interface ProductVariant {
   discountPercentage?: number
   /** Absolute amount saved vs. the original price. */
   discountAmount?: number
+  /** Maximum quantity available for this SKU, when stock is provided. */
+  maxQuantity?: number
   available: boolean
 }
 

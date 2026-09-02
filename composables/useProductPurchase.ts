@@ -7,6 +7,10 @@ export interface ProductPurchase {
   selectedColor: string
   selectedSize: string
   quantity: number
+  /** Maximum quantity for the selected SKU (falls back to the mock default). */
+  maxQuantity: number
+  /** SKU for the selected variant, falling back to the first variant before a size is chosen. */
+  skuLabel: string
   priceLabel: string
   /** Formatted strikethrough list price for the current selection, or `''` when
    *  there's no discount (original price absent or not above the selling price). */
@@ -24,10 +28,10 @@ export interface ProductPurchase {
   unavailableSizes: string[]
   /** Whether the current selection is sold out online (drives the banner). */
   soldOutOnline: boolean
-  /** Sold-out state: the Add button becomes a "Notify Me" button. */
+  /** Sold-out state for the purchase action. */
   isNotifyMode: boolean
   canAdd: boolean
-  /** The Add-to-Bag button is interactive (addable, or in notify mode). Single
+  /** The Add-to-Bag button is interactive when the selected SKU is addable. Single
    *  source of truth for the button's styling + disabled state, shared by the
    *  desktop panel button and the mobile sticky bar. */
   isActionable: boolean
@@ -66,10 +70,34 @@ export function useProductPurchase(
   reset()
   watch(() => current.value?.id, reset)
 
+  const maxQuantity = computed(() => {
+    const p = current.value
+    if (!p) return 1
+    const variant = findVariant(p.variants, selectedColor.value, selectedSize.value)
+      ?? p.variants.find(item => item.colorId === selectedColor.value)
+      ?? p.variants[0]
+    const stock = Number(variant?.maxQuantity)
+    return Number.isFinite(stock) && stock > 0 ? Math.max(1, Math.floor(stock)) : 10
+  })
+
+  watch([quantity, maxQuantity], ([value, max]) => {
+    const clamped = Math.min(Math.max(1, value), max)
+    if (value !== clamped) quantity.value = clamped
+  }, { immediate: true })
+
   const priceLabel = computed(() => {
     const p = current.value
     if (!p) return ''
     return formatPrice(resolvePrice(p, selectedColor.value, selectedSize.value), p.currency)
+  })
+
+  const skuLabel = computed(() => {
+    const p = current.value
+    if (!p) return ''
+    return findVariant(p.variants, selectedColor.value, selectedSize.value)?.skuId
+      ?? p.variants.find(variant => variant.colorId === selectedColor.value)?.skuId
+      ?? p.variants[0]?.skuId
+      ?? p.id
   })
 
   // Strikethrough list price — only when an original price exists AND sits above
@@ -109,7 +137,7 @@ export function useProductPurchase(
   })
 
   // Colours muted + struck through in the selector (still selectable, so the
-  // sold-out banner + "Notify Me" CTA can light up). Mirrors the size selector:
+  // sold-out banner + sold-out CTA can light up). Mirrors the size selector:
   // once a size is chosen, mute colours with no stock in THAT size; before a
   // size is chosen, only mute fully sold-out colours.
   const unavailableColors = computed(() => {
@@ -147,17 +175,17 @@ export function useProductPurchase(
     && available.value,
   )
 
-  // Once sold out, the Add button turns into a (non-functional) "Notify Me" button.
+  // Once sold out, the Add button enters the sold-out action mode.
   const isNotifyMode = computed(() =>
     selectedColorSoldOut.value || (!!selectedSize.value && !available.value),
   )
 
-  // Shared interactive state for both Add-to-Bag buttons (panel + sticky bar):
-  // addable, or sold out and showing the notify CTA.
-  const isActionable = computed(() => canAdd.value || isNotifyMode.value)
+  // Notify Me is intentionally hidden for the mock-first launch, so a sold-out
+  // selection must not leave a dead clickable CTA on the page.
+  const isActionable = computed(() => canAdd.value)
 
   const addLabel = computed(() => {
-    if (isNotifyMode.value) return 'Sold Out - Notify Me'
+    if (isNotifyMode.value) return 'Sold Out'
     if (needsSize.value && !selectedSize.value) return 'Please select a size'
     return 'Add to Bag'
   })
@@ -184,6 +212,7 @@ export function useProductPurchase(
       ...(sizeLabel ? { size: sizeLabel } : {}),
       currency: p.currency,
       originalPrice: resolveOriginalPrice(p, selectedColor.value, selectedSize.value) ?? undefined,
+      maxQuantity: maxQuantity.value,
     })
   }
 
@@ -191,16 +220,18 @@ export function useProductPurchase(
     // TODO(phase2): open a back-in-stock notify modal / email capture form.
   }
 
-  // One click handler for both Add-to-Bag buttons: notify when sold out, else add.
+  // One click handler for both purchase buttons. Sold-out selections are
+  // disabled until a purchasable variant is selected.
   function submit() {
-    if (isNotifyMode.value) notifyMe()
-    else addToBag()
+    if (canAdd.value) addToBag()
   }
 
   return reactive({
     selectedColor,
     selectedSize,
     quantity,
+    maxQuantity,
+    skuLabel,
     priceLabel,
     originalPriceLabel,
     discountLabel,

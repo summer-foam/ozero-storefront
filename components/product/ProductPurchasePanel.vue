@@ -16,6 +16,9 @@
     </div>
 
     <div class="space-y-5 md:mt-6">
+      <p v-if="purchase.skuLabel" class="text-xs uppercase tracking-[0.08em] text-neutral-500">
+        SKU: {{ purchase.skuLabel }}
+      </p>
       <ColorSelector v-if="product.colors.length" v-model="purchase.selectedColor" :colors="product.colors" :unavailable="purchase.unavailableColors" />
 
       <!-- Sold-out-online notice for the current colour/size selection -->
@@ -30,7 +33,7 @@
       <SizeSelector v-if="product.sizes.length" v-model="purchase.selectedSize" :sizes="product.sizes" :unavailable="purchase.unavailableSizes" @open-size-guide="onOpenSizeGuide" />
       <div>
         <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">Quantity</p>
-        <QuantityStepper v-model="purchase.quantity" />
+        <QuantityStepper v-model="purchase.quantity" :max="purchase.maxQuantity" />
       </div>
     </div>
 

@@ -15,6 +15,11 @@ export function useCurrency() {
     maxAge: 60 * 60 * 24 * 365,
   })
 
+  // Nuxt's test/runtime cookie shim can return an empty value after a cookie
+  // has been cleared, bypassing the `default` callback. Keep formatting and
+  // the site chrome on the configured currency in that case.
+  if (!currency.value) currency.value = DEFAULT_CURRENCY
+
   return {
     currency,
     ...createCurrencyApi(currency),
