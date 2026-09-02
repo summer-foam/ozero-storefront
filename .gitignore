@@ -105,6 +105,8 @@ docs/*
 !docs/msw-testing.md
 !docs/auth-page-transitions.md
 !docs/eslint-code-review-2026-08-24.md
+!docs/production-output-unhead.md
+!docs/mock-pdp-catalog.md
 
 # Locally downloaded mock images (perf testing only)
 public/mock-images/

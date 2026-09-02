@@ -141,14 +141,17 @@ pnpm preview
 开发环境参考 `.env.development.example`：
 
 ```bash
-NUXT_PUBLIC_API_BASE=http://localhost:8080/api
-NUXT_API_BASE=http://localhost:8080/api
+NUXT_PUBLIC_API_BASE=https://api.tarbo.shop/api
+NUXT_API_BASE=https://api.tarbo.shop/api
 NUXT_PUBLIC_SITE_URL=http://localhost:3000
 NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true
-NUXT_PUBLIC_USE_MOCK=true
+NUXT_PUBLIC_USE_MOCK=false
 NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 NUXT_PUBLIC_PAYPAL_CLIENT_ID=
 ```
+
+开发环境默认连接 Tarbo 后端 `https://api.tarbo.shop/api`，并关闭通用 API mock；PDP 商品详情在 Phase 1 仍由统一本地 mock 目录提供，待上线后再切真实详情接口。
+PDP 首发购买区支持按 SKU 库存限制数量和 Add to Bag；Notify Me 暂缓，Save 保留现有占位入口，Size Guide 入口保留。
 
 生产环境参考 `.env.production.example`：
 
@@ -355,7 +358,7 @@ ozero-storefront/
 - `layout`：Header、Footer、导航、站点框架（账户入口已接通真实登录/账户中心，见 [`docs/account-system.md`](docs/account-system.md)）；桌面端顶栏只读搜索框和移动端搜索按钮统一打开全局右侧 `SearchModal` 搜索侧栏（桌面最大 560px、移动端全宽），见 [`docs/app-header-search.md`](docs/app-header-search.md)；桌面端主导航使用等宽外轨三栏布局保持绝对居中，见 [`docs/app-header-navigation.md`](docs/app-header-navigation.md)
 - `auth`：登录、注册、找回/重置密码表单与账户入口壳层；注册页仅收集邮箱与密码；认证页使用独立 `auth` layout，不显示全站 Header/Footer；邮箱输入支持 Tab 域名补全，见 [`docs/account-system.md`](docs/account-system.md)
 - `account`：账户 Dashboard、订单列表/详情、Saved Items、地址簿、账户设置，统一通过 `useAccount` 读取稳定类型；订单详情支持 `/account/orders/{orderNumber}` 与独立 `/orders/{orderNumber}` 双入口，游客订单查询页 `/orders/track` 支持订单号 + 邮箱页内查询（mock-first，live guest 接口待验证），见 [`docs/guest-order-lookup.md`](docs/guest-order-lookup.md)；Dashboard 用户卡片提供 Logout 入口；Address Book 使用新增/编辑地址弹窗与删除确认弹窗（真实删除端点待后端确认）；Settings 使用只读 Account Details + modal 编辑（邮箱改动等待后端验证码接口），见 [`docs/account-system.md`](docs/account-system.md)
-- `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + Notify Me（lululemon 式：缺货颜色/尺码均仍可点击，选中后由提示 + Notify Me 承接），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404 + `Home / 分类 / 商品` 面包屑，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP Review Highlights：读取产品评论、规则化摘要、Fit 信号、23px #FFA300 评分星星、Nuxt UI USelect 筛选/排序和 Load more，见 [`docs/pdp-review-highlights.md`](docs/pdp-review-highlights.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
+- `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + `Sold Out`（暂时隐藏 Notify Me 文案），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404 + `Home / 分类 / 商品` 面包屑，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP Review Highlights：读取产品评论、规则化摘要、Fit 信号、23px #FFA300 评分星星、Nuxt UI USelect 筛选/排序和 Load more，见 [`docs/pdp-review-highlights.md`](docs/pdp-review-highlights.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
 - `cart`：侧滑 `CartDrawer` 保持 mini cart / 快速查看形态，独立 `/cart` 为 lululemon 式 My Bag 详情页，点击 Summary 的 `CHECKOUT` 后进入 `/checkout`；商品行、订单汇总、对账提示与静态 Saved Items 提示见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)（购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤、小计价格与紧凑 Qty 间距见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)；CartLineItem 数量选择器使用 Nuxt UI `USelect`，见 [`docs/cart-quantity-uselect.md`](docs/cart-quantity-uselect.md)；首次进入整页骨架 + 后续局部骨架策略见 [`docs/cart-skeleton-loading.md`](docs/cart-skeleton-loading.md)）
 - `checkout`：四步结算页、订单摘要、Stripe/PayPal 标准与快捷支付预埋（实现说明见 [`docs/checkout-payment-flow.md`](docs/checkout-payment-flow.md)）；登录用户会预填邮箱/默认地址，游客流程保持可用；支付结果页 `/payment/success` / `/payment/failed` 已补齐状态轮询、订单明细、安全失败原因和后续 CTA，见 [`docs/payment-result-pages.md`](docs/payment-result-pages.md)
 - `search`：右侧搜索侧栏负责精简搜索框、热门词和双列推荐商品；不提供输入联想或逐字请求。热门词按币种缓存 10 分钟，切换币种自动取数，过期刷新保留已有内容；异常词被过滤并按大小写无关去重，侧栏/完整页面分别最多显示 6/10 条。紧凑模式采用 2×2 推荐网格和视口高度自适应缩略图，使 1366×768 笔记本首屏可见 4 张完整推荐卡片。Discovery 的热门词与推荐商品可独立显示，加载时同时提供词条/商品骨架，错误状态替代空内容，完整空响应不保留空标题或网格。提交后进入独立 `/search/{keyword}` 结果页；搜索 API 在 setup 阶段同步捕获 Nuxt config/client，结果页使用明确的四列桌面网格并支持 12+3 分页累积、`?page=2` 深链恢复、后续页保留/重试及稳定用户错误提示，空结果推荐在页面挂载后加载并由页面级骨架保持 SSR hydration 一致（Phase 1 文案只描述商品搜索，暂不渲染博客结果），见 [`docs/search.md`](docs/search.md)
@@ -584,7 +587,7 @@ export function mapProductCard(raw: any): ProductCard {
 
 具体 SEO 数据优先从后端字段或 adapter 后的稳定模型中读取。
 
-动态 PDP 通过 `sitemap.sources` 接入 `server/api/__sitemap__/urls.ts` 写入 `sitemap.xml`，当前枚举 mock 商品 slug，Phase 2 切真实商品列表 API；Collection 则由 `nuxt.config.ts` 复用 `config/storefront-collections.ts` 的站内路由注册表生成静态 sitemap URL。未知商品或集合 slug 返回真正的 404（经全局 `error.vue`），避免 soft-404。
+动态 PDP 通过 `sitemap.sources` 接入 `server/api/__sitemap__/urls.ts` 写入 `sitemap.xml`，当前只枚举统一 mock 商品目录中完整、唯一的 canonical slug，Phase 2 切真实商品列表 API；所有公开商品卡与 PDP 共用该目录，未知、退役或占位 slug 返回真正的 404，详见 [`docs/mock-pdp-catalog.md`](docs/mock-pdp-catalog.md)。Collection 则由 `nuxt.config.ts` 复用 `config/storefront-collections.ts` 的站内路由注册表生成静态 sitemap URL；未知集合 slug 同样返回真正的 404（经全局 `error.vue`），避免 soft-404。
 
 ## 测试策略
 
@@ -689,6 +692,8 @@ pnpm preview
 
 - 优先使用支持 Nuxt SSR 的平台。
 - 如部署到自有服务器，启动 `.output/server/index.mjs`。
+- 重新执行 `pnpm build` 前先停止正在运行的 `.output/server/index.mjs`；Windows 会锁定产物内的原生模块，未停止时可能出现 `EPERM ... unlink`。
+- 构建后至少请求一次首页和 PDP，确认 SSR 路由返回 HTTP 200；Unhead 生产依赖追踪的故障背景与验证步骤见 [`docs/production-output-unhead.md`](docs/production-output-unhead.md)。
 - 静态部署前必须确认所有页面是否适合 `pnpm generate`。
 - 支付、购物车、个性化内容通常更适合 SSR 或动态服务，不建议贸然全站静态化。
 

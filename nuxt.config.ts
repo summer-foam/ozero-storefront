@@ -42,6 +42,13 @@ export default defineNuxtConfig({
     '/collections': { redirect: { to: '/', statusCode: 301 } },
     '/collections/': { redirect: { to: '/', statusCode: 301 } }
   },
+  nitro: {
+    externals: {
+      // The renderer imports this lazy subpath at request time. Explicitly trace
+      // it so the node-server output includes dist/server.mjs and its imports.
+      traceInclude: ['unhead/server']
+    }
+  },
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',
