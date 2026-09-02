@@ -3,6 +3,7 @@ import type { RawCollectionResponse } from '~~/services/adapters/collection.adap
 import categoriesFixture from '~~/services/mocks/categories.fixture.json'
 import collectionProductsFixture from '~~/services/mocks/collection-products.fixture.json'
 import { getMockCollectionCategoryKeys } from '~~/config/storefront-collections'
+import { listMockProducts } from '~~/services/mock/product.mock'
 
 interface CollectionRequestBody {
   page?: { pageIndex?: number; pageSize?: number }
@@ -95,7 +96,11 @@ export async function getCategoryProducts(body: Record<string, unknown>): Promis
   // TODO: remove the mock short-circuit once the backend is verified live
   // (set NUXT_PUBLIC_USE_MOCK=false to use the real endpoint).
   if (config.public.useMock) {
-    return applyMockCollectionQuery(collectionProductsFixture as RawCollectionResponse, body as CollectionRequestBody)
+    const completeFixture = {
+      ...collectionProductsFixture,
+      redisProductModels: listMockProducts('collection'),
+    } as RawCollectionResponse
+    return applyMockCollectionQuery(completeFixture, body as CollectionRequestBody)
   }
   return createApiClient()('/Categroy/GetCategroysProduct', {
     method: 'POST',

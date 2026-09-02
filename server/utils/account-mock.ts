@@ -4,6 +4,7 @@ import accountOrderList from '~~/services/mocks/account-order-list.fixture.json'
 import accountProfile from '~~/services/mocks/account-profile.fixture.json'
 import accountSavedItems from '~~/services/mocks/account-saved-items.fixture.json'
 import { getMockOrderDetailPayload } from '~~/services/mocks/order-detail'
+import { listMockProducts } from '~~/services/mock/product.mock'
 
 export interface AccountMockRequest {
   method: string
@@ -65,6 +66,24 @@ function orderDetail(query: Record<string, unknown> | undefined): AccountMockRes
   }))
 }
 
+function memberHomeData() {
+  return {
+    ...accountHome,
+    products: listMockProducts('accountHome'),
+  }
+}
+
+function savedItemsData() {
+  const products = new Map(listMockProducts('accountSaved').map(product => [String(product.keyName), product]))
+  return {
+    ...accountSavedItems,
+    collectVMs: accountSavedItems.collectVMs.map(item => ({
+      ...item,
+      product: products.get(String(item.product?.keyName)) ?? item.product,
+    })),
+  }
+}
+
 export function handleAccountMockRequest(request: AccountMockRequest): AccountMockResponse {
   const method = request.method.toUpperCase()
   const path = normalizePath(request.path)
@@ -102,9 +121,9 @@ export function handleAccountMockRequest(request: AccountMockRequest): AccountMo
     case 'DELETE /member/deleteaddress':
       return message('Address deleted.')
     case 'GET /member/getmemberhomedata':
-      return envelope(accountHome)
+      return envelope(memberHomeData())
     case 'POST /member/getcollect':
-      return envelope(accountSavedItems)
+      return envelope(savedItemsData())
     case 'POST /member/collect':
       return message('Saved item updated.')
     case 'POST /shoppingcart/insertvisitorscart':

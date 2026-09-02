@@ -230,15 +230,19 @@ export function mapProductDetail(raw: any): ProductDetail {
     const price = Number(v?.price ?? v?.sellingPrice ?? raw?.sellingPrice ?? raw?.price ?? 0)
     const discountPercentage = normalizeOptionalNumber(v?.discountPercentage)
     const discountAmount = normalizeOptionalNumber(v?.discountAmount)
+    const maxQuantity = normalizeOptionalNumber(v?.stock ?? v?.stockQuantity)
     return {
       skuId,
       colorId: String(v?.colorId ?? specValueIdForRole(ids, colorSpec, isColorSpecName)),
       sizeId: String(v?.sizeId ?? specValueIdForRole(ids, sizeSpec, isSizeSpecName)),
       price,
       // Undefined unless the backend sends a list price genuinely above the live price.
-      originalPrice: normalizeOriginalPrice(v?.originalPrice, price),
-      discountPercentage,
-      discountAmount,
+      ...(normalizeOriginalPrice(v?.originalPrice, price) != null
+        ? { originalPrice: normalizeOriginalPrice(v?.originalPrice, price) }
+        : {}),
+      ...(discountPercentage != null ? { discountPercentage } : {}),
+      ...(discountAmount != null ? { discountAmount } : {}),
+      ...(maxQuantity != null ? { maxQuantity } : {}),
       available: v?.available ?? Number(v?.stock ?? v?.stockQuantity ?? 0) > 0,
     }
   })
