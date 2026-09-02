@@ -203,7 +203,7 @@ describe('mapProductDetail', () => {
     expect(detail.images).toEqual(['a.jpg', 'b.jpg'])
     expect(detail.colors[0]).toEqual({ id: 'black', name: 'Black', swatch: '#000', image: 'bk.jpg' })
     expect(detail.sizes[0]).toEqual({ id: 'm', label: 'M' })
-    expect(detail.variants[0]).toEqual({ skuId: 's1', colorId: 'black', sizeId: 'm', price: 380, available: true })
+    expect(detail.variants[0]).toEqual({ skuId: 's1', colorId: 'black', sizeId: 'm', price: 380, maxQuantity: 3, available: true })
     expect(detail.features[0]).toEqual({ icon: 'i-lucide-thermometer', title: 'Warm', description: 'Stays warm' })
     expect(detail.specGroups[0]).toEqual({ title: 'Materials', items: [{ label: 'Shell', value: 'Nylon' }] })
     expect(detail.rating).toEqual({ average: 4.8, count: 126 })
@@ -288,6 +288,7 @@ describe('mapProductDetail', () => {
         originalPrice: 480,
         discountPercentage: 21,
         discountAmount: 100,
+        maxQuantity: 5,
         available: true,
       },
       {
@@ -295,9 +296,7 @@ describe('mapProductDetail', () => {
         colorId: '1',
         sizeId: '7',
         price: 400,
-        originalPrice: undefined,
-        discountPercentage: undefined,
-        discountAmount: undefined,
+        maxQuantity: 0,
         available: false,
       },
     ])

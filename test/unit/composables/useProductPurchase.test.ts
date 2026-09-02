@@ -36,6 +36,7 @@ function productDetail(overrides: Partial<ProductDetail> = {}): ProductDetail {
         price: 24,
         originalPrice: 30,
         discountPercentage: 20,
+        maxQuantity: 3,
         available: true,
       },
       {
@@ -44,6 +45,7 @@ function productDetail(overrides: Partial<ProductDetail> = {}): ProductDetail {
         sizeId: 'm',
         price: 20,
         originalPrice: 40,
+        maxQuantity: 2,
         available: true,
       },
       { skuId: 'sku-red-s', colorId: 'red', sizeId: 's', price: 18, originalPrice: 30, available: false },
@@ -80,6 +82,7 @@ describe('useProductPurchase', () => {
       size: 'M',
       currency: 'USD',
       originalPrice: 40,
+      maxQuantity: 2,
     })
   })
 
@@ -99,18 +102,20 @@ describe('useProductPurchase', () => {
   it('updates price, original price, and discount labels for the selected sku', () => {
     const purchase = useProductPurchase(ref(productDetail()))
 
+    expect(purchase.skuLabel).toBe('sku-black-s')
     purchase.selectedSize = 's'
     expect(purchase.priceLabel).toBe('$24.00')
     expect(purchase.originalPriceLabel).toBe('$30.00')
     expect(purchase.discountLabel).toBe('-20%')
 
     purchase.selectedSize = 'm'
+    expect(purchase.skuLabel).toBe('sku-black-m')
     expect(purchase.priceLabel).toBe('$20.00')
     expect(purchase.originalPriceLabel).toBe('$40.00')
     expect(purchase.discountLabel).toBe('-50%')
   })
 
-  it('switches sold-out selections to notify mode without adding to cart', () => {
+  it('shows sold-out selections as sold out without adding to cart', () => {
     const purchase = useProductPurchase(ref(productDetail()))
 
     purchase.selectedColor = 'red'
@@ -119,9 +124,20 @@ describe('useProductPurchase', () => {
     expect(purchase.unavailableColors).toContain('red')
     expect(purchase.soldOutOnline).toBe(true)
     expect(purchase.isNotifyMode).toBe(true)
-    expect(purchase.isActionable).toBe(true)
-    expect(purchase.addLabel).toBe('Sold Out - Notify Me')
+    expect(purchase.isActionable).toBe(false)
+    expect(purchase.addLabel).toBe('Sold Out')
     expect(useCartStore().items).toEqual([])
+  })
+
+  it('uses the selected SKU stock as the quantity ceiling', async () => {
+    const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedSize = 's'
+    purchase.quantity = 4
+
+    await nextTick()
+
+    expect(purchase.maxQuantity).toBe(3)
+    expect(purchase.quantity).toBe(3)
   })
 
   it('resets selected options and quantity when the product changes', async () => {
