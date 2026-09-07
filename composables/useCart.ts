@@ -4,6 +4,7 @@ import type { CouponValidationResult, ShippingEstimate } from '~~/services/api/c
 import { getBestSellers } from '~~/services/api/home'
 import { getShippingEstimate, reconcileCart, validateCoupon } from '~~/services/api/cart'
 import { mapProductCard } from '~~/services/adapters/product.adapter'
+import { getShopifyProducts } from '~~/services/api/shopify'
 import {
   calculateAmountToFreeShip,
   calculateCartDiscountTotal,
@@ -14,9 +15,11 @@ import {
 
 export function useCart() {
   const cartStore = useCartStore()
+  const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { format, currency } = useCurrency()
   const visitorId = useVisitorId()
   const notify = useNotify()
+  const localePath = useLocalePath()
 
   const couponCode = ref('')
   const appliedCoupon = ref<CouponValidationResult | null>(null)
@@ -53,6 +56,10 @@ export function useCart() {
 
     couponLoading.value = true
     try {
+      if (!useMock) {
+        couponError.value = 'Promo codes are not enabled for this launch.'
+        return
+      }
       const result = await validateCoupon(code, cartStore.subtotal)
       if (!result.valid) {
         appliedCoupon.value = null
@@ -75,10 +82,15 @@ export function useCart() {
   }
 
   async function loadShipping() {
-    shipping.value = await getShippingEstimate(cartStore.subtotal)
+    shipping.value = useMock ? await getShippingEstimate(cartStore.subtotal) : null
   }
 
   async function reconcile() {
+    if (!useMock) {
+      if (cartStore.cartId) await cartStore.syncRemoteCart(cartStore.cartId)
+      reconChanges.value = []
+      return { changes: [], ok: true }
+    }
     const result = await reconcileCart(cartStore.items, visitorId.value)
     const currentSkuIds = new Set(cartStore.items.map(item => item.skuId))
     const relevantChanges = result.changes.filter(change => currentSkuIds.has(change.skuId))
@@ -114,10 +126,14 @@ export function useCart() {
   async function loadRecommendations() {
     recommendationsLoading.value = true
     try {
-      const rawProducts = await getBestSellers()
+      const products = useMock
+        ? (await getBestSellers()).map(mapProductCard)
+        : (await getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, {
+            country: useStorefrontMarket().countryCode.value,
+            language: useStorefrontMarket().language.value,
+          })).products
       const cartProductIds = new Set(cartStore.items.map(item => item.productId))
-      recommendations.value = rawProducts
-        .map(mapProductCard)
+      recommendations.value = products
         .filter(product => product.available && !cartProductIds.has(product.id))
         .slice(0, 4)
     } finally {
@@ -126,9 +142,15 @@ export function useCart() {
   }
 
   async function proceedToCheckout() {
+    if (!useMock) {
+      if (cartStore.cartId && !cartStore.checkoutUrl) await cartStore.syncRemoteCart(cartStore.cartId)
+      if (!cartStore.checkoutUrl) return false
+      await navigateTo(cartStore.checkoutUrl, { external: true })
+      return true
+    }
     const result = await reconcile()
     if (!result.ok) return false
-    await navigateTo('/checkout')
+    await navigateTo(localePath('/checkout'))
     return true
   }
 

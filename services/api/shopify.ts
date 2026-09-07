@@ -1,0 +1,149 @@
+import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
+import type { ProductCard, ProductDetail } from '~~/types/product'
+import type { ShopifyCatalogProductsResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
+import type { SearchDiscovery } from '~~/types/search'
+
+export interface ShopifyProductResponse {
+  product: ProductDetail | null
+}
+
+export interface ShopifyCatalogContext {
+  country?: string
+  language?: string
+}
+
+export type ShopifyProductListResponse = ShopifyCatalogProductsResult
+
+export interface ShopifyCollectionResponse extends ShopifyCatalogProductsResult {
+  collection: {
+    handle: string
+    title: string
+    description: string
+    image: string
+  }
+}
+
+export interface ShopifyCollectionsResponse {
+  collections: ShopifyCollectionSummary[]
+  pageInfo: ShopifyPageInfo
+}
+
+export type ShopifySearchResponse = ShopifyCatalogProductsResult
+
+export interface ShopifyProductListOptions {
+  first?: number
+  after?: string
+  query?: string
+  sortKey?: 'RELEVANCE' | 'BEST_SELLING' | 'CREATED_AT' | 'PRICE' | 'TITLE'
+  reverse?: boolean
+}
+
+export function toShopifyLanguageCode(value: string): string {
+  const normalized = value.trim().replace('_', '-')
+  const match = normalized.match(/^([a-z]{2,3})(?:-([a-z]{2}))?$/i)
+  if (!match) return 'EN'
+
+  const language = match[1]!.toUpperCase()
+  const region = match[2]?.toUpperCase()
+  if (language === 'ZH' && region) return `ZH_${region}`
+  return language
+}
+
+export async function getShopifyProductByHandle(
+  handle: string,
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifyProductResponse> {
+  return $fetch<ShopifyProductResponse>('/api/shopify/catalog', {
+    method: 'GET',
+    query: {
+      operation: 'product',
+      handle,
+      ...(context.country ? { country: context.country.toUpperCase() } : {}),
+      ...(context.language ? { language: toShopifyLanguageCode(context.language) } : {}),
+    },
+  })
+}
+
+function contextQuery(context: ShopifyCatalogContext) {
+  return {
+    ...(context.country ? { country: context.country.toUpperCase() } : {}),
+    ...(context.language ? { language: toShopifyLanguageCode(context.language) } : {}),
+  }
+}
+
+export async function getShopifyProducts(
+  options: ShopifyProductListOptions = {},
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifyProductListResponse> {
+  return $fetch<ShopifyProductListResponse>('/api/shopify/catalog', {
+    method: 'GET',
+    query: {
+      operation: 'products',
+      first: options.first ?? 12,
+      ...(options.after ? { after: options.after } : {}),
+      ...(options.query ? { query: options.query } : {}),
+      ...(options.sortKey ? { sortKey: options.sortKey } : {}),
+      ...(options.reverse ? { reverse: 'true' } : {}),
+      ...contextQuery(context),
+    },
+  })
+}
+
+export async function getShopifyCollectionByHandle(
+  handle: string,
+  options: ShopifyProductListOptions = {},
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifyCollectionResponse> {
+  return $fetch<ShopifyCollectionResponse>('/api/shopify/catalog', {
+    method: 'GET',
+    query: {
+      operation: 'collection',
+      handle,
+      first: options.first ?? 12,
+      ...(options.after ? { after: options.after } : {}),
+      ...(options.query ? { query: options.query } : {}),
+      ...(options.sortKey ? { sortKey: options.sortKey } : {}),
+      ...(options.reverse ? { reverse: 'true' } : {}),
+      ...contextQuery(context),
+    },
+  })
+}
+
+export async function getShopifyCollections(
+  options: Pick<ShopifyProductListOptions, 'first' | 'after'> = {},
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifyCollectionsResponse> {
+  return $fetch<ShopifyCollectionsResponse>('/api/shopify/catalog', {
+    method: 'GET',
+    query: {
+      operation: 'collections',
+      first: options.first ?? 50,
+      ...(options.after ? { after: options.after } : {}),
+      ...contextQuery(context),
+    },
+  })
+}
+
+export async function searchShopifyProducts(
+  keyword: string,
+  options: Pick<ShopifyProductListOptions, 'first' | 'after'> = {},
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifySearchResponse> {
+  return $fetch<ShopifySearchResponse>('/api/shopify/catalog', {
+    method: 'GET',
+    query: {
+      operation: 'search',
+      query: keyword,
+      first: options.first ?? 12,
+      ...(options.after ? { after: options.after } : {}),
+      ...contextQuery(context),
+    },
+  })
+}
+
+export async function getShopifySearchDiscovery(
+  context: ShopifyCatalogContext = {},
+): Promise<SearchDiscovery> {
+  const result = await getShopifyProducts({ first: 4, sortKey: 'BEST_SELLING' }, context)
+  return { words: [], products: result.products as ProductCard[] }
+}

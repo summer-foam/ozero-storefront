@@ -15,7 +15,14 @@ export interface CartItem {
 }
 
 export interface Cart {
+  id?: string
+  checkoutUrl?: string
   items: CartItem[]
+  currency?: string
+  subtotal?: number
+  total?: number
+  discountTotal?: number
+  taxTotal?: number
 }
 
 export interface CartReconChange {

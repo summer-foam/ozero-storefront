@@ -1,8 +1,22 @@
 <template>
   <NuxtLayout name="checkout">
-    <section class="container py-8 md:py-12">
+    <section v-if="!checkoutEnabled" class="container py-16 md:py-24">
+      <EmptyState
+        icon="i-lucide-map-pin-off"
+        :title="$t('commerce.checkout.marketUnavailableTitle')"
+        :description="$t('commerce.checkout.marketUnavailableDescription')"
+      >
+        <template #action>
+          <UButton color="neutral" :to="localePath('/cart')">
+            {{ $t('commerce.checkout.backToCart') }}
+          </UButton>
+        </template>
+      </EmptyState>
+    </section>
+
+    <section v-else-if="checkout" class="container py-8 md:py-12">
       <div class="text-center">
-        <h1 class="text-3xl font-semibold text-neutral-950 md:text-4xl">Checkout</h1>
+        <h1 class="text-3xl font-semibold text-neutral-950 md:text-4xl">{{ $t('commerce.checkout.checkout') }}</h1>
         <CheckoutStepper
           class="mt-7"
           :steps="checkout.steps"
@@ -14,12 +28,12 @@
       <EmptyState
         v-if="!checkoutItems.length"
         icon="i-lucide-shopping-bag"
-        title="Your cart is empty"
+        :title="$t('commerce.cart.empty')"
         description="Add items to your cart before starting checkout."
         class="mt-12"
       >
         <template #action>
-          <UButton color="neutral" to="/">Continue shopping</UButton>
+          <UButton color="neutral" :to="localePath('/')">{{ $t('common.actions.continueShopping') }}</UButton>
         </template>
       </EmptyState>
 
@@ -29,9 +43,9 @@
             v-if="checkout.currentStep.value !== 'contact'"
             class="grid gap-3 border border-neutral-200 bg-white p-5 sm:grid-cols-[160px_minmax(0,1fr)_auto]"
           >
-            <h2 class="font-semibold text-neutral-950">Contact</h2>
+            <h2 class="font-semibold text-neutral-950">{{ $t('commerce.checkout.contact') }}</h2>
             <p class="text-neutral-700">{{ checkout.contact.email || 'Not set' }}</p>
-            <button type="button" class="text-sm underline" @click="checkout.setStep('contact')">Edit</button>
+            <button type="button" class="text-sm underline" @click="checkout.setStep('contact')">{{ $t('commerce.checkout.edit') }}</button>
           </div>
 
           <CheckoutContactForm
@@ -63,6 +77,7 @@
             :contact="checkout.contact"
             :address="checkout.address"
             :provider="checkout.paymentProvider.value"
+            :show-mock-notice="!checkout.isShopifyBridge"
             @edit="checkout.setStep"
           />
 
@@ -74,7 +89,7 @@
               icon="i-lucide-arrow-left"
               @click="checkout.goToPreviousStep"
             >
-              Back
+              {{ $t('common.actions.back') }}
             </UButton>
             <span v-else />
 
@@ -90,12 +105,20 @@
           </div>
 
           <UAlert
-            v-if="checkout.orderDraft.value"
+            v-if="checkout.orderDraft.value && !checkout.isShopifyBridge"
             color="success"
             variant="soft"
             icon="i-lucide-circle-check"
-            title="Mock order draft created"
+            :title="$t('copy.mockOrderDraftCreated_1c9c9w0')"
             :description="`Order ${checkout.orderDraft.value.orderNumber} is ready for payment integration.`"
+          />
+          <UAlert
+            v-if="checkout.checkoutError.value"
+            color="error"
+            variant="soft"
+            icon="i-lucide-circle-alert"
+            title="Checkout could not be prepared"
+            :description="checkout.checkoutError.value"
           />
         </div>
 
@@ -107,6 +130,7 @@
           :checkout-loading="checkout.submitting.value"
           :tax-label="taxLabel"
           :sdk-note="sdkNote"
+          :show-express-actions="!checkout.isShopifyBridge"
           @checkout="checkout.setStep('contact')"
           @express="checkout.startExpressCheckout"
         />
@@ -116,16 +140,22 @@
 </template>
 
 <script setup lang="ts">
-const checkout = useCheckout()
-const cartStore = useCartStore()
+const storefront = useStorefrontMarket()
+const checkoutEnabled = storefront.checkoutEnabled
+const checkout = checkoutEnabled.value ? useCheckout() : null
+const cartStore = checkoutEnabled.value ? useCartStore() : null
+const localePath = useLocalePath()
 
-const checkoutItems = computed(() => cartStore.items)
+const checkoutItems = computed(() => cartStore?.items ?? [])
 
-const taxLabel = computed(() =>
-  checkout.currentStep.value === 'review' ? 'USD 0.00' : 'Calculated at review',
-)
+const taxLabel = computed(() => {
+  if (checkout?.isShopifyBridge) return 'Calculated by Shopify at checkout'
+  return checkout?.currentStep.value === 'review' ? 'USD 0.00' : 'Calculated at review'
+})
 
 const sdkNote = computed(() => {
+  if (!checkout) return ''
+  if (checkout.isShopifyBridge) return ''
   const missing: string[] = []
   if (!checkout.sdkStatus.value.stripeReady) missing.push('Stripe publishable key')
   if (!checkout.sdkStatus.value.paypalReady) missing.push('PayPal client ID')
@@ -135,25 +165,35 @@ const sdkNote = computed(() => {
 })
 
 async function continueCheckout() {
+  if (!checkout) return
   if (checkout.currentStep.value !== 'review') {
     await checkout.goToNextStep()
     return
   }
 
+  if (checkout.isShopifyBridge) {
+    const result = await checkout.prepareShopifyCheckout()
+    if (result) await navigateTo(result.checkoutUrl, { external: true })
+    return
+  }
+
   const order = await checkout.placeOrder()
   if (order) {
-    await navigateTo(buildPaymentSuccessPath(order))
+    await navigateTo(localePath(buildPaymentSuccessPath(order)))
   }
 }
 
 onMounted(async () => {
+  if (!checkoutEnabled.value || !checkout || !cartStore) return
   cartStore.hydrate()
   await checkout.loadShippingMethods()
 })
 
 useSeoMeta({
-  title: 'Checkout',
-  description: 'Complete your OZERO order securely.',
+  title: () => checkoutEnabled.value ? 'Checkout' : 'Checkout unavailable',
+  description: () => checkoutEnabled.value
+    ? 'Complete your OZERO order securely.'
+    : 'Checkout is not currently available for this market.',
   robots: 'noindex,nofollow',
 })
 

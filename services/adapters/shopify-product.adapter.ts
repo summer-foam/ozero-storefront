@@ -1,0 +1,166 @@
+import type {
+  ProductCard,
+  ProductColor,
+  ProductDetail,
+  ProductFeature,
+  ProductSize,
+  ProductSpecGroup,
+  ProductVariant,
+} from '~~/types/product'
+
+interface ShopifyMoney {
+  amount?: string | number | null
+  currencyCode?: string | null
+}
+
+interface ShopifyImage {
+  url?: string | null
+  altText?: string | null
+}
+
+interface ShopifySelectedOption {
+  name?: string | null
+  value?: string | null
+}
+
+export interface ShopifyProductVariant {
+  id?: string | null
+  title?: string | null
+  sku?: string | null
+  availableForSale?: boolean | null
+  price?: ShopifyMoney | null
+  compareAtPrice?: ShopifyMoney | null
+  selectedOptions?: ShopifySelectedOption[] | null
+  image?: ShopifyImage | null
+}
+
+export interface ShopifyProduct {
+  id?: string | null
+  handle?: string | null
+  title?: string | null
+  description?: string | null
+  descriptionHtml?: string | null
+  availableForSale?: boolean | null
+  featuredImage?: ShopifyImage | null
+  images?: { nodes?: ShopifyImage[] | null } | null
+  priceRange?: { minVariantPrice?: ShopifyMoney | null } | null
+  compareAtPriceRange?: { minVariantPrice?: ShopifyMoney | null } | null
+  options?: Array<{ name?: string | null; values?: string[] | null }> | null
+  variants?: { nodes?: ShopifyProductVariant[] | null } | null
+  seo?: { description?: string | null } | null
+}
+
+function moneyAmount(money?: ShopifyMoney | null): number {
+  const amount = Number(money?.amount ?? 0)
+  return Number.isFinite(amount) ? amount : 0
+}
+
+function moneyCurrency(money?: ShopifyMoney | null): string {
+  return String(money?.currencyCode ?? 'USD')
+}
+
+function originalPrice(value: number, price: number): number | undefined {
+  return value > price ? value : undefined
+}
+
+function variantsOf(product?: ShopifyProduct | null): ShopifyProductVariant[] {
+  return product?.variants?.nodes ?? []
+}
+
+function productPrice(product?: ShopifyProduct | null): ShopifyMoney | undefined {
+  return product?.priceRange?.minVariantPrice ?? variantsOf(product)[0]?.price ?? undefined
+}
+
+function productCompareAtPrice(product?: ShopifyProduct | null): ShopifyMoney | undefined {
+  return product?.compareAtPriceRange?.minVariantPrice
+    ?? variantsOf(product)[0]?.compareAtPrice
+    ?? undefined
+}
+
+function imageUrl(image?: ShopifyImage | null): string {
+  return String(image?.url ?? '')
+}
+
+function optionNameMatches(name: unknown, ...expected: string[]): boolean {
+  const normalized = String(name ?? '').trim().toLowerCase()
+  return expected.includes(normalized)
+}
+
+function optionValues(product: ShopifyProduct | null | undefined, role: 'color' | 'size'): string[] {
+  const names = role === 'color' ? ['color', 'colour', '颜色', '顏色'] : ['size', '尺寸', '尺码', '尺碼']
+  return product?.options?.find(option => optionNameMatches(option.name, ...names))?.values ?? []
+}
+
+function selectedOptionValue(variant: ShopifyProductVariant, role: 'color' | 'size'): string {
+  const names = role === 'color' ? ['color', 'colour', '颜色', '顏色'] : ['size', '尺寸', '尺码', '尺碼']
+  return String(variant.selectedOptions?.find(option => optionNameMatches(option.name, ...names))?.value ?? '')
+}
+
+function mapVariant(variant: ShopifyProductVariant, product: ShopifyProduct): ProductVariant {
+  const price = moneyAmount(variant.price ?? productPrice(product))
+  const compareAt = originalPrice(moneyAmount(variant.compareAtPrice), price)
+  return {
+    skuId: String(variant.id ?? ''),
+    colorId: selectedOptionValue(variant, 'color'),
+    sizeId: selectedOptionValue(variant, 'size'),
+    price,
+    ...(compareAt != null ? { originalPrice: compareAt } : {}),
+    available: Boolean(variant.availableForSale),
+  }
+}
+
+export function mapShopifyProductCard(product?: ShopifyProduct | null): ProductCard {
+  const variants = variantsOf(product)
+  const priceMoney = productPrice(product)
+  const price = moneyAmount(priceMoney)
+  const compareAt = originalPrice(moneyAmount(productCompareAtPrice(product)), price)
+  const available = product?.availableForSale ?? variants.some(variant => Boolean(variant.availableForSale))
+  const image = imageUrl(product?.featuredImage) || imageUrl(product?.images?.nodes?.[0])
+  const quickAddVariant = variants.length === 1 && variants[0]?.availableForSale ? variants[0] : undefined
+
+  return {
+    id: String(product?.id ?? ''),
+    slug: String(product?.handle ?? ''),
+    title: String(product?.title ?? ''),
+    image,
+    price,
+    ...(compareAt != null ? { originalPrice: compareAt } : {}),
+    currency: moneyCurrency(priceMoney),
+    available: Boolean(available),
+    ...(quickAddVariant
+      ? {
+          quickAdd: {
+            skuId: String(quickAddVariant.id ?? ''),
+            variant: String(quickAddVariant.title ?? ''),
+          },
+        }
+      : {}),
+  }
+}
+
+export function mapShopifyProductDetail(product?: ShopifyProduct | null): ProductDetail {
+  const images = [...new Set((product?.images?.nodes ?? [])
+    .map(imageUrl)
+    .filter(Boolean))]
+  const fallbackImage = imageUrl(product?.featuredImage)
+  if (!images.length && fallbackImage) images.push(fallbackImage)
+
+  const colors: ProductColor[] = optionValues(product, 'color').map(value => ({ id: value, name: value }))
+  const sizes: ProductSize[] = optionValues(product, 'size').map(value => ({ id: value, label: value }))
+  const variants = variantsOf(product).map(variant => mapVariant(variant, product ?? {}))
+  const features: ProductFeature[] = []
+  const specGroups: ProductSpecGroup[] = []
+
+  return {
+    ...mapShopifyProductCard(product),
+    description: String(product?.description ?? ''),
+    subtitle: String(product?.seo?.description ?? ''),
+    images,
+    colors,
+    sizes,
+    variants,
+    features,
+    specGroups,
+    videos: [],
+  }
+}

@@ -8,7 +8,9 @@ import type {
 } from '~~/types/checkout'
 import type { AccountAddress } from '~~/types/account'
 import type { PaymentSession } from '~~/types/payment'
+import type { ShopifyCheckoutResult } from '~~/services/shopify/checkout'
 import { getAccountAddresses } from '~~/services/api/member'
+import { prepareShopifyCheckout as prepareHostedCheckout } from '~~/services/shopify/checkout'
 import { calculateCartDiscountTotal } from '~~/utils/cart'
 import {
   CHECKOUT_STEPS,
@@ -73,10 +75,19 @@ export function useCheckout() {
   const route = useRoute()
   const cartStore = useCartStore()
   const authStore = useAuthStore()
+  const useMock = Boolean(useRuntimeConfig().public.useMock)
+  const isShopifyBridge = !useMock
   const { currency } = useCurrency()
   const notify = useNotify()
 
-  const currentStep = ref<CheckoutStep>(isCheckoutStep(route.query.step) ? route.query.step : 'contact')
+  const steps = isShopifyBridge
+    ? CHECKOUT_STEPS.filter(step => step.id !== 'payment')
+    : CHECKOUT_STEPS
+  const currentStep = ref<CheckoutStep>(
+    isCheckoutStep(route.query.step) && steps.some(step => step.id === route.query.step)
+      ? route.query.step
+      : 'contact',
+  )
   const contact = reactive<CheckoutContact>({
     ...defaultContact(),
     email: authStore.currentUser?.email ?? '',
@@ -89,6 +100,7 @@ export function useCheckout() {
   const expressSession = ref<PaymentSession | null>(null)
   const expressLoading = ref<CheckoutPaymentProvider | null>(null)
   const submitting = ref(false)
+  const checkoutError = ref('')
   const errors = ref<CheckoutErrors>({
     contact: {},
     address: {},
@@ -102,15 +114,18 @@ export function useCheckout() {
 
   const summary = computed(() => {
     const subtotal = cartStore.subtotal
-    const discount = calculateCartDiscountTotal(cartStore.items, 0)
-    const shipping = selectedShippingMethod.value?.price ?? 0
-    const tax = 0
+    const discount = isShopifyBridge ? 0 : calculateCartDiscountTotal(cartStore.items, 0)
+    const shipping = isShopifyBridge ? 0 : selectedShippingMethod.value?.price ?? 0
+    const tax = isShopifyBridge ? cartStore.taxTotal ?? 0 : 0
+    const total = isShopifyBridge && cartStore.total != null
+      ? cartStore.total
+      : calculateCheckoutTotal({ subtotal, discount, shipping, tax })
     return {
       subtotal,
       discount,
       shipping,
       tax,
-      total: calculateCheckoutTotal({ subtotal, discount, shipping, tax }),
+      total,
       currency: cartStore.items[0]?.currency ?? currency.value,
     }
   })
@@ -130,7 +145,7 @@ export function useCheckout() {
   async function prefillAccountCheckout() {
     prefillAccountEmail()
 
-    if (!authStore.isAuthenticated || accountAddressPrefillAttempted) return
+    if (isShopifyBridge || !authStore.isAuthenticated || accountAddressPrefillAttempted) return
 
     accountAddressPrefillAttempted = true
 
@@ -147,6 +162,11 @@ export function useCheckout() {
 
   async function loadShippingMethods() {
     void prefillAccountCheckout()
+    if (isShopifyBridge) {
+      shippingMethods.value = []
+      selectedShippingMethodId.value = ''
+      return
+    }
     shippingMethods.value = await getCheckoutShippingMethods()
     if (!shippingMethods.value.some(method => method.id === selectedShippingMethodId.value)) {
       selectedShippingMethodId.value = shippingMethods.value[0]?.id ?? ''
@@ -175,7 +195,7 @@ export function useCheckout() {
 
     if (currentStep.value === 'shipping') {
       errors.value.address = validateCheckoutAddress(address)
-      return Object.keys(errors.value.address).length === 0 && Boolean(selectedShippingMethodId.value)
+      return Object.keys(errors.value.address).length === 0 && (isShopifyBridge || Boolean(selectedShippingMethodId.value))
     }
 
     if (currentStep.value === 'payment') {
@@ -188,15 +208,15 @@ export function useCheckout() {
 
   async function goToNextStep(): Promise<boolean> {
     if (!validateCurrentStep()) return false
-    const index = CHECKOUT_STEPS.findIndex(step => step.id === currentStep.value)
-    const nextStep = CHECKOUT_STEPS[Math.min(index + 1, CHECKOUT_STEPS.length - 1)]?.id ?? 'review'
+    const index = steps.findIndex(step => step.id === currentStep.value)
+    const nextStep = steps[Math.min(index + 1, steps.length - 1)]?.id ?? 'review'
     setStep(nextStep)
     return true
   }
 
   function goToPreviousStep() {
-    const index = CHECKOUT_STEPS.findIndex(step => step.id === currentStep.value)
-    const previousStep = CHECKOUT_STEPS[Math.max(index - 1, 0)]?.id ?? 'contact'
+    const index = steps.findIndex(step => step.id === currentStep.value)
+    const previousStep = steps[Math.max(index - 1, 0)]?.id ?? 'contact'
     setStep(previousStep)
   }
 
@@ -264,8 +284,35 @@ export function useCheckout() {
     }
   }
 
+  async function prepareShopifyCheckout(): Promise<ShopifyCheckoutResult | null> {
+    if (!isShopifyBridge) return null
+
+    checkoutError.value = ''
+    submitting.value = true
+    try {
+      if (!cartStore.cartId) throw new Error('Your Shopify cart is empty or has expired.')
+      const result = await prepareHostedCheckout({
+        cartId: cartStore.cartId,
+        email: contact.email,
+        address,
+      }, {
+        countryCode: useStorefrontMarket().countryCode.value,
+      })
+      cartStore.replaceFromShopify(result.cart)
+      return result
+    } catch (error) {
+      checkoutError.value = error instanceof Error
+        ? error.message
+        : 'We could not prepare Shopify checkout. Please review your cart and try again.'
+      return null
+    } finally {
+      submitting.value = false
+    }
+  }
+
   return {
-    steps: CHECKOUT_STEPS,
+    steps,
+    isShopifyBridge,
     currentStep,
     contact,
     address,
@@ -277,6 +324,7 @@ export function useCheckout() {
     expressSession,
     expressLoading,
     submitting,
+    checkoutError,
     errors,
     summary,
     sdkStatus,
@@ -289,5 +337,6 @@ export function useCheckout() {
     goToPreviousStep,
     startExpressCheckout,
     placeOrder,
+    prepareShopifyCheckout,
   }
 }
