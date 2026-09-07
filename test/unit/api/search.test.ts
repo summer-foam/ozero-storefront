@@ -25,30 +25,28 @@ describe('search API', () => {
     apiMocks.createApiClient.mockReturnValue(apiMocks.request)
   })
 
-  it('posts the exact product-search request with currency', async () => {
+  it('posts the exact product-search request without caller-controlled currency', async () => {
     apiMocks.request.mockResolvedValue({ models: { productModels: [] } })
     const { createSearchApi } = await import('../../../services/api/search')
     const { searchProducts } = createSearchApi()
 
-    await searchProducts({ keyWord: 'winter', pageIndex: 2, pageSize: 12 }, 'USD')
+    await searchProducts({ keyWord: 'winter', pageIndex: 2, pageSize: 12 })
 
     expect(apiMocks.request).toHaveBeenCalledWith('/Search/GetSearchDataSource', {
       method: 'POST',
-      headers: { currency: 'USD' },
       body: { keyWord: 'winter', pageIndex: 2, pageSize: 12 },
     })
   })
 
-  it('gets discovery data with currency', async () => {
+  it('gets discovery data without caller-controlled currency', async () => {
     apiMocks.request.mockResolvedValue({ products: [], words: [] })
     const { createSearchApi } = await import('../../../services/api/search')
     const { getSearchDiscovery } = createSearchApi()
 
-    await getSearchDiscovery('CAD')
+    await getSearchDiscovery()
 
     expect(apiMocks.request).toHaveBeenCalledWith('/Search/GetSearchProductDataSourceList', {
       method: 'GET',
-      headers: { currency: 'CAD' },
     })
   })
 
@@ -57,8 +55,8 @@ describe('search API', () => {
     const { createSearchApi } = await import('../../../services/api/search')
     const { searchProducts, getSearchDiscovery } = createSearchApi()
 
-    const result = await searchProducts({ keyWord: 'GLOVE', pageIndex: 1, pageSize: 2 }, 'USD')
-    const discovery = await getSearchDiscovery('USD')
+    const result = await searchProducts({ keyWord: 'GLOVE', pageIndex: 1, pageSize: 2 })
+    const discovery = await getSearchDiscovery()
 
     expect(result.models.productModels).toHaveLength(2)
     expect(result.models.totalCount).toBeGreaterThan(2)
@@ -72,7 +70,7 @@ describe('search API', () => {
     const { createSearchApi } = await import('../../../services/api/search')
     const { getSearchDiscovery } = createSearchApi()
 
-    const discovery = await getSearchDiscovery('USD')
+    const discovery = await getSearchDiscovery()
     const publicRoot = resolve(process.cwd(), 'public')
     expect(discovery.products.length).toBeGreaterThan(0)
     const imageChecks = discovery.products.map(async (product) => {
@@ -97,11 +95,10 @@ describe('search API', () => {
     vi.stubGlobal('useRuntimeConfig', () => {
       throw new Error('runtime config accessed after setup')
     })
-    await getSearchDiscovery('USD')
+    await getSearchDiscovery()
 
     expect(apiMocks.request).toHaveBeenCalledWith('/Search/GetSearchProductDataSourceList', {
       method: 'GET',
-      headers: { currency: 'USD' },
     })
   })
 })

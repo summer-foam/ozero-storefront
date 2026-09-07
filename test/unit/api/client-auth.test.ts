@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const nuxtMocks = vi.hoisted(() => ({
   createFetch: vi.fn(),
   tokenCookie: { value: '' as string | null },
+  locale: { value: 'en' },
 }))
 
 vi.mock('#app', () => ({
@@ -13,6 +14,7 @@ vi.mock('#app', () => ({
     if (key === 'ozero_auth_token') return nuxtMocks.tokenCookie
     return { value: null }
   },
+  useNuxtApp: () => ({ $i18n: { locale: nuxtMocks.locale } }),
   createError: (input: { statusMessage: string, [key: string]: unknown }) => {
     const error = new Error(input.statusMessage)
     return Object.assign(error, input)
@@ -28,6 +30,7 @@ describe('createApiClient auth behavior', () => {
     vi.resetModules()
     nuxtMocks.createFetch.mockReset()
     nuxtMocks.tokenCookie.value = null
+    nuxtMocks.locale.value = 'en'
   })
 
   it('preserves base URL and Accept header while attaching bearer token from cookie', async () => {
@@ -43,6 +46,22 @@ describe('createApiClient auth behavior', () => {
     expect(config.baseURL).toBe('https://api.example.com')
     expect(headers.get('Accept')).toBe('application/json')
     expect(headers.get('Authorization')).toBe('Bearer token-1')
+    expect(headers.get('X-Ozero-Locale')).toBe('en')
+  })
+
+  it('reads the current locale for every request so Japanese calls reach the JPY market', async () => {
+    const { createApiClient } = await import('../../../services/api/client')
+    createApiClient()
+
+    const config = nuxtMocks.createFetch.mock.calls[0]?.[0]
+    const firstHeaders = new Headers()
+    config.onRequest({ options: { headers: firstHeaders } })
+    expect(firstHeaders.get('X-Ozero-Locale')).toBe('en')
+
+    nuxtMocks.locale.value = 'ja'
+    const secondHeaders = new Headers()
+    config.onRequest({ options: { headers: secondHeaders } })
+    expect(secondHeaders.get('X-Ozero-Locale')).toBe('ja')
   })
 
   it('clears token and throws a 401-style error when backend reports invalid login status in a 200 body', async () => {

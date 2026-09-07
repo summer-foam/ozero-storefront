@@ -57,17 +57,16 @@ export function createSearchApi() {
   const config = useRuntimeConfig()
   const apiClient = config.public.useMock ? undefined : createApiClient()
 
-  async function searchProducts(body: SearchProductsRequest, currency: string) {
+  async function searchProducts(body: SearchProductsRequest) {
     if (config.public.useMock) return buildMockSearchResponse(body)
 
     return apiClient!('/Search/GetSearchDataSource', {
       method: 'POST',
-      headers: { currency },
       body,
     })
   }
 
-  async function getSearchDiscovery(currency: string) {
+  async function getSearchDiscovery() {
     if (config.public.useMock) {
       return {
         ...searchDiscoveryFixture,
@@ -77,7 +76,6 @@ export function createSearchApi() {
 
     return apiClient!('/Search/GetSearchProductDataSourceList', {
       method: 'GET',
-      headers: { currency },
     })
   }
 
