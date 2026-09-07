@@ -1,6 +1,6 @@
 # OZERO i18n and market isolation design
 
-**Date:** 2026-09-03  
+**Date:** 2026-09-03
 **Status:** Approved for implementation
 
 ## Goal
@@ -62,4 +62,3 @@ Policy pages share one approved OZERO English source and a Japanese translation.
 - Unit tests for market lookup, path handling, proxy security and currency injection, cache keys, cart reconciliation, and checkout gating.
 - `pnpm i18n:check`, `pnpm test`, `pnpm typecheck`, and `pnpm build:dev` before completion.
 - `pnpm api:verify-markets` is a manual, read-only live-backend check and is not a CI dependency.
-

@@ -76,4 +76,3 @@
 3. Add a read-only public GET market verification script comparing USD and JPY responses without exposing secrets or calling mutation endpoints.
 4. Update operating, deployment, translation, checkout, and legal-review documentation.
 5. Run all final quality gates and review the final diff without reverting unrelated user changes.
-
