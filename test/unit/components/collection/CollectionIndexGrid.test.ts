@@ -21,6 +21,7 @@ describe('CollectionIndexGrid', () => {
         stubs: {
           NuxtImg: { props: ['src', 'alt'], template: '<img :src="src" :alt="alt" />' },
           NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
+          NuxtLinkLocale: { props: ['to'], template: '<a :href="to"><slot /></a>' },
         },
       },
     })

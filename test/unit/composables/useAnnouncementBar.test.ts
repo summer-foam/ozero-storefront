@@ -37,13 +37,13 @@ describe('useAnnouncementBar', () => {
     vi.useFakeTimers()
     localStorage.clear()
     announcementMocks.getBroadcasts.mockResolvedValue(broadcasts)
-    await clearNuxtData('announcement-bar')
+    await clearNuxtData('announcement-bar:en-US:USD')
   })
 
   afterEach(async () => {
     vi.useRealTimers()
     vi.clearAllMocks()
-    await clearNuxtData('announcement-bar')
+    await clearNuxtData('announcement-bar:en-US:USD')
   })
 
   it('loads mapped announcements and starts visible', async () => {
@@ -64,10 +64,10 @@ describe('useAnnouncementBar', () => {
 
     first.bar.dismiss()
     expect(first.bar.visible.value).toBe(false)
-    expect(localStorage.getItem('ozero:announcement-dismissed')).toBeTruthy()
+    expect(localStorage.getItem('ozero:announcement-dismissed:en')).toBeTruthy()
     first.wrapper.unmount()
 
-    await clearNuxtData('announcement-bar')
+    await clearNuxtData('announcement-bar:en-US:USD')
     const second = await mountAnnouncementBar()
 
     expect(second.bar.visible.value).toBe(false)

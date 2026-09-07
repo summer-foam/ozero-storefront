@@ -2,7 +2,7 @@
   <section
     v-if="shouldRender"
     :class="compact ? 'py-5' : 'mt-12'"
-    aria-label="Search discovery"
+    :aria-label="$t('copy.searchDiscovery_ja65lf')"
   >
     <div
       v-if="error"
@@ -23,7 +23,7 @@
 
     <template v-else>
       <div v-if="showWords">
-        <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Popular searches</h2>
+        <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">{{ $t('commerce.search.popular') }}</h2>
         <div
           v-if="pending"
           class="mt-3 flex flex-wrap gap-2"
@@ -52,8 +52,8 @@
 
       <div v-if="showRecommendations" :class="recommendationSectionClass">
         <div class="flex items-end justify-between gap-4">
-          <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Recommended for you</h2>
-          <span v-if="compact" class="text-xs text-neutral-400">Curated by OZERO</span>
+          <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">{{ $t('commerce.search.recommended') }}</h2>
+          <span v-if="compact" class="text-xs text-neutral-400">{{ $t('commerce.search.curated') }}</span>
         </div>
         <div
           class="grid grid-cols-2"

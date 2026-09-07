@@ -11,7 +11,7 @@ describe('AppHeader responsive search actions', () => {
 
   it('excludes the standalone search action from the desktop action list', () => {
     expect(source).toContain(
-      "const desktopActions = computed(() => actions.filter((action) => action.key !== 'search'))",
+      "const desktopActions = computed(() => actions.value.filter((action) => action.key !== 'search'))",
     )
     expect(source).toContain(
       '<template v-for="action in desktopActions" :key="action.key">',
@@ -20,13 +20,13 @@ describe('AppHeader responsive search actions', () => {
 
   it('keeps the mobile action list wired to the search action', () => {
     expect(source).toContain(
-      "const mobileActions = computed(() => actions.filter((action) => action.key !== 'account'))",
+      "const mobileActions = computed(() => actions.value.filter((action) => action.key !== 'account'))",
     )
     expect(source).toContain(
       '<template v-for="action in mobileActions" :key="action.key">',
     )
     expect(source).toContain(
-      "{ key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => ui.openSearch() }",
+      "{ key: 'search', icon: 'i-lucide-search', label: t('common.actions.search'), onSelect: () => ui.openSearch() }",
     )
   })
 

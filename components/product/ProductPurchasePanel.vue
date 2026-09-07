@@ -10,7 +10,7 @@
           <span class="rounded-sm bg-[#FDE8E8] px-1.5 py-0.5 text-xs font-semibold text-[#D32F2F] tabular-nums">{{ purchase.discountLabel }}</span>
         </template>
         <span v-if="product.rating" class="text-xs text-neutral-500">
-          <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} reviews
+          <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} {{ $t('copy.reviews_18usiqe') }}
         </span>
       </div>
     </div>
@@ -27,12 +27,12 @@
         class="flex items-center gap-2 rounded-sm bg-[#FDE8E8] px-4 py-3 text-sm font-semibold text-[#D32F2F]"
       >
         <UIcon name="i-lucide-circle-alert" class="size-5 shrink-0" />
-        <span>Sold out online.</span>
+        <span>{{ $t('commerce.product.soldOutOnline') }}</span>
       </div>
 
       <SizeSelector v-if="product.sizes.length" v-model="purchase.selectedSize" :sizes="product.sizes" :unavailable="purchase.unavailableSizes" @open-size-guide="onOpenSizeGuide" />
       <div>
-        <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">Quantity</p>
+        <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">{{ $t('commerce.product.quantity') }}</p>
         <QuantityStepper v-model="purchase.quantity" :max="purchase.maxQuantity" />
       </div>
     </div>

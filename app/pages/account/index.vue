@@ -1,6 +1,6 @@
 <template>
   <AccountLayout
-    title="Dashboard"
+    :title="$t('account.nav.dashboard')"
     description="Review your account activity, recent orders and saved products."
   >
     <UAlert
@@ -8,7 +8,7 @@
       color="error"
       variant="soft"
       icon="i-lucide-circle-alert"
-      title="Account dashboard unavailable"
+      :title="$t('copy.accountDashboardUnavailable_lo9jiq')"
       description="We could not load your account right now. Please try again."
     />
 
@@ -21,7 +21,7 @@
     <EmptyState
       v-else
       icon="i-lucide-loader"
-      title="Loading account"
+      :title="$t('copy.loadingAccount_16o0jyk')"
       description="Your dashboard is being prepared."
       class="border border-neutral-200"
     />
@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 const account = useAccount()
+const storefront = useStorefrontMarket()
 
 useSeoMeta({
   title: 'Account Dashboard',
@@ -39,5 +40,9 @@ useSeoMeta({
 
 await account.ensureAccountSession()
 
-const { data: dashboard, error } = await useAsyncData('account-dashboard', () => account.loadDashboard())
+const { data: dashboard, error } = await useAsyncData(
+  () => storefront.cacheKey('account-dashboard'),
+  () => account.loadDashboard(),
+  { watch: [storefront.market] },
+)
 </script>

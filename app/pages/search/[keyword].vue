@@ -2,13 +2,13 @@
   <section class="container py-10">
     <div class="max-w-2xl">
       <h1 class="text-3xl font-semibold text-neutral-950">{{ heading }}</h1>
-      <p class="mt-2 text-sm text-neutral-500">Find OZERO products.</p>
+      <p class="mt-2 text-sm text-neutral-500">{{ $t('copy.findOzeroProducts_juwi5n') }}</p>
 
       <form class="mt-6 flex flex-col gap-3 sm:flex-row" @submit.prevent="submitSearch">
         <UInput
           v-model="keywordInput"
           icon="i-lucide-search"
-          placeholder="Search products"
+          :placeholder="$t('commerce.search.searchProducts')"
           size="xl"
           class="flex-1"
           :ui="{ base: 'ring-neutral-300 focus-visible:ring-neutral-900' }"
@@ -46,6 +46,7 @@
 import { buildSearchMetaDescription, buildSearchPath, normalizeSearchKeyword } from '~~/utils/search'
 
 const route = useRoute()
+const localePath = useLocalePath()
 
 const keyword = computed(() => normalizeSearchKeyword(String(route.params.keyword ?? '')))
 const keywordInput = ref(keyword.value)
@@ -92,7 +93,7 @@ useSeoMeta({
 })
 
 async function submitSearch() {
-  await navigateTo(buildSearchPath(keywordInput.value))
+  await navigateTo(localePath(buildSearchPath(keywordInput.value)))
 }
 
 function selectDiscoveryWord(word: string) {

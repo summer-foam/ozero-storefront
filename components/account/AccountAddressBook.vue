@@ -2,11 +2,11 @@
   <div class="space-y-4">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 class="text-lg font-semibold text-neutral-950">Saved addresses</h2>
-        <p class="mt-1 text-sm text-neutral-500">Saved addresses are used during checkout.</p>
+        <h2 class="text-lg font-semibold text-neutral-950">{{ $t('account.profile.savedAddresses') }}</h2>
+        <p class="mt-1 text-sm text-neutral-500">{{ $t('account.profile.shippingAddressesHelp') }}</p>
       </div>
       <UButton color="neutral" icon="i-lucide-plus" @click="openAddModal">
-        Add address
+        {{ $t('account.profile.addAddress') }}
       </UButton>
     </div>
 
@@ -15,7 +15,7 @@
       color="success"
       variant="soft"
       icon="i-lucide-check"
-      title="Address book updated"
+      :title="$t('copy.addressBookUpdated_5mxp2r')"
       :description="message"
     />
 
@@ -24,7 +24,7 @@
       color="error"
       variant="soft"
       icon="i-lucide-circle-alert"
-      title="Could not update address book"
+      :title="$t('copy.couldNotUpdateAddressBook_1g5m1rd')"
       :description="error"
     />
 
@@ -40,15 +40,15 @@
               {{ address.firstName }} {{ address.lastName }}
             </p>
             <p v-if="address.isDefault" class="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-brand">
-              Default
+              {{ $t('copy.default_76b532') }}
             </p>
           </div>
           <div class="flex shrink-0 gap-1">
             <UButton size="xs" variant="ghost" color="neutral" @click="editAddress(address)">
-              Edit
+              {{ $t('copy.edit_1i1lcq9') }}
             </UButton>
             <UButton size="xs" variant="ghost" color="error" @click="requestDelete(address)">
-              Delete
+              {{ $t('copy.delete_oay2cq') }}
             </UButton>
           </div>
         </div>
@@ -66,12 +66,12 @@
     <EmptyState
       v-else
       icon="i-lucide-map-pin"
-      title="No saved addresses"
+      :title="$t('copy.noSavedAddresses_5prhzt')"
       description="Add an address to speed up checkout."
       class="border border-neutral-200"
     >
       <template #action>
-        <UButton color="neutral" @click="openAddModal">Add address</UButton>
+        <UButton color="neutral" @click="openAddModal">{{ $t('account.profile.addAddress') }}</UButton>
       </template>
     </EmptyState>
 
@@ -81,10 +81,10 @@
           <div class="flex items-start justify-between gap-4">
             <div>
               <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">{{ formTitle }}</h3>
-              <p class="mt-2 text-sm text-neutral-500">Saved addresses are used during checkout.</p>
+              <p class="mt-2 text-sm text-neutral-500">{{ $t('account.profile.shippingAddressesHelp') }}</p>
               <div class="mt-3 h-1 w-6 bg-brand" />
             </div>
-            <button type="button" class="modal-close" aria-label="Close address editor" @click="close">
+            <button type="button" class="modal-close" :aria-label="$t('copy.closeAddressEditor_uujnjs')" @click="close">
               <UIcon name="i-lucide-x" class="size-5" />
             </button>
           </div>
@@ -95,7 +95,7 @@
             color="success"
             variant="soft"
             icon="i-lucide-check"
-            title="Address saved"
+            :title="$t('copy.addressSaved_1qclf2g')"
             :description="message"
           />
 
@@ -105,69 +105,69 @@
             color="error"
             variant="soft"
             icon="i-lucide-circle-alert"
-            title="Could not save address"
+            :title="$t('copy.couldNotSaveAddress_13f4d1k')"
             :description="error"
           />
 
           <div class="mt-5 grid gap-4 sm:grid-cols-2">
             <label class="block text-sm font-medium text-neutral-950" for="address-first-name">
-              First name
+              {{ $t('copy.firstName_16fb7ko') }}
               <input id="address-first-name" v-model="form.firstName" class="account-input" autocomplete="given-name">
             </label>
             <label class="block text-sm font-medium text-neutral-950" for="address-last-name">
-              Last name
+              {{ $t('copy.lastName_e5j6io') }}
               <input id="address-last-name" v-model="form.lastName" class="account-input" autocomplete="family-name">
             </label>
           </div>
 
           <label class="mt-4 block text-sm font-medium text-neutral-950" for="address-country">
-            Country/region
+            {{ $t('copy.countryRegion_tv9qrq') }}
             <input id="address-country" v-model="form.countryRegion" class="account-input" autocomplete="country-name">
           </label>
 
           <label class="mt-4 block text-sm font-medium text-neutral-950" for="address-line-1">
-            Address
+            {{ $t('copy.address_v2y2ur') }}
             <input id="address-line-1" v-model="form.address" class="account-input" autocomplete="address-line1">
           </label>
 
           <label class="mt-4 block text-sm font-medium text-neutral-950" for="address-line-2">
-            Apartment, suite, etc.
+            {{ $t('copy.apartmentSuiteEtc_1gppklr') }}
             <input id="address-line-2" v-model="form.location" class="account-input" autocomplete="address-line2">
           </label>
 
           <div class="mt-4 grid gap-4 sm:grid-cols-3">
             <label class="block text-sm font-medium text-neutral-950" for="address-city">
-              City
+              {{ $t('copy.city_142k4ma') }}
               <input id="address-city" v-model="form.city" class="account-input" autocomplete="address-level2">
             </label>
             <label class="block text-sm font-medium text-neutral-950" for="address-state">
-              State
+              {{ $t('copy.state_8awmmu') }}
               <input id="address-state" v-model="form.state" class="account-input" autocomplete="address-level1">
             </label>
             <label class="block text-sm font-medium text-neutral-950" for="address-zip">
-              ZIP/postal code
+              {{ $t('copy.zipPostalCode_196kanb') }}
               <input id="address-zip" v-model="form.zipCode" class="account-input" autocomplete="postal-code">
             </label>
           </div>
 
           <label class="mt-4 block text-sm font-medium text-neutral-950" for="address-phone">
-            Phone
+            {{ $t('copy.phone_kb2lhr') }}
             <input id="address-phone" v-model="form.phone" class="account-input" autocomplete="tel">
           </label>
 
           <label class="mt-5 flex items-center gap-3 text-sm text-neutral-700" for="address-default">
             <input id="address-default" v-model="form.isDefault" type="checkbox" class="size-4 border-neutral-300">
-            Use as default address
+            {{ $t('copy.useAsDefaultAddress_2fjd49') }}
           </label>
 
           <p v-if="validationError" class="mt-4 text-sm text-red-600">{{ validationError }}</p>
 
           <div class="mt-6 flex flex-col gap-3 sm:flex-row">
             <UButton type="submit" color="neutral" :loading="saving" :disabled="saving">
-              Save address
+              {{ $t('copy.saveAddress_d0zb7s') }}
             </UButton>
             <UButton type="button" variant="ghost" color="neutral" :disabled="saving" @click="close">
-              Cancel
+              {{ $t('account.auth.cancel') }}
             </UButton>
           </div>
         </form>
@@ -179,18 +179,17 @@
         <div class="p-6">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">Delete address?</h3>
+              <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">{{ $t('account.profile.deleteAddress') }}</h3>
               <div class="mt-3 h-1 w-6 bg-brand" />
             </div>
-            <button type="button" class="modal-close" aria-label="Close delete confirmation" @click="closeDeleteModal(close)">
+            <button type="button" class="modal-close" :aria-label="$t('copy.closeDeleteConfirmation_evrnn')" @click="closeDeleteModal(close)">
               <UIcon name="i-lucide-x" class="size-5" />
             </button>
           </div>
 
           <p class="mt-5 text-sm leading-6 text-neutral-600">
-            This will remove the saved address for
-            <strong class="text-neutral-950">{{ selectedAddressName }}</strong>.
-            You can add it again later if needed.
+            {{ $t('copy.thisWillRemoveTheSavedAddressFor_9j8g7u') }}
+            <strong class="text-neutral-950">{{ selectedAddressName }}</strong>{{ $t('copy.youCanAddItAgainLaterIfNeeded_1a2iuhw') }}
           </p>
 
           <UAlert
@@ -199,16 +198,16 @@
             color="error"
             variant="soft"
             icon="i-lucide-circle-alert"
-            title="Could not delete address"
+            :title="$t('copy.couldNotDeleteAddress_ahyuu')"
             :description="error"
           />
 
           <div class="mt-6 flex flex-col gap-3 sm:flex-row">
             <UButton color="error" :loading="deleting" :disabled="deleting" @click="confirmDelete">
-              Delete address
+              {{ $t('copy.deleteAddress_5dt5iu') }}
             </UButton>
             <UButton variant="ghost" color="neutral" :disabled="deleting" @click="closeDeleteModal(close)">
-              Cancel
+              {{ $t('account.auth.cancel') }}
             </UButton>
           </div>
         </div>

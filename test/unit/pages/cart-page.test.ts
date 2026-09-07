@@ -39,6 +39,10 @@ function stubs() {
       props: ['to'],
       template: '<a><slot /></a>',
     },
+    NuxtLinkLocale: {
+      props: ['to'],
+      template: '<a><slot /></a>',
+    },
     RouterLink: {
       props: ['to'],
       template: '<a><slot /></a>',

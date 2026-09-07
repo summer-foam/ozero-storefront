@@ -1,6 +1,6 @@
 import { mapSearchDiscovery } from '~~/services/adapters/search.adapter'
+import { getShopifySearchDiscovery } from '~~/services/api/shopify'
 import type { SearchDiscovery } from '~~/types/search'
-import { normalizeCurrencyCode } from '~~/utils/price'
 
 const DISCOVERY_ERROR = 'Unable to load recommendations.'
 const DISCOVERY_CACHE_TTL_MS = 10 * 60 * 1000
@@ -13,20 +13,21 @@ type SearchDiscoveryNuxtApp = ReturnType<typeof useNuxtApp> & {
 export function useSearchDiscovery() {
   const nuxtApp = useNuxtApp() as SearchDiscoveryNuxtApp
   const inFlight = nuxtApp[SEARCH_DISCOVERY_IN_FLIGHT] ??= new Map()
-  const { currency } = useCurrency()
+  const storefront = useStorefrontMarket()
+  const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { getSearchDiscovery } = createSearchApi()
   const cache = useState<Record<string, SearchDiscovery>>('search-discovery-cache', () => ({}))
   const cacheUpdatedAt = useState<Record<string, number>>('search-discovery-cache-updated-at', () => ({}))
   const pendingKeys = useState<Record<string, boolean>>('search-discovery-pending', () => ({}))
   const errors = useState<Record<string, string>>('search-discovery-errors', () => ({}))
-  const currencyKey = computed(() => normalizeCurrencyCode(currency.value))
+  const marketKey = computed(() => storefront.cacheKey('search-discovery'))
 
-  const data = computed(() => cache.value[currencyKey.value] ?? { words: [], products: [] })
-  const pending = computed(() => pendingKeys.value[currencyKey.value] ?? false)
-  const error = computed(() => errors.value[currencyKey.value] ?? '')
+  const data = computed(() => cache.value[marketKey.value] ?? { words: [], products: [] })
+  const pending = computed(() => pendingKeys.value[marketKey.value] ?? false)
+  const error = computed(() => errors.value[marketKey.value] ?? '')
 
   function load(force = false) {
-    const key = currencyKey.value
+    const key = marketKey.value
     const cached = cache.value[key]
     const updatedAt = cacheUpdatedAt.value[key] ?? 0
     const isFresh = Boolean(cached) && Date.now() - updatedAt < DISCOVERY_CACHE_TTL_MS
@@ -40,7 +41,12 @@ export function useSearchDiscovery() {
 
     const request = Promise.resolve().then(async () => {
       try {
-        const loaded = mapSearchDiscovery(await getSearchDiscovery(key))
+        const loaded = useMock
+          ? mapSearchDiscovery(await getSearchDiscovery())
+          : await getShopifySearchDiscovery({
+              country: storefront.countryCode.value,
+              language: storefront.language.value,
+            })
         cache.value = { ...cache.value, [key]: loaded }
         cacheUpdatedAt.value = { ...cacheUpdatedAt.value, [key]: Date.now() }
         return loaded
@@ -64,7 +70,7 @@ export function useSearchDiscovery() {
     return load(true)
   }
 
-  watch(currencyKey, () => {
+  watch(marketKey, () => {
     void load()
   })
 

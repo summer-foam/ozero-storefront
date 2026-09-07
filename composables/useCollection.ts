@@ -1,7 +1,9 @@
 import type { Ref } from 'vue'
 import { findCategoryBySlug, mapCategory } from '~~/services/adapters/category.adapter'
+import { mapShopifyCollectionToCategory } from '~~/services/adapters/shopify-collection.adapter'
 import { mapSpecData } from '~~/services/adapters/spec.adapter'
 import { mapCollectionResult } from '~~/services/adapters/collection.adapter'
+import { getShopifyCollectionByHandle } from '~~/services/api/shopify'
 import { parseFilters, filtersToQuery, filtersToBody } from '~~/utils/collection-filters'
 import type { CollectionFilters, CollectionResult } from '~~/types/collection'
 import type { ProductCard } from '~~/types/product'
@@ -9,6 +11,20 @@ import { resolveStorefrontCollection } from '~~/config/storefront-collections'
 
 const PAGE_SIZE = 12
 const PAGE_REQUEST_CONCURRENCY = 4
+
+function shopifySort(sort: CollectionFilters['sort']) {
+  if (sort === 'best-selling') return { sortKey: 'BEST_SELLING' as const }
+  if (sort === 'newest') return { sortKey: 'CREATED_AT' as const, reverse: true }
+  return {}
+}
+
+function shopifyFilterQuery(filters: CollectionFilters): string | undefined {
+  const clauses: string[] = []
+  if (filters.inStockOnly) clauses.push('available_for_sale:true')
+  if (filters.minPrice != null) clauses.push(`variants.price:>=${filters.minPrice}`)
+  if (filters.maxPrice != null) clauses.push(`variants.price:<=${filters.maxPrice}`)
+  return clauses.length ? clauses.join(' AND ') : undefined
+}
 
 interface CollectionState extends CollectionResult {
   loadedServerPage: number
@@ -27,23 +43,56 @@ function uniqueProducts(products: ProductCard[]): ProductCard[] {
 export async function useCollection(slug: Ref<string>) {
   const route = useRoute()
   const router = useRouter()
+  const storefront = useStorefrontMarket()
 
   const filters = computed(() => parseFilters(route.query))
   const filterKey = computed(() => JSON.stringify(filtersToQuery({ ...filters.value, page: 1 })))
+  const useMock = Boolean(useRuntimeConfig().public.useMock)
+  const shopifyContext = () => ({
+    country: storefront.countryCode.value,
+    language: storefront.language.value,
+  })
 
   const metaRequest = useAsyncData(
-    () => `collection-meta-${slug.value}`,
+    () => storefront.cacheKey('collection-meta', slug.value),
     async () => {
+      if (!useMock) {
+        const result = await getShopifyCollectionByHandle(slug.value, { first: 1 }, shopifyContext())
+        return {
+          category: result.collection.title
+            ? mapShopifyCollectionToCategory({
+                handle: result.collection.handle,
+                title: result.collection.title,
+                description: result.collection.description,
+                image: result.collection.image ? { url: result.collection.image } : undefined,
+              })
+            : resolveStorefrontCollection(slug.value),
+          spec: { facets: [], maxPrice: 0 },
+        }
+      }
       const [cats, specs] = await Promise.all([getCategories(), getSpecs()])
       const categories = cats.map(mapCategory)
       const category = findCategoryBySlug(categories, slug.value)
         ?? resolveStorefrontCollection(slug.value)
       return { category, spec: mapSpecData(specs) }
     },
-    { watch: [slug] },
+    { watch: [slug, storefront.market] },
   )
 
   async function fetchPage(filter: CollectionFilters, pageIndex: number) {
+    if (!useMock) {
+      const result = await getShopifyCollectionByHandle(slug.value, {
+        first: Math.min(pageIndex * PAGE_SIZE, 250),
+        query: shopifyFilterQuery(filter),
+        ...shopifySort(filter.sort),
+      }, shopifyContext())
+      return {
+        products: result.products,
+        totalCount: result.products.length,
+        pageCount: result.pageInfo.hasNextPage ? pageIndex + 1 : pageIndex,
+        ...(result.collection.image ? { banner: result.collection.image } : {}),
+      }
+    }
     return mapCollectionResult(
       await getCategoryProducts(filtersToBody(filter, slug.value, PAGE_SIZE, pageIndex)),
     )
@@ -61,7 +110,7 @@ export async function useCollection(slug: Ref<string>) {
   }
 
   const resultRequest = useAsyncData<CollectionState>(
-    () => `collection-products-${slug.value}-${filterKey.value}`,
+    () => storefront.cacheKey('collection-products', slug.value, filterKey.value),
     async () => {
       const filter = filters.value
       const first = await fetchPage(filter, 1)
@@ -85,7 +134,7 @@ export async function useCollection(slug: Ref<string>) {
         loadedServerPage: targetPage,
       }
     },
-    { watch: [slug, filterKey] },
+    { watch: [slug, filterKey, storefront.market] },
   )
 
   const [metaState, resultState] = await Promise.all([metaRequest, resultRequest])

@@ -1,7 +1,7 @@
 <template>
-  <nav aria-label="Account navigation" class="overflow-x-auto">
+  <nav :aria-label="$t('copy.accountNavigation_c8cmp2')" class="overflow-x-auto">
     <div class="flex min-w-max gap-2">
-      <NuxtLink
+      <NuxtLinkLocale
         v-for="item in items"
         :key="item.to"
         :to="item.to"
@@ -12,7 +12,7 @@
       >
         <UIcon :name="item.icon" class="size-4 shrink-0" />
         <span>{{ item.label }}</span>
-      </NuxtLink>
+      </NuxtLinkLocale>
     </div>
   </nav>
 </template>

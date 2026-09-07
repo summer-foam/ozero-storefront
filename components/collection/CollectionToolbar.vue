@@ -12,7 +12,7 @@
       />
     </div>
 
-    <p class="text-center text-xs uppercase tracking-[0.1em] text-neutral-500">{{ count }} results</p>
+    <p class="text-center text-xs uppercase tracking-[0.1em] text-neutral-500">{{ count }} {{ $t('commerce.collection.results') }}</p>
 
     <div class="flex items-center justify-end gap-3">
       <UButton
@@ -23,12 +23,12 @@
         label="Filter & Sort"
         @click="emit('open-filters')"
       />
-      <span class="hidden text-sm font-medium text-neutral-700 lg:inline">Sort by</span>
+      <span class="hidden text-sm font-medium text-neutral-700 lg:inline">{{ $t('commerce.collection.sortBy') }}</span>
       <USelect
         :model-value="sort"
         :items="sortItems"
         value-key="value"
-        aria-label="Sort products"
+        :aria-label="$t('commerce.collection.sortProducts')"
         class="hidden w-42 lg:block"
         @update:model-value="emit('update:sort', $event as SortKey)"
       />

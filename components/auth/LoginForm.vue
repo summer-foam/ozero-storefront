@@ -1,10 +1,10 @@
 <template>
   <form class="space-y-5" novalidate @submit.prevent="onSubmit">
     <div>
-      <p class="text-sm font-medium uppercase tracking-[0.16em] text-neutral-500">Account</p>
-      <h2 class="mt-2 text-3xl font-semibold tracking-tight text-neutral-950">Sign in</h2>
+      <p class="text-sm font-medium uppercase tracking-[0.16em] text-neutral-500">{{ $t('account.nav.account') }}</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight text-neutral-950">{{ $t('account.auth.signIn') }}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
-        Access order history, saved details and faster checkout.
+        {{ $t('copy.accessOrderHistorySavedDetailsAndFasterCheckout_xm55ic') }}
       </p>
     </div>
 
@@ -13,12 +13,12 @@
       color="error"
       variant="soft"
       icon="i-lucide-circle-alert"
-      title="Sign in failed"
+      :title="$t('copy.signInFailed_1wodgoo')"
       :description="apiError"
     />
 
     <label for="login-email" class="block text-sm font-medium text-neutral-950">
-      Email address
+      {{ $t('account.auth.emailAddress') }}
       <input
         id="login-email"
         v-model="email"
@@ -34,12 +34,12 @@
       class="-mt-3 text-xs text-neutral-500"
       aria-live="polite"
     >
-      Press Tab to complete {{ emailCompletion.suggestion.value }}
+      {{ $t('copy.pressTabToComplete_h2yivr') }} {{ emailCompletion.suggestion.value }}
     </p>
     <p v-if="errors.email" class="-mt-3 text-sm text-red-600">{{ errors.email }}</p>
 
     <label for="login-password" class="block text-sm font-medium text-neutral-950">
-      Password
+      {{ $t('account.auth.password') }}
       <input
         id="login-password"
         v-model="password"
@@ -52,12 +52,12 @@
     <p v-if="errors.password" class="-mt-3 text-sm text-red-600">{{ errors.password }}</p>
 
     <div class="flex items-center justify-between gap-4 text-sm">
-      <NuxtLink class="text-neutral-600 underline underline-offset-4 transition-colors hover:text-neutral-950" to="/forgot-password">
-        Forgot password?
-      </NuxtLink>
-      <NuxtLink class="text-neutral-950 underline underline-offset-4 transition-colors hover:text-brand" :to="registerLink">
-        Create account
-      </NuxtLink>
+      <NuxtLinkLocale class="text-neutral-600 underline underline-offset-4 transition-colors hover:text-neutral-950" to="/forgot-password">
+        {{ $t('account.auth.forgotPassword') }}
+      </NuxtLinkLocale>
+      <NuxtLinkLocale class="text-neutral-950 underline underline-offset-4 transition-colors hover:text-brand" :to="registerLink">
+        {{ $t('account.auth.createAccount') }}
+      </NuxtLinkLocale>
     </div>
 
     <UButton
@@ -68,7 +68,7 @@
       :loading="loading"
       :disabled="loading"
     >
-      Sign in
+      {{ $t('account.auth.signIn') }}
     </UButton>
   </form>
 </template>

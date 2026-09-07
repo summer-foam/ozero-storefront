@@ -1,7 +1,7 @@
 <template>
   <div class="mt-12 flex flex-col items-center gap-3">
     <p class="text-xs uppercase tracking-[0.1em] text-neutral-400">
-      Showing {{ shown }} of {{ total }}
+      {{ $t('commerce.collection.showing') }} {{ shown }} {{ $t('commerce.collection.of') }} {{ total }}
     </p>
     <p v-if="error" role="alert" class="max-w-md text-center text-sm text-red-700">
       {{ error }}

@@ -1,6 +1,6 @@
 <template>
   <aside class="space-y-5">
-    <h2 class="text-2xl font-semibold text-neutral-950">Summary</h2>
+    <h2 class="text-2xl font-semibold text-neutral-950">{{ $t('commerce.cart.summary') }}</h2>
 
     <!-- <div class="flex items-center gap-2 border border-neutral-200 bg-white px-4 py-3 text-xs font-semibold text-neutral-950">
       <span class="inline-flex size-7 items-center justify-center bg-neutral-950 text-white">
@@ -12,34 +12,34 @@
     <div class="border-neutral-200 bg-white">
       <dl class="divide-y divide-neutral-200 text-sm">
         <div class="flex items-center justify-between py-3">
-          <dt class="text-neutral-950">Subtotal</dt>
+          <dt class="text-neutral-950">{{ $t('commerce.cart.subtotal') }}</dt>
           <dd class="font-medium text-neutral-950">{{ format(subtotal, currency) }}</dd>
         </div>
         <div
           v-if="discount > 0"
           class="flex items-center justify-between py-3"
         >
-          <dt class="text-neutral-950">Discount</dt>
+          <dt class="text-neutral-950">{{ $t('commerce.cart.discount') }}</dt>
           <dd class="font-medium text-neutral-950">-{{ format(discount, currency) }}</dd>
         </div>
         <div class="flex items-center justify-between py-3">
           <dt class="flex items-center gap-1 text-neutral-950">
-            Shipping
+            {{ $t('commerce.checkout.shipping') }}
             <UIcon name="i-lucide-info" class="size-3.5 text-neutral-500" aria-hidden="true" />
           </dt>
           <dd class="font-medium text-neutral-950">{{ shippingLabel }}</dd>
         </div>
         <div class="flex items-center justify-between py-3">
           <dt class="flex items-center gap-1 text-neutral-950">
-            Tax
+            {{ $t('commerce.cart.tax') }}
             <UIcon name="i-lucide-info" class="size-3.5 text-neutral-500" aria-hidden="true" />
           </dt>
-          <dd class="text-right text-neutral-950">Calculated at checkout</dd>
+          <dd class="text-right text-neutral-950">{{ $t('copy.calculatedAtCheckout_1uw3st2') }}</dd>
         </div>
       </dl>
 
       <div class="flex items-center justify-between border-t border-neutral-200 py-4">
-        <span class="font-semibold text-neutral-950">Estimated Total</span>
+        <span class="font-semibold text-neutral-950">{{ $t('commerce.cart.estimatedTotal') }}</span>
         <span class="text-base font-semibold text-neutral-950">{{ currency }} {{ format(total, currency) }}</span>
       </div>
     </div>
@@ -52,7 +52,7 @@
         :loading="loading"
         @click="emit('checkout')"
       >
-        CHECKOUT
+        {{ $t('copy.checkout_1svjaex') }}
       </UButton>
       <UButton
         block

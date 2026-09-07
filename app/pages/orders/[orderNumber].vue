@@ -2,16 +2,16 @@
   <section class="container py-8 sm:py-10">
     <div class="mb-6 flex flex-col gap-4 border-b border-neutral-200 pb-6">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Order lookup</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">{{ $t('commerce.order.orderLookup') }}</p>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
-          Order details
+          {{ $t('commerce.checkout.orderDetails') }}
         </h1>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
-          Review shipment items, payment details and available next steps for your OZERO order.
+          {{ $t('copy.reviewShipmentItemsPaymentDetailsAndAvailableNext_85x3i4') }}
         </p>
       </div>
-      <UButton to="/account/orders" variant="ghost" color="neutral" icon="i-lucide-arrow-left" class="w-fit">
-        Back
+      <UButton :to="localePath('/account/orders')" variant="ghost" color="neutral" icon="i-lucide-arrow-left" class="w-fit">
+        {{ $t('common.actions.back') }}
       </UButton>
     </div>
 
@@ -20,12 +20,12 @@
     <ErrorState
       v-else-if="detail.error.value"
       code="Order unavailable"
-      title="We could not load this order"
+      :title="$t('copy.weCouldNotLoadThisOrder_6s7hmx')"
       :description="detail.error.value"
     >
       <template #actions>
-        <UButton color="neutral" @click="detail.refresh">Try again</UButton>
-        <UButton to="/contact#contact-form" variant="outline" color="neutral">Contact support</UButton>
+        <UButton color="neutral" @click="detail.refresh">{{ $t('common.actions.retry') }}</UButton>
+        <UButton :to="localePath('/contact#contact-form')" variant="outline" color="neutral">{{ $t('copy.contactSupport_1ms7gdo') }}</UButton>
       </template>
     </ErrorState>
 
@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+const localePath = useLocalePath()
 const route = useRoute()
 const orderNumber = computed(() => String(route.params.orderNumber ?? ''))
 const email = computed(() => String(route.query.email ?? ''))

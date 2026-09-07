@@ -64,18 +64,18 @@
         v-if="!compact"
         class="mt-5 flex flex-col gap-3 text-xs text-neutral-700 sm:flex-row sm:items-center sm:justify-between"
       >
-        <p>Free returns online</p>
+        <p>{{ $t('commerce.cart.freeReturns') }}</p>
         <div class="flex flex-wrap gap-3 text-sm text-neutral-950">
           <button type="button" class="underline underline-offset-4" :aria-label="`Save ${item.title} for later`" @click="emit('save', item.skuId)">
-            Save for Later
+            {{ $t('copy.saveForLater_yghz9l') }}
           </button>
           <span class="text-neutral-300" aria-hidden="true">|</span>
           <button type="button" class="underline underline-offset-4" :aria-label="`Edit ${item.title}`" @click="emit('edit', item.skuId)">
-            Edit
+            {{ $t('commerce.checkout.edit') }}
           </button>
           <span class="text-neutral-300" aria-hidden="true">|</span>
           <button type="button" class="underline underline-offset-4" :aria-label="`Remove ${item.title}`" @click="emit('remove', item.skuId)">
-            Remove
+            {{ $t('copy.remove_9c35st') }}
           </button>
         </div>
       </div>

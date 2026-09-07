@@ -1,16 +1,16 @@
 <template>
   <AccountLayout
-    title="Order details"
+    :title="$t('copy.orderDetails_1gyu29h')"
     description="Review shipment items, payment details and available order actions."
   >
     <div class="mb-5">
       <UButton
-        to="/account/orders"
+        :to="localePath('/account/orders')"
         variant="ghost"
         color="neutral"
         icon="i-lucide-arrow-left"
       >
-        Back to orders
+        {{ $t('copy.backToOrders_ru9740') }}
       </UButton>
     </div>
 
@@ -19,12 +19,12 @@
     <ErrorState
       v-else-if="detail.error.value"
       code="Order unavailable"
-      title="We could not load this order"
+      :title="$t('copy.weCouldNotLoadThisOrder_6s7hmx')"
       :description="detail.error.value"
     >
       <template #actions>
-        <UButton color="neutral" @click="detail.refresh">Try again</UButton>
-        <UButton to="/account/orders" variant="outline" color="neutral">Back to orders</UButton>
+        <UButton color="neutral" @click="detail.refresh">{{ $t('common.actions.retry') }}</UButton>
+        <UButton :to="localePath('/account/orders')" variant="outline" color="neutral">{{ $t('copy.backToOrders_ru9740') }}</UButton>
       </template>
     </ErrorState>
 
@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+const localePath = useLocalePath()
 const route = useRoute()
 const account = useAccount()
 const authStore = useAuthStore()

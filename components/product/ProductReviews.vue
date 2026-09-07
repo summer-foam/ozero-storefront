@@ -3,7 +3,7 @@
     <div class="border-t border-neutral-200 pt-10">
       <div class="flex flex-col gap-8 lg:grid lg:grid-cols-[18rem_1fr] lg:gap-12">
         <aside>
-          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">Reviews</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">{{ $t('commerce.product.reviews') }}</p>
           <div v-if="rating" class="mt-3">
             <div class="flex items-end gap-3">
               <span class="text-5xl font-semibold leading-none tracking-tight tabular-nums">{{ rating.average.toFixed(1) }}</span>
@@ -11,14 +11,14 @@
             </div>
             <div class="mt-3 flex items-center gap-2">
               <span class="text-[23px] leading-none text-[#FFA300]" aria-hidden="true">{{ starString(rating.average) }}</span>
-              <span class="text-sm text-neutral-500">Based on {{ totalLabel }}</span>
+              <span class="text-sm text-neutral-500">{{ $t('copy.basedOn_9ket0l') }} {{ totalLabel }}</span>
             </div>
           </div>
-          <div v-else class="mt-3 text-sm text-neutral-500">No rating yet</div>
+          <div v-else class="mt-3 text-sm text-neutral-500">{{ $t('copy.noRatingYet_1jilh25') }}</div>
 
           <dl v-if="normalizedDistribution.some(item => item.count > 0)" class="mt-6 space-y-2">
             <div v-for="item in normalizedDistribution" :key="item.stars" class="grid grid-cols-[2.5rem_1fr_2rem] items-center gap-2 text-xs">
-              <dt class="text-neutral-500">{{ item.stars }} star</dt>
+              <dt class="text-neutral-500">{{ item.stars }} {{ $t('copy.star_1m1y9v5') }}</dt>
               <dd class="h-1.5 overflow-hidden rounded-full bg-neutral-100">
                 <div class="h-full rounded-full bg-neutral-900" :style="{ width: `${item.percentage}%` }" />
               </dd>
@@ -29,7 +29,7 @@
 
         <div>
           <div v-if="loading && !reviews.length" class="space-y-4" aria-live="polite">
-            <p class="text-sm font-medium text-neutral-700">Loading reviews</p>
+            <p class="text-sm font-medium text-neutral-700">{{ $t('copy.loadingReviews_10d5idi') }}</p>
             <div v-for="index in 3" :key="index" class="animate-pulse border-t border-neutral-200 pt-4">
               <div class="h-4 w-1/3 rounded bg-neutral-100" />
               <div class="mt-3 h-3 w-full rounded bg-neutral-100" />
@@ -41,7 +41,7 @@
             <div class="flex gap-3">
               <UIcon name="i-lucide-circle-alert" class="mt-0.5 size-5 shrink-0 text-neutral-700" />
               <div>
-                <p class="text-sm font-semibold text-neutral-900">Reviews could not load</p>
+                <p class="text-sm font-semibold text-neutral-900">{{ $t('copy.reviewsCouldNotLoad_rcn82i') }}</p>
                 <p class="mt-1 text-sm text-neutral-500">{{ error }}</p>
                 <button
                   type="button"
@@ -49,7 +49,7 @@
                   class="mt-4 inline-flex h-10 items-center justify-center border border-neutral-900 px-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors hover:bg-neutral-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
                   @click="$emit('retry')"
                 >
-                  Retry
+                  {{ $t('copy.retry_zkouah') }}
                 </button>
               </div>
             </div>
@@ -58,7 +58,7 @@
           <EmptyState
             v-else-if="!reviews.length"
             icon="i-lucide-message-square"
-            title="No reviews yet"
+            :title="$t('copy.noReviewsYet_ou0cml')"
             description="Customer reviews will appear here after shoppers share feedback."
           />
 
@@ -66,9 +66,9 @@
             <div class="border border-neutral-200 p-5">
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 class="text-xl font-bold tracking-tight">Review Highlights</h2>
+                  <h2 class="text-xl font-bold tracking-tight">{{ $t('copy.reviewHighlights_18xy272') }}</h2>
                   <p v-if="highlights?.generatedFromReviews" class="mt-1 text-xs uppercase tracking-[0.12em] text-neutral-500">
-                    generated from customer reviews
+                    {{ $t('copy.generatedFromCustomerReviews_ikz08j') }}
                   </p>
                 </div>
                 <div v-if="highlights?.themes.length" class="flex flex-wrap gap-2">
@@ -86,8 +86,8 @@
 
               <div v-if="highlights?.fit" class="mt-6 border-t border-neutral-200 pt-5">
                 <div class="flex items-center justify-between gap-3">
-                  <p class="text-sm font-semibold text-neutral-900">How was the fit?</p>
-                  <p class="text-xs text-neutral-500">{{ highlights.fit.sampleSize }} review signals</p>
+                  <p class="text-sm font-semibold text-neutral-900">{{ $t('copy.howWasTheFit_8l2vy5') }}</p>
+                  <p class="text-xs text-neutral-500">{{ highlights.fit.sampleSize }} {{ $t('copy.reviewSignals_1xbqg3k') }}</p>
                 </div>
                 <div class="relative mt-4 h-1.5 rounded-full bg-neutral-200">
                   <div
@@ -96,18 +96,18 @@
                   />
                 </div>
                 <div class="mt-2 grid grid-cols-3 text-xs text-neutral-500">
-                  <span>Runs small</span>
+                  <span>{{ $t('copy.runsSmall_1qqtnco') }}</span>
                   <span class="text-center font-medium text-neutral-900">{{ highlights.fit.label }}</span>
-                  <span class="text-right">Runs large</span>
+                  <span class="text-right">{{ $t('copy.runsLarge_ko8rw0') }}</span>
                 </div>
               </div>
             </div>
 
             <div class="mt-8 flex flex-col gap-3 border-b border-t border-neutral-200 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p class="text-sm text-neutral-500">Showing {{ filteredReviews.length }} of {{ reviews.length }} loaded reviews</p>
+              <p class="text-sm text-neutral-500">{{ $t('commerce.collection.showing') }} {{ filteredReviews.length }} {{ $t('commerce.collection.of') }} {{ reviews.length }} {{ $t('copy.loadedReviews_1iqwrgl') }}</p>
               <div class="flex flex-col gap-3 sm:flex-row">
                 <div class="flex items-center gap-2 text-sm text-neutral-600">
-                  <span>Filters</span>
+                  <span>{{ $t('commerce.collection.filters') }}</span>
                   <USelect
                     id="review-star-filter"
                     :model-value="starFilter"
@@ -115,12 +115,12 @@
                     value-key="value"
                     data-test="review-star-filter"
                     class="w-40"
-                    aria-label="Filter reviews"
+                    :aria-label="$t('copy.filterReviews_1fahbt2')"
                     @update:model-value="updateStarFilter"
                   />
                 </div>
                 <div class="flex items-center gap-2 text-sm text-neutral-600">
-                  <span>Sort</span>
+                  <span>{{ $t('copy.sort_10q0c8h') }}</span>
                   <USelect
                     id="review-sort"
                     :model-value="sort"
@@ -128,7 +128,7 @@
                     value-key="value"
                     data-test="review-sort"
                     class="w-44"
-                    aria-label="Sort reviews"
+                    :aria-label="$t('copy.sortReviews_t0uvnc')"
                     @update:model-value="updateSort"
                   />
                 </div>
@@ -138,7 +138,7 @@
             <EmptyState
               v-if="!filteredReviews.length"
               icon="i-lucide-search-x"
-              title="No reviews match these filters"
+              :title="$t('copy.noReviewsMatchTheseFilters_1net47e')"
               description="Try a different star rating or show all loaded reviews."
             />
 
@@ -147,13 +147,13 @@
                 <div class="flex flex-col gap-4 sm:flex-row sm:justify-between">
                   <div>
                     <p data-test="review-title" class="text-sm font-semibold text-neutral-900">{{ review.title || 'Customer review' }}</p>
-                    <p class="mt-1 text-[23px] leading-none text-[#FFA300]" aria-label="Review rating">{{ starString(review.rating) }}</p>
+                    <p class="mt-1 text-[23px] leading-none text-[#FFA300]" :aria-label="$t('copy.reviewRating_1ji9m5m')">{{ starString(review.rating) }}</p>
                   </div>
                   <div class="text-sm text-neutral-500 sm:text-right">
                     <p class="font-medium text-neutral-900">{{ review.author }}</p>
                     <p v-if="review.verifiedBuyer" class="mt-1 inline-flex items-center gap-1">
                       <UIcon name="i-lucide-badge-check" class="size-4" />
-                      <span>Verified buyer</span>
+                      <span>{{ $t('copy.verifiedBuyer_j4sucu') }}</span>
                     </p>
                     <p v-if="review.createdAt" class="mt-1">{{ formatDate(review.createdAt) }}</p>
                   </div>
@@ -175,7 +175,7 @@
                     <UIcon v-else name="i-lucide-play" class="size-6 text-neutral-500" />
                   </div>
                 </div>
-                <p v-if="review.helpfulCount" class="mt-4 text-xs text-neutral-500">{{ review.helpfulCount }} found this helpful</p>
+                <p v-if="review.helpfulCount" class="mt-4 text-xs text-neutral-500">{{ review.helpfulCount }} {{ $t('copy.foundThisHelpful_1y022yb') }}</p>
               </article>
             </div>
 
@@ -223,6 +223,7 @@ const props = withDefaults(defineProps<{
   loadingMore: false,
   error: null,
 })
+const { d } = useI18n()
 
 defineEmits<{
   retry: []
@@ -293,6 +294,6 @@ function updateSort(value: unknown) {
 function formatDate(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(date)
+  return d(date, 'short')
 }
 </script>

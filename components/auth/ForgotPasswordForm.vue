@@ -1,8 +1,8 @@
 <template>
   <form class="space-y-5" novalidate @submit.prevent="onSubmit">
     <div>
-      <p class="text-sm font-medium uppercase tracking-[0.16em] text-neutral-500">Password help</p>
-      <h2 class="mt-2 text-3xl font-semibold tracking-tight text-neutral-950">Reset your password</h2>
+      <p class="text-sm font-medium uppercase tracking-[0.16em] text-neutral-500">{{ $t('account.auth.passwordHelp') }}</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight text-neutral-950">{{ $t('account.auth.resetPassword') }}</h2>
       <p class="mt-3 text-sm leading-6 text-neutral-600">
         {{ introText }}
       </p>
@@ -22,12 +22,12 @@
       color="error"
       variant="soft"
       icon="i-lucide-circle-alert"
-      title="Request failed"
+      :title="$t('copy.requestFailed_1w9e247')"
       :description="apiError"
     />
 
     <label for="forgot-password-email" class="block text-sm font-medium text-neutral-950">
-      Email address
+      {{ $t('account.auth.emailAddress') }}
       <input
         id="forgot-password-email"
         v-model="email"
@@ -43,13 +43,13 @@
       class="-mt-3 text-xs text-neutral-500"
       aria-live="polite"
     >
-      Press Tab to complete {{ emailCompletion.suggestion.value }}
+      {{ $t('copy.pressTabToComplete_h2yivr') }} {{ emailCompletion.suggestion.value }}
     </p>
     <p v-if="errors.email" class="-mt-3 text-sm text-red-600">{{ errors.email }}</p>
 
     <template v-if="step === 'reset'">
       <label for="forgot-password-code" class="block text-sm font-medium text-neutral-950">
-        Security code
+        {{ $t('copy.securityCode_z8e2zs') }}
         <input
           id="forgot-password-code"
           v-model="securityCode"
@@ -63,7 +63,7 @@
       <p v-if="errors.securityCode" class="-mt-3 text-sm text-red-600">{{ errors.securityCode }}</p>
 
       <label for="forgot-password-new-password" class="block text-sm font-medium text-neutral-950">
-        New password
+        {{ $t('copy.newPassword_th3d82') }}
         <input
           id="forgot-password-new-password"
           v-model="password"
@@ -76,7 +76,7 @@
       <p v-if="errors.password" class="-mt-3 text-sm text-red-600">{{ errors.password }}</p>
 
       <label for="forgot-password-confirm-password" class="block text-sm font-medium text-neutral-950">
-        Confirm new password
+        {{ $t('copy.confirmNewPassword_1f7shm2') }}
         <input
           id="forgot-password-confirm-password"
           v-model="confirmPassword"
@@ -99,10 +99,10 @@
     </template>
 
     <div class="text-sm text-neutral-600">
-      Remembered your password?
-      <NuxtLink class="text-neutral-950 underline underline-offset-4 transition-colors hover:text-brand" to="/login">
-        Sign in
-      </NuxtLink>
+      {{ $t('copy.rememberedYourPassword_c0k688') }}
+      <NuxtLinkLocale class="text-neutral-950 underline underline-offset-4 transition-colors hover:text-brand" to="/login">
+        {{ $t('account.auth.signIn') }}
+      </NuxtLinkLocale>
     </div>
 
     <UButton

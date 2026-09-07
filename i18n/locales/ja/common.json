@@ -1,0 +1,64 @@
+{
+  "common": {
+    "brand": "OZERO",
+    "actions": {
+      "back": "戻る",
+      "cart": "カート",
+      "close": "閉じる",
+      "continueShopping": "買い物を続ける",
+      "openMenu": "メニューを開く",
+      "retry": "もう一度試す",
+      "search": "検索",
+      "searchPlaceholder": "検索...",
+      "skipToContent": "コンテンツへ移動"
+    },
+    "header": {
+      "home": "OZERO ホーム",
+      "mainNavigation": "メインナビゲーション",
+      "menu": "メニュー",
+      "utilityNavigation": "サブナビゲーション"
+    },
+    "nav": {
+      "account": "アカウント",
+      "addressBook": "住所帳",
+      "beanieScarf": "ニット帽＆マフラー",
+      "blog": "ブログ",
+      "helpSupport": "ヘルプ＆サポート",
+      "men": "メンズ",
+      "orders": "注文履歴",
+      "sale": "セール",
+      "savedItems": "お気に入り",
+      "settings": "設定",
+      "sport": "スポーツ",
+      "women": "レディース",
+      "work": "ワーク"
+    },
+    "market": {
+      "label": "言語と通貨",
+      "currencyUnavailableTitle": "通貨は変更されませんでした",
+      "currencyUnavailableDescription": "{currency} 表示は現在準備中です。価格は {activeCurrency} のまま表示されます。"
+    },
+    "footer": {
+      "about": "OZEROについて",
+      "accessories": "アクセサリー",
+      "company": "会社情報",
+      "contact": "お問い合わせ",
+      "copyright": "© {year} OZERO. 無断転載を禁じます。",
+      "faq": "よくある質問",
+      "help": "ヘルプ",
+      "privacy": "プライバシーポリシー",
+      "returns": "返品",
+      "shipping": "配送",
+      "shop": "商品を探す",
+      "sportGloves": "スポーツグローブ",
+      "tagline": "暖かさ、グリップ力、毎日の快適さを追求。",
+      "terms": "利用規約",
+      "trackOrder": "注文を追跡",
+      "winterGloves": "ウィンターグローブ",
+      "workGloves": "作業用グローブ"
+    },
+    "seo": {
+      "ogImageAlt": "OZERO — あらゆる環境のために"
+    }
+  }
+}

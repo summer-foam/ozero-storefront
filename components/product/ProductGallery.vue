@@ -96,7 +96,7 @@
             <button
               type="button"
               class="absolute end-4 top-4 z-10 flex size-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-              aria-label="Close"
+              :aria-label="$t('common.actions.close')"
               @click="close"
             >
               <UIcon name="i-lucide-x" class="size-5" />

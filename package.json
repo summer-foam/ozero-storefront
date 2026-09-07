@@ -12,6 +12,7 @@
     "preview": "nuxt preview --dotenv .env.production",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "i18n:check": "node scripts/i18n-check.mjs",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -28,6 +28,10 @@ const stubs = {
     props: ['to'],
     template: '<a :href="to"><slot /></a>',
   },
+  NuxtLinkLocale: {
+    props: ['to'],
+    template: '<a :href="to"><slot /></a>',
+  },
   UIcon: {
     props: ['name'],
     template: '<i :data-icon="name" />',

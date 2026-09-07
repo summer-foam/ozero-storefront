@@ -110,4 +110,14 @@ describe('createCurrencyApi', () => {
     api.setCurrency(' jpy ')
     expect(ref.value).toBe('JPY')
   })
+
+  it('formats with the current reactive locale', () => {
+    const locale = { value: 'ja-JP' }
+    const api = createCurrencyApi({ value: 'JPY' }, locale)
+
+    expect(api.format(1234)).toBe('￥1,234')
+
+    locale.value = 'ko-KR'
+    expect(api.format(1234, 'KRW')).toBe('₩1,234')
+  })
 })

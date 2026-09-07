@@ -1,5 +1,5 @@
 <template>
-  <nav aria-label="Checkout progress" class="mx-auto max-w-md">
+  <nav :aria-label="$t('copy.checkoutProgress_1ktwy5g')" class="mx-auto max-w-md">
     <ol class="grid grid-cols-4 items-start">
       <li
         v-for="(step, index) in steps"

@@ -116,7 +116,7 @@ describe('search keyword page', () => {
     await input.setValue(' rain gloves ')
     await wrapper.get('form').trigger('submit')
 
-    expect(pageMocks.navigateTo).toHaveBeenCalledWith('/search/rain%20gloves')
+    expect(pageMocks.navigateTo).toHaveBeenCalledWith('/search/rain gloves')
     wrapper.unmount()
   })
 

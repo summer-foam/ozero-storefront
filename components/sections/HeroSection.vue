@@ -2,7 +2,7 @@
   <section
     class="relative min-h-screen overflow-hidden bg-neutral-900"
     aria-roledescription="carousel"
-    aria-label="Hero banner"
+    :aria-label="$t('copy.heroBanner_qgbzp9')"
   >
     <!-- horizontal sliding track -->
     <div
@@ -45,14 +45,14 @@
           >{{ slide.title }}</component>
           <p class="mb-8 max-w-md text-sm leading-relaxed text-neutral-100">{{ slide.subtitle }}</p>
           <div class="flex flex-wrap gap-3">
-            <NuxtLink
+            <NuxtLinkLocale
               :to="slide.primaryCta.to"
               class="inline-block bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-neutral-900 transition-colors hover:bg-neutral-100"
-            >{{ slide.primaryCta.label }}</NuxtLink>
-            <NuxtLink
+            >{{ slide.primaryCta.label }}</NuxtLinkLocale>
+            <NuxtLinkLocale
               :to="slide.secondaryCta.to"
               class="inline-block border border-white/50 px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white hover:text-neutral-900"
-            >{{ slide.secondaryCta.label }}</NuxtLink>
+            >{{ slide.secondaryCta.label }}</NuxtLinkLocale>
           </div>
         </div>
       </div>

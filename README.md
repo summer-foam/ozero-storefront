@@ -11,6 +11,8 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 - [技术栈](#技术栈)
 - [快速启动](#快速启动)
 - [环境变量](#环境变量)
+- [Shopify Headless 迁移](#shopify-headless-迁移)
+- [国际化](#国际化)
 - [常用命令](#常用命令)
 - [项目结构](#项目结构)
 - [架构约定](#架构约定)
@@ -33,7 +35,7 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 | SEO | `@nuxtjs/seo` | sitemap、robots、canonical、schema 等 |
 | 状态管理 | `@pinia/nuxt` | 购物车、UI 状态、访客状态、账户登录态 |
 | 工具函数 | `@vueuse/nuxt` | 常用组合函数 |
-| 国际化预留 | `@nuxtjs/i18n` | 一期默认英文，预留多国家/多语言 |
+| 国际化 | `@nuxtjs/i18n` | 英文默认路由，日文 `/ja`、韩文 `/ko`；分域懒加载词典 |
 | 第三方脚本 | `@nuxt/scripts` | GTM、GA4、Meta Pixel、支付脚本等 |
 | 无障碍 | `@nuxt/a11y` | 开发期 a11y 审计与提示 |
 | OG image | `nuxt-og-image` | 动态社交分享图能力（一期默认关闭） |
@@ -201,6 +203,16 @@ Mock 数据层说明：
 - 该开关只影响数据来源，不改变页面 → composable → api → adapter → 类型的分层流向。
 - Vitest 使用 `msw/node` 在 Node 内拦截真实 `$fetch`，只验证 Tarbo HTTP 契约，不影响开发环境 fixtures 或 Nuxt 本地 mock route；详见 [`docs/msw-testing.md`](docs/msw-testing.md)。
 
+## Shopify Headless 迁移
+
+当前 `shopify-headless` 分支以 Shopify 作为唯一 Commerce backend，Nuxt 4 继续作为 Headless storefront。迁移目标是保留现有页面、组件、SSR、SEO 和稳定类型层，替换商品、库存、购物车、账户、订单、物流、税费和支付数据源。
+
+结算采用 Shopify Hosted Checkout，Stripe 作为 Shopify 第三方支付服务商；页面可以显示市场本地币种，但结账统一使用 Shopify 店铺默认币种。中国大陆主体必须使用 Shopify 可用的第三方支付服务商，Stripe 是否可用以店铺后台实际列表为准。
+
+当前已完成 Shopify 目录、Cart 和 Checkout Bridge vertical slices：`GET /api/shopify/catalog` 支持商品、商品列表、集合和搜索，`POST /api/shopify/cart` 支持 Shopify Cart 创建、加购、改数量、删除、恢复、buyer identity 和一次性配送地址更新。Home、PLP、PDP、Search、非 mock `/checkout` 已切换；Checkout Bridge 说明见 [`docs/checkout-shopify-bridge.md`](docs/checkout-shopify-bridge.md)，剩余迁移任务见 [`docs/shopify-headless-migration.md`](docs/shopify-headless-migration.md)。
+
+本分支不实现 Tarbo/Shopify 双后端、Tarbo runtime fallback 或 Tarbo 兼容层。迁移决策、功能映射、上线门槛和回滚策略见 [`docs/shopify-headless-migration.md`](docs/shopify-headless-migration.md)，按任务执行的实现计划见 [`docs/superpowers/plans/2026-09-03-shopify-headless-migration.md`](docs/superpowers/plans/2026-09-03-shopify-headless-migration.md)。
+
 字体配置说明：
 
 - 字体配置位于 `config/nuxt-fonts.ts`。
@@ -258,6 +270,7 @@ python scripts/font-fallback-metrics.py public/fonts/MiSans-Latin.woff2
 | `pnpm typecheck` | `vue-tsc` 类型检查 |
 | `pnpm test` | 运行单元测试（Vitest，单次） |
 | `pnpm test:watch` | 单元测试 watch 模式 |
+| `pnpm i18n:check` | 检查多语言 key、空值、插值和源码引用 |
 
 构建验证（任何合并前都应通过）：
 
@@ -337,6 +350,12 @@ ozero-storefront/
 └─ utils/
 ```
 
+## 国际化
+
+站点支持英文、日文、韩文，采用 `prefix_except_default`：英文 URL 不带前缀，日文和韩文分别使用 `/ja`、`/ko`。站内链接和程序化导航会保留当前语言；浏览器语言只在首次访问根路径时检测。
+
+静态词典按 `common / commerce / account / content` 拆分。后端返回的商品和 Blog 内容保持原文。日/韩币种尚未通过后端定价与结算验证，切换语言时会保留当前币种，不做前端汇率换算。实现边界、目录规范、校验命令和后续翻译清单见 [`docs/i18n.md`](docs/i18n.md)。
+
 ## 架构约定
 
 ### 页面层
@@ -360,7 +379,7 @@ ozero-storefront/
 - `account`：账户 Dashboard、订单列表/详情、Saved Items、地址簿、账户设置，统一通过 `useAccount` 读取稳定类型；订单详情支持 `/account/orders/{orderNumber}` 与独立 `/orders/{orderNumber}` 双入口，游客订单查询页 `/orders/track` 支持订单号 + 邮箱页内查询（mock-first，live guest 接口待验证），见 [`docs/guest-order-lookup.md`](docs/guest-order-lookup.md)；Dashboard 用户卡片提供 Logout 入口；Address Book 使用新增/编辑地址弹窗与删除确认弹窗（真实删除端点待后端确认）；Settings 使用只读 Account Details + modal 编辑（邮箱改动等待后端验证码接口），见 [`docs/account-system.md`](docs/account-system.md)
 - `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + `Sold Out`（暂时隐藏 Notify Me 文案），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404 + `Home / 分类 / 商品` 面包屑，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP Review Highlights：读取产品评论、规则化摘要、Fit 信号、23px #FFA300 评分星星、Nuxt UI USelect 筛选/排序和 Load more，见 [`docs/pdp-review-highlights.md`](docs/pdp-review-highlights.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
 - `cart`：侧滑 `CartDrawer` 保持 mini cart / 快速查看形态，独立 `/cart` 为 lululemon 式 My Bag 详情页，点击 Summary 的 `CHECKOUT` 后进入 `/checkout`；商品行、订单汇总、对账提示与静态 Saved Items 提示见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)（购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤、小计价格与紧凑 Qty 间距见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)；CartLineItem 数量选择器使用 Nuxt UI `USelect`，见 [`docs/cart-quantity-uselect.md`](docs/cart-quantity-uselect.md)；首次进入整页骨架 + 后续局部骨架策略见 [`docs/cart-skeleton-loading.md`](docs/cart-skeleton-loading.md)）
-- `checkout`：四步结算页、订单摘要、Stripe/PayPal 标准与快捷支付预埋（实现说明见 [`docs/checkout-payment-flow.md`](docs/checkout-payment-flow.md)）；登录用户会预填邮箱/默认地址，游客流程保持可用；支付结果页 `/payment/success` / `/payment/failed` 已补齐状态轮询、订单明细、安全失败原因和后续 CTA，见 [`docs/payment-result-pages.md`](docs/payment-result-pages.md)
+- `checkout`：mock 模式保留四步结算与 Stripe/PayPal 预埋；非 mock 模式使用 Contact → Shipping → Review 的 Shopify Checkout Bridge，同步买家信息和一次性地址后跳转 Shopify Hosted Checkout，见 [`docs/checkout-shopify-bridge.md`](docs/checkout-shopify-bridge.md)；登录用户会预填邮箱/默认地址，游客流程保持可用；支付结果页 `/payment/success` / `/payment/failed` 保留为旧 mock 流程入口，Shopify 订单结果接入待 Customer Account 阶段完成
 - `search`：右侧搜索侧栏负责精简搜索框、热门词和双列推荐商品；不提供输入联想或逐字请求。热门词按币种缓存 10 分钟，切换币种自动取数，过期刷新保留已有内容；异常词被过滤并按大小写无关去重，侧栏/完整页面分别最多显示 6/10 条。紧凑模式采用 2×2 推荐网格和视口高度自适应缩略图，使 1366×768 笔记本首屏可见 4 张完整推荐卡片。Discovery 的热门词与推荐商品可独立显示，加载时同时提供词条/商品骨架，错误状态替代空内容，完整空响应不保留空标题或网格。提交后进入独立 `/search/{keyword}` 结果页；搜索 API 在 setup 阶段同步捕获 Nuxt config/client，结果页使用明确的四列桌面网格并支持 12+3 分页累积、`?page=2` 深链恢复、后续页保留/重试及稳定用户错误提示，空结果推荐在页面挂载后加载并由页面级骨架保持 SSR hydration 一致（Phase 1 文案只描述商品搜索，暂不渲染博客结果），见 [`docs/search.md`](docs/search.md)
 - `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
 - `blog`：文章卡片、文章内容
@@ -446,6 +465,7 @@ URL 约定：
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 `data/support.ts`）
 - 品牌页：`/about`
 - 联系页：`/contact`（表单提交走 `server/api/contact.post.ts`）
+- 国际化前缀：日文在上述路径前加 `/ja`，韩文加 `/ko`；slug 本身保持不变。
 
 ### Newsletter 订阅折扣弹窗
 
@@ -714,7 +734,7 @@ pnpm preview
 - 政策页面
 - API client 和 adapter 层
 - 基础 SEO 配置
-- 国际化结构预留
+- 英文 / 日文 / 韩文基础国际化、语言路由与 SEO alternate
 - 移动端基础适配
 
 ### P1 建议完成
@@ -731,8 +751,8 @@ pnpm preview
 ### P2 后续规划
 
 - 独立 Blog 后端
-- 多语言
-- 多币种
+- 日/韩长篇文案母语校对与动态内容多语言 API
+- 后端确认后的 JPY / KRW 多币种定价与结算
 - Gift Guide
 - Product Finder / Quiz
 - A/B 测试

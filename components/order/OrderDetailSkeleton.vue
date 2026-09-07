@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-5" role="status" aria-label="Loading order details">
+  <div class="space-y-5" role="status" :aria-label="$t('copy.loadingOrderDetails_1af3wp1')">
     <section class="border border-neutral-200 bg-white p-5 sm:p-6">
       <SkeletonBlock class="h-4 w-32" />
       <SkeletonBlock class="mt-3 h-8 w-64" />

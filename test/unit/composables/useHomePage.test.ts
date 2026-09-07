@@ -46,7 +46,7 @@ describe('useHomePage', () => {
     homeMocks.getNewArrivals.mockResolvedValue([
       { id: 30, keyName: 'new-glove', productName: 'New Glove', coverImage: '/new.jpg', sellingPrice: 69 },
     ])
-    await clearNuxtData('home-page')
+    await clearNuxtData('home-page:en-US:USD')
   })
 
   it('exposes homepage data through stable frontend models', async () => {
@@ -70,7 +70,7 @@ describe('useHomePage', () => {
     homeMocks.getCategories.mockResolvedValue([])
     homeMocks.getBestSellers.mockResolvedValue([])
     homeMocks.getNewArrivals.mockResolvedValue([])
-    await clearNuxtData('home-page')
+    await clearNuxtData('home-page:en-US:USD')
 
     const page = await useHomePage()
 

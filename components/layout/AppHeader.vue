@@ -9,7 +9,7 @@
     ]"
   >
     <div class="container flex h-14 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
-      <NuxtLink to="/" aria-label="OZERO home" class="relative block h-8">
+      <NuxtLink :to="localePath('/')" :aria-label="t('common.header.home')" class="relative block h-8">
         <NuxtImg
           src="/logo/logo.svg"
           alt=""
@@ -28,23 +28,23 @@
       </NuxtLink>
 
       <nav
-        aria-label="Main navigation"
+        :aria-label="t('common.header.mainNavigation')"
         class="hidden items-center gap-8 text-xs uppercase tracking-[0.06em] md:flex [&_a]:transition-colors [&_a]:duration-[450ms] [&_a]:ease-premium"
         :class="isTransparent
           ? 'text-white/80 [&_a:hover]:text-white'
           : 'text-neutral-700 [&_a:hover]:text-neutral-950'"
       >
-        <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink>
+        <NuxtLink v-for="link in navLinks" :key="link.to" :to="localePath(link.to)">{{ link.label }}</NuxtLink>
       </nav>
 
       <div class="flex items-center gap-1 md:justify-self-end">
         <div class="hidden gap-1 md:flex">
           <UInput
-            placeholder="Search..."
+            :placeholder="t('common.actions.searchPlaceholder')"
             icon="i-lucide-search"
             variant="ghost"
             size="sm"
-            aria-label="Search"
+            :aria-label="t('common.actions.search')"
             aria-haspopup="dialog"
             readonly
             width="20px"
@@ -84,6 +84,11 @@
               @click="action.onSelect?.()"
             />
           </template>
+          <MarketSwitcher
+            compact
+            class="ml-1"
+            :class="isTransparent ? '!text-white/80 hover:!text-white' : '!text-neutral-700 hover:!text-neutral-950'"
+          />
         </div>
 
         <!-- Mobile: Search + Cart stay in the top bar (always reachable); the
@@ -127,7 +132,7 @@
             icon="i-lucide-menu"
             variant="ghost"
             size="sm"
-            aria-label="Open menu"
+            :aria-label="t('common.actions.openMenu')"
             @click="openMenu"
           />
         </div>
@@ -139,7 +144,7 @@
          the lululemon mobile menu. -->
     <USlideover
       v-model:open="isMenuOpen"
-      title="Menu"
+      :title="t('common.header.menu')"
       :close="{ icon: 'i-lucide-x', class: 'top-3 end-3 !text-neutral-900 hover:!text-neutral-900' }"
       :ui="{
         // Override Nuxt UI's default 200ms ease-in-out slide with a graceful,
@@ -157,18 +162,18 @@
       }"
     >
       <template #title>
-        <NuxtLink to="/" aria-label="OZERO home" class="block h-8" @click="closeMenu">
+        <NuxtLink :to="localePath('/')" :aria-label="t('common.header.home')" class="block h-8" @click="closeMenu">
           <NuxtImg src="/logo/logo.svg" alt="OZERO" height="32" class="h-8 w-auto" />
         </NuxtLink>
       </template>
 
       <template #body>
         <!-- Layer 1 — primary navigation (always visible) -->
-        <nav aria-label="Main navigation" class="flex flex-col">
+        <nav :aria-label="t('common.header.mainNavigation')" class="flex flex-col">
           <NuxtLink
             v-for="link in navLinks"
             :key="link.to"
-            :to="link.to"
+            :to="localePath(link.to)"
             class="py-3 text-base uppercase tracking-[0.08em] transition-colors duration-[450ms] ease-premium"
             :class="link.accent
               ? 'text-brand hover:text-brand/80'
@@ -182,11 +187,11 @@
         <!-- Layers 2 & 3: account/help links plus the locale/currency footer. -->
         <template v-if="SHOW_UTILITY_SECTIONS">
           <!-- Layer 2 — secondary / utility links -->
-          <nav aria-label="Utility navigation" class="mt-10 flex flex-col">
+          <nav :aria-label="t('common.header.utilityNavigation')" class="mt-10 flex flex-col">
             <NuxtLink
               v-for="item in utilityLinks"
               :key="item.to"
-              :to="item.to"
+              :to="localePath(item.to)"
               class="py-2.5 text-sm text-neutral-600 transition-colors duration-[450ms] ease-premium hover:text-neutral-900"
               @click="closeMenu"
             >
@@ -194,14 +199,8 @@
             </NuxtLink>
           </nav>
 
-          <!-- Layer 3 — locale / currency footer -->
-          <!-- TODO(Phase 2): wire region/currency to a real locale switcher. -->
           <div class="mt-10 flex items-center gap-2 text-sm text-neutral-700">
-            <UIcon name="i-lucide-globe" class="size-4" />
-            <span class="font-medium">US (USD)</span>
-            <button type="button" class="ml-2 underline underline-offset-2 hover:text-neutral-950">
-              Change Location
-            </button>
+            <MarketSwitcher />
           </div>
         </template>
       </template>
@@ -210,28 +209,28 @@
 </template>
 
 <script setup lang="ts">
-const navLinks = [
-  { to: '/collections/women', label: 'Women' },
-  { to: '/collections/men', label: 'Men' },
-  { to: '/collections/beanie-scarf', label: 'Beanie & Scarf' },
-  { to: '/collections/sport', label: 'Sport' },
-  { to: '/collections/work', label: 'Work' },
-  { to: '/collections/sale', label: 'Sale', accent: true },
-  { to: '/blog', label: 'Blog' },
-]
+const { t } = useI18n()
+const localePath = useLocalePath()
+const navLinks = computed(() => [
+  { to: '/collections/women', label: t('common.nav.women') },
+  { to: '/collections/men', label: t('common.nav.men') },
+  { to: '/collections/beanie-scarf', label: t('common.nav.beanieScarf') },
+  { to: '/collections/sport', label: t('common.nav.sport') },
+  { to: '/collections/work', label: t('common.nav.work') },
+  { to: '/collections/sale', label: t('common.nav.sale'), accent: true },
+  { to: '/blog', label: t('common.nav.blog') },
+])
 
-// The utility routes are available in the mobile menu. The locale/currency
-// footer remains a Phase-2 stub (see the "Change Location" TODO below).
 const SHOW_UTILITY_SECTIONS = true
 
-const utilityLinks = [
-  { to: '/account', label: 'Account' },
-  { to: '/account/orders', label: 'My Orders' },
-  { to: '/account/settings', label: 'Settings' },
-  { to: '/account/address-book', label: 'Address Book' },
-  { to: '/account/favorites', label: 'Saved Items' },
-  { to: '/help', label: 'Help & Support' },
-]
+const utilityLinks = computed(() => [
+  { to: '/account', label: t('common.nav.account') },
+  { to: '/account/orders', label: t('common.nav.orders') },
+  { to: '/account/settings', label: t('common.nav.settings') },
+  { to: '/account/address-book', label: t('common.nav.addressBook') },
+  { to: '/account/favorites', label: t('common.nav.savedItems') },
+  { to: '/help', label: t('common.nav.helpSupport') },
+])
 
 const ui = useUiStore()
 const cartStore = useCartStore()
@@ -244,17 +243,17 @@ interface HeaderAction {
   onSelect?: () => void
 }
 
-const actions: HeaderAction[] = [
-  { key: 'search', icon: 'i-lucide-search', label: 'Search', onSelect: () => ui.openSearch() },
-  { key: 'account', icon: 'i-lucide-user', label: 'Account', to: '/account' },
-  { key: 'cart', icon: 'i-lucide-shopping-bag', label: 'Cart', onSelect: () => cartStore.open() },
-]
+const actions = computed<HeaderAction[]>(() => [
+  { key: 'search', icon: 'i-lucide-search', label: t('common.actions.search'), onSelect: () => ui.openSearch() },
+  { key: 'account', icon: 'i-lucide-user', label: t('common.nav.account'), to: localePath('/account') },
+  { key: 'cart', icon: 'i-lucide-shopping-bag', label: t('common.actions.cart'), onSelect: () => cartStore.open() },
+])
 
 // Desktop already exposes the search input, so only Account + Cart remain as
 // standalone actions. Mobile keeps Search + Cart because it has no input field.
-const desktopActions = computed(() => actions.filter((action) => action.key !== 'search'))
+const desktopActions = computed(() => actions.value.filter((action) => action.key !== 'search'))
 
-const mobileActions = computed(() => actions.filter((action) => action.key !== 'account'))
+const mobileActions = computed(() => actions.value.filter((action) => action.key !== 'account'))
 
 const { y } = useWindowScroll()
 const route = useRoute()

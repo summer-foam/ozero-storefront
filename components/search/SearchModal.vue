@@ -2,7 +2,7 @@
   <USlideover
     v-model:open="ui.isSearchOpen"
     side="right"
-    title="Search OZERO"
+    :title="$t('commerce.search.searchOzero')"
     description="Find OZERO products."
     :content="{ onOpenAutoFocus: preventDrawerAutoFocus }"
     :ui="{
@@ -14,7 +14,7 @@
       <form
         class="flex h-dvh min-h-0 flex-col overflow-hidden bg-white"
         role="search"
-        aria-label="Search OZERO"
+        :aria-label="$t('commerce.search.searchOzero')"
         @submit.prevent="submitSearch"
       >
         <header class="shrink-0 border-b border-neutral-200 px-5 py-4 sm:px-6 sm:py-5">
@@ -22,9 +22,9 @@
             <UInput
               id="drawer-search-input"
               v-model="keyword"
-              aria-label="Search products"
+              :aria-label="$t('commerce.search.searchProducts')"
               icon="i-lucide-search"
-              placeholder="Search products"
+              :placeholder="$t('commerce.search.searchProducts')"
               size="xl"
               class="min-w-0 flex-1"
               :ui="{
@@ -40,7 +40,7 @@
                   variant="ghost"
                   size="sm"
                   square
-                  aria-label="Submit search"
+                  :aria-label="$t('copy.submitSearch_1da0mbz')"
                 />
               </template>
             </UInput>
@@ -49,7 +49,7 @@
               ref="closeButton"
               type="button"
               class="flex size-12 shrink-0 cursor-pointer items-center justify-center text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-              aria-label="Close search"
+              :aria-label="$t('copy.closeSearch_y0d085')"
               @click="ui.closeSearch()"
             >
               <UIcon name="i-lucide-x" class="size-5" aria-hidden="true" />
@@ -77,6 +77,7 @@
 import { buildSearchPath } from '~~/utils/search'
 
 const ui = useUiStore()
+const localePath = useLocalePath()
 const keyword = ref('')
 const closeButton = ref<HTMLButtonElement | null>(null)
 const {
@@ -93,7 +94,7 @@ watch(() => ui.isSearchOpen, (isOpen) => {
 
 async function submitSearch() {
   const path = buildSearchPath(keyword.value)
-  const navigation = navigateTo(path)
+  const navigation = navigateTo(localePath(path))
 
   ui.closeSearch()
   keyword.value = ''

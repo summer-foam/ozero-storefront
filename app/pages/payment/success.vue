@@ -12,13 +12,13 @@
         </p>
 
         <div v-if="displayOrderNumber" class="mt-6 inline-flex border border-neutral-200 px-4 py-2 text-sm font-semibold uppercase tracking-[0.08em] text-neutral-950">
-          Order {{ displayOrderNumber }}
+          {{ $t('commerce.order.order') }} {{ displayOrderNumber }}
         </div>
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <UButton color="neutral" to="/">Continue shopping</UButton>
-          <UButton variant="outline" color="neutral" :to="orderDetailTo">Track your order</UButton>
-          <UButton variant="ghost" color="neutral" to="/contact#contact-form">Contact support</UButton>
+          <UButton color="neutral" :to="localePath('/')">{{ $t('common.actions.continueShopping') }}</UButton>
+          <UButton variant="outline" color="neutral" :to="orderDetailTo">{{ $t('commerce.order.trackOrder') }}</UButton>
+          <UButton variant="ghost" color="neutral" :to="localePath('/contact#contact-form')">{{ $t('copy.contactSupport_1ms7gdo') }}</UButton>
         </div>
       </div>
 
@@ -26,7 +26,7 @@
         <section class="border border-neutral-200 bg-white p-6">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Payment status</p>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('commerce.checkout.paymentStatus') }}</p>
               <h2 class="mt-2 text-xl font-semibold text-neutral-950">{{ statusLabel }}</h2>
             </div>
             <UIcon v-if="checkingStatus" name="i-lucide-loader-circle" class="size-5 animate-spin text-neutral-500" />
@@ -34,16 +34,16 @@
 
           <p class="mt-4 text-sm leading-7 text-neutral-600">{{ statusDescription }}</p>
           <p v-if="statusResult?.status" class="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">
-            Gateway status: {{ statusResult.status }}
+            {{ $t('copy.gatewayStatus_yg05p1') }} {{ statusResult.status }}
           </p>
         </section>
 
         <aside class="border border-neutral-200 bg-neutral-50 p-6">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Next steps</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('copy.nextSteps_1yayb3f') }}</p>
           <ul class="mt-4 space-y-3 text-sm leading-6 text-neutral-700">
-            <li>Confirmation details are sent to your email when the provider finalizes payment.</li>
-            <li>Use your order number when contacting customer care.</li>
-            <li>Order tracking appears in your account area once order history is connected.</li>
+            <li>{{ $t('copy.confirmationDetailsAreSentToYourEmailWhen_1weiv67') }}</li>
+            <li>{{ $t('copy.useYourOrderNumberWhenContactingCustomerCare_968kzt') }}</li>
+            <li>{{ $t('copy.orderTrackingAppearsInYourAccountAreaOnce_1byneuu') }}</li>
           </ul>
         </aside>
       </div>
@@ -51,8 +51,8 @@
       <section v-if="orderDetail" class="mt-8 border border-neutral-200 bg-white p-6">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Order details</p>
-            <h2 class="mt-2 text-2xl font-semibold text-neutral-950">Order details</h2>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('commerce.checkout.orderDetails') }}</p>
+            <h2 class="mt-2 text-2xl font-semibold text-neutral-950">{{ $t('commerce.checkout.orderDetails') }}</h2>
           </div>
           <p class="text-sm text-neutral-600">{{ orderDetail.paymentType || parsed.provider.toUpperCase() }}</p>
         </div>
@@ -74,7 +74,7 @@
             <div class="min-w-0">
               <h3 class="font-semibold text-neutral-950">{{ item.title }}</h3>
               <p v-if="item.variant" class="mt-1 text-sm text-neutral-600">{{ item.variant }}</p>
-              <p class="mt-2 text-sm text-neutral-600">Qty {{ item.quantity }}</p>
+              <p class="mt-2 text-sm text-neutral-600">{{ $t('commerce.product.qty') }} {{ item.quantity }}</p>
               <p class="mt-3 text-sm font-semibold text-neutral-950">{{ formatPrice(item.lineTotal, item.currency) }}</p>
             </div>
           </article>
@@ -83,25 +83,25 @@
         <div class="mt-6 grid gap-6 md:grid-cols-2">
           <dl class="space-y-3 text-sm">
             <div class="flex justify-between gap-4">
-              <dt class="text-neutral-600">Subtotal</dt>
+              <dt class="text-neutral-600">{{ $t('commerce.cart.subtotal') }}</dt>
               <dd class="font-medium text-neutral-950">{{ formatPrice(orderDetail.totals.subtotal, orderDetail.currency) }}</dd>
             </div>
             <div class="flex justify-between gap-4">
-              <dt class="text-neutral-600">Discount</dt>
+              <dt class="text-neutral-600">{{ $t('commerce.cart.discount') }}</dt>
               <dd class="font-medium text-neutral-950">{{ formatPrice(orderDetail.totals.discount, orderDetail.currency) }}</dd>
             </div>
             <div class="flex justify-between gap-4">
-              <dt class="text-neutral-600">Shipping</dt>
+              <dt class="text-neutral-600">{{ $t('commerce.checkout.shipping') }}</dt>
               <dd class="font-medium text-neutral-950">{{ formatPrice(orderDetail.totals.shipping, orderDetail.currency) }}</dd>
             </div>
             <div class="flex justify-between gap-4 border-t border-neutral-200 pt-3 text-base">
-              <dt class="font-semibold text-neutral-950">Total</dt>
+              <dt class="font-semibold text-neutral-950">{{ $t('commerce.cart.total') }}</dt>
               <dd class="font-semibold text-neutral-950">{{ formatPrice(orderDetail.totals.total, orderDetail.currency) }}</dd>
             </div>
           </dl>
 
           <div>
-            <p class="text-sm font-semibold text-neutral-950">Shipping summary</p>
+            <p class="text-sm font-semibold text-neutral-950">{{ $t('copy.shippingSummary_li9yyf') }}</p>
             <p class="mt-2 text-sm leading-7 text-neutral-600">
               {{ shippingSummary }}
             </p>
@@ -113,11 +113,11 @@
       </section>
 
       <section v-else-if="orderLoading" class="mt-8 border border-neutral-200 bg-white p-6" role="status">
-        <p class="text-sm text-neutral-600">Loading order details...</p>
+        <p class="text-sm text-neutral-600">{{ $t('copy.loadingOrderDetails_13z6nq1') }}</p>
       </section>
 
       <section v-else-if="orderError" class="mt-8 border border-amber-200 bg-amber-50 p-6">
-        <h2 class="text-lg font-semibold text-neutral-950">Order details are not available yet</h2>
+        <h2 class="text-lg font-semibold text-neutral-950">{{ $t('copy.orderDetailsAreNotAvailableYet_16zd91v') }}</h2>
         <p class="mt-2 text-sm leading-7 text-neutral-700">
           {{ orderError }}
         </p>
@@ -129,6 +129,7 @@
 <script setup lang="ts">
 import type { OrderDetail } from '~~/types/order'
 import type { PaymentStatusResult } from '~~/types/payment'
+const localePath = useLocalePath()
 
 const MAX_STATUS_POLLS = 5
 const STATUS_POLL_INTERVAL_MS = 2000

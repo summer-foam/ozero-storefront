@@ -104,6 +104,10 @@ docs/*
 !docs/app-header-navigation.md
 !docs/pdp-api-integration.md
 !docs/msw-testing.md
+!docs/shopify-headless-migration.md
+!docs/superpowers/
+!docs/superpowers/plans/
+!docs/superpowers/plans/2026-09-03-shopify-headless-migration.md
 !docs/auth-page-transitions.md
 !docs/eslint-code-review-2026-08-24.md
 !docs/production-output-unhead.md

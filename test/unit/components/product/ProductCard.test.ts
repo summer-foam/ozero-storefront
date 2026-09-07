@@ -22,6 +22,7 @@ const product: ProductCardModel = {
 
 const stubs = {
   NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
+  NuxtLinkLocale: { props: ['to'], template: '<a :href="to"><slot /></a>' },
   NuxtImg: { props: ['src', 'alt'], template: '<img :src="src" :alt="alt" />' },
 }
 

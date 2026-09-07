@@ -6,10 +6,10 @@
       @click="onSave"
     >
       <UIcon name="i-lucide-heart" class="size-5 shrink-0" />
-      <span>Save</span>
+      <span>{{ $t('commerce.product.save') }}</span>
     </button>
 
-    <p class="mt-6 text-sm font-semibold text-neutral-900">Features</p>
+    <p class="mt-6 text-sm font-semibold text-neutral-900">{{ $t('commerce.product.features') }}</p>
 
     <div class="mt-3 space-y-3">
       <button

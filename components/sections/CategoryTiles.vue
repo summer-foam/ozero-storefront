@@ -2,7 +2,7 @@
   <section class="bg-neutral-100">
     <div class="container py-16 md:py-24">
       <div class="mb-8">
-        <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Shop by Category</h2>
+        <h2 class="text-2xl font-bold tracking-tight md:text-3xl">{{ $t('content.home.shopByCategory') }}</h2>
       </div>
       <!--
         2-column grid on mobile to break the swipe-carousel rhythm of the
@@ -10,7 +10,7 @@
         fatigue; 4-up single row from lg.
       -->
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <NuxtLink
+        <NuxtLinkLocale
           v-for="item in items"
           :key="item.slug"
           :to="`/collections/${item.slug}`"
@@ -31,7 +31,7 @@
             <p class="text-sm font-bold uppercase tracking-[0.1em] text-white">{{ item.label }}</p>
             <p class="mt-1 text-xs text-white/80">{{ item.sublabel }}</p>
           </div>
-        </NuxtLink>
+        </NuxtLinkLocale>
       </div>
     </div>
   </section>

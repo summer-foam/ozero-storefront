@@ -4,7 +4,7 @@
     color="warning"
     variant="soft"
     icon="i-lucide-triangle-alert"
-    title="Your cart was updated"
+    :title="$t('copy.yourCartWasUpdated_1u8sov6')"
     :description="description"
   />
 </template>

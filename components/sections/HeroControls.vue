@@ -15,7 +15,7 @@
       <button
         type="button"
         class="flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-black/30"
-        aria-label="Previous slide"
+        :aria-label="$t('copy.previousSlide_102kipp')"
         @click="emit('prev')"
       >
         <UIcon name="i-lucide-arrow-left" class="size-4" />
@@ -23,7 +23,7 @@
       <button
         type="button"
         class="flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-black/30"
-        aria-label="Next slide"
+        :aria-label="$t('copy.nextSlide_1g4x8fx')"
         @click="emit('next')"
       >
         <UIcon name="i-lucide-arrow-right" class="size-4" />

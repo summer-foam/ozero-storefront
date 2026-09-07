@@ -1,0 +1,44 @@
+{
+  "account": {
+    "nav": {
+      "account": "Account",
+      "dashboard": "Dashboard",
+      "orders": "Orders",
+      "settings": "Settings",
+      "addressBook": "Address Book",
+      "savedItems": "Saved Items"
+    },
+    "auth": {
+      "signIn": "Sign in",
+      "createAccount": "Create account",
+      "joinOzero": "Join OZERO",
+      "passwordHelp": "Password help",
+      "resetPassword": "Reset your password",
+      "email": "Email",
+      "emailAddress": "Email address",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot password?",
+      "continue": "CONTINUE",
+      "cancel": "Cancel"
+    },
+    "profile": {
+      "accountDetails": "Account Details",
+      "displayName": "Display Name",
+      "memberDays": "Member days",
+      "totalOrders": "Total orders",
+      "recentOrders": "Recent orders",
+      "savedAddresses": "Saved addresses",
+      "addAddress": "Add address",
+      "updateAddress": "Update address",
+      "deleteAddress": "Delete address?",
+      "shippingAddressesHelp": "Saved addresses are used during checkout.",
+      "signedInAs": "Signed in as",
+      "noEmail": "No email on file",
+      "dateUnavailable": "Date unavailable",
+      "processing": "Processing",
+      "statusCode": "Status {code}"
+    }
+  }
+}

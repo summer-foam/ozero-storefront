@@ -3,15 +3,15 @@
     <section class="border-b border-neutral-200 bg-neutral-100">
       <div class="container grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-20">
         <div class="max-w-2xl">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Contact OZERO</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{{ $t('content.pages.contact') }}</p>
           <h1 class="mt-5 text-4xl font-semibold leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            How can we help?
+            {{ $t('copy.howCanWeHelp_yydla1') }}
           </h1>
           <p class="mt-6 max-w-xl text-base leading-8 text-neutral-600">
-            Whether you are tracking an order, choosing the right glove, or sorting out a return, send us the details and our customer care team will help route the next step.
+            {{ $t('copy.whetherYouAreTrackingAnOrderChoosingThe_2835vh') }}
           </p>
           <div class="mt-8 grid gap-3 sm:grid-cols-2">
-            <NuxtLink
+            <NuxtLinkLocale
               v-for="shortcut in supportShortcuts"
               :key="shortcut.title"
               :to="shortcut.to"
@@ -24,14 +24,14 @@
                 {{ shortcut.label }}
                 <UIcon name="i-lucide-arrow-right" class="size-4 transition group-hover:translate-x-0.5" />
               </span>
-            </NuxtLink>
+            </NuxtLinkLocale>
           </div>
         </div>
 
         <div class="relative min-h-[360px] overflow-hidden">
           <NuxtImg
             src="/generated/contact-support-winter-care.png"
-            alt="Customer preparing winter gloves near a laptop and package on a snowy morning"
+            :alt="$t('copy.customerPreparingWinterGlovesNearALaptopAnd_1vw7hhm')"
             class="absolute inset-0 h-full w-full object-cover"
             sizes="sm:100vw lg:55vw"
           />
@@ -43,21 +43,21 @@
       <form
         id="contact-form"
         class="border border-neutral-200 bg-white p-6 sm:p-8"
-        aria-label="Contact customer care"
+        :aria-label="$t('content.pages.contactCare')"
         novalidate
         @submit.prevent="submitContact"
       >
         <div class="flex flex-col gap-2">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Send a message</p>
-          <h2 class="text-3xl font-semibold leading-tight tracking-tight">Tell us what is going on.</h2>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('content.pages.sendMessage') }}</p>
+          <h2 class="text-3xl font-semibold leading-tight tracking-tight">{{ $t('copy.tellUsWhatIsGoingOn_lrfz17') }}</h2>
           <p class="max-w-2xl text-sm leading-7 text-neutral-600">
-            Include your order number if you have one. Do not include payment card details or passwords.
+            {{ $t('copy.includeYourOrderNumberIfYouHaveOne_unzr5k') }}
           </p>
         </div>
 
         <div class="mt-8 grid gap-5 sm:grid-cols-2">
           <label for="contact-name" class="block text-sm font-medium text-neutral-950">
-            Name
+            {{ $t('copy.name_4el6o6') }}
             <input
               id="contact-name"
               v-model="form.name"
@@ -70,7 +70,7 @@
           </label>
 
           <label for="contact-email" class="block text-sm font-medium text-neutral-950">
-            Email
+            {{ $t('copy.email_inbfc7') }}
             <input
               id="contact-email"
               v-model="form.email"
@@ -84,14 +84,14 @@
         </div>
 
         <label for="contact-subject" class="mt-5 block text-sm font-medium text-neutral-950">
-          Topic
+          {{ $t('copy.topic_sxyan8') }}
           <select
             id="contact-subject"
             v-model="form.subject"
             class="mt-2 h-12 w-full border border-neutral-300 bg-white px-4 text-base outline-none transition focus:border-neutral-950"
             :aria-invalid="Boolean(errors.subject)"
           >
-            <option value="">Choose a topic</option>
+            <option value="">{{ $t('copy.chooseATopic_6kzl7k') }}</option>
             <option
               v-for="option in CONTACT_SUBJECT_OPTIONS"
               :key="option.value"
@@ -104,7 +104,7 @@
         </label>
 
         <label for="contact-message" class="mt-5 block text-sm font-medium text-neutral-950">
-          Message
+          {{ $t('copy.message_1cam7ic') }}
           <textarea
             id="contact-message"
             v-model="form.message"
@@ -116,7 +116,7 @@
         </label>
 
         <label for="contact-company" class="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-          Company
+          {{ $t('common.footer.company') }}
           <input
             id="contact-company"
             v-model="form.company"
@@ -137,7 +137,7 @@
             {{ submitting ? 'Sending' : 'Send message' }}
           </button>
           <p class="text-xs leading-6 text-neutral-500">
-            We use your details only to respond to your request.
+            {{ $t('copy.weUseYourDetailsOnlyToRespondTo_ypx2wu') }}
           </p>
         </div>
 
@@ -161,23 +161,23 @@
       <aside class="flex flex-col gap-6">
         <section class="border border-neutral-200 p-6">
           <UIcon name="i-lucide-clock-3" class="size-5 text-brand" />
-          <h2 class="mt-4 text-lg font-semibold">Customer Care hours</h2>
+          <h2 class="mt-4 text-lg font-semibold">{{ $t('copy.customerCareHours_124xarx') }}</h2>
           <p class="mt-3 text-sm leading-7 text-neutral-600">
-            Monday-Friday, 9:00 AM-6:00 PM Pacific Time. Messages sent after hours are reviewed on the next business day.
+            {{ $t('copy.mondayFriday900Am600Pm_uggexp') }}
           </p>
         </section>
 
         <section class="border border-neutral-200 p-6">
           <UIcon name="i-lucide-map-pin" class="size-5 text-brand" />
-          <h2 class="mt-4 text-lg font-semibold">Service area</h2>
+          <h2 class="mt-4 text-lg font-semibold">{{ $t('copy.serviceArea_3hbdtp') }}</h2>
           <p class="mt-3 text-sm leading-7 text-neutral-600">
-            OZERO is an online storefront serving overseas customers. We do not publish a walk-in retail address here; order and product support starts through this form.
+            {{ $t('copy.ozeroIsAnOnlineStorefrontServingOverseasCustomers_5tstvv') }}
           </p>
         </section>
 
         <section class="border border-neutral-200 p-6">
           <UIcon name="i-lucide-shield-check" class="size-5 text-brand" />
-          <h2 class="mt-4 text-lg font-semibold">What to include</h2>
+          <h2 class="mt-4 text-lg font-semibold">{{ $t('copy.whatToInclude_40d3tk') }}</h2>
           <ul class="mt-3 space-y-2 text-sm leading-7 text-neutral-600">
             <li v-for="item in messageTips" :key="item" class="flex gap-2">
               <span class="mt-3 size-1.5 shrink-0 bg-brand" />

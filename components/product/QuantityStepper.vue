@@ -4,7 +4,7 @@
       type="button"
       class="flex h-10 w-10 items-center justify-center text-lg transition-colors hover:bg-neutral-100 disabled:opacity-40"
       :disabled="modelValue <= min"
-      aria-label="Decrease quantity"
+      :aria-label="$t('copy.decreaseQuantity_e1it0y')"
       @click="$emit('update:modelValue', modelValue - 1)"
     >−</button>
     <span class="w-10 text-center text-sm tabular-nums">{{ modelValue }}</span>
@@ -12,7 +12,7 @@
       type="button"
       class="flex h-10 w-10 items-center justify-center text-lg transition-colors hover:bg-neutral-100 disabled:opacity-40"
       :disabled="modelValue >= max"
-      aria-label="Increase quantity"
+      :aria-label="$t('copy.increaseQuantity_ocum1y')"
       @click="$emit('update:modelValue', modelValue + 1)"
     >+</button>
   </div>

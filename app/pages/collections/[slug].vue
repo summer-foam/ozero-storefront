@@ -40,7 +40,7 @@
         <div>
           <ErrorState
             v-if="error"
-            title="Something went wrong"
+            :title="$t('copy.somethingWentWrong_x0ig66')"
             description="We couldn't load this collection. Please try again."
           >
             <template #actions>
@@ -51,7 +51,7 @@
           <EmptyState
             v-else-if="!pending && !products.length"
             icon="i-lucide-package-search"
-            title="No products found"
+            :title="$t('commerce.product.noProducts')"
             description="Try removing a filter or widening your price range."
           />
 
@@ -71,7 +71,7 @@
     </section>
 
     <!-- Mobile filters slide-over -->
-    <USlideover v-model:open="mobileFiltersOpen" title="Filter & Sort" side="right">
+    <USlideover v-model:open="mobileFiltersOpen" :title="$t('commerce.collection.filterSort')" side="right">
       <template #body>
         <CollectionFilters
           id-prefix="mobile-collection-filters"
@@ -100,7 +100,7 @@
 
   <div v-else-if="error" class="container py-16">
     <ErrorState
-      title="Something went wrong"
+      :title="$t('copy.somethingWentWrong_x0ig66')"
       description="We couldn't load this collection. Please try again."
     >
       <template #actions>

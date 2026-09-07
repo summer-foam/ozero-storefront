@@ -2,9 +2,9 @@
   <div class="max-w-2xl">
     <section class="border border-neutral-200 bg-white p-5 sm:p-6">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-neutral-950">Account Details</h2>
+        <h2 class="text-2xl font-semibold tracking-tight text-neutral-950">{{ $t('account.profile.accountDetails') }}</h2>
         <p class="mt-2 text-sm leading-6 text-neutral-500">
-          Review your core account details. Use Edit to update one item at a time.
+          {{ $t('copy.reviewYourCoreAccountDetailsUseEditTo_1kqmgcl') }}
         </p>
       </div>
 
@@ -14,7 +14,7 @@
           color="success"
           variant="soft"
           icon="i-lucide-check"
-          title="Profile updated"
+          :title="$t('copy.profileUpdated_9if8at')"
           :description="profileMessage"
         />
         <UAlert
@@ -22,7 +22,7 @@
           color="error"
           variant="soft"
           icon="i-lucide-circle-alert"
-          title="Could not update profile"
+          :title="$t('copy.couldNotUpdateProfile_1bbx4p5')"
           :description="profileError"
         />
         <UAlert
@@ -30,7 +30,7 @@
           color="success"
           variant="soft"
           icon="i-lucide-check"
-          title="Password request updated"
+          :title="$t('copy.passwordRequestUpdated_eirwvu')"
           :description="passwordMessage"
         />
         <UAlert
@@ -38,7 +38,7 @@
           color="error"
           variant="soft"
           icon="i-lucide-circle-alert"
-          title="Could not update password"
+          :title="$t('copy.couldNotUpdatePassword_96yrzh')"
           :description="passwordError"
         />
       </div>
@@ -46,46 +46,46 @@
       <dl class="mt-6 divide-y divide-neutral-200">
         <div class="flex items-start justify-between gap-4 py-4 first:pt-0">
           <div class="min-w-0">
-            <dt class="text-base font-semibold text-neutral-950">Display Name</dt>
+            <dt class="text-base font-semibold text-neutral-950">{{ $t('account.profile.displayName') }}</dt>
             <dd class="mt-1 truncate text-sm text-neutral-700">{{ displayName }}</dd>
           </div>
           <Ubutton
             type="button"
             class="shrink-0 text-sm text-neutral-950 transition-colors hover:text-brand"
-            aria-label="Edit display name"
+            :aria-label="$t('copy.editDisplayName_i73exu')"
             @click="openNameModal"
           >
-            Edit
+            {{ $t('copy.edit_1i1lcq9') }}
           </Ubutton>
         </div>
 
         <div class="flex items-start justify-between gap-4 py-4">
           <div class="min-w-0">
-            <dt class="text-base font-semibold text-neutral-950">Email</dt>
+            <dt class="text-base font-semibold text-neutral-950">{{ $t('account.auth.email') }}</dt>
             <dd class="mt-1 truncate text-sm text-neutral-700">{{ profile.email || 'No email on file' }}</dd>
           </div>
           <Ubutton
             type="button"
             class="shrink-0 text-sm text-neutral-950 transition-colors hover:text-brand"
-            aria-label="Edit email"
+            :aria-label="$t('copy.editEmail_12a3n7l')"
             @click="openEmailModal"
           >
-            Edit
+            {{ $t('copy.edit_1i1lcq9') }}
           </Ubutton>
         </div>
 
         <div class="flex items-start justify-between gap-4 py-4 last:pb-0">
           <div class="min-w-0">
-            <dt class="text-base font-semibold text-neutral-950">Password</dt>
+            <dt class="text-base font-semibold text-neutral-950">{{ $t('account.auth.password') }}</dt>
             <dd class="mt-1 text-sm tracking-[0.16em] text-neutral-700">************</dd>
           </div>
           <Ubutton
             type="button"
             class="shrink-0 text-sm text-neutral-950 transition-colors hover:text-brand"
-            aria-label="Edit password"
+            :aria-label="$t('copy.editPassword_r196sy')"
             @click="openPasswordModal"
           >
-            Edit
+            {{ $t('copy.edit_1i1lcq9') }}
           </Ubutton>
         </div>
       </dl>
@@ -96,16 +96,16 @@
         <form data-test="name-form" class="p-6" novalidate @submit.prevent="onNameSubmit(close)">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">Edit your display name</h3>
+              <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">{{ $t('copy.editYourDisplayName_prf6cx') }}</h3>
               <div class="mt-3 h-1 w-6 bg-brand" />
             </div>
-            <button type="button" class="modal-close" aria-label="Close name editor" @click="close">
+            <button type="button" class="modal-close" :aria-label="$t('copy.closeNameEditor_g68cpj')" @click="close">
               <UIcon name="i-lucide-x" class="size-5" />
             </button>
           </div>
 
           <label class="mt-5 block text-sm font-medium text-neutral-950" for="account-name-input">
-            Display name
+            {{ $t('copy.displayName_lnzwr0') }}
             <input
               id="account-name-input"
               v-model="nameForm"
@@ -124,9 +124,9 @@
             :loading="profileSaving"
             :disabled="profileSaving"
           >
-            SAVE NAME
+            {{ $t('copy.saveName_2pzl5n') }}
           </UButton>
-          <button type="button" class="modal-cancel" @click="close">Cancel</button>
+          <button type="button" class="modal-cancel" @click="close">{{ $t('account.auth.cancel') }}</button>
         </form>
       </template>
     </UModal>
@@ -136,26 +136,26 @@
         <form class="p-6" novalidate @submit.prevent>
           <div class="flex items-start justify-between gap-4">
             <div>
-              <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">Change your email</h3>
+              <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">{{ $t('copy.changeYourEmail_1b70x1w') }}</h3>
               <div class="mt-3 h-1 w-6 bg-brand" />
             </div>
-            <button type="button" class="modal-close" aria-label="Close email editor" @click="close">
+            <button type="button" class="modal-close" :aria-label="$t('copy.closeEmailEditor_wn5yg4')" @click="close">
               <UIcon name="i-lucide-x" class="size-5" />
             </button>
           </div>
 
           <div class="mt-5 flex gap-3 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
             <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-5 shrink-0" />
-            <p>Email verification changes need a backend endpoint before they can be enabled.</p>
+            <p>{{ $t('copy.emailVerificationChangesNeedABackendEndpointBefore_1i2etc8') }}</p>
           </div>
 
           <label class="mt-5 block text-sm font-medium text-neutral-950" for="account-current-email">
-            Current email address
+            {{ $t('copy.currentEmailAddress_1f9hp6u') }}
             <input id="account-current-email" :value="profile.email" class="account-input bg-neutral-100 text-neutral-600" disabled>
           </label>
 
           <label class="mt-5 block text-sm font-medium text-neutral-950" for="account-new-email">
-            New email address
+            {{ $t('copy.newEmailAddress_1fjsjc1') }}
             <input id="account-new-email" v-model="newEmail" class="account-input" autocomplete="email" type="email">
           </label>
 
@@ -167,9 +167,9 @@
             class="mt-5"
             :disabled="true"
           >
-            SEND ONE-TIME PASSCODE
+            {{ $t('copy.sendOneTimePasscode_1tduqvx') }}
           </UButton>
-          <button type="button" class="modal-cancel" @click="close">Cancel</button>
+          <button type="button" class="modal-cancel" @click="close">{{ $t('account.auth.cancel') }}</button>
         </form>
       </template>
     </UModal>
@@ -182,14 +182,14 @@
               <h3 class="text-2xl font-semibold tracking-tight text-neutral-950">{{ passwordTitle }}</h3>
               <div class="mt-3 h-1 w-6 bg-brand" />
             </div>
-            <button type="button" class="modal-close" aria-label="Close password editor" @click="close">
+            <button type="button" class="modal-close" :aria-label="$t('copy.closePasswordEditor_rn56px')" @click="close">
               <UIcon name="i-lucide-x" class="size-5" />
             </button>
           </div>
 
           <div class="mt-5 flex gap-3 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
             <UIcon name="i-lucide-triangle-alert" class="mt-0.5 size-5 shrink-0" />
-            <p>For security purposes, you will need to sign back in after changing your password.</p>
+            <p>{{ $t('copy.forSecurityPurposesYouWillNeedToSign_vryzxp') }}</p>
           </div>
 
           <form
@@ -200,7 +200,7 @@
             @submit.prevent="requestPasswordCode"
           >
             <p class="text-sm leading-6 text-neutral-600">
-              We will send a one-time verification code to <strong class="text-neutral-950">{{ profile.email }}</strong>.
+              {{ $t('copy.weWillSendAOneTimeVerificationCode_1xokhen') }} <strong class="text-neutral-950">{{ profile.email }}</strong>.
             </p>
             <UButton
               type="submit"
@@ -209,9 +209,9 @@
               :loading="passwordSaving"
               :disabled="passwordSaving || !profile.email"
             >
-              SEND ONE-TIME PASSCODE
+              {{ $t('copy.sendOneTimePasscode_1tduqvx') }}
             </UButton>
-            <button type="button" class="modal-cancel" @click="close">Cancel</button>
+            <button type="button" class="modal-cancel" @click="close">{{ $t('account.auth.cancel') }}</button>
           </form>
 
           <form
@@ -222,11 +222,11 @@
             @submit.prevent="continueToNewPassword"
           >
             <p class="text-sm leading-6 text-neutral-700">
-              Check your inbox. A one-time verification code was sent to
+              {{ $t('copy.checkYourInboxAOneTimeVerificationCode_17bv1qh') }}
               <strong class="text-neutral-950">{{ profile.email }}</strong>.
             </p>
             <label class="block text-sm font-medium text-neutral-950" for="password-security-code">
-              Verification code
+              {{ $t('copy.verificationCode_1kh9uwn') }}
               <input
                 id="password-security-code"
                 v-model="securityCode"
@@ -238,8 +238,8 @@
               >
             </label>
             <p v-if="passwordValidationError" class="text-sm text-red-600">{{ passwordValidationError }}</p>
-            <UButton type="submit" color="neutral" block>CONTINUE</UButton>
-            <button type="button" class="modal-cancel" @click="passwordStep = 'request'">Cancel</button>
+            <UButton type="submit" color="neutral" block>{{ $t('account.auth.continue') }}</UButton>
+            <button type="button" class="modal-cancel" @click="passwordStep = 'request'">{{ $t('account.auth.cancel') }}</button>
           </form>
 
           <form
@@ -250,7 +250,7 @@
             @submit.prevent="submitNewPassword"
           >
             <label class="block text-sm font-medium text-neutral-950" for="password-new-password">
-              New password
+              {{ $t('copy.newPassword_th3d82') }}
               <input
                 id="password-new-password"
                 v-model="newPassword"
@@ -261,7 +261,7 @@
               >
             </label>
             <label class="block text-sm font-medium text-neutral-950" for="password-confirm-password">
-              Confirm new password
+              {{ $t('copy.confirmNewPassword_1f7shm2') }}
               <input
                 id="password-confirm-password"
                 v-model="confirmPassword"
@@ -272,7 +272,7 @@
               >
             </label>
             <p class="text-xs leading-5 text-neutral-500">
-              Your password must be at least 8 characters and include a number.
+              {{ $t('copy.yourPasswordMustBeAtLeast8Characters_1mnkok6') }}
             </p>
             <p v-if="passwordValidationError" class="text-sm text-red-600">{{ passwordValidationError }}</p>
             <UButton
@@ -282,16 +282,16 @@
               :loading="passwordSaving"
               :disabled="passwordSaving"
             >
-              RESET PASSWORD
+              {{ $t('copy.resetPassword_tf9iax') }}
             </UButton>
-            <button type="button" class="modal-cancel" @click="passwordStep = 'code'">Cancel</button>
+            <button type="button" class="modal-cancel" @click="passwordStep = 'code'">{{ $t('account.auth.cancel') }}</button>
           </form>
 
           <div v-else class="mt-5 space-y-5">
             <p class="text-sm leading-6 text-neutral-700">
-              Your reset request was submitted. You will be sent to sign in again when it completes.
+              {{ $t('copy.yourResetRequestWasSubmittedYouWillBe_byjw68') }}
             </p>
-            <UButton type="button" color="neutral" block @click="close">Close</UButton>
+            <UButton type="button" color="neutral" block @click="close">{{ $t('common.actions.close') }}</UButton>
           </div>
         </div>
       </template>

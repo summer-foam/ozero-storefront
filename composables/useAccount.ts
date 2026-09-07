@@ -40,6 +40,7 @@ export function useAccount() {
   const route = useRoute()
   const authStore = useAuthStore()
   const auth = useAuth()
+  const localePath = useLocalePath()
 
   function loginRedirect() {
     return {
@@ -49,7 +50,7 @@ export function useAccount() {
   }
 
   async function redirectToLogin() {
-    await navigateTo(loginRedirect())
+    await navigateTo(localePath(loginRedirect()))
   }
 
   async function handleAccountError(error: unknown): Promise<never> {

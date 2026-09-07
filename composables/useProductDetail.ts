@@ -1,6 +1,5 @@
-import { getProductDetail, getProductVideos } from '~~/services/api/product'
-import { mapProductCard, mapProductDetail } from '~~/services/adapters/product.adapter'
-import { mapProductVideosPage } from '~~/services/adapters/video.adapter'
+import { getShopifyProductByHandle } from '~~/services/api/shopify'
+import { mapProductDetail } from '~~/services/adapters/product.adapter'
 import { fetchRawProduct, fetchRawRelatedProducts } from '~~/services/mock/product.mock'
 import type { ProductCard, ProductDetail, ProductVideoPage } from '~~/types/product'
 
@@ -10,26 +9,20 @@ function useMockApi(): boolean {
 
 export function useProductDetail() {
   let liveRelated: ProductCard[] = []
+  const storefront = useStorefrontMarket()
 
   async function fetchBySlug(slug: string): Promise<ProductDetail | null> {
-    const raw = useMockApi()
-      ? fetchRawProduct(slug)
-      : await getProductDetail({ keyName: slug })
-    if (!raw || raw.id == null) return null
-
-    liveRelated = useMockApi()
-      ? []
-      : [...(raw.products ?? []), ...(raw.productModels ?? [])].map(mapProductCard)
-
-    const product = mapProductDetail(raw)
-    if (!useMockApi() && !product.videos.length && product.id) {
-      try {
-        product.videos = (await fetchVideos(product.id)).videos
-      } catch {
-        // Video content is optional; do not make an otherwise valid PDP fail.
-      }
+    if (useMockApi()) {
+      const raw = fetchRawProduct(slug)
+      if (!raw || raw.id == null) return null
+      return mapProductDetail(raw)
     }
-    return product
+
+    liveRelated = []
+    return (await getShopifyProductByHandle(slug, {
+      country: storefront.countryCode.value,
+      language: storefront.language.value,
+    })).product
   }
 
   async function fetchRelated(): Promise<ProductCard[]> {
@@ -38,15 +31,13 @@ export function useProductDetail() {
   }
 
   async function fetchVideos(
-    productId: string | number,
+    _productId: string | number,
     pageIndex = 1,
     pageSize = 20,
   ): Promise<ProductVideoPage> {
-    if (useMockApi()) {
-      return { videos: [], pageCount: 0, totalCount: 0, hasMore: false }
-    }
-    const raw = await getProductVideos({ productId, pageIndex, pageSize })
-    return mapProductVideosPage(raw)
+    void pageIndex
+    void pageSize
+    return { videos: [], pageCount: 0, totalCount: 0, hasMore: false }
   }
 
   return { fetchBySlug, fetchRelated, fetchVideos }

@@ -2,12 +2,12 @@
   <section class="container py-8 sm:py-10">
     <div class="mb-6 flex flex-col gap-4 border-b border-neutral-200 pb-6">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Order lookup</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">{{ $t('commerce.order.orderLookup') }}</p>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
-          Track your order
+          {{ $t('commerce.order.trackOrder') }}
         </h1>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
-          Enter your order number and the email used at checkout to review shipment items, payment details and available next steps.
+          {{ $t('copy.enterYourOrderNumberAndTheEmailUsed_1rsqsgo') }}
         </p>
       </div>
     </div>
@@ -15,16 +15,16 @@
     <div class="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
       <form class="border border-neutral-200 bg-white p-5 sm:p-6" novalidate @submit.prevent="submitLookup">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Guest tracking</p>
-          <h2 class="mt-2 text-xl font-semibold text-neutral-950">Find your order</h2>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('commerce.order.guestTracking') }}</p>
+          <h2 class="mt-2 text-xl font-semibold text-neutral-950">{{ $t('commerce.order.findOrder') }}</h2>
           <p class="mt-2 text-sm leading-6 text-neutral-600">
-            Use the order number from your confirmation email. We ask for the checkout email to help protect guest order details.
+            {{ $t('copy.useTheOrderNumberFromYourConfirmationEmail_m8zr8e') }}
           </p>
         </div>
 
         <div class="mt-6 space-y-4">
           <label for="track-order-number" class="block text-sm font-medium text-neutral-950">
-            Order number
+            {{ $t('commerce.order.orderNumber') }}
             <input
               id="track-order-number"
               v-model="form.orderNumber"
@@ -39,7 +39,7 @@
           <p v-if="errors.orderNumber" class="mt-2 text-sm text-red-600">{{ errors.orderNumber }}</p>
 
           <label for="track-order-email" class="block text-sm font-medium text-neutral-950">
-            Email address
+            {{ $t('copy.emailAddress_1cdit03') }}
             <input
               id="track-order-email"
               v-model="form.email"
@@ -63,11 +63,11 @@
           :loading="detail.pending.value"
           :disabled="detail.pending.value"
         >
-          Track order
+          {{ $t('copy.trackOrder_17tw24') }}
         </UButton>
 
         <p class="mt-4 text-xs leading-5 text-neutral-500">
-          For privacy, the email you submit is not written back to the URL after a manual lookup.
+          {{ $t('copy.forPrivacyTheEmailYouSubmitIsNot_11ug9kh') }}
         </p>
       </form>
 
@@ -77,12 +77,12 @@
         <ErrorState
           v-else-if="detail.error.value"
           code="Order unavailable"
-          title="We could not load this order"
+          :title="$t('copy.weCouldNotLoadThisOrder_6s7hmx')"
           :description="detail.error.value"
         >
           <template #actions>
-            <UButton color="neutral" @click="retryLookup">Try again</UButton>
-            <UButton to="/contact#contact-form" variant="outline" color="neutral">Contact support</UButton>
+            <UButton color="neutral" @click="retryLookup">{{ $t('common.actions.retry') }}</UButton>
+            <UButton :to="localePath('/contact#contact-form')" variant="outline" color="neutral">{{ $t('copy.contactSupport_1ms7gdo') }}</UButton>
           </template>
         </ErrorState>
 
@@ -98,7 +98,7 @@
         <EmptyState
           v-else
           icon="i-lucide-package-search"
-          title="Enter your order details"
+          :title="$t('copy.enterYourOrderDetails_k2v5sa')"
           description="Your order summary, items, totals and available next steps will appear here after lookup."
           class="border border-neutral-200 bg-white"
         />
@@ -110,6 +110,7 @@
 <script setup lang="ts">
 const route = useRoute()
 const router = useRouter()
+const localePath = useLocalePath()
 
 useSeoMeta({
   title: 'Track Your Order',
@@ -176,7 +177,7 @@ async function submitLookup() {
 
   if (detail.order.value && !detail.error.value) {
     await router.replace({
-      path: '/orders/track',
+      path: localePath('/orders/track'),
       query: { orderNumber: submittedOrderNumber.value },
     })
   }

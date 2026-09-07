@@ -14,11 +14,11 @@
         <p class="mb-4 text-xs uppercase tracking-[0.2em] text-neutral-600">{{ eyebrow }}</p>
         <h2 class="mb-5 whitespace-pre-line text-3xl font-bold leading-tight tracking-tight">{{ title }}</h2>
         <p class="mb-8 text-sm leading-relaxed text-neutral-600">{{ body }}</p>
-        <NuxtLink
+        <NuxtLinkLocale
           :to="cta.to"
           :aria-label="cta.ariaLabel"
           class="inline-block self-start bg-neutral-900 px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-opacity hover:opacity-80"
-        >{{ cta.label }}</NuxtLink>
+        >{{ cta.label }}</NuxtLinkLocale>
       </div>
     </div>
   </section>

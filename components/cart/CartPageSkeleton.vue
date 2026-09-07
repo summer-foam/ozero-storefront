@@ -1,7 +1,7 @@
 <template>
   <section class="py-8 md:py-10" aria-busy="true">
     <div class="container">
-      <div role="status" aria-live="polite" class="sr-only">Loading cart</div>
+      <div role="status" aria-live="polite" class="sr-only">{{ $t('copy.loadingCart_6rniqn') }}</div>
 
       <div class="mb-5 flex max-w-[800px] flex-wrap items-center justify-between gap-4">
         <SkeletonBlock class="h-9 w-48 rounded" />

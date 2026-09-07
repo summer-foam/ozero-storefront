@@ -49,7 +49,7 @@
             <button
               type="button"
               class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 transition-colors hover:bg-neutral-200"
-              aria-label="Close newsletter popup"
+              :aria-label="$t('copy.closeNewsletterPopup_cpiefg')"
               @click="handleClose"
             >
               <UIcon name="i-lucide-x" class="h-4 w-4 text-neutral-500" />
@@ -58,12 +58,12 @@
             <!-- Success state -->
             <div v-if="submitted" class="py-8 text-center">
               <p class="text-sm leading-relaxed text-neutral-600">
-                Thanks for signing up. Use code
+                {{ $t('copy.thanksForSigningUpUseCode_f3rkvj') }}
                 <span class="font-semibold text-neutral-900">{{ newsletterOffer.code }}</span>
-                for {{ newsletterOffer.label }} your first order.
+                {{ $t('copy.for_1bzk7tc') }} {{ newsletterOffer.label }} {{ $t('copy.yourFirstOrder_1j2esyu') }}
               </p>
               <div class="mt-6 border border-neutral-200 px-5 py-4">
-                <p class="text-[10px] uppercase tracking-[0.14em] text-neutral-400">Your code</p>
+                <p class="text-[10px] uppercase tracking-[0.14em] text-neutral-400">{{ $t('copy.yourCode_1g0a97n') }}</p>
                 <p class="mt-2 text-2xl font-semibold tracking-[0.12em] text-neutral-900">{{ newsletterOffer.code }}</p>
               </div>
               <button
@@ -72,20 +72,20 @@
                 class="mt-5 w-full rounded-full bg-neutral-900 py-4 text-xs uppercase tracking-[0.12em] text-white transition-colors hover:bg-neutral-700"
                 @click="copyCode"
               >
-                Copy Code
+                {{ $t('copy.copyCode_pyv7t') }}
               </button>
               <p class="mt-4 text-[10px] leading-relaxed text-neutral-400">{{ newsletterOffer.terms }}</p>
             </div>
 
             <!-- Default state -->
             <template v-else>
-              <p class="text-xs uppercase tracking-[0.12em] text-neutral-400">New here?</p>
-              <p class="mt-1 text-sm text-neutral-500">Stretch the possibilities</p>
+              <p class="text-xs uppercase tracking-[0.12em] text-neutral-400">{{ $t('copy.newHere_18kf0bq') }}</p>
+              <p class="mt-1 text-sm text-neutral-500">{{ $t('copy.stretchThePossibilities_1pfzzai') }}</p>
               <h2
                 id="newsletter-title"
                 class="mt-3 text-4xl font-light tracking-tight text-neutral-900"
               >
-                Get 15% Off*
+                {{ $t('copy.get15Off_kgiwxf') }}
               </h2>
 
               <form class="mt-8" @submit.prevent="onSubmit">
@@ -95,8 +95,8 @@
                     ref="emailInput"
                     v-model="email"
                     type="email"
-                    placeholder="Email address"
-                    aria-label="Email address"
+                    :placeholder="$t('copy.emailAddress_1cdit03')"
+                    :aria-label="$t('copy.emailAddress_1cdit03')"
                     autocomplete="email"
                     class="w-full bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400"
                   >
@@ -105,11 +105,10 @@
                 <p v-if="submitError" class="mt-1 text-xs text-red-500">{{ submitError }}</p>
 
                 <p class="mt-4 text-xs leading-relaxed text-neutral-400">
-                  By signing up, you agree to our
-                  <NuxtLink to="/policies/terms" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Terms of Use</NuxtLink>
-                  and
-                  <NuxtLink to="/policies/privacy" class="underline transition-colors hover:text-neutral-600" @click="handleClose">Privacy Policy</NuxtLink>.
-                  Unsubscribe at any time.
+                  {{ $t('copy.bySigningUpYouAgreeToOur_64ybh6') }}
+                  <NuxtLinkLocale to="/policies/terms" class="underline transition-colors hover:text-neutral-600" @click="handleClose">{{ $t('copy.termsOfUse_1wr163q') }}</NuxtLinkLocale>
+                  {{ $t('copy.and_47gkh2') }}
+                  <NuxtLinkLocale to="/policies/privacy" class="underline transition-colors hover:text-neutral-600" @click="handleClose">{{ $t('content.pages.privacyPolicy') }}</NuxtLinkLocale>{{ $t('copy.unsubscribeAtAnyTime_1g52qiq') }}
                 </p>
 
                 <button
@@ -117,7 +116,7 @@
                   :disabled="submitting"
                   class="mt-5 w-full rounded-full bg-neutral-900 py-4 text-xs uppercase tracking-[0.12em] text-white transition-colors hover:bg-neutral-700 disabled:opacity-50"
                 >
-                  Email Me 15% Off
+                  {{ $t('copy.emailMe15Off_kbtiu3') }}
                 </button>
               </form>
 

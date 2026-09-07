@@ -13,7 +13,7 @@
             {{ content.description }}
           </p>
           <p class="mt-6 text-sm font-medium text-neutral-500">
-            Last updated: <span class="text-neutral-950">{{ content.updatedAt }}</span>
+            {{ $t('copy.lastUpdated_mgay80') }} <span class="text-neutral-950">{{ content.updatedAt }}</span>
           </p>
         </div>
       </div>
@@ -21,33 +21,33 @@
 
     <section class="container grid gap-10 py-12 lg:grid-cols-[280px_1fr] lg:py-16">
       <aside class="lg:sticky lg:top-24 lg:self-start">
-        <nav aria-label="Policy contents" class="border-y border-neutral-200 py-5">
-          <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Contents</h2>
+        <nav :aria-label="$t('copy.policyContents_1nuc66z')" class="border-y border-neutral-200 py-5">
+          <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('content.pages.contents') }}</h2>
           <ol class="mt-4 space-y-3">
             <li v-for="section in content.sections" :key="section.slug">
-              <NuxtLink
+              <NuxtLinkLocale
                 :to="`#${section.slug}`"
                 class="block text-sm leading-6 text-neutral-600 transition hover:text-neutral-950"
               >
                 {{ section.title }}
-              </NuxtLink>
+              </NuxtLinkLocale>
             </li>
           </ol>
         </nav>
 
         <div class="mt-6 border border-neutral-200 p-5">
           <UIcon name="i-lucide-message-circle-question" class="size-5 text-brand" />
-          <h2 class="mt-4 text-sm font-semibold">Need help?</h2>
+          <h2 class="mt-4 text-sm font-semibold">{{ $t('content.pages.needHelp') }}</h2>
           <p class="mt-2 text-sm leading-6 text-neutral-600">
-            Contact customer care with your order number and the details you want us to review.
+            {{ $t('copy.contactCustomerCareWithYourOrderNumberAnd_17f3ss2') }}
           </p>
-          <NuxtLink
+          <NuxtLinkLocale
             to="/contact"
             class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950 transition hover:text-brand"
           >
-            Contact OZERO
+            {{ $t('content.pages.contact') }}
             <UIcon name="i-lucide-arrow-right" class="size-4" />
-          </NuxtLink>
+          </NuxtLinkLocale>
         </div>
       </aside>
 

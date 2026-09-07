@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink class="group block w-[72vw] flex-none snap-start sm:w-72 lg:w-auto" :to="`/product/${product.slug}`">
+  <NuxtLinkLocale class="group block w-[72vw] flex-none snap-start sm:w-72 lg:w-auto" :to="`/product/${product.slug}`">
     <div
       class="relative aspect-[4/5] overflow-hidden bg-neutral-100"
       :class="elevated ? 'rounded-lg shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:-translate-y-1' : ''"
@@ -34,7 +34,7 @@
         </span>
       </div>
     </div>
-  </NuxtLink>
+  </NuxtLinkLocale>
 </template>
 
 <script setup lang="ts">

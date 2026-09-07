@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
     <p class="text-sm text-neutral-600">
-      {{ result.totalCount }} saved item{{ result.totalCount === 1 ? '' : 's' }}
+      {{ result.totalCount }} {{ $t('copy.savedItem_d5ujk3') }}{{ result.totalCount === 1 ? '' : 's' }}
     </p>
 
     <div v-if="result.items.length" class="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -19,7 +19,7 @@
           icon="i-lucide-heart-off"
           @click="$emit('remove', item.targetId, item.type)"
         >
-          Remove
+          {{ $t('copy.remove_9c35st') }}
         </UButton>
       </div>
     </div>
@@ -27,12 +27,12 @@
     <EmptyState
       v-else
       icon="i-lucide-heart"
-      title="No saved items yet"
+      :title="$t('copy.noSavedItemsYet_ad8ts7')"
       description="Items you save will appear here so you can find them later."
       class="border border-neutral-200"
     >
       <template #action>
-        <UButton color="neutral" to="/">Browse products</UButton>
+        <UButton color="neutral" :to="localePath('/')">{{ $t('copy.browseProducts_mpfep9') }}</UButton>
       </template>
     </EmptyState>
   </div>
@@ -40,6 +40,7 @@
 
 <script setup lang="ts">
 import type { PaginatedResult, SavedItem } from '~~/types/account'
+const localePath = useLocalePath()
 
 defineProps<{
   result: PaginatedResult<SavedItem>

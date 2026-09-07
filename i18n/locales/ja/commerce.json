@@ -1,0 +1,93 @@
+{
+  "commerce": {
+    "cart": {
+      "myBag": "ショッピングバッグ",
+      "empty": "カートは空です",
+      "promoCode": "プロモコード",
+      "subtotal": "小計",
+      "discount": "割引",
+      "shipping": "送料",
+      "tax": "税金",
+      "total": "合計",
+      "estimatedTotal": "合計見積り",
+      "summary": "ご注文内容",
+      "freeShipping": "通常配送無料",
+      "freeReturns": "オンライン返品無料",
+      "viewBag": "バッグを見る",
+      "savedItems": "お気に入り",
+      "recommended": "おすすめ商品"
+    },
+    "product": {
+      "products": "商品",
+      "size": "サイズ",
+      "sizeGuide": "サイズガイド",
+      "colour": "カラー",
+      "color": "カラー",
+      "quantity": "数量",
+      "qty": "数量",
+      "reviews": "レビュー",
+      "features": "特徴",
+      "specifications": "仕様",
+      "save": "保存",
+      "soldOut": "売り切れ",
+      "soldOutOnline": "オンラインでは売り切れです。",
+      "quickAdd": "クイック追加",
+      "chooseOptions": "オプションを選択",
+      "noProducts": "商品が見つかりません"
+    },
+    "collection": {
+      "collections": "コレクション",
+      "shopByCategory": "カテゴリーから探す",
+      "sortBy": "並び替え",
+      "sortByTitle": "並び替え",
+      "sortProducts": "商品を並び替え",
+      "filterSort": "絞り込み・並び替え",
+      "filters": "フィルター",
+      "price": "価格",
+      "availability": "在庫状況",
+      "results": "件",
+      "showing": "表示中",
+      "of": "/",
+      "loadMore": "さらに読み込む"
+    },
+    "checkout": {
+      "checkout": "チェックアウト",
+      "contact": "連絡先",
+      "shipping": "配送",
+      "payment": "支払い",
+      "review": "注文確認",
+      "edit": "編集",
+      "orderTotal": "注文合計",
+      "shippingMethod": "配送方法",
+      "continueCheckout": "購入手続きを続ける",
+      "paymentStatus": "支払い状況",
+      "orderDetails": "注文詳細",
+      "orderSummary": "注文概要",
+      "shippingAddress": "配送先住所",
+      "items": "商品",
+      "marketUnavailableTitle": "日本向けチェックアウトは現在準備中です",
+      "marketUnavailableDescription": "日本向けの商品と日本円価格はご覧いただけますが、現在チェックアウトは米国ストアでのみご利用いただけます。",
+      "backToCart": "カートに戻る"
+    },
+    "search": {
+      "search": "検索",
+      "searchOzero": "OZEROを検索",
+      "searchProducts": "商品を検索",
+      "results": "検索結果",
+      "popular": "人気の検索",
+      "recommended": "あなたへのおすすめ",
+      "curated": "OZERO セレクト"
+    },
+    "order": {
+      "order": "注文",
+      "orderLookup": "注文照会",
+      "trackOrder": "注文を追跡",
+      "findOrder": "注文を検索",
+      "orderNumber": "注文番号",
+      "guestTracking": "ゲスト注文の追跡",
+      "continuePayment": "支払いを続ける",
+      "confirmReceipt": "受け取りを確認",
+      "paymentFee": "決済手数料"
+    }
+  }
+}

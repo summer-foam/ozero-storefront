@@ -6,17 +6,17 @@
 
         <div class="mt-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div class="max-w-3xl">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">OZERO Help</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{{ $t('copy.ozeroHelp_1uu88nr') }}</p>
             <h1 class="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-              Frequently Asked Questions
+              {{ $t('content.pages.faq') }}
             </h1>
             <p class="mt-5 max-w-2xl text-base leading-8 text-neutral-600">
-              Find quick answers about orders, shipping, returns, product care, payment, and account support.
+              {{ $t('copy.findQuickAnswersAboutOrdersShippingReturnsProduct_1nxao5c') }}
             </p>
           </div>
 
           <div class="grid gap-3 sm:grid-cols-3">
-            <NuxtLink
+            <NuxtLinkLocale
               v-for="action in quickActions"
               :key="action.label"
               :to="action.to"
@@ -26,10 +26,10 @@
               <span class="mt-4 block text-sm font-semibold">{{ action.label }}</span>
               <span class="mt-2 block text-sm leading-6 text-neutral-600">{{ action.description }}</span>
               <span class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950">
-                Open
+                {{ $t('copy.open_n6hn1l') }}
                 <UIcon name="i-lucide-arrow-right" class="size-4 transition group-hover:translate-x-0.5" />
               </span>
-            </NuxtLink>
+            </NuxtLinkLocale>
           </div>
         </div>
       </div>
@@ -37,33 +37,33 @@
 
     <section class="container grid gap-10 py-12 lg:grid-cols-[280px_1fr] lg:py-16">
       <aside class="lg:sticky lg:top-24 lg:self-start">
-        <nav aria-label="FAQ categories" class="border-y border-neutral-200 py-5">
-          <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Categories</h2>
+        <nav :aria-label="$t('copy.faqCategories_ti1kgh')" class="border-y border-neutral-200 py-5">
+          <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('copy.categories_1upw6fh') }}</h2>
           <ol class="mt-4 space-y-3">
             <li v-for="category in faqSections" :key="category.slug">
-              <NuxtLink
+              <NuxtLinkLocale
                 :to="`#${category.slug}`"
                 class="block text-sm leading-6 text-neutral-600 transition hover:text-neutral-950"
               >
                 {{ category.title }}
-              </NuxtLink>
+              </NuxtLinkLocale>
             </li>
           </ol>
         </nav>
 
         <div class="mt-6 border border-neutral-200 p-5">
           <UIcon name="i-lucide-headphones" class="size-5 text-brand" />
-          <h2 class="mt-4 text-sm font-semibold">Still need help?</h2>
+          <h2 class="mt-4 text-sm font-semibold">{{ $t('copy.stillNeedHelp_wz6ecv') }}</h2>
           <p class="mt-2 text-sm leading-6 text-neutral-600">
-            Send us your order number, product name, and a short description of the issue.
+            {{ $t('copy.sendUsYourOrderNumberProductNameAnd_mj4vi2') }}
           </p>
-          <NuxtLink
+          <NuxtLinkLocale
             to="/contact"
             class="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950 transition hover:text-brand"
           >
-            Contact customer care
+            {{ $t('content.pages.contactCare') }}
             <UIcon name="i-lucide-arrow-right" class="size-4" />
-          </NuxtLink>
+          </NuxtLinkLocale>
         </div>
       </aside>
 
@@ -75,7 +75,7 @@
           class="scroll-mt-28"
         >
           <div class="mb-5 border-b border-neutral-200 pb-5">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ category.items.length }} answers</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ category.items.length }} {{ $t('copy.answers_i7u66c') }}</p>
             <h2 class="mt-2 text-2xl font-semibold tracking-tight">{{ category.title }}</h2>
             <p class="mt-2 max-w-2xl text-sm leading-7 text-neutral-600">{{ category.description }}</p>
           </div>

@@ -3,14 +3,14 @@
     <Breadcrumb :items="breadcrumbItems" />
 
     <header class="max-w-2xl pb-10 pt-8 sm:pb-14">
-      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">Collections</p>
-      <h1 class="mt-3 text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">Shop by category</h1>
+      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">{{ $t('commerce.collection.collections') }}</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">{{ $t('commerce.collection.shopByCategory') }}</h1>
       <p class="mt-4 text-base leading-relaxed text-neutral-600">
-        Find gloves designed for cold weather, training, work and everyday use.
+        {{ $t('copy.findGlovesDesignedForColdWeatherTrainingWork_1h5d5d2') }}
       </p>
     </header>
 
-    <div v-if="pending" class="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-label="Loading collections">
+    <div v-if="pending" class="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-4" role="status" :aria-label="$t('copy.loadingCollections_8v2l9y')">
       <div v-for="n in 4" :key="n" class="border-t border-neutral-300 pt-4">
         <SkeletonBlock class="aspect-[4/3] w-full" />
         <SkeletonBlock class="mt-4 h-5 w-2/3" />
@@ -20,7 +20,7 @@
 
     <ErrorState
       v-else-if="error"
-      title="Collections unavailable"
+      :title="$t('copy.collectionsUnavailable_3dakd8')"
       description="We couldn't load the category list. Please try again."
     >
       <template #actions>
@@ -31,7 +31,7 @@
     <EmptyState
       v-else-if="!categories.length"
       icon="i-lucide-layout-grid"
-      title="No collections available"
+      :title="$t('copy.noCollectionsAvailable_oie1c')"
       description="Please check back soon."
     />
 

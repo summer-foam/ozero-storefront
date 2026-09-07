@@ -1,4 +1,6 @@
+import { navigateTo, useCookie } from '#app'
 import type { LoginRequest, RegisterRequest } from '~~/types/auth'
+import { localizeStorefrontPath } from '~~/config/storefront-markets'
 import {
   forgotPassword as forgotPasswordApi,
   login as loginApi,
@@ -26,13 +28,15 @@ async function mergeGuestCartIfAvailable() {
   }
 }
 
-async function navigateAfterAuth(redirectTo: string | false | undefined) {
-  if (redirectTo === false) return
-  await navigateTo(redirectTo || '/account')
-}
-
 export function useAuth() {
   const authStore = useAuthStore()
+  const locale = useCookie<string | null>('ozero_locale')
+  const localePath = (path: string) => localizeStorefrontPath(path, locale.value)
+
+  async function navigateAfterAuth(redirectTo: string | false | undefined) {
+    if (redirectTo === false) return
+    await navigateTo(localePath(redirectTo || '/account'))
+  }
 
   async function login(request: LoginRequest, options: AuthRedirectOptions = {}) {
     const session = await loginApi(request)
@@ -68,7 +72,7 @@ export function useAuth() {
     }
 
     if (options.redirectTo === false) return
-    await navigateTo(options.redirectTo || '/login')
+    await navigateTo(localePath(options.redirectTo || '/login'))
   }
 
   async function verifyToken(token = authStore.token) {

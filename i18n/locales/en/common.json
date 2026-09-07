@@ -1,0 +1,64 @@
+{
+  "common": {
+    "brand": "OZERO",
+    "actions": {
+      "back": "Back",
+      "cart": "Cart",
+      "close": "Close",
+      "continueShopping": "Continue shopping",
+      "openMenu": "Open menu",
+      "retry": "Try again",
+      "search": "Search",
+      "searchPlaceholder": "Search...",
+      "skipToContent": "Skip to content"
+    },
+    "header": {
+      "home": "OZERO home",
+      "mainNavigation": "Main navigation",
+      "menu": "Menu",
+      "utilityNavigation": "Utility navigation"
+    },
+    "nav": {
+      "account": "Account",
+      "addressBook": "Address Book",
+      "beanieScarf": "Beanie & Scarf",
+      "blog": "Blog",
+      "helpSupport": "Help & Support",
+      "men": "Men",
+      "orders": "My Orders",
+      "sale": "Sale",
+      "savedItems": "Saved Items",
+      "settings": "Settings",
+      "sport": "Sport",
+      "women": "Women",
+      "work": "Work"
+    },
+    "market": {
+      "label": "Language and currency",
+      "currencyUnavailableTitle": "Currency unchanged",
+      "currencyUnavailableDescription": "{currency} pricing is not available yet. Prices remain in {activeCurrency}."
+    },
+    "footer": {
+      "about": "About",
+      "accessories": "Accessories",
+      "company": "Company",
+      "contact": "Contact Us",
+      "copyright": "© {year} OZERO. All rights reserved.",
+      "faq": "FAQ",
+      "help": "Help",
+      "privacy": "Privacy Policy",
+      "returns": "Returns",
+      "shipping": "Shipping",
+      "shop": "Shop",
+      "sportGloves": "Sport Gloves",
+      "tagline": "Engineered for warmth, grip, and everyday comfort.",
+      "terms": "Terms",
+      "trackOrder": "Track Order",
+      "winterGloves": "Winter Gloves",
+      "workGloves": "Work Gloves"
+    },
+    "seo": {
+      "ogImageAlt": "OZERO — Engineered for Every Element"
+    }
+  }
+}

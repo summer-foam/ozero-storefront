@@ -3,8 +3,8 @@
     <section class="border border-neutral-200 bg-white p-5 sm:p-6">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Order details</p>
-          <h2 class="mt-2 text-2xl font-semibold text-neutral-950">Order {{ order.orderNumber }}</h2>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('commerce.checkout.orderDetails') }}</p>
+          <h2 class="mt-2 text-2xl font-semibold text-neutral-950">{{ $t('commerce.order.order') }} {{ order.orderNumber }}</h2>
           <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-neutral-600">
             <UBadge color="neutral" variant="soft">{{ order.status || statusLabel }}</UBadge>
             <span v-if="order.paymentType">{{ order.paymentType }}</span>
@@ -20,7 +20,7 @@
             :loading="actionLoading === 'continue-payment'"
             @click="$emit('continuePayment')"
           >
-            Continue payment
+            {{ $t('commerce.order.continuePayment') }}
           </UButton>
           <UButton
             v-if="order.actions.canConfirmReceipt"
@@ -30,7 +30,7 @@
             :loading="actionLoading === 'confirm-receipt'"
             @click="$emit('confirmReceipt')"
           >
-            Confirm receipt
+            {{ $t('commerce.order.confirmReceipt') }}
           </UButton>
           <UButton
             v-if="order.actions.canRequestAfterSales"
@@ -39,7 +39,7 @@
             icon="i-lucide-life-buoy"
             :to="afterSalesTo"
           >
-            After-sales support
+            {{ $t('copy.afterSalesSupport_xl6xsr') }}
           </UButton>
         </div>
       </div>
@@ -49,10 +49,10 @@
       <section class="border border-neutral-200 bg-white p-5 sm:p-6">
         <div class="flex items-center justify-between gap-4">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Items</p>
-            <h3 class="mt-2 text-xl font-semibold text-neutral-950">Shipment items</h3>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('commerce.checkout.items') }}</p>
+            <h3 class="mt-2 text-xl font-semibold text-neutral-950">{{ $t('copy.shipmentItems_vwhpf7') }}</h3>
           </div>
-          <span class="text-sm text-neutral-500">{{ itemCount }} item{{ itemCount === 1 ? '' : 's' }}</span>
+          <span class="text-sm text-neutral-500">{{ itemCount }} {{ $t('copy.item_186edwm') }}{{ itemCount === 1 ? '' : 's' }}</span>
         </div>
 
         <OrderLineItems :items="order.items" class="mt-5" />
@@ -62,13 +62,13 @@
         <OrderTotalsSummary :order="order" />
 
         <section class="border border-neutral-200 bg-white p-5 sm:p-6">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Shipping address</p>
-          <h3 class="mt-2 text-lg font-semibold text-neutral-950">Delivery details</h3>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('commerce.checkout.shippingAddress') }}</p>
+          <h3 class="mt-2 text-lg font-semibold text-neutral-950">{{ $t('copy.deliveryDetails_1r98aiv') }}</h3>
           <address class="mt-4 not-italic text-sm leading-7 text-neutral-600">
             <template v-if="shippingLines.length">
               <span v-for="line in shippingLines" :key="line" class="block">{{ line }}</span>
             </template>
-            <span v-else>Shipping address unavailable.</span>
+            <span v-else>{{ $t('copy.shippingAddressUnavailable_11zajut') }}</span>
           </address>
           <p v-if="order.shippingAddress.phone" class="mt-3 text-sm text-neutral-600">
             {{ order.shippingAddress.phone }}

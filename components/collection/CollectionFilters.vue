@@ -2,12 +2,12 @@
   <div class="space-y-0" :class="{ 'pointer-events-none opacity-50': disabled }">
     <!-- Sort By (mobile drawer only) -->
     <section v-if="showSort" class="border-b border-neutral-200 py-4">
-      <h3 class="text-xs font-semibold uppercase tracking-[0.1em] text-neutral-900">Sort By</h3>
+      <h3 class="text-xs font-semibold uppercase tracking-[0.1em] text-neutral-900">{{ $t('commerce.collection.sortByTitle') }}</h3>
       <USelect
         :model-value="currentSort"
         :items="sortItems"
         value-key="value"
-        aria-label="Sort products"
+        :aria-label="$t('commerce.collection.sortProducts')"
         class="mt-3 w-full"
         @update:model-value="emit('update:sort', $event as SortKey)"
       />
@@ -21,7 +21,7 @@
         :aria-expanded="isSectionOpen('price')"
         @click="toggleSection('price')"
       >
-        <span>Price</span>
+        <span>{{ $t('commerce.collection.price') }}</span>
         <span
           class="relative flex size-5 items-center justify-center text-neutral-700"
           data-testid="filter-icon-price"
@@ -40,9 +40,9 @@
         <div v-if="isSectionOpen('price')" class="filter-collapse" data-testid="filter-collapse-price">
           <div class="filter-collapse__content pb-5" data-testid="filter-collapse-content-price">
             <div class="flex items-center gap-2">
-              <UInput v-model.number="localMin" type="number" :min="0" :max="maxPrice" placeholder="Min" class="w-24" :ui="{ base: 'ring-neutral-400' }" />
+              <UInput v-model.number="localMin" type="number" :min="0" :max="maxPrice" :placeholder="$t('copy.min_cx9lh3')" class="w-24" :ui="{ base: 'ring-neutral-400' }" />
               <span class="text-neutral-400">—</span>
-              <UInput v-model.number="localMax" type="number" :min="0" :max="maxPrice" placeholder="Max" class="w-24" :ui="{ base: 'ring-neutral-400' }" />
+              <UInput v-model.number="localMax" type="number" :min="0" :max="maxPrice" :placeholder="$t('copy.max_gtvgs9')" class="w-24" :ui="{ base: 'ring-neutral-400' }" />
             </div>
             <UButton class="mt-3" size="xs" variant="soft" color="neutral" label="Apply" @click="applyPrice" />
           </div>
@@ -58,7 +58,7 @@
         :aria-expanded="isSectionOpen('availability')"
         @click="toggleSection('availability')"
       >
-        <span>Availability</span>
+        <span>{{ $t('commerce.collection.availability') }}</span>
         <span
           class="relative flex size-5 items-center justify-center text-neutral-700"
           data-testid="filter-icon-availability"

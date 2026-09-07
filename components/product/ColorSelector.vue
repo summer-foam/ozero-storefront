@@ -1,7 +1,7 @@
 <template>
   <div>
     <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">
-      Colour<span v-if="selectedName" class="ml-2 text-neutral-900">{{ selectedName }}</span>
+      {{ $t('commerce.product.colour') }}<span v-if="selectedName" class="ml-2 text-neutral-900">{{ selectedName }}</span>
     </p>
     <div class="flex gap-[18px]">
       <button

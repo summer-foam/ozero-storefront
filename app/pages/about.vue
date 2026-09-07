@@ -3,35 +3,35 @@
     <section class="border-b border-neutral-200 bg-neutral-950 text-white">
       <div class="container grid gap-10 py-12 lg:min-h-[680px] lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:py-0">
         <div class="max-w-2xl py-8">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">About OZERO</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{{ $t('content.pages.about') }}</p>
           <h1 class="mt-5 text-4xl font-semibold leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            Engineered for the cold moments people still choose to move through.
+            {{ $t('copy.engineeredForTheColdMomentsPeopleStillChoose_8cm9fd') }}
           </h1>
           <p class="mt-6 max-w-xl text-base leading-8 text-neutral-300">
-            OZERO builds gloves for the everyday crossings between work, weather, family, training, and travel. Our goal is simple: keep hands warm, capable, and ready without making the rest of the day feel complicated.
+            {{ $t('copy.ozeroBuildsGlovesForTheEverydayCrossingsBetween_vkj8wf') }}
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <NuxtLink
+            <NuxtLinkLocale
               to="/"
               class="inline-flex items-center gap-2 bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950 transition hover:bg-neutral-200 active:scale-[0.98]"
             >
-              Shop winter gloves
+              {{ $t('copy.shopWinterGloves_lc31ds') }}
               <UIcon name="i-lucide-arrow-right" class="size-4" />
-            </NuxtLink>
-            <NuxtLink
+            </NuxtLinkLocale>
+            <NuxtLinkLocale
               to="/blog"
               class="inline-flex items-center gap-2 border border-white/30 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:border-white active:scale-[0.98]"
             >
-              Read the blog
+              {{ $t('copy.readTheBlog_1xfotue') }}
               <UIcon name="i-lucide-book-open" class="size-4" />
-            </NuxtLink>
+            </NuxtLinkLocale>
           </div>
         </div>
 
         <div class="relative min-h-[360px] overflow-hidden lg:h-full">
           <NuxtImg
             src="/generated/about-hero-winter-gloves.png"
-            alt="Gloved hands gripping trekking poles on a snowy mountain trail"
+            :alt="$t('copy.glovedHandsGrippingTrekkingPolesOnASnowy_i4u0xt')"
             class="absolute inset-0 h-full w-full object-cover"
             sizes="sm:100vw lg:58vw"
             preload
@@ -43,17 +43,17 @@
 
     <section class="container grid gap-10 py-16 lg:grid-cols-[0.9fr_1.1fr] lg:py-24">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Our mission</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('copy.ourMission_1lsntyj') }}</p>
         <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          Make warmth useful, not bulky.
+          {{ $t('copy.makeWarmthUsefulNotBulky_u5rluy') }}
         </h2>
       </div>
       <div class="grid gap-6 text-sm leading-7 text-neutral-600 sm:grid-cols-2">
         <p>
-          We design around real hands doing real things: gripping a steering wheel before sunrise, carrying gear across an icy driveway, checking a phone at a trailhead, or finishing a shift when the temperature drops.
+          {{ $t('copy.weDesignAroundRealHandsDoingRealThings_j902p2') }}
         </p>
         <p>
-          That means warmth, dexterity, grip, and durability have to work together. Each OZERO glove is built to remove friction from cold-weather routines, so people can stay present in the moment they are already in.
+          {{ $t('copy.thatMeansWarmthDexterityGripAndDurabilityHave_1k7h2yr') }}
         </p>
       </div>
     </section>
@@ -63,18 +63,18 @@
         <div class="relative min-h-[380px] overflow-hidden">
           <NuxtImg
             src="/generated/about-craft-glove-testing.png"
-            alt="Winter glove prototype being inspected on a material testing workbench"
+            :alt="$t('copy.winterGlovePrototypeBeingInspectedOnAMaterial_1i3vzfz')"
             class="absolute inset-0 h-full w-full object-cover"
             sizes="sm:100vw lg:50vw"
           />
         </div>
         <div class="max-w-xl lg:pl-8">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Craft and testing</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('copy.craftAndTesting_lymqio') }}</p>
           <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-            Built from material decisions, not marketing claims.
+            {{ $t('copy.builtFromMaterialDecisionsNotMarketingClaims_uk5hm3') }}
           </h2>
           <p class="mt-5 text-sm leading-7 text-neutral-600">
-            Our process starts with the conditions a glove must survive: damp snow, dry cold, repeated flex, abrasive grips, packed bags, and daily wear. From there we tune insulation, lining feel, palm texture, cuff closure, and touchscreen function until the glove feels dependable without demanding attention.
+            {{ $t('copy.ourProcessStartsWithTheConditionsAGlove_1jn920z') }}
           </p>
           <dl class="mt-8 grid gap-5 sm:grid-cols-3">
             <div v-for="metric in craftMetrics" :key="metric.label" class="border-t border-neutral-300 pt-4">
@@ -88,9 +88,9 @@
 
     <section class="container py-16 lg:py-24">
       <div class="max-w-3xl">
-        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">What guides us</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('copy.whatGuidesUs_18hnr7o') }}</p>
         <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          Values for products that disappear into better days outside.
+          {{ $t('copy.valuesForProductsThatDisappearIntoBetterDays_qxrgye') }}
         </h2>
       </div>
 
@@ -110,8 +110,8 @@
     <section class="border-y border-neutral-200 bg-neutral-950 text-white">
       <div class="container grid gap-8 py-16 md:grid-cols-3 lg:py-20">
         <div class="md:col-span-1">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">How we work</p>
-          <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight">Small teams, close feedback loops.</h2>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{{ $t('copy.howWeWork_r0kaso') }}</p>
+          <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight">{{ $t('copy.smallTeamsCloseFeedbackLoops_19g0gk4') }}</h2>
         </div>
         <div class="grid gap-6 md:col-span-2 sm:grid-cols-3">
           <div v-for="step in process" :key="step.title" class="border-t border-white/20 pt-5">
@@ -124,25 +124,25 @@
     </section>
 
     <section class="container py-16 text-center lg:py-24">
-      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Ready for the next cold day?</p>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('copy.readyForTheNextColdDay_1tw96qs') }}</p>
       <h2 class="mx-auto mt-4 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-        Find the glove built for your commute, trail, shift, or weekend.
+        {{ $t('copy.findTheGloveBuiltForYourCommuteTrail_tjh5d4') }}
       </h2>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <NuxtLink
+        <NuxtLinkLocale
           to="/"
           class="inline-flex items-center gap-2 bg-neutral-950 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-neutral-800 active:scale-[0.98]"
         >
-          Shop OZERO
+          {{ $t('copy.shopOzero_773lym') }}
           <UIcon name="i-lucide-arrow-right" class="size-4" />
-        </NuxtLink>
-        <NuxtLink
+        </NuxtLinkLocale>
+        <NuxtLinkLocale
           to="/blog"
           class="inline-flex items-center gap-2 border border-neutral-300 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-950 transition hover:border-neutral-950 active:scale-[0.98]"
         >
-          Explore cold-weather guides
+          {{ $t('copy.exploreColdWeatherGuides_lyce6g') }}
           <UIcon name="i-lucide-book-open" class="size-4" />
-        </NuxtLink>
+        </NuxtLinkLocale>
       </div>
     </section>
   </main>

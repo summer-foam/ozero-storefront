@@ -2,18 +2,23 @@
 
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, ref, type Ref } from 'vue'
+import { computed, nextTick, ref, type Ref } from 'vue'
 import { useSearchDiscovery } from '../../../composables/useSearchDiscovery'
 
 const searchMocks = vi.hoisted(() => ({
   createSearchApi: vi.fn(),
-  getSearchDiscovery: vi.fn<(currency: string) => Promise<unknown>>(),
+  getSearchDiscovery: vi.fn<() => Promise<unknown>>(),
 }))
 
 mockNuxtImport('createSearchApi', () => searchMocks.createSearchApi)
 
-let currency: Ref<string>
-mockNuxtImport('useCurrency', () => () => ({ currency }))
+let marketLocale: Ref<'en' | 'ja'>
+mockNuxtImport('useStorefrontMarket', () => () => ({
+  market: computed(() => ({ locale: marketLocale.value })),
+  cacheKey: (scope: string) => marketLocale.value === 'ja'
+    ? `${scope}:ja-JP:JPY`
+    : `${scope}:en-US:USD`,
+}))
 
 const discovery = {
   words: ['winter gloves'],
@@ -39,7 +44,7 @@ describe('useSearchDiscovery', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     await clearNuxtState()
-    currency = ref('USD')
+    marketLocale = ref('en')
     searchMocks.getSearchDiscovery.mockResolvedValue(discovery)
     searchMocks.createSearchApi.mockReturnValue({
       getSearchDiscovery: searchMocks.getSearchDiscovery,
@@ -65,7 +70,7 @@ describe('useSearchDiscovery', () => {
     expect(searchDiscovery.data.value.words).toEqual(['winter gloves'])
   })
 
-  it('caches search discovery separately for each currency', async () => {
+  it('caches search discovery separately for each storefront market', async () => {
     const searchDiscovery = useSearchDiscovery()
 
     await searchDiscovery.load()
@@ -76,13 +81,13 @@ describe('useSearchDiscovery', () => {
       products: [{ slug: 'alpine-insulated-glove' }],
     })
     expect(searchMocks.getSearchDiscovery).toHaveBeenCalledTimes(1)
-    expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith('USD')
+    expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith()
 
-    currency.value = 'CAD'
+    marketLocale.value = 'ja'
     await searchDiscovery.load()
 
     expect(searchMocks.getSearchDiscovery).toHaveBeenCalledTimes(2)
-    expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith('CAD')
+    expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith()
   })
 
   it('refreshes expired discovery while keeping cached content visible', async () => {
@@ -116,15 +121,15 @@ describe('useSearchDiscovery', () => {
     expect(searchDiscovery.data.value.words).toEqual(['heated gloves'])
   })
 
-  it('loads discovery automatically when currency changes', async () => {
+  it('loads discovery automatically when the storefront market changes', async () => {
     const searchDiscovery = useSearchDiscovery()
     await searchDiscovery.load()
 
-    currency.value = 'CAD'
+    marketLocale.value = 'ja'
     await nextTick()
     await expect.poll(() => searchMocks.getSearchDiscovery.mock.calls.length).toBe(2)
 
-    expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith('CAD')
+    expect(searchMocks.getSearchDiscovery).toHaveBeenLastCalledWith()
   })
 
   it('keeps cached discovery visible when a background refresh fails', async () => {
@@ -167,7 +172,7 @@ describe('useSearchDiscovery', () => {
     expect(searchMocks.getSearchDiscovery).toHaveBeenCalledTimes(2)
   })
 
-  it('deduplicates concurrent same-currency loads and shares pending state', async () => {
+  it('deduplicates concurrent same-market loads and shares pending state', async () => {
     const request = deferred<typeof discovery>()
     searchMocks.getSearchDiscovery.mockReturnValue(request.promise)
     const first = useSearchDiscovery()

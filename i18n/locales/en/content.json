@@ -1,0 +1,30 @@
+{
+  "content": {
+    "home": {
+      "bestSellers": "Best Sellers",
+      "newArrivals": "New Arrivals",
+      "shopAll": "Shop All",
+      "shopByCategory": "Shop by Category",
+      "storiesGuides": "Stories & Guides",
+      "allArticles": "All Articles"
+    },
+    "pages": {
+      "about": "About OZERO",
+      "blog": "Blog",
+      "contact": "Contact OZERO",
+      "faq": "Frequently Asked Questions",
+      "helpSupport": "Help & Support",
+      "privacyPolicy": "Privacy Policy",
+      "terms": "Terms",
+      "contents": "Contents",
+      "needHelp": "Need help?",
+      "contactCare": "Contact customer care",
+      "sendMessage": "Send a message"
+    },
+    "trust": {
+      "freeShipping": "Free Shipping on orders USD 100+",
+      "freeReturns": "Free Returns",
+      "reviews": "4.8 from 3,200+ reviews"
+    }
+  }
+}

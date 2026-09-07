@@ -22,11 +22,11 @@
             color="neutral"
             variant="ghost"
             size="sm"
-            aria-label="Go back"
+            :aria-label="$t('copy.goBack_rcg61q')"
             class="mb-auto -ml-2 w-fit origin-left scale-110 bg-white text-neutral-900 hover:bg-white/90"
             @click="goBack"
           >
-            Back
+            {{ $t('common.actions.back') }}
           </UButton>
           <Transition name="auth-hero" mode="out-in">
             <div :key="pageKey" data-auth-hero>
@@ -67,9 +67,10 @@ withDefaults(defineProps<{
 })
 
 const router = useRouter()
+const localePath = useLocalePath()
 
 function goBack() {
-  router.push('/')
+  router.push(localePath('/'))
 }
 </script>
 

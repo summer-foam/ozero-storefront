@@ -14,6 +14,10 @@ const stubs = {
     props: ['to'],
     template: '<a :href="to"><slot /></a>',
   },
+  NuxtLinkLocale: {
+    props: ['to'],
+    template: '<a :href="to"><slot /></a>',
+  },
   RouterLink: {
     props: ['to'],
     template: '<a :href="to"><slot /></a>',

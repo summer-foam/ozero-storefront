@@ -1,0 +1,44 @@
+{
+  "account": {
+    "nav": {
+      "account": "アカウント",
+      "dashboard": "ダッシュボード",
+      "orders": "注文履歴",
+      "settings": "設定",
+      "addressBook": "住所帳",
+      "savedItems": "お気に入り"
+    },
+    "auth": {
+      "signIn": "ログイン",
+      "createAccount": "アカウントを作成",
+      "joinOzero": "OZEROに登録",
+      "passwordHelp": "パスワードのヘルプ",
+      "resetPassword": "パスワードをリセット",
+      "email": "メールアドレス",
+      "emailAddress": "メールアドレス",
+      "password": "パスワード",
+      "confirmPassword": "パスワードを確認",
+      "rememberMe": "ログイン情報を保存",
+      "forgotPassword": "パスワードをお忘れですか？",
+      "continue": "続ける",
+      "cancel": "キャンセル"
+    },
+    "profile": {
+      "accountDetails": "アカウント詳細",
+      "displayName": "表示名",
+      "memberDays": "会員日数",
+      "totalOrders": "注文合計",
+      "recentOrders": "最近の注文",
+      "savedAddresses": "保存済み住所",
+      "addAddress": "住所を追加",
+      "updateAddress": "住所を更新",
+      "deleteAddress": "住所を削除しますか？",
+      "shippingAddressesHelp": "保存した住所はチェックアウト時に使用されます。",
+      "signedInAs": "ログイン中",
+      "noEmail": "メールアドレス未登録",
+      "dateUnavailable": "日付を取得できません",
+      "processing": "処理中",
+      "statusCode": "ステータス {code}"
+    }
+  }
+}

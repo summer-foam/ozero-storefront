@@ -1,6 +1,6 @@
 <template>
   <AccountLayout
-    title="Settings"
+    :title="$t('account.nav.settings')"
     description="Update your profile details and password."
   >
     <UAlert
@@ -8,7 +8,7 @@
       color="error"
       variant="soft"
       icon="i-lucide-circle-alert"
-      title="Settings unavailable"
+      :title="$t('copy.settingsUnavailable_1kzn0xe')"
       description="We could not load your profile right now. Please try again."
     />
 
@@ -29,7 +29,7 @@
     <EmptyState
       v-else
       icon="i-lucide-loader"
-      title="Loading settings"
+      :title="$t('copy.loadingSettings_1yw69i0')"
       description="Your profile is being prepared."
       class="border border-neutral-200"
     />
@@ -41,7 +41,9 @@ import type { ResetPasswordRequest } from '~~/types/auth'
 import type { UpdateAccountProfileRequest } from '~~/services/api/member'
 
 const account = useAccount()
+const storefront = useStorefrontMarket()
 const auth = useAuth()
+const localePath = useLocalePath()
 const profileSaving = ref(false)
 const passwordSaving = ref(false)
 const profileError = ref('')
@@ -61,7 +63,11 @@ const {
   data: profile,
   error: loadError,
   refresh,
-} = await useAsyncData('account-profile', () => account.loadProfile())
+} = await useAsyncData(
+  () => storefront.cacheKey('account-profile'),
+  () => account.loadProfile(),
+  { watch: [storefront.market] },
+)
 
 async function updateProfile(body: UpdateAccountProfileRequest) {
   profileSaving.value = true
@@ -122,7 +128,7 @@ async function resetPassword(body: ResetPasswordRequest) {
     await auth.logout()
   }
   catch {
-    await navigateTo('/login')
+    await navigateTo(localePath('/login'))
   }
 }
 </script>

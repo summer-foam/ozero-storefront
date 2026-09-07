@@ -5,26 +5,26 @@
     <div class="container">
       <div class="mb-5 flex max-w-[800px] flex-wrap items-center justify-between gap-4">
         <h1 class="text-3xl font-semibold text-neutral-950">
-          My Bag <span class="text-2xl font-normal">({{ itemCountLabel }})</span>
+          {{ $t('commerce.cart.myBag') }} <span class="text-2xl font-normal">({{ itemCountLabel }})</span>
         </h1>
         <p v-if="cart.cartStore.items.length" class="text-2xl font-semibold text-neutral-950">
           {{ cart.format(cart.cartStore.subtotal, displayCurrency) }}
         </p>
       </div>
 
-      <UButton variant="ghost" color="neutral" to="/" leading-icon="i-lucide-arrow-left">
-        Continue shopping
+      <UButton variant="ghost" color="neutral" :to="localePath('/')" leading-icon="i-lucide-arrow-left">
+        {{ $t('common.actions.continueShopping') }}
       </UButton>
 
       <EmptyState
         v-if="!cart.cartStore.items.length"
         icon="i-lucide-shopping-cart"
-        title="Your cart is empty"
+        :title="$t('commerce.cart.empty')"
         description="Browse our products and add something you love."
         class="mt-10 bg-white"
       >
         <template #action>
-          <UButton color="neutral" to="/">Continue shopping</UButton>
+          <UButton color="neutral" :to="localePath('/')">{{ $t('common.actions.continueShopping') }}</UButton>
         </template>
       </EmptyState>
 
@@ -34,9 +34,9 @@
             <section class="bg-white">
               <div class="flex flex-wrap items-center gap-3 border-b border-neutral-200 px-3 py-4 text-sm">
                 <UIcon name="i-lucide-truck" class="size-5 text-neutral-950" />
-                <span class="font-semibold text-neutral-950">Ship Items</span>
+                <span class="font-semibold text-neutral-950">{{ $t('copy.shipItems_lrnj47') }}</span>
                 <span class="h-5 w-px bg-neutral-300" />
-                <span class="text-neutral-950">FREE standard shipping</span>
+                <span class="text-neutral-950">{{ $t('commerce.cart.freeShipping') }}</span>
               </div>
 
               <!-- <div class="flex items-center gap-3 border-b border-neutral-200 bg-neutral-200 px-3 py-4 text-sm font-semibold text-neutral-950">
@@ -62,7 +62,7 @@
             <section
               v-if="cart.recommendationsLoading.value"
               class="mt-12"
-              aria-label="Loading recommended additions"
+              :aria-label="$t('copy.loadingRecommendedAdditions_1c098rx')"
             >
               <div class="mb-5 flex items-center justify-between gap-4">
                 <SkeletonBlock class="h-6 w-48 rounded" />
@@ -83,14 +83,14 @@
             />
 
             <section class="mt-8 border-t border-neutral-400 pt-7">
-              <h2 class="text-2xl font-semibold text-neutral-950">Saved Items</h2>
+              <h2 class="text-2xl font-semibold text-neutral-950">{{ $t('commerce.cart.savedItems') }}</h2>
               <div class="mt-3 flex items-center gap-3 border border-neutral-200 bg-white px-4 py-4 text-sm text-neutral-950">
                 <UIcon name="i-lucide-circle-user-round" class="size-5 shrink-0" />
                 <p>
-                  <NuxtLink to="/account" class="font-semibold underline underline-offset-4">Sign in</NuxtLink>
-                  or
-                  <NuxtLink to="/account" class="font-semibold underline underline-offset-4">join Membership</NuxtLink>
-                  to easily save your items for later.
+                  <NuxtLinkLocale to="/account" class="font-semibold underline underline-offset-4">{{ $t('copy.signIn_w9nig3') }}</NuxtLinkLocale>
+                  {{ $t('copy.or_puzibo') }}
+                  <NuxtLinkLocale to="/account" class="font-semibold underline underline-offset-4">{{ $t('copy.joinMembership_1s7chcj') }}</NuxtLinkLocale>
+                  {{ $t('copy.toEasilySaveYourItemsForLater_14mlngu') }}
                 </p>
               </div>
             </section>
@@ -142,6 +142,7 @@ import type { ProductCard } from '~~/types/product'
 const cart = useCart()
 const checkoutFlow = useCheckout()
 const notify = useNotify()
+const localePath = useLocalePath()
 const checkoutLoading = ref(false)
 const initializing = ref(true)
 const shippingLoading = ref(false)
@@ -168,7 +169,7 @@ function editItem() {
 // Recommendation cards carry no SKU/variant, so we route to the PDP for
 // size/color selection instead of fabricating an incomplete CartItem.
 function addRecommendation(product: ProductCard) {
-  navigateTo(`/product/${product.slug}`)
+  navigateTo(localePath(`/product/${product.slug}`))
 }
 
 async function checkout() {

@@ -1,8 +1,8 @@
 <template>
   <section class="border border-neutral-200 bg-white p-6">
-    <h2 class="text-2xl font-semibold text-neutral-950">Contact</h2>
+    <h2 class="text-2xl font-semibold text-neutral-950">{{ $t('commerce.checkout.contact') }}</h2>
     <label for="checkout-email" class="mt-5 block text-sm font-medium text-neutral-950">
-      Email address (for order notification)
+      {{ $t('copy.emailAddressForOrderNotification_1bcd8jo') }}
       <input
         id="checkout-email"
         v-model="contact.email"
@@ -15,7 +15,7 @@
     </label>
     <p v-if="errors.email" class="mt-2 text-sm text-red-600">{{ errors.email }}</p>
     <p v-if="emailSuggestion" class="mt-2 text-sm text-neutral-600">
-      Press Tab to use {{ emailSuggestion }}
+      {{ $t('copy.pressTabToUse_1m1io0z') }} {{ emailSuggestion }}
     </p>
 
     <label for="checkout-marketing" class="mt-4 flex items-start gap-3 text-sm text-neutral-800">
@@ -25,7 +25,7 @@
         type="checkbox"
         class="mt-0.5 size-4 border border-neutral-500 accent-[var(--color-brand)]"
       >
-      <span>Sign me up for OZERO emails. See our privacy policy for details.</span>
+      <span>{{ $t('copy.signMeUpForOzeroEmailsSeeOur_1uq8o2o') }}</span>
     </label>
   </section>
 </template>

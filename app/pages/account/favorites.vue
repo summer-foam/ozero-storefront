@@ -1,6 +1,6 @@
 <template>
   <AccountLayout
-    title="Saved Items"
+    :title="$t('account.nav.savedItems')"
     description="Keep favorite OZERO products in one place for later."
   >
     <UAlert
@@ -8,7 +8,7 @@
       color="error"
       variant="soft"
       icon="i-lucide-circle-alert"
-      title="Saved items unavailable"
+      :title="$t('copy.savedItemsUnavailable_18u4s0q')"
       :description="apiError"
     />
 
@@ -21,7 +21,7 @@
     <EmptyState
       v-else
       icon="i-lucide-loader"
-      title="Loading saved items"
+      :title="$t('copy.loadingSavedItems_1uxvytc')"
       description="Your saved products are being prepared."
       class="border border-neutral-200"
     />
@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 const account = useAccount()
+const storefront = useStorefrontMarket()
 const apiError = ref('')
 
 useSeoMeta({
@@ -44,7 +45,11 @@ const {
   data: savedItems,
   error,
   refresh,
-} = await useAsyncData('account-saved-items', () => account.loadSavedItems({ pageIndex: 1, pageSize: 12 }))
+} = await useAsyncData(
+  () => storefront.cacheKey('account-saved-items'),
+  () => account.loadSavedItems({ pageIndex: 1, pageSize: 12 }),
+  { watch: [storefront.market] },
+)
 
 watchEffect(() => {
   apiError.value = error.value ? 'We could not load your saved items right now. Please try again.' : ''

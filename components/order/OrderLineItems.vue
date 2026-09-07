@@ -17,7 +17,7 @@
       <div class="min-w-0">
         <h4 class="font-semibold text-neutral-950">{{ item.title || 'OZERO item' }}</h4>
         <p v-if="item.variant" class="mt-1 text-sm text-neutral-600">{{ item.variant }}</p>
-        <p class="mt-2 text-sm text-neutral-600">Qty {{ item.quantity }}</p>
+        <p class="mt-2 text-sm text-neutral-600">{{ $t('commerce.product.qty') }} {{ item.quantity }}</p>
         <p class="mt-3 text-sm font-semibold text-neutral-950 sm:hidden">
           {{ formatPrice(item.lineTotal, item.currency) }}
         </p>
@@ -31,7 +31,7 @@
     <EmptyState
       v-if="!items.length"
       icon="i-lucide-package-open"
-      title="No items available"
+      :title="$t('copy.noItemsAvailable_vhpjxh')"
       description="This order does not include item details yet."
       class="border-0 py-8"
     />

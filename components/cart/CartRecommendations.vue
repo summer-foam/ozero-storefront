@@ -1,9 +1,9 @@
 <template>
   <section v-if="products.length" class="mt-12">
     <div class="mb-5 flex items-center justify-between gap-4">
-      <h2 class="text-lg font-semibold text-neutral-950">Recommended additions</h2>
-      <UButton to="/" variant="ghost" color="neutral" trailing-icon="i-lucide-arrow-right">
-        View all
+      <h2 class="text-lg font-semibold text-neutral-950">{{ $t('commerce.cart.recommended') }}</h2>
+      <UButton :to="localePath('/')" variant="ghost" color="neutral" trailing-icon="i-lucide-arrow-right">
+        {{ $t('copy.viewAll_kmabij') }}
       </UButton>
     </div>
 
@@ -17,7 +17,7 @@
           icon="i-lucide-plus"
           @click="emit('add', product)"
         >
-          Add
+          {{ $t('copy.add_17rv3f8') }}
         </UButton>
       </div>
     </div>
@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
+const localePath = useLocalePath()
 
 defineProps<{ products: ProductCard[] }>()
 const emit = defineEmits<{ add: [product: ProductCard] }>()

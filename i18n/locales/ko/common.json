@@ -1,0 +1,64 @@
+{
+  "common": {
+    "brand": "OZERO",
+    "actions": {
+      "back": "뒤로",
+      "cart": "장바구니",
+      "close": "닫기",
+      "continueShopping": "쇼핑 계속하기",
+      "openMenu": "메뉴 열기",
+      "retry": "다시 시도",
+      "search": "검색",
+      "searchPlaceholder": "검색...",
+      "skipToContent": "콘텐츠로 이동"
+    },
+    "header": {
+      "home": "OZERO 홈",
+      "mainNavigation": "주요 탐색",
+      "menu": "메뉴",
+      "utilityNavigation": "보조 탐색"
+    },
+    "nav": {
+      "account": "계정",
+      "addressBook": "주소록",
+      "beanieScarf": "비니 & 스카프",
+      "blog": "블로그",
+      "helpSupport": "도움말 & 지원",
+      "men": "남성",
+      "orders": "내 주문",
+      "sale": "세일",
+      "savedItems": "찜한 상품",
+      "settings": "설정",
+      "sport": "스포츠",
+      "women": "여성",
+      "work": "작업용"
+    },
+    "market": {
+      "label": "언어 및 통화",
+      "currencyUnavailableTitle": "통화가 변경되지 않았습니다",
+      "currencyUnavailableDescription": "{currency} 가격은 아직 지원되지 않습니다. 가격은 {activeCurrency}(으)로 표시됩니다."
+    },
+    "footer": {
+      "about": "OZERO 소개",
+      "accessories": "액세서리",
+      "company": "회사",
+      "contact": "문의하기",
+      "copyright": "© {year} OZERO. All rights reserved.",
+      "faq": "자주 묻는 질문",
+      "help": "도움말",
+      "privacy": "개인정보 처리방침",
+      "returns": "반품",
+      "shipping": "배송",
+      "shop": "쇼핑",
+      "sportGloves": "스포츠 장갑",
+      "tagline": "보온성, 그립감, 일상의 편안함을 위해 설계했습니다.",
+      "terms": "이용약관",
+      "trackOrder": "주문 조회",
+      "winterGloves": "겨울 장갑",
+      "workGloves": "작업용 장갑"
+    },
+    "seo": {
+      "ogImageAlt": "OZERO — 모든 환경을 위한 설계"
+    }
+  }
+}

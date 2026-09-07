@@ -1,12 +1,12 @@
 <template>
   <section class="border border-neutral-200 p-5">
-    <h2 class="text-base font-semibold text-neutral-950">Promo code</h2>
+    <h2 class="text-base font-semibold text-neutral-950">{{ $t('commerce.cart.promoCode') }}</h2>
 
     <form class="mt-4 flex gap-2" @submit.prevent="emit('apply')">
       <UInput
         :model-value="couponCode"
         class="min-w-0 flex-1"
-        placeholder="Enter code"
+        :placeholder="$t('copy.enterCode_14a0od2')"
         :disabled="!!appliedCoupon"
         @update:model-value="emit('update:coupon-code', String($event))"
       />
@@ -16,7 +16,7 @@
         color="neutral"
         :loading="loading"
       >
-        Apply
+        {{ $t('copy.apply_1k6e5zv') }}
       </UButton>
       <UButton
         v-else
@@ -25,7 +25,7 @@
         variant="outline"
         @click="emit('remove')"
       >
-        Remove
+        {{ $t('copy.remove_9c35st') }}
       </UButton>
     </form>
 

@@ -1,72 +1,72 @@
 <template>
   <section class="border border-neutral-200 bg-white p-6">
-    <h2 class="text-2xl font-semibold text-neutral-950">Shipping</h2>
+    <h2 class="text-2xl font-semibold text-neutral-950">{{ $t('commerce.checkout.shipping') }}</h2>
 
     <div class="mt-5 grid gap-4">
       <label for="shipping-country" class="block text-sm font-medium text-neutral-950">
-        Location
+        {{ $t('copy.location_pghiva') }}
         <select
           id="shipping-country"
           v-model="address.country"
           class="mt-2 h-12 w-full border border-neutral-950 bg-white px-4 text-base outline-none focus:border-brand"
         >
-          <option value="United States">United States</option>
+          <option value="United States">{{ $t('copy.unitedStates_7tkm24') }}</option>
         </select>
       </label>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <label for="shipping-first-name" class="block text-sm font-medium text-neutral-950">
-          First name
+          {{ $t('copy.firstName_16fb7ko') }}
           <input id="shipping-first-name" v-model="address.firstName" class="mt-2 h-12 w-full border border-neutral-950 px-4 outline-none focus:border-brand">
           <span v-if="errors.firstName" class="mt-1 block text-sm text-red-600">{{ errors.firstName }}</span>
         </label>
         <label for="shipping-last-name" class="block text-sm font-medium text-neutral-950">
-          Last name
+          {{ $t('copy.lastName_e5j6io') }}
           <input id="shipping-last-name" v-model="address.lastName" class="mt-2 h-12 w-full border border-neutral-950 px-4 outline-none focus:border-brand">
           <span v-if="errors.lastName" class="mt-1 block text-sm text-red-600">{{ errors.lastName }}</span>
         </label>
       </div>
 
       <label for="shipping-phone" class="block text-sm font-medium text-neutral-950">
-        Phone number
+        {{ $t('copy.phoneNumber_gc0vlk') }}
         <input id="shipping-phone" v-model="address.phone" autocomplete="tel" class="mt-2 h-12 w-full border border-neutral-950 px-4 outline-none focus:border-brand">
         <span v-if="errors.phone" class="mt-1 block text-sm text-red-600">{{ errors.phone }}</span>
-        <span class="mt-1 block text-sm text-neutral-500">This will only be used for delivery related issues.</span>
+        <span class="mt-1 block text-sm text-neutral-500">{{ $t('copy.thisWillOnlyBeUsedForDeliveryRelated_1ug62y3') }}</span>
       </label>
 
       <label for="shipping-address-1" class="block text-sm font-medium text-neutral-950">
-        Address
+        {{ $t('copy.address_v2y2ur') }}
         <input
           id="shipping-address-1"
           v-model="address.address1"
           autocomplete="address-line1"
           class="mt-2 h-12 w-full border border-neutral-950 px-4 outline-none focus:border-brand"
-          placeholder="Street address"
+          :placeholder="$t('copy.streetAddress_s2mvn6')"
         >
         <span v-if="errors.address1" class="mt-1 block text-sm text-red-600">{{ errors.address1 }}</span>
       </label>
 
       <label for="shipping-address-2" class="block text-sm font-medium text-neutral-950">
-        Apartment, suite, or delivery note
+        {{ $t('copy.apartmentSuiteOrDeliveryNote_376deu') }}
         <input
           id="shipping-address-2"
           v-model="address.address2"
           autocomplete="address-line2"
           class="mt-2 h-12 w-full border border-neutral-300 px-4 outline-none focus:border-brand"
-          placeholder="Optional"
+          :placeholder="$t('copy.optional_1yfbac9')"
         >
       </label>
 
       <div class="grid gap-4 sm:grid-cols-3">
         <label for="shipping-city" class="block text-sm font-medium text-neutral-950">
-          City
+          {{ $t('copy.city_142k4ma') }}
           <input id="shipping-city" v-model="address.city" autocomplete="address-level2" class="mt-2 h-12 w-full border border-neutral-950 px-4 outline-none focus:border-brand">
           <span v-if="errors.city" class="mt-1 block text-sm text-red-600">{{ errors.city }}</span>
         </label>
         <label for="shipping-state" class="block text-sm font-medium text-neutral-950">
-          State
+          {{ $t('copy.state_8awmmu') }}
           <select id="shipping-state" v-model="address.state" autocomplete="address-level1" class="mt-2 h-12 w-full border border-neutral-950 bg-white px-4 outline-none focus:border-brand">
-            <option value="">Select...</option>
+            <option value="">{{ $t('copy.select_1k9b7dt') }}</option>
             <option v-for="state in US_STATES" :key="state.value" :value="state.value">
               {{ state.label }}
             </option>
@@ -74,15 +74,15 @@
           <span v-if="errors.state" class="mt-1 block text-sm text-red-600">{{ errors.state }}</span>
         </label>
         <label for="shipping-zip-code" class="block text-sm font-medium text-neutral-950">
-          ZIP code
+          {{ $t('copy.zipCode_1cs87sp') }}
           <input id="shipping-zip-code" v-model="address.zipCode" autocomplete="postal-code" class="mt-2 h-12 w-full border border-neutral-950 px-4 outline-none focus:border-brand">
           <span v-if="errors.zipCode" class="mt-1 block text-sm text-red-600">{{ errors.zipCode }}</span>
         </label>
       </div>
     </div>
 
-    <fieldset class="mt-6 border border-neutral-200 p-5">
-      <legend class="px-1 text-sm font-semibold uppercase tracking-[0.08em] text-neutral-950">Shipping method</legend>
+    <fieldset v-if="methods.length" class="mt-6 border border-neutral-200 p-5">
+      <legend class="px-1 text-sm font-semibold uppercase tracking-[0.08em] text-neutral-950">{{ $t('commerce.checkout.shippingMethod') }}</legend>
       <label
         v-for="method in methods"
         :key="method.id"

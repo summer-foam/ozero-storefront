@@ -1,0 +1,30 @@
+{
+  "content": {
+    "home": {
+      "bestSellers": "ベストセラー",
+      "newArrivals": "新着商品",
+      "shopAll": "すべて見る",
+      "shopByCategory": "カテゴリーから探す",
+      "storiesGuides": "ストーリー＆ガイド",
+      "allArticles": "すべての記事"
+    },
+    "pages": {
+      "about": "OZEROについて",
+      "blog": "ブログ",
+      "contact": "OZEROへのお問い合わせ",
+      "faq": "よくある質問",
+      "helpSupport": "ヘルプ＆サポート",
+      "privacyPolicy": "プライバシーポリシー",
+      "terms": "利用規約",
+      "contents": "目次",
+      "needHelp": "お困りですか？",
+      "contactCare": "カスタマーケアに連絡",
+      "sendMessage": "メッセージを送信"
+    },
+    "trust": {
+      "freeShipping": "100米ドル以上のご注文で送料無料",
+      "freeReturns": "返品無料",
+      "reviews": "3,200件以上のレビューで4.8評価"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "account": {
+    "nav": {
+      "account": "계정",
+      "dashboard": "대시보드",
+      "orders": "주문",
+      "settings": "설정",
+      "addressBook": "주소록",
+      "savedItems": "찜한 상품"
+    },
+    "auth": {
+      "signIn": "로그인",
+      "createAccount": "계정 만들기",
+      "joinOzero": "OZERO 가입",
+      "passwordHelp": "비밀번호 도움말",
+      "resetPassword": "비밀번호 재설정",
+      "email": "이메일",
+      "emailAddress": "이메일 주소",
+      "password": "비밀번호",
+      "confirmPassword": "비밀번호 확인",
+      "rememberMe": "로그인 정보 저장",
+      "forgotPassword": "비밀번호를 잊으셨나요?",
+      "continue": "계속",
+      "cancel": "취소"
+    },
+    "profile": {
+      "accountDetails": "계정 정보",
+      "displayName": "표시 이름",
+      "memberDays": "가입 일수",
+      "totalOrders": "총 주문",
+      "recentOrders": "최근 주문",
+      "savedAddresses": "저장된 주소",
+      "addAddress": "주소 추가",
+      "updateAddress": "주소 수정",
+      "deleteAddress": "주소를 삭제할까요?",
+      "shippingAddressesHelp": "저장된 주소는 결제 시 사용됩니다.",
+      "signedInAs": "로그인 계정",
+      "noEmail": "등록된 이메일 없음",
+      "dateUnavailable": "날짜 정보 없음",
+      "processing": "처리 중",
+      "statusCode": "상태 {code}"
+    }
+  }
+}

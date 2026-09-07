@@ -9,7 +9,7 @@
     v-if="visible && items.length"
     class="relative z-[60] bg-brand text-white shadow-[0_1px_0_0_var(--color-brand)]"
     role="region"
-    aria-label="Site announcements"
+    :aria-label="$t('copy.siteAnnouncements_124lily')"
     @mouseenter="pause"
     @mouseleave="resume"
     @focusin="pause"
@@ -32,7 +32,7 @@
         icon="i-lucide-x"
         variant="ghost"
         size="xs"
-        aria-label="Dismiss announcement"
+        :aria-label="$t('copy.dismissAnnouncement_10f7npq')"
         class="absolute right-0 !text-white hover:!bg-white/10"
         @click="dismiss"
       />

@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import { mapSearchResult } from '~~/services/adapters/search.adapter'
+import { searchShopifyProducts } from '~~/services/api/shopify'
 import type { SearchResult } from '~~/types/search'
-import { normalizeCurrencyCode } from '~~/utils/price'
 import { normalizeSearchKeyword, normalizeSearchPage } from '~~/utils/search'
 
 const PAGE_SIZE = 12
@@ -12,7 +12,7 @@ const APPEND_ERROR = 'Unable to load more results.'
 interface AccumulatedSearchResult extends SearchResult {
   appendError?: string
   keywordKey: string
-  currencyKey: string
+  marketKey: string
   loadedPage: number
 }
 
@@ -29,22 +29,41 @@ function uniqueProducts(results: SearchResult[]) {
 export function useSearchResults(keyword: Ref<string>) {
   const route = useRoute()
   const router = useRouter()
-  const { currency } = useCurrency()
+  const storefront = useStorefrontMarket()
+  const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { searchProducts } = createSearchApi()
   const page = computed(() => Math.min(normalizeSearchPage(route.query.page), MAX_ACCUMULATED_PAGES))
-  const currencyKey = computed(() => normalizeCurrencyCode(currency.value))
+  const marketKey = computed(() => storefront.cacheKey('search-results'))
   const normalizedKeyword = computed(() => normalizeSearchKeyword(keyword.value))
 
   const { data, pending, error, refresh } = useAsyncData(
-    () => `search-results-${normalizedKeyword.value}-${page.value}-${currencyKey.value}`,
+    () => `${marketKey.value}:${normalizedKeyword.value}:${page.value}`,
     async (): Promise<AccumulatedSearchResult> => {
       const requestKeyword = normalizedKeyword.value
-      const requestCurrency = currencyKey.value
+      const requestMarket = marketKey.value
       const requestedPage = page.value
       const mappedPages: SearchResult[] = []
       let appendError = ''
       let firstPageCount: number | undefined
       let loadedPage = 0
+
+      if (!useMock) {
+        const loaded = await searchShopifyProducts(requestKeyword, {
+          first: Math.min(requestedPage * PAGE_SIZE, 250),
+        }, {
+          country: storefront.countryCode.value,
+          language: storefront.language.value,
+        })
+        return {
+          keywordKey: requestKeyword,
+          marketKey: requestMarket,
+          loadedPage: requestedPage,
+          products: loaded.products,
+          totalCount: loaded.products.length,
+          pageCount: loaded.pageInfo.hasNextPage ? requestedPage + 1 : requestedPage,
+          blogPosts: [],
+        }
+      }
 
       for (let pageIndex = 1; pageIndex <= requestedPage; pageIndex += 1) {
         try {
@@ -52,7 +71,7 @@ export function useSearchResults(keyword: Ref<string>) {
             keyWord: requestKeyword,
             pageIndex,
             pageSize: PAGE_SIZE,
-          }, requestCurrency)
+          })
           const mapped = mapSearchResult(raw)
           mappedPages.push(mapped)
           loadedPage = pageIndex
@@ -73,7 +92,7 @@ export function useSearchResults(keyword: Ref<string>) {
       const eventId = mappedPages.map(result => result.eventId).find((value): value is string => Boolean(value))
       return {
         keywordKey: requestKeyword,
-        currencyKey: requestCurrency,
+        marketKey: requestMarket,
         loadedPage,
         products: uniqueProducts(mappedPages),
         totalCount: last?.totalCount ?? 0,
@@ -83,12 +102,12 @@ export function useSearchResults(keyword: Ref<string>) {
         ...(appendError ? { appendError } : {}),
       }
     },
-    { watch: [keyword, page, currency] },
+    { watch: [keyword, page, storefront.market] },
   )
 
   const activeData = computed(() => {
     const result = data.value
-    return result?.keywordKey === normalizedKeyword.value && result.currencyKey === currencyKey.value
+    return result?.keywordKey === normalizedKeyword.value && result.marketKey === marketKey.value
       ? result
       : undefined
   })

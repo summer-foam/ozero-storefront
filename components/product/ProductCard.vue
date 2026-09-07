@@ -1,7 +1,7 @@
 <template>
   <article class="group block">
     <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
-      <NuxtLink
+      <NuxtLinkLocale
         :to="productUrl"
         class="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900"
         :aria-label="`View ${product.title}`"
@@ -19,7 +19,7 @@
           :alt="`${product.title} alternate view`"
           class="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:scale-105 group-hover:opacity-100 motion-reduce:transition-none"
         />
-      </NuxtLink>
+      </NuxtLinkLocale>
 
       <div class="absolute inset-x-3 bottom-3 translate-y-0 opacity-100 transition duration-200 md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 motion-reduce:transition-none">
         <button
@@ -30,27 +30,27 @@
           :aria-label="`Quick add ${product.title} to bag`"
           @click="quickAdd"
         >
-          QUICK ADD
+          {{ $t('commerce.product.quickAdd') }}
         </button>
-        <NuxtLink
+        <NuxtLinkLocale
           v-else-if="product.available"
           :to="productUrl"
           data-card-action
           class="flex h-11 w-full items-center justify-center bg-white/95 px-4 text-xs font-semibold tracking-[0.1em] text-neutral-950 shadow-sm backdrop-blur-sm transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 motion-reduce:transition-none"
         >
-          CHOOSE OPTIONS
-        </NuxtLink>
+          {{ $t('commerce.product.chooseOptions') }}
+        </NuxtLinkLocale>
         <span
           v-else
           data-card-action
           class="flex h-11 w-full items-center justify-center bg-neutral-200/95 px-4 text-xs font-semibold tracking-[0.1em] text-neutral-500"
         >
-          SOLD OUT
+          {{ $t('commerce.product.soldOut') }}
         </span>
       </div>
     </div>
 
-    <NuxtLink :to="productUrl" class="mt-3 block focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+    <NuxtLinkLocale :to="productUrl" class="mt-3 block focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
       <p class="text-sm font-semibold leading-snug">{{ product.title }}</p>
       <div class="mt-1 flex items-center gap-2">
         <span class="text-sm text-neutral-500">{{ format(product.price, product.currency) }}</span>
@@ -61,7 +61,7 @@
           {{ format(product.originalPrice, product.currency) }}
         </span>
       </div>
-    </NuxtLink>
+    </NuxtLinkLocale>
   </article>
 </template>
 

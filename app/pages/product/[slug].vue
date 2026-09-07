@@ -18,7 +18,7 @@
             <span class="rounded-sm bg-[#FDE8E8] px-1.5 py-0.5 text-xs font-semibold text-[#D32F2F] tabular-nums">{{ purchase.discountLabel }}</span>
           </template>
           <span v-if="product.rating" class="text-xs text-neutral-500">
-            <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} reviews
+            <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} {{ $t('copy.reviews_18usiqe') }}
           </span>
         </div>
       </div>
@@ -34,7 +34,7 @@
     <ProductDetailsAccordion :features="product.features" />
 
     <section class="container py-16">
-      <h2 class="mb-6 text-xl font-bold tracking-tight">Specifications</h2>
+      <h2 class="mb-6 text-xl font-bold tracking-tight">{{ $t('commerce.product.specifications') }}</h2>
       <ProductSpecs :groups="product.specGroups" />
     </section>
 
@@ -64,7 +64,7 @@
     />
 
     <hr class="border-neutral-200">
-    <ProductGridSection title="You May Also Like" :products="related || []" />
+    <ProductGridSection :title="$t('copy.youMayAlsoLike_szs0sv')" :products="related || []" />
 
     <!-- Mobile sticky Add-to-Bag bar — desktop uses the panel's own button -->
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
@@ -89,12 +89,14 @@ import { useProductReviews } from '~~/composables/useProductReviews'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
+const storefront = useStorefrontMarket()
 
 const { fetchBySlug, fetchRelated } = useProductDetail()
 
 const { data: product, status } = await useAsyncData(
-  () => `product-${slug.value}`,
-  () => fetchBySlug(slug.value)
+  () => storefront.cacheKey('product', slug.value),
+  () => fetchBySlug(slug.value),
+  { watch: [slug, storefront.market] },
 )
 
 // Resolved-but-empty → route through the global error.vue 404 branch.
@@ -104,7 +106,11 @@ if (!product.value) {
   throw createError({ statusCode: 404, statusMessage: 'Product not found' })
 }
 
-const { data: related } = await useAsyncData(() => `product-related-${slug.value}`, () => fetchRelated())
+const { data: related } = await useAsyncData(
+  () => storefront.cacheKey('product-related', slug.value),
+  () => fetchRelated(),
+  { watch: [slug, storefront.market] },
+)
 const productReviews = useProductReviews(() => product.value?.id, { pageSize: 6 })
 const reviewRating = computed(() => productReviews.rating.value ?? product.value?.rating)
 const reviewDistribution = computed(() => productReviews.distribution.value)

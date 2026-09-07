@@ -8,13 +8,18 @@ import { useSearchResults } from '../../../composables/useSearchResults'
 
 const searchMocks = vi.hoisted(() => ({
   createSearchApi: vi.fn(),
-  searchProducts: vi.fn<(body: { keyWord: string; pageIndex: number; pageSize: number }, currency: string) => Promise<unknown>>(),
+  searchProducts: vi.fn<(body: { keyWord: string; pageIndex: number; pageSize: number }) => Promise<unknown>>(),
 }))
 
 mockNuxtImport('createSearchApi', () => searchMocks.createSearchApi)
 
-let currency: Ref<string>
-mockNuxtImport('useCurrency', () => () => ({ currency }))
+let marketLocale: Ref<'en' | 'ja'>
+mockNuxtImport('useStorefrontMarket', () => () => ({
+  market: computed(() => ({ locale: marketLocale.value })),
+  cacheKey: (scope: string) => marketLocale.value === 'ja'
+    ? `${scope}:ja-JP:JPY`
+    : `${scope}:en-US:USD`,
+}))
 
 function response(page: number) {
   return {
@@ -83,7 +88,7 @@ describe('useSearchResults', () => {
     vi.clearAllMocks()
     await clearNuxtData()
     await clearNuxtState()
-    currency = ref('USD')
+    marketLocale = ref('en')
     searchMocks.searchProducts.mockImplementation(async (body) => response(body.pageIndex))
     searchMocks.createSearchApi.mockReturnValue({
       searchProducts: searchMocks.searchProducts,
@@ -107,10 +112,10 @@ describe('useSearchResults', () => {
 
     expect(searchMocks.searchProducts).toHaveBeenNthCalledWith(1, {
       keyWord: 'winter', pageIndex: 1, pageSize: 12,
-    }, 'USD')
+    })
     expect(searchMocks.searchProducts).toHaveBeenNthCalledWith(2, {
       keyWord: 'winter', pageIndex: 2, pageSize: 12,
-    }, 'USD')
+    })
     expect(results.products.value.map(product => product.slug)).toEqual(
       Array.from({ length: 15 }, (_, index) => `glove-${index + 1}`),
     )
@@ -171,7 +176,7 @@ describe('useSearchResults', () => {
     expect(matchingCalls).toHaveLength(expectedRequests)
     expect(matchingCalls.at(-1)).toEqual([{
       keyWord: keyword, pageIndex: expectedRequests, pageSize: 12,
-    }, 'USD'])
+    }])
     expect(results.appendError.value).toBe('')
     expect(results.hasMore.value).toBe(false)
   })
@@ -257,19 +262,20 @@ describe('useSearchResults', () => {
     expect(productsWhileLoading).toEqual([])
   })
 
-  it('suppresses products from the previous currency while the new currency loads', async () => {
-    const cadResponse = deferred<ReturnType<typeof response>>()
-    searchMocks.searchProducts.mockImplementation(async (body, requestedCurrency) =>
-      requestedCurrency === 'CAD' ? cadResponse.promise : response(body.pageIndex))
-    const results = useSearchResults(ref('currency-change'))
+  it('suppresses products from the previous market while the target market loads', async () => {
+    const japaneseResponse = deferred<ReturnType<typeof response>>()
+    searchMocks.searchProducts.mockImplementation(async body =>
+      marketLocale.value === 'ja' ? japaneseResponse.promise : response(body.pageIndex))
+    const results = useSearchResults(ref('market-change'))
     await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-1'])
 
-    currency.value = 'CAD'
-    await expect.poll(() => searchMocks.searchProducts.mock.calls.some(([, requestedCurrency]) => requestedCurrency === 'CAD')).toBe(true)
+    const callsBeforeSwitch = searchMocks.searchProducts.mock.calls.length
+    marketLocale.value = 'ja'
+    await expect.poll(() => searchMocks.searchProducts.mock.calls.length).toBeGreaterThan(callsBeforeSwitch)
     await nextTick()
     const productsWhileLoading = results.products.value.map(product => product.slug)
 
-    cadResponse.resolve(response(2))
+    japaneseResponse.resolve(response(2))
     await expect.poll(() => results.products.value.map(product => product.slug)).toEqual(['glove-2'])
     expect(productsWhileLoading).toEqual([])
   })

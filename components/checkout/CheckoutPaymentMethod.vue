@@ -1,8 +1,8 @@
 <template>
   <section class="border border-neutral-200 bg-white p-6">
-    <h2 class="text-2xl font-semibold text-neutral-950">Payment</h2>
+    <h2 class="text-2xl font-semibold text-neutral-950">{{ $t('commerce.checkout.payment') }}</h2>
     <p class="mt-2 text-sm text-neutral-600">
-      Choose a payment method. Stripe and PayPal SDKs are installed and this phase creates mock sessions until gateway credentials are ready.
+      {{ $t('copy.chooseAPaymentMethodStripeAndPaypalSdks_10p4imn') }}
     </p>
 
     <div class="mt-5 grid gap-3">
@@ -13,7 +13,7 @@
         @click="emit('select', 'stripe')"
       >
         <span>
-          <span class="block text-sm font-semibold text-neutral-950">Credit card with Stripe</span>
+          <span class="block text-sm font-semibold text-neutral-950">{{ $t('copy.creditCardWithStripe_vlbvgv') }}</span>
           <span class="mt-1 block text-sm text-neutral-600">{{ stripeReady ? 'Publishable key configured' : 'Mock-ready until Stripe key is configured' }}</span>
         </span>
         <UIcon name="i-lucide-credit-card" class="size-5 text-neutral-600" />

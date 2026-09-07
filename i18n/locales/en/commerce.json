@@ -1,0 +1,93 @@
+{
+  "commerce": {
+    "cart": {
+      "myBag": "My Bag",
+      "empty": "Your cart is empty",
+      "promoCode": "Promo code",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "shipping": "Shipping",
+      "tax": "Tax",
+      "total": "Total",
+      "estimatedTotal": "Estimated Total",
+      "summary": "Summary",
+      "freeShipping": "FREE standard shipping",
+      "freeReturns": "Free returns online",
+      "viewBag": "View bag",
+      "savedItems": "Saved Items",
+      "recommended": "Recommended additions"
+    },
+    "product": {
+      "products": "Products",
+      "size": "Size",
+      "sizeGuide": "Size Guide",
+      "colour": "Colour",
+      "color": "Color",
+      "quantity": "Quantity",
+      "qty": "Qty",
+      "reviews": "Reviews",
+      "features": "Features",
+      "specifications": "Specifications",
+      "save": "Save",
+      "soldOut": "SOLD OUT",
+      "soldOutOnline": "Sold out online.",
+      "quickAdd": "QUICK ADD",
+      "chooseOptions": "CHOOSE OPTIONS",
+      "noProducts": "No products found"
+    },
+    "collection": {
+      "collections": "Collections",
+      "shopByCategory": "Shop by category",
+      "sortBy": "Sort by",
+      "sortByTitle": "Sort By",
+      "sortProducts": "Sort products",
+      "filterSort": "Filter & Sort",
+      "filters": "Filters",
+      "price": "Price",
+      "availability": "Availability",
+      "results": "results",
+      "showing": "Showing",
+      "of": "of",
+      "loadMore": "Load more"
+    },
+    "checkout": {
+      "checkout": "Checkout",
+      "contact": "Contact",
+      "shipping": "Shipping",
+      "payment": "Payment",
+      "review": "Review",
+      "edit": "Edit",
+      "orderTotal": "Order total",
+      "shippingMethod": "Shipping method",
+      "continueCheckout": "Continue checkout",
+      "paymentStatus": "Payment status",
+      "orderDetails": "Order details",
+      "orderSummary": "Order summary",
+      "shippingAddress": "Shipping address",
+      "items": "Items",
+      "marketUnavailableTitle": "Checkout is not available in Japan yet",
+      "marketUnavailableDescription": "You can browse Japan-market products and prices in JPY, but checkout is temporarily limited to the United States storefront.",
+      "backToCart": "Back to cart"
+    },
+    "search": {
+      "search": "Search",
+      "searchOzero": "Search OZERO",
+      "searchProducts": "Search products",
+      "results": "Search results",
+      "popular": "Popular searches",
+      "recommended": "Recommended for you",
+      "curated": "Curated by OZERO"
+    },
+    "order": {
+      "order": "Order",
+      "orderLookup": "Order lookup",
+      "trackOrder": "Track your order",
+      "findOrder": "Find your order",
+      "orderNumber": "Order number",
+      "guestTracking": "Guest tracking",
+      "continuePayment": "Continue payment",
+      "confirmReceipt": "Confirm receipt",
+      "paymentFee": "Payment fee"
+    }
+  }
+}

@@ -105,10 +105,21 @@ export function formatPriceParts(
 
 /** Pure binding factory: wraps a currency ref with format helpers. The ref can
  *  be a Vue ref, a Nuxt cookie ref, or a plain `{ value }` (used in tests). */
-export function createCurrencyApi(currencyRef: { value: string }): CurrencyApi {
+export function createCurrencyApi(
+  currencyRef: { value: string },
+  localeRef: { value: string } = { value: DEFAULT_LOCALE },
+): CurrencyApi {
   return {
-    format: (amount, currency) => formatPrice(amount, currency ?? currencyRef.value),
-    formatParts: (amount, currency) => formatPriceParts(amount, currency ?? currencyRef.value),
+    format: (amount, currency) => formatPrice(
+      amount,
+      currency ?? currencyRef.value,
+      { locale: localeRef.value },
+    ),
+    formatParts: (amount, currency) => formatPriceParts(
+      amount,
+      currency ?? currencyRef.value,
+      { locale: localeRef.value },
+    ),
     setCurrency: (code) => { currencyRef.value = normalizeCurrencyCode(code) },
   }
 }

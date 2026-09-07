@@ -6,22 +6,22 @@
         <p v-if="subtitle" class="mt-2 text-sm text-neutral-500">{{ subtitle }}</p>
       </div>
       <div class="flex shrink-0 items-center gap-4">
-        <NuxtLink
+        <NuxtLinkLocale
           v-if="viewAllTo"
           class="hidden text-xs uppercase tracking-[0.1em] text-neutral-500 underline transition-colors hover:text-neutral-900 sm:inline"
           :to="viewAllTo"
           :aria-label="title ? `Shop all ${title}` : undefined"
-        >Shop All</NuxtLink>
+        >{{ $t('content.home.shopAll') }}</NuxtLinkLocale>
         <div class="hidden items-center gap-2 md:flex">
           <button
             type="button"
-            aria-label="Previous"
+            :aria-label="$t('copy.previous_1t5jxvs')"
             class="flex h-9 w-9 items-center justify-center border border-neutral-300 text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900"
             @click="scrollBy(-1)"
           >&#8249;</button>
           <button
             type="button"
-            aria-label="Next"
+            :aria-label="$t('copy.next_1padbm0')"
             class="flex h-9 w-9 items-center justify-center border border-neutral-300 text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900"
             @click="scrollBy(1)"
           >&#8250;</button>

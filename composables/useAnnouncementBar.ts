@@ -25,10 +25,12 @@ function hashItems(items: Announcement[]): string {
  * default without an SSR-readable dismissal store.
  */
 export function useAnnouncementBar() {
-  const { data, pending } = useAsyncData('announcement-bar', async () => {
+  const storefront = useStorefrontMarket()
+  const dismissalKey = computed(() => `${DISMISS_KEY}:${storefront.market.value.locale}`)
+  const { data, pending } = useAsyncData(() => storefront.cacheKey('announcement-bar'), async () => {
     const raw = await getBroadcasts()
     return mapAnnouncements(raw)
-  })
+  }, { watch: [storefront.market] })
 
   const items = computed<Announcement[]>(() => data.value ?? [])
   const visible = ref(true)
@@ -66,7 +68,7 @@ export function useAnnouncementBar() {
     stop()
     if (import.meta.client) {
       try {
-        localStorage.setItem(DISMISS_KEY, hashItems(items.value))
+        localStorage.setItem(dismissalKey.value, hashItems(items.value))
       } catch {
         // localStorage unavailable (private mode) — bar simply re-shows next load.
       }
@@ -75,7 +77,7 @@ export function useAnnouncementBar() {
 
   onMounted(() => {
     try {
-      if (localStorage.getItem(DISMISS_KEY) === hashItems(items.value)) {
+      if (localStorage.getItem(dismissalKey.value) === hashItems(items.value)) {
         visible.value = false
         return
       }

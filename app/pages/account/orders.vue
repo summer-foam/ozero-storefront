@@ -1,6 +1,6 @@
 <template>
   <AccountLayout
-    title="Orders"
+    :title="$t('account.nav.orders')"
     description="Track order status, totals and shipment details from your OZERO account."
   >
     <UAlert
@@ -8,7 +8,7 @@
       color="error"
       variant="soft"
       icon="i-lucide-circle-alert"
-      title="Orders unavailable"
+      :title="$t('copy.ordersUnavailable_1gm027a')"
       description="We could not load your order history right now. Please try again."
     />
 
@@ -17,7 +17,7 @@
     <EmptyState
       v-else
       icon="i-lucide-loader"
-      title="Loading orders"
+      :title="$t('copy.loadingOrders_1rifml8')"
       description="Your order history is being prepared."
       class="border border-neutral-200"
     />
@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 const account = useAccount()
+const storefront = useStorefrontMarket()
 
 useSeoMeta({
   title: 'My Orders',
@@ -35,5 +36,9 @@ useSeoMeta({
 
 await account.ensureAccountSession()
 
-const { data: orders, error } = await useAsyncData('account-orders', () => account.loadOrders())
+const { data: orders, error } = await useAsyncData(
+  () => storefront.cacheKey('account-orders'),
+  () => account.loadOrders(),
+  { watch: [storefront.market] },
+)
 </script>

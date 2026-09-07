@@ -1,12 +1,15 @@
 import { fontsConfig } from './config/nuxt-fonts'
 import { parsePublicMockFlag } from './config/runtime-flags'
+import { readShopifyRuntimeConfig } from './config/shopify-runtime'
 import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
+import { STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
-const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || ''
-const privateApiBase = process.env.NUXT_API_BASE || publicApiBase
+const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || '/api/tarbo'
+const privateApiBase = process.env.NUXT_API_BASE || 'http://api.tarbo.shop/api'
 const stripePublishableKey = process.env.NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
 const paypalClientId = process.env.NUXT_PUBLIC_PAYPAL_CLIENT_ID || ''
+const shopifyRuntime = readShopifyRuntimeConfig(process.env)
 const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
   loc: `/collections/${collection.slug}`,
   changefreq: 'weekly' as const,
@@ -40,7 +43,9 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/collections': { redirect: { to: '/', statusCode: 301 } },
-    '/collections/': { redirect: { to: '/', statusCode: 301 } }
+    '/collections/': { redirect: { to: '/', statusCode: 301 } },
+    '/ja/collections': { redirect: { to: '/ja', statusCode: 301 } },
+    '/ja/collections/': { redirect: { to: '/ja', statusCode: 301 } }
   },
   nitro: {
     externals: {
@@ -80,10 +85,12 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
     apiBase: privateApiBase,
+    shopify: shopifyRuntime,
     public: {
       siteUrl,
       apiBase: publicApiBase,
       useMock,
+      defaultCurrency: shopifyRuntime.defaultCurrency,
       stripePublishableKey,
       paypalClientId
     }
@@ -102,14 +109,18 @@ export default defineNuxtConfig({
   fonts: fontsConfig,
   i18n: {
     defaultLocale: 'en',
-    strategy: 'no_prefix',
-    locales: [
-      {
-        code: 'en',
-        name: 'English',
-        file: 'en.json'
-      }
-    ]
+    strategy: 'prefix_except_default',
+    baseUrl: siteUrl,
+    langDir: 'locales',
+    vueI18n: './i18n.config.ts',
+    locales: STOREFRONT_I18N_LOCALES,
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'ozero_locale',
+      redirectOn: 'root',
+      alwaysRedirect: false,
+      fallbackLocale: 'en'
+    }
   },
   image: {
     domains: ['images.unsplash.com'],

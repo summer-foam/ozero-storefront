@@ -1,5 +1,5 @@
 <template>
-  <section class="mt-12 pb-10" aria-label="Search results">
+  <section class="mt-12 pb-10" :aria-label="$t('commerce.search.results')">
     <p class="sr-only" role="status" aria-live="polite">
       {{ statusMessage }}
     </p>
@@ -7,29 +7,29 @@
     <ErrorState
       v-if="initialError"
       class="border border-neutral-200 bg-neutral-50"
-      title="We couldn't load search results"
+      :title="$t('copy.weCouldnTLoadSearchResults_1fao6fr')"
       :description="initialError"
     >
       <template #actions>
-        <UButton type="button" color="neutral" @click="emit('retry')">Try again</UButton>
+        <UButton type="button" color="neutral" @click="emit('retry')">{{ $t('common.actions.retry') }}</UButton>
       </template>
     </ErrorState>
 
     <ErrorState
       v-else-if="appendError && !products.length"
       class="border border-neutral-200 bg-neutral-50"
-      title="We couldn't restore search results"
+      :title="$t('copy.weCouldnTRestoreSearchResults_1nz26zr')"
       :description="appendError"
     >
       <template #actions>
-        <UButton type="button" color="neutral" @click="emit('retry')">Try again</UButton>
+        <UButton type="button" color="neutral" @click="emit('retry')">{{ $t('common.actions.retry') }}</UButton>
       </template>
     </ErrorState>
 
     <template v-else-if="products.length">
       <header class="mb-7 flex items-end justify-between gap-4 border-b border-neutral-200 pb-4">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Products</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">{{ $t('commerce.product.products') }}</p>
           <h2 class="mt-1 text-lg font-semibold tracking-tight text-neutral-950">{{ resultCountLabel }}</h2>
         </div>
       </header>
@@ -42,7 +42,7 @@
       >
         <p class="text-sm text-neutral-700">{{ appendError }}</p>
         <UButton type="button" color="neutral" variant="outline" size="sm" class="min-h-11" @click="emit('retry')">
-          Try again
+          {{ $t('common.actions.retry') }}
         </UButton>
       </div>
 
@@ -57,7 +57,7 @@
           :disabled="pending"
           @click="emit('loadMore')"
         >
-          Load more
+          {{ $t('commerce.collection.loadMore') }}
         </UButton>
       </div>
     </template>

@@ -2,11 +2,11 @@
   <div>
     <HeroSection :slides="heroSlides" />
     <TrustBar />
-    <ProductGridSkeleton v-if="pending" title="Best Sellers" />
+    <ProductGridSkeleton v-if="pending" :title="$t('content.home.bestSellers')" />
     <BestSellersSection
       v-else
       elevated
-      title="Best Sellers"
+      :title="$t('content.home.bestSellers')"
       :products="bestSellers"
     />
     <EditorialBanner
@@ -17,11 +17,11 @@
       image-alt="OZERO editorial lifestyle image"
       image-src="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=800&q=80&fit=crop&auto=format"
     />
-    <ProductGridSkeleton v-if="pending" title="New Arrivals" />
+    <ProductGridSkeleton v-if="pending" :title="$t('content.home.newArrivals')" />
     <NewArrivalsSection
       v-else
       elevated
-      title="New Arrivals"
+      :title="$t('content.home.newArrivals')"
       :products="newArrivals"
     />
     <CategoryTiles :items="categoryTiles" />

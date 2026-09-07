@@ -1,6 +1,6 @@
 <template>
   <div class="group w-[72vw] flex-none snap-start sm:w-72 lg:w-[calc((100%-2rem)/3)]">
-    <NuxtLink class="block" :to="`/product/${product.slug}`">
+    <NuxtLinkLocale class="block" :to="`/product/${product.slug}`">
       <div
         class="relative aspect-[3/4] overflow-hidden bg-neutral-100"
         :class="elevated ? 'rounded-lg shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:-translate-y-1' : ''"
@@ -16,11 +16,11 @@
           class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </div>
-    </NuxtLink>
+    </NuxtLinkLocale>
     <div class="mt-3">
-      <NuxtLink :to="`/product/${product.slug}`">
+      <NuxtLinkLocale :to="`/product/${product.slug}`">
         <p class="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900">{{ product.title }}</p>
-      </NuxtLink>
+      </NuxtLinkLocale>
       <div class="mt-1.5 flex items-center gap-2">
         <span class="text-sm font-medium text-neutral-900">{{ format(product.price, product.currency) }}</span>
         <span
