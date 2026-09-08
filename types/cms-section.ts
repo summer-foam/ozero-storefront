@@ -14,6 +14,27 @@ export interface HomeHero {
   secondaryCta: HeroCta
 }
 
+export interface HomeEditorial {
+  eyebrow: string
+  title: string
+  body: string
+  cta: HeroCta & { ariaLabel?: string }
+  imageAlt: string
+  imageSrc: string
+}
+
+export interface HomeTrustItem {
+  id: string
+  text: string
+  icon: string
+  to?: string
+}
+
+export interface HomeSupportingContent {
+  editorial: HomeEditorial | null
+  trustItems: HomeTrustItem[]
+}
+
 export interface HomePageData {
   slides: HomeHero[]
   products: ProductCard[]
