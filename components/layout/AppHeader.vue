@@ -34,7 +34,12 @@
           ? 'text-white/80 [&_a:hover]:text-white'
           : 'text-neutral-700 [&_a:hover]:text-neutral-950'"
       >
-        <NuxtLink v-for="link in navLinks" :key="link.to" :to="localePath(link.to)">{{ link.label }}</NuxtLink>
+        <component
+          :is="link.external ? 'a' : resolveLink"
+          v-for="link in navLinks"
+          :key="link.id"
+          v-bind="navigationLinkProps(link)"
+        >{{ link.label }}</component>
       </nav>
 
       <div class="flex items-center gap-1 md:justify-self-end">
@@ -170,10 +175,11 @@
       <template #body>
         <!-- Layer 1 — primary navigation (always visible) -->
         <nav :aria-label="t('common.header.mainNavigation')" class="flex flex-col">
-          <NuxtLink
+          <component
+            :is="link.external ? 'a' : resolveLink"
             v-for="link in navLinks"
-            :key="link.to"
-            :to="localePath(link.to)"
+            :key="link.id"
+            v-bind="navigationLinkProps(link)"
             class="py-3 text-base uppercase tracking-[0.08em] transition-colors duration-[450ms] ease-premium"
             :class="link.accent
               ? 'text-brand hover:text-brand/80'
@@ -181,7 +187,7 @@
             @click="closeMenu"
           >
             {{ link.label }}
-          </NuxtLink>
+          </component>
         </nav>
 
         <!-- Layers 2 & 3: account/help links plus the locale/currency footer. -->
@@ -209,17 +215,23 @@
 </template>
 
 <script setup lang="ts">
+import { resolveComponent } from 'vue'
+import type { SiteMenuLink } from '~~/types/navigation'
+
+const props = defineProps<{
+  links: SiteMenuLink[]
+}>()
+
 const { t } = useI18n()
 const localePath = useLocalePath()
-const navLinks = computed(() => [
-  { to: '/collections/women', label: t('common.nav.women') },
-  { to: '/collections/men', label: t('common.nav.men') },
-  { to: '/collections/beanie-scarf', label: t('common.nav.beanieScarf') },
-  { to: '/collections/sport', label: t('common.nav.sport') },
-  { to: '/collections/work', label: t('common.nav.work') },
-  { to: '/collections/sale', label: t('common.nav.sale'), accent: true },
-  { to: '/blog', label: t('common.nav.blog') },
-])
+const resolveLink = resolveComponent('NuxtLink')
+const navLinks = computed(() => props.links)
+
+function navigationLinkProps(link: SiteMenuLink) {
+  return link.external
+    ? { href: link.to, target: '_blank', rel: 'noopener noreferrer' }
+    : { to: localePath(link.to) }
+}
 
 const SHOW_UTILITY_SECTIONS = true
 

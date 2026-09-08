@@ -44,7 +44,11 @@
 import { resolveComponent } from 'vue'
 import type { Announcement } from '~~/types/announcement'
 
-const { items, current, visible, dismiss, pause, resume } = useAnnouncementBar()
+const props = defineProps<{
+  items: Announcement[]
+}>()
+
+const { items, current, visible, dismiss, pause, resume } = useAnnouncementBar(() => props.items)
 
 const resolveLink = resolveComponent('NuxtLink')
 

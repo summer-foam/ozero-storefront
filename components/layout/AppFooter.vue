@@ -10,22 +10,16 @@
         />
         <p class="text-xs leading-relaxed text-white">{{ $t('common.footer.tagline') }}</p>
       </div>
-      <div>
-        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">{{ $t('common.footer.shop') }}</h2>
+      <div v-for="group in groups" :key="group.id">
+        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">{{ group.title }}</h2>
         <ul class="flex flex-col gap-2 text-xs text-white">
-          <li v-for="item in shopLinks" :key="item.to"><NuxtLink class="hover:text-white" :to="localePath(item.to)">{{ $t(item.label) }}</NuxtLink></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">{{ $t('common.footer.help') }}</h2>
-        <ul class="flex flex-col gap-2 text-xs text-white">
-          <li v-for="item in helpLinks" :key="item.to"><NuxtLink class="hover:text-white" :to="localePath(item.to)">{{ $t(item.label) }}</NuxtLink></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="mb-3 text-xs font-bold uppercase tracking-[0.12em]">{{ $t('common.footer.company') }}</h2>
-        <ul class="flex flex-col gap-2 text-xs text-white">
-          <li v-for="item in companyLinks" :key="item.to"><NuxtLink class="hover:text-white" :to="localePath(item.to)">{{ $t(item.label) }}</NuxtLink></li>
+          <li v-for="item in group.links" :key="item.id">
+            <component
+              :is="item.external ? 'a' : resolveLink"
+              v-bind="navigationLinkProps(item)"
+              class="hover:text-white"
+            >{{ item.label }}</component>
+          </li>
         </ul>
       </div>
     </div>
@@ -36,26 +30,19 @@
 </template>
 
 <script setup lang="ts">
+import { resolveComponent } from 'vue'
+import type { FooterMenuGroup, SiteMenuLink } from '~~/types/navigation'
+
+defineProps<{
+  groups: FooterMenuGroup[]
+}>()
+
 const localePath = useLocalePath()
-const shopLinks = [
-  { to: '/collections/winter-gloves', label: 'common.footer.winterGloves' },
-  { to: '/collections/beanie-scarf', label: 'common.nav.beanieScarf' },
-  { to: '/collections/sport', label: 'common.footer.sportGloves' },
-  { to: '/collections/work', label: 'common.footer.workGloves' },
-  { to: '/collections/accessories', label: 'common.footer.accessories' },
-  { to: '/collections/sale', label: 'common.nav.sale' },
-]
-const helpLinks = [
-  { to: '/orders/track', label: 'common.footer.trackOrder' },
-  { to: '/faq', label: 'common.footer.faq' },
-  { to: '/policies/shipping', label: 'common.footer.shipping' },
-  { to: '/policies/returns', label: 'common.footer.returns' },
-  { to: '/contact', label: 'common.footer.contact' },
-]
-const companyLinks = [
-  { to: '/about', label: 'common.footer.about' },
-  { to: '/blog', label: 'common.nav.blog' },
-  { to: '/policies/privacy', label: 'common.footer.privacy' },
-  { to: '/policies/terms', label: 'common.footer.terms' },
-]
+const resolveLink = resolveComponent('NuxtLink')
+
+function navigationLinkProps(link: SiteMenuLink) {
+  return link.external
+    ? { href: link.to, target: '_blank', rel: 'noopener noreferrer' }
+    : { to: localePath(link.to) }
+}
 </script>

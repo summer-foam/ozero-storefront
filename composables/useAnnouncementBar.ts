@@ -1,3 +1,4 @@
+import { toValue, type MaybeRefOrGetter } from 'vue'
 import type { Announcement } from '~~/types/announcement'
 
 const DISMISS_KEY = 'ozero:announcement-dismissed'
@@ -15,8 +16,8 @@ function hashItems(items: Announcement[]): string {
 }
 
 /**
- * Data + behaviour for the site-wide announcement bar: fetches broadcasts,
- * rotates multiple items, and remembers dismissal by content hash.
+ * Behaviour for the site-wide announcement bar: rotates supplied items and
+ * remembers dismissal by content hash.
  *
  * SSR renders the bar by default (`visible` starts `true`). On the client,
  * `onMounted` hides it if the stored dismissed-hash matches the current content.
@@ -24,15 +25,10 @@ function hashItems(items: Announcement[]): string {
  * accepted trade-off to keep the data SSR-rendered; do not change the `true`
  * default without an SSR-readable dismissal store.
  */
-export function useAnnouncementBar() {
+export function useAnnouncementBar(source: MaybeRefOrGetter<Announcement[]>) {
   const storefront = useStorefrontMarket()
   const dismissalKey = computed(() => `${DISMISS_KEY}:${storefront.market.value.locale}`)
-  const { data, pending } = useAsyncData(() => storefront.cacheKey('announcement-bar'), async () => {
-    const raw = await getBroadcasts()
-    return mapAnnouncements(raw)
-  }, { watch: [storefront.market] })
-
-  const items = computed<Announcement[]>(() => data.value ?? [])
+  const items = computed<Announcement[]>(() => toValue(source) ?? [])
   const visible = ref(true)
   const current = ref(0)
 
@@ -97,5 +93,5 @@ export function useAnnouncementBar() {
     stopWatch()
   })
 
-  return { items, current, visible, pending, dismiss, pause, resume }
+  return { items, current, visible, dismiss, pause, resume }
 }

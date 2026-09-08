@@ -1,0 +1,80 @@
+// @vitest-environment nuxt
+
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useSiteChrome } from '../../../composables/useSiteChrome'
+
+const siteChromeMocks = vi.hoisted(() => ({
+  getShopifySiteChrome: vi.fn(),
+}))
+
+mockNuxtImport('useRuntimeConfig', () => () => ({
+  app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' },
+  public: {
+    useMock: false,
+    defaultCurrency: 'USD',
+    siteUrl: 'https://www.ozero.com',
+    'seo-utils': {
+      canonicalQueryWhitelist: [],
+      canonicalLowercase: true,
+      tagPriority: 'low',
+      separator: '',
+      titleSeparator: '',
+    },
+  },
+}))
+
+vi.mock('~~/services/api/shopify-content', async (importOriginal) => {
+  const original = await importOriginal<typeof import('~~/services/api/shopify-content')>()
+  return { ...original, getShopifySiteChrome: siteChromeMocks.getShopifySiteChrome }
+})
+
+describe('useSiteChrome', () => {
+  beforeEach(async () => {
+    siteChromeMocks.getShopifySiteChrome.mockReset().mockResolvedValue({
+      announcements: [{ id: 'shipping', text: 'Shopify shipping', subText: '', textColor: '', cta: null }],
+      headerLinks: [{ id: 'all', label: 'Shop all', to: '/collections/all', external: false, children: [], accent: false }],
+      footerGroups: [{
+        id: 'help',
+        title: 'Help',
+        links: [{ id: 'faq', label: 'FAQ', to: '/faq', external: false, children: [], accent: false }],
+      }],
+    })
+    await clearNuxtData('site-chrome:en-US:USD')
+  })
+
+  it('exposes Shopify announcements and menus', async () => {
+    const chrome = await useSiteChrome()
+
+    expect(chrome.announcements.value[0]?.text).toBe('Shopify shipping')
+    expect(chrome.headerLinks.value[0]?.label).toBe('Shop all')
+    expect(chrome.footerGroups.value[0]?.title).toBe('Help')
+  })
+
+  it('falls back per section when Shopify returns empty content', async () => {
+    siteChromeMocks.getShopifySiteChrome.mockResolvedValue({
+      announcements: [],
+      headerLinks: [{ id: 'new', label: 'New', to: '/collections/new', external: false, children: [], accent: false }],
+      footerGroups: [],
+    })
+    await clearNuxtData('site-chrome:en-US:USD')
+
+    const chrome = await useSiteChrome()
+
+    expect(chrome.announcements.value.map(item => item.text)).toContain('Free shipping on orders over USD 100+')
+    expect(chrome.headerLinks.value.map(item => item.label)).toEqual(['New'])
+    expect(chrome.footerGroups.value.map(group => group.title)).toEqual(['Shop', 'Help', 'Company'])
+  })
+
+  it('keeps the layout available when the Shopify request fails', async () => {
+    siteChromeMocks.getShopifySiteChrome.mockRejectedValue(new Error('Shopify unavailable'))
+    await clearNuxtData('site-chrome:en-US:USD')
+
+    const chrome = await useSiteChrome()
+
+    expect(chrome.announcements.value).not.toHaveLength(0)
+    expect(chrome.headerLinks.value).not.toHaveLength(0)
+    expect(chrome.footerGroups.value).not.toHaveLength(0)
+    expect(chrome.error.value).toBeUndefined()
+  })
+})

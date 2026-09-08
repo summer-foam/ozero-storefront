@@ -1,30 +1,24 @@
 // @vitest-environment nuxt
 
-import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
-import type { RawBroadcast } from '../../../services/adapters/announcement.adapter'
+import type { Announcement } from '../../../types/announcement'
 import { useAnnouncementBar } from '../../../composables/useAnnouncementBar'
-
-const announcementMocks = vi.hoisted(() => ({
-  getBroadcasts: vi.fn<() => Promise<RawBroadcast[]>>(),
-}))
-
-mockNuxtImport('getBroadcasts', () => announcementMocks.getBroadcasts)
 
 type AnnouncementBarState = ReturnType<typeof useAnnouncementBar>
 
-const broadcasts: RawBroadcast[] = [
-  { title: 'Free shipping over USD 100+', linkUrl: '/collections/sale', positionKey: 'Top' },
-  { title: 'Post on socials, unlock exclusive discounts', linkUrl: '/blog', positionKey: 'Top' },
-  { title: 'Free returns for 30 days', positionKey: 'Top' },
+const announcements: Announcement[] = [
+  { id: 'shipping', text: 'Free shipping over USD 100+', subText: '', textColor: '', cta: { to: '/collections/sale', external: false } },
+  { id: 'social', text: 'Post on socials, unlock exclusive discounts', subText: '', textColor: '', cta: { to: '/blog', external: false } },
+  { id: 'returns', text: 'Free returns for 30 days', subText: '', textColor: '', cta: null },
 ]
 
 async function mountAnnouncementBar() {
   let bar!: AnnouncementBarState
   const wrapper = await mountSuspended(defineComponent({
     setup() {
-      bar = useAnnouncementBar()
+      bar = useAnnouncementBar(() => announcements)
       return () => null
     },
   }))
@@ -33,20 +27,16 @@ async function mountAnnouncementBar() {
 }
 
 describe('useAnnouncementBar', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers()
     localStorage.clear()
-    announcementMocks.getBroadcasts.mockResolvedValue(broadcasts)
-    await clearNuxtData('announcement-bar:en-US:USD')
   })
 
-  afterEach(async () => {
+  afterEach(() => {
     vi.useRealTimers()
-    vi.clearAllMocks()
-    await clearNuxtData('announcement-bar:en-US:USD')
   })
 
-  it('loads mapped announcements and starts visible', async () => {
+  it('exposes supplied announcements and starts visible', async () => {
     const { bar, wrapper } = await mountAnnouncementBar()
 
     expect(bar.visible.value).toBe(true)
@@ -67,7 +57,6 @@ describe('useAnnouncementBar', () => {
     expect(localStorage.getItem('ozero:announcement-dismissed:en')).toBeTruthy()
     first.wrapper.unmount()
 
-    await clearNuxtData('announcement-bar:en-US:USD')
     const second = await mountAnnouncementBar()
 
     expect(second.bar.visible.value).toBe(false)
