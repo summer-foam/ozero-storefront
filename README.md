@@ -211,6 +211,8 @@ Mock 数据层说明：
 
 当前已完成 Shopify 目录、Cart 和 Checkout Bridge vertical slices：`GET /api/shopify/catalog` 支持商品、商品列表、集合和搜索，`POST /api/shopify/cart` 支持 Shopify Cart 创建、加购、改数量、删除、恢复、buyer identity 和一次性配送地址更新。Home、PLP、PDP、Search、非 mock `/checkout` 已切换；Checkout Bridge 说明见 [`docs/checkout-shopify-bridge.md`](docs/checkout-shopify-bridge.md)，剩余迁移任务见 [`docs/shopify-headless-migration.md`](docs/shopify-headless-migration.md)。
 
+Shopify 模式下，PDP 的 “You may also like” 由 Storefront API `productRecommendations` 提供；商品评价由 Judge.me 私有 API 提供并保持现有自定义 UI。配置、数据映射、缓存与故障降级见 [`docs/shopify-pdp-recommendations-reviews.md`](docs/shopify-pdp-recommendations-reviews.md)。
+
 `gv1j1n-cf.myshopify.com` 已导入 48 个 canonical mock 测试商品（67 个变体），均为 `ACTIVE` 并发布到 Online Store 与 Ozero Headless；同时已按前端 `storefront-collections` 契约创建并分配 9 个手动产品系列。数据来源、系列映射、标签、库存策略、验证结果及 CNY/USD 币种差异见 [`docs/shopify-test-catalog.md`](docs/shopify-test-catalog.md)。
 
 Shopify 私有 Storefront token 由 Nuxt 服务端通过 `Shopify-Storefront-Private-Token` header 发送；catalog 的商品连接统一通过 GraphQL `nodes` 读取。测试店铺的 `men` 集合已通过本地 `/api/shopify/catalog` 联调验证。

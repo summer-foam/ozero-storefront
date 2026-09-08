@@ -1,5 +1,6 @@
 import { computed, readonly, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { getProductReviews } from '~~/services/api/review'
+import { getJudgeMeProductReviews } from '~~/services/api/judge-me'
 import { buildProductReviewHighlights, mapProductReviewsPage } from '~~/services/adapters/review.adapter'
 import type { ProductRating } from '~~/types/product'
 import type { ProductReview, ProductReviewDistribution } from '~~/types/review'
@@ -11,6 +12,10 @@ export interface UseProductReviewsOptions {
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message
   return 'Reviews could not load.'
+}
+
+function useMockApi(): boolean {
+  return Boolean(useRuntimeConfig().public.useMock)
 }
 
 export function useProductReviews(
@@ -62,8 +67,9 @@ export function useProductReviews(
     else pending.value = true
 
     try {
-      const raw = await getProductReviews({ productId: id, pageIndex: nextPageIndex, pageSize })
-      const page = mapProductReviewsPage(raw, { pageIndex: nextPageIndex, pageSize })
+      const page = useMockApi()
+        ? mapProductReviewsPage(await getProductReviews({ productId: id, pageIndex: nextPageIndex, pageSize }), { pageIndex: nextPageIndex, pageSize })
+        : await getJudgeMeProductReviews({ productId: String(id), pageIndex: nextPageIndex, pageSize })
       items.value = append ? [...items.value, ...page.reviews] : page.reviews
       rating.value = page.rating
       distribution.value = page.distribution

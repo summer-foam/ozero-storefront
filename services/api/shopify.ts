@@ -64,6 +64,20 @@ export async function getShopifyProductByHandle(
   })
 }
 
+export async function getShopifyProductRecommendations(
+  productId: string,
+  context: ShopifyCatalogContext = {},
+): Promise<ProductCard[]> {
+  const response = await $fetch<{ products: ProductCard[] }>('/api/shopify/recommendations', {
+    method: 'GET',
+    query: {
+      productId,
+      ...contextQuery(context),
+    },
+  })
+  return response.products
+}
+
 function contextQuery(context: ShopifyCatalogContext) {
   return {
     ...(context.country ? { country: context.country.toUpperCase() } : {}),

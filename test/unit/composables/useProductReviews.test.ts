@@ -1,16 +1,30 @@
 // @vitest-environment nuxt
 
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { useProductReviews } from '../../../composables/useProductReviews'
 import type { RawProductReviewsResponse } from '../../../services/adapters/review.adapter'
+import type { ProductReviewsPage } from '../../../types/review'
 
 const reviewApiMocks = vi.hoisted(() => ({
   getProductReviews: vi.fn<(params: { productId: string | number, pageIndex: number, pageSize: number }) => Promise<RawProductReviewsResponse>>(),
+  getJudgeMeProductReviews: vi.fn<(params: { productId: string, pageIndex: number, pageSize: number }) => Promise<ProductReviewsPage>>(),
 }))
+
+const runtimeConfig = vi.hoisted(() => ({
+  public: { useMock: true },
+  app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' },
+}))
+
+mockNuxtImport('useRuntimeConfig', () => () => runtimeConfig)
 
 vi.mock('../../../services/api/review', () => ({
   getProductReviews: reviewApiMocks.getProductReviews,
+}))
+
+vi.mock('../../../services/api/judge-me', () => ({
+  getJudgeMeProductReviews: reviewApiMocks.getJudgeMeProductReviews,
 }))
 
 function response(pageIndex: number): RawProductReviewsResponse {
@@ -36,6 +50,34 @@ describe('useProductReviews', () => {
     vi.restoreAllMocks()
     vi.clearAllMocks()
     reviewApiMocks.getProductReviews.mockImplementation(async ({ pageIndex }) => response(pageIndex))
+    runtimeConfig.public.useMock = true
+  })
+
+  it('uses Judge.me rather than the Tarbo review API outside mock mode', async () => {
+    runtimeConfig.public.useMock = false
+    reviewApiMocks.getJudgeMeProductReviews.mockResolvedValue({
+      rating: { average: 4.5, count: 1 },
+      distribution: [],
+      reviews: [{
+        id: '44', productId: '123', title: 'Warm', body: 'Warm and dry.', author: 'Maya',
+        verifiedBuyer: true, rating: 5, helpfulCount: 0, media: [], createdAt: '2026-09-01T00:00:00Z',
+      }],
+      highlights: { summary: '', generatedFromReviews: false, themes: [] },
+      pageIndex: 0,
+      pageSize: 2,
+      pageCount: 1,
+      totalCount: 1,
+      reviewCount: 1,
+      hasMore: false,
+    })
+
+    const reviews = useProductReviews(ref('gid://shopify/Product/123'), { pageSize: 2 })
+
+    await expect.poll(() => reviews.items.value.length).toBe(1)
+    expect(reviewApiMocks.getJudgeMeProductReviews).toHaveBeenCalledWith({
+      productId: 'gid://shopify/Product/123', pageIndex: 0, pageSize: 2,
+    })
+    expect(reviewApiMocks.getProductReviews).not.toHaveBeenCalled()
   })
 
   it('loads the first page and appends additional pages', async () => {

@@ -1,4 +1,4 @@
-import { getShopifyProductByHandle } from '~~/services/api/shopify'
+import { getShopifyProductByHandle, getShopifyProductRecommendations } from '~~/services/api/shopify'
 import { mapProductDetail } from '~~/services/adapters/product.adapter'
 import { fetchRawProduct, fetchRawRelatedProducts } from '~~/services/mock/product.mock'
 import type { ProductCard, ProductDetail, ProductVideoPage } from '~~/types/product'
@@ -9,6 +9,7 @@ function useMockApi(): boolean {
 
 export function useProductDetail() {
   let liveRelated: ProductCard[] = []
+  let liveProductId = ''
   const storefront = useStorefrontMarket()
 
   async function fetchBySlug(slug: string): Promise<ProductDetail | null> {
@@ -19,14 +20,23 @@ export function useProductDetail() {
     }
 
     liveRelated = []
-    return (await getShopifyProductByHandle(slug, {
+    liveProductId = ''
+    const response = await getShopifyProductByHandle(slug, {
       country: storefront.countryCode.value,
       language: storefront.language.value,
-    })).product
+    })
+    liveProductId = response.product?.id ?? ''
+    return response.product
   }
 
   async function fetchRelated(): Promise<ProductCard[]> {
-    if (!useMockApi()) return liveRelated
+    if (!useMockApi()) {
+      if (!liveProductId) return []
+      return getShopifyProductRecommendations(liveProductId, {
+        country: storefront.countryCode.value,
+        language: storefront.language.value,
+      })
+    }
     return fetchRawRelatedProducts().map(mapProductCard)
   }
 

@@ -1,0 +1,48 @@
+import { readJudgeMeRuntimeConfig } from '~~/config/judge-me-runtime'
+import { mapJudgeMeReviewsPage } from '~~/services/adapters/judge-me-review.adapter'
+import { fetchJudgeMeProductReviews } from '~~/services/judge-me/reviews'
+
+function positiveInteger(value: unknown, fallback: number, maximum: number): number {
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed)) return fallback
+  return Math.min(maximum, Math.max(1, Math.trunc(parsed)))
+}
+
+function nonNegativeInteger(value: unknown, fallback: number, maximum: number): number {
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed)) return fallback
+  return Math.min(maximum, Math.max(0, Math.trunc(parsed)))
+}
+
+async function requestJudgeMe(url: string, options: { headers: Record<string, string> }): Promise<unknown> {
+  const response = await globalThis.fetch(url, options)
+  if (!response.ok) throw new Error(`Judge.me returned HTTP ${response.status}`)
+  return response.json()
+}
+
+export default defineEventHandler(async (event) => {
+  const query = getQuery(event)
+  const productId = String(query.productId ?? '').trim()
+  if (!productId) throw createError({ statusCode: 400, statusMessage: 'A Shopify product ID is required' })
+
+  const config = readJudgeMeRuntimeConfig(process.env)
+  if (!config.shopDomain || !config.apiToken) {
+    throw createError({ statusCode: 503, statusMessage: 'Judge.me reviews are not configured' })
+  }
+
+  try {
+    const pageSize = positiveInteger(query.pageSize, 6, 100)
+    const pageIndex = nonNegativeInteger(query.pageIndex, 0, 10000)
+    const result = await fetchJudgeMeProductReviews({
+      ...config,
+      productId,
+      pageIndex,
+      pageSize,
+    }, requestJudgeMe)
+
+    setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
+    return mapJudgeMeReviewsPage(result.page, result.counts)
+  } catch {
+    throw createError({ statusCode: 502, statusMessage: 'Judge.me reviews are temporarily unavailable' })
+  }
+})
