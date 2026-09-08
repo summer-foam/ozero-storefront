@@ -105,6 +105,11 @@ docs/*
 !docs/pdp-api-integration.md
 !docs/msw-testing.md
 !docs/shopify-headless-migration.md
+!docs/shopify-test-catalog.md
+!docs/shopify-home-banner.md
+!docs/shopify-home-featured-collections.md
+!docs/shopify-home-editorial-trust-bar.md
+!docs/shopify-announcement-navigation.md
 !docs/superpowers/
 !docs/superpowers/plans/
 !docs/superpowers/plans/2026-09-03-shopify-headless-migration.md

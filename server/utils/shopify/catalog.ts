@@ -240,7 +240,9 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
     title
     description
     image { url altText }
-    products(${productListArguments(request)}) {${PRODUCT_FIELDS(2)}
+    products(${productListArguments(request)}) {
+      nodes {${PRODUCT_FIELDS(2)}
+      }
       pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
     }
   }
@@ -284,7 +286,9 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
 
   return {
     query: `query Catalog($first: Int!${request.after ? ', $after: String' : ''}${request.query ? ', $query: String' : ''}${request.sortKey ? ', $sortKey: ProductSortKeys' : ''}${request.reverse ? ', $reverse: Boolean!' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
-  products(${productListArguments(request)}) {${PRODUCT_FIELDS(2)}
+  products(${productListArguments(request)}) {
+    nodes {${PRODUCT_FIELDS(2)}
+    }
     pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
   }
 }`,

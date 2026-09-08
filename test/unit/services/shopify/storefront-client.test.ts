@@ -5,7 +5,7 @@ import {
 } from '~~/services/shopify/storefront.client'
 
 describe('Shopify Storefront GraphQL client', () => {
-  it('sends the Storefront token and GraphQL payload', async () => {
+  it('sends a private Storefront token with the server-side authentication header', async () => {
     const fetcher = vi.fn().mockResolvedValue({
       data: { shop: { name: 'OZERO' } },
     })
@@ -27,7 +27,7 @@ describe('Shopify Storefront GraphQL client', () => {
         headers: {
           accept: 'application/json',
           'content-type': 'application/json',
-          'x-shopify-storefront-access-token': 'private-token',
+          'Shopify-Storefront-Private-Token': 'private-token',
         },
         body: {
           query: 'query Shop { shop { name } }',

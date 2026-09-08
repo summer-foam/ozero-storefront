@@ -69,6 +69,21 @@ describe('Shopify catalog request boundary', () => {
     expect(built.query).not.toContain('tag:summer')
   })
 
+  it('selects product fields through ProductConnection nodes', () => {
+    const productList = buildShopifyCatalogQuery(parseShopifyCatalogRequest({
+      operation: 'products',
+      first: '12',
+    }))
+    const collection = buildShopifyCatalogQuery(parseShopifyCatalogRequest({
+      operation: 'collection',
+      handle: 'men',
+      first: '12',
+    }))
+
+    expect(productList.query).toMatch(/products\(first: \$first\) \{\s+nodes \{\s+id/)
+    expect(collection.query).toMatch(/products\(first: \$first\) \{\s+nodes \{\s+id/)
+  })
+
   it('requires a handle for a collection and a keyword for search', () => {
     expect(() => parseShopifyCatalogRequest({ operation: 'collection' })).toThrowError(/invalid collection handle/i)
     expect(() => parseShopifyCatalogRequest({ operation: 'search' })).toThrowError(/query is required/i)

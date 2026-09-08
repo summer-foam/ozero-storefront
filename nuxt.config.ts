@@ -123,7 +123,7 @@ export default defineNuxtConfig({
     }
   },
   image: {
-    domains: ['images.unsplash.com'],
+    domains: ['images.unsplash.com', 'cdn.shopify.com'],
   },
   sitemap: {
     // Known collection routes stay statically visible to sitemap/link-checker;

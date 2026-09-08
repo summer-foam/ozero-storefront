@@ -9,7 +9,7 @@ const collectionLinkSources = [
   '../../../components/layout/AppHeader.vue',
   '../../../components/layout/AppFooter.vue',
   '../../../services/mocks/home.fixture.json',
-  '../../../services/mocks/announcements.fixture.json',
+  '../../../services/mock/site-chrome.mock.ts',
   '../../../services/mocks/collection-products.fixture.json',
 ]
 

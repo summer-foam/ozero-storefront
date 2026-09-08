@@ -211,6 +211,18 @@ Mock 数据层说明：
 
 当前已完成 Shopify 目录、Cart 和 Checkout Bridge vertical slices：`GET /api/shopify/catalog` 支持商品、商品列表、集合和搜索，`POST /api/shopify/cart` 支持 Shopify Cart 创建、加购、改数量、删除、恢复、buyer identity 和一次性配送地址更新。Home、PLP、PDP、Search、非 mock `/checkout` 已切换；Checkout Bridge 说明见 [`docs/checkout-shopify-bridge.md`](docs/checkout-shopify-bridge.md)，剩余迁移任务见 [`docs/shopify-headless-migration.md`](docs/shopify-headless-migration.md)。
 
+`gv1j1n-cf.myshopify.com` 已导入 48 个 canonical mock 测试商品（67 个变体），均为 `ACTIVE` 并发布到 Online Store 与 Ozero Headless；同时已按前端 `storefront-collections` 契约创建并分配 9 个手动产品系列。数据来源、系列映射、标签、库存策略、验证结果及 CNY/USD 币种差异见 [`docs/shopify-test-catalog.md`](docs/shopify-test-catalog.md)。
+
+Shopify 私有 Storefront token 由 Nuxt 服务端通过 `Shopify-Storefront-Private-Token` header 发送；catalog 的商品连接统一通过 GraphQL `nodes` 读取。测试店铺的 `men` 集合已通过本地 `/api/shopify/catalog` 联调验证。
+
+首页 Hero 通过 Shopify `home_banner` Metaobject 管理，支持排序、发布状态、CTA 和轮播交互；测试店已创建定义并按本地 mock 导入 3 条 Active 轮播记录。无可用 Banner 或内容接口失败时会隐藏 Hero，不影响其他首页区块。后台字段、已导入内容、权限、发布及排查步骤见 [`docs/shopify-home-banner.md`](docs/shopify-home-banner.md)。
+
+首页 “Shop by Category” 通过 Shopify `home_featured_collection` Metaobject 管理精选集合与顺序；测试店已创建定义，并配置 Winter Gloves、Sport & Training、Work、Accessories 四条 Active 记录。无配置、空记录或内容接口失败时先回退到原有 Shopify 全部集合列表，目录失败或为空时再回退本地 fixtures；Best Sellers 与 New Arrivals 也具备本地商品 fallback。配置、数据流和维护方式见 [`docs/shopify-home-featured-collections.md`](docs/shopify-home-featured-collections.md)。
+
+首页 Editorial Banner 与 Trust Bar 已迁移到 Shopify `home_editorial` / `home_trust_item` Metaobjects：支持英文品牌内容、Shopify 图片、CTA、Lucide 图标名、可选链接、排序和启用状态；两个定义已启用翻译能力，动态 i18n 内容留待后续录入。接口失败或有效内容为空时按模块回退迁移前的本地英文内容。字段、测试店记录、缓存和排查步骤见 [`docs/shopify-home-editorial-trust-bar.md`](docs/shopify-home-editorial-trust-bar.md)。
+
+全站 Announcement Bar、Header 主导航和 Footer 导航已迁移到 Shopify：公告读取 `announcement_bar` Metaobjects，Header/Footer 分别读取 `main-menu` 与 `footer` Navigation Menu。测试店已写入 3 条 Active 英文公告、7 个 Header 链接以及 3 组/15 个 Footer 链接；请求失败或单个模块为空时独立回退到迁移前的本地英文内容。适配器会移除测试店 Storefront 自动附加的 `/zh` URL 前缀，再交由 Nuxt `localePath()` 处理当前语言。字段、菜单结构、缓存、权限和验证方式见 [`docs/shopify-announcement-navigation.md`](docs/shopify-announcement-navigation.md)。
+
 本分支不实现 Tarbo/Shopify 双后端、Tarbo runtime fallback 或 Tarbo 兼容层。迁移决策、功能映射、上线门槛和回滚策略见 [`docs/shopify-headless-migration.md`](docs/shopify-headless-migration.md)，按任务执行的实现计划见 [`docs/superpowers/plans/2026-09-03-shopify-headless-migration.md`](docs/superpowers/plans/2026-09-03-shopify-headless-migration.md)。
 
 字体配置说明：

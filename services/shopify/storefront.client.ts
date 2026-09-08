@@ -98,7 +98,7 @@ export function createStorefrontGraphqlClient(options: StorefrontGraphqlClientOp
         headers: {
           accept: 'application/json',
           'content-type': 'application/json',
-          'x-shopify-storefront-access-token': options.token,
+          'Shopify-Storefront-Private-Token': options.token,
         },
         body: { query, variables },
       })
