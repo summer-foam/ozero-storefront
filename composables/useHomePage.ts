@@ -1,4 +1,4 @@
-import type { HomeHero } from '~~/types/cms-section'
+import type { HomeEditorial, HomeHero, HomeTrustItem } from '~~/types/cms-section'
 import type { ProductCard, BestSeller } from '~~/types/product'
 import type { Category } from '~~/types/category'
 import { mapShopifyCollectionToCategory } from '~~/services/adapters/shopify-collection.adapter'
@@ -6,6 +6,13 @@ import {
   getShopifyCollections,
   getShopifyProducts,
 } from '~~/services/api/shopify'
+import {
+  getShopifyHomeBanners,
+  getShopifyHomeFeaturedCollections,
+  getShopifyHomeSupportingContent,
+} from '~~/services/api/shopify-content'
+import { getHomeCatalogFallback } from '~~/services/mock/home.mock'
+import { getHomeContentFallback } from '~~/services/mock/home-content.mock'
 
 /**
  * Loads everything the homepage renders from the data layer: hero slides + product
@@ -15,23 +22,48 @@ import {
 export async function useHomePage() {
   const storefront = useStorefrontMarket()
   const useMock = Boolean(useRuntimeConfig().public.useMock)
+  const contentFallback = getHomeContentFallback()
   const { data, pending, error, refresh } = await useAsyncData(() => storefront.cacheKey('home-page'), async () => {
     if (!useMock) {
       const context = {
         country: storefront.countryCode.value,
         language: storefront.language.value,
       }
-      const [bestSellers, newArrivals, collections] = await Promise.all([
-        getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context),
-        getShopifyProducts({ first: 8, sortKey: 'CREATED_AT', reverse: true }, context),
-        getShopifyCollections({ first: 12 }, context),
+      const fallback = getHomeCatalogFallback()
+      const categories = getShopifyHomeFeaturedCollections()
+        .catch(() => [] as Category[])
+        .then(async (featuredCollections) => {
+          if (featuredCollections.length) return featuredCollections
+          const collectionList = await getShopifyCollections({ first: 12 }, context)
+            .then(result => result.collections.map(mapShopifyCollectionToCategory))
+            .catch(() => [] as Category[])
+          return collectionList.length ? collectionList : fallback.categories
+        })
+      const [hero, bestSellers, newArrivals, featuredCategories, supportingContent] = await Promise.all([
+        getShopifyHomeBanners().then(
+          slides => ({ slides, unavailable: false }),
+          () => ({ slides: [] as HomeHero[], unavailable: true }),
+        ),
+        getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context)
+          .then(result => result.products.length ? result.products : fallback.bestSellers)
+          .catch(() => fallback.bestSellers),
+        getShopifyProducts({ first: 8, sortKey: 'CREATED_AT', reverse: true }, context)
+          .then(result => result.products.length ? result.products : fallback.newArrivals)
+          .catch(() => fallback.newArrivals),
+        categories,
+        getShopifyHomeSupportingContent().catch(() => null),
       ])
       return {
-        slides: [],
-        products: bestSellers.products,
-        categories: collections.collections.map(mapShopifyCollectionToCategory),
-        bestSellers: bestSellers.products,
-        newArrivals: newArrivals.products,
+        slides: hero.slides,
+        heroUnavailable: hero.unavailable,
+        products: bestSellers,
+        categories: featuredCategories,
+        bestSellers,
+        newArrivals,
+        editorial: supportingContent?.editorial ?? contentFallback.editorial,
+        trustItems: supportingContent?.trustItems.length
+          ? supportingContent.trustItems
+          : contentFallback.trustItems,
       }
     }
 
@@ -44,18 +76,24 @@ export async function useHomePage() {
     const mapped = mapHomeData(home)
     return {
       slides: mapped.slides,
+      heroUnavailable: false,
       products: mapped.products,
       categories: categories.map(mapCategory),
       bestSellers: bestSellers.map(mapBestSeller),
-      newArrivals: newArrivals.map(mapProductCard)
+      newArrivals: newArrivals.map(mapProductCard),
+      editorial: contentFallback.editorial,
+      trustItems: contentFallback.trustItems,
     }
   }, { watch: [storefront.market] })
 
   const heroSlides = computed<HomeHero[]>(() => data.value?.slides ?? [])
+  const heroUnavailable = computed(() => data.value?.heroUnavailable ?? false)
   const products = computed<ProductCard[]>(() => data.value?.products ?? [])
   const categories = computed<Category[]>(() => data.value?.categories ?? [])
   const bestSellers = computed<BestSeller[]>(() => data.value?.bestSellers ?? [])
   const newArrivals = computed<ProductCard[]>(() => data.value?.newArrivals ?? [])
+  const editorial = computed<HomeEditorial>(() => data.value?.editorial ?? contentFallback.editorial)
+  const trustItems = computed<HomeTrustItem[]>(() => data.value?.trustItems ?? contentFallback.trustItems)
 
-  return { heroSlides, products, categories, bestSellers, newArrivals, pending, error, refresh }
+  return { heroSlides, heroUnavailable, products, categories, bestSellers, newArrivals, editorial, trustItems, pending, error, refresh }
 }

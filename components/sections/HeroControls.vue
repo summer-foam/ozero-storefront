@@ -3,7 +3,7 @@
     <!-- lululemon-style standalone play/pause button -->
     <button
       type="button"
-      class="flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+      class="flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       :aria-label="isPlaying ? 'Pause' : 'Play'"
       @click="emit('toggle')"
     >
@@ -14,7 +14,7 @@
     <div class="flex items-center rounded-full bg-black/40 backdrop-blur-sm">
       <button
         type="button"
-        class="flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-black/30"
+        class="flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         :aria-label="$t('copy.previousSlide_102kipp')"
         @click="emit('prev')"
       >
@@ -22,7 +22,7 @@
       </button>
       <button
         type="button"
-        class="flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-black/30"
+        class="flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         :aria-label="$t('copy.nextSlide_1g4x8fx')"
         @click="emit('next')"
       >

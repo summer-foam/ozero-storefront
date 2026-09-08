@@ -1,12 +1,17 @@
 <template>
   <section
-    class="relative min-h-screen overflow-hidden bg-neutral-900"
+    v-if="slides.length"
+    class="relative min-h-[100dvh] overflow-hidden bg-neutral-900"
     aria-roledescription="carousel"
     :aria-label="$t('copy.heroBanner_qgbzp9')"
+    @pointerenter="pauseForInteraction"
+    @pointerleave="resumeAfterInteraction"
+    @touchstart.passive="onTouchStart"
+    @touchend.passive="onTouchEnd"
   >
     <!-- horizontal sliding track -->
     <div
-      class="flex h-full min-h-screen"
+      class="flex h-full min-h-[100dvh]"
       :class="reduced || noTransition ? '' : 'transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]'"
       :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
       @transitionend="onTransitionEnd"
@@ -14,7 +19,7 @@
       <div
         v-for="(slide, i) in displaySlides"
         :key="i"
-        class="relative flex min-h-screen w-full flex-shrink-0 items-center"
+        class="relative flex min-h-[100dvh] w-full flex-shrink-0 items-center"
         :inert="i !== currentIndex"
         :aria-hidden="i !== currentIndex"
       >
@@ -59,7 +64,20 @@
     </div>
 
     <!-- controls: bottom-right, pinned to the viewport edge, clear of the CTAs; hidden for a single slide -->
-    <div v-if="slides.length > 1" class="absolute bottom-8 right-6 z-20 md:right-8">
+    <div v-if="slides.length > 1" class="absolute bottom-8 right-6 z-20 flex flex-col items-end gap-4 md:right-8">
+      <div class="flex items-center gap-2" role="group" :aria-label="$t('copy.heroBanner_qgbzp9')">
+        <button
+          v-for="(_, index) in slides"
+          :key="index"
+          type="button"
+          data-hero-dot
+          class="size-2.5 rounded-full border border-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          :class="index === activeIndex ? 'bg-white' : 'bg-transparent hover:bg-white/60'"
+          :aria-label="$t('copy.goToSlide_1hfr7vl', { number: index + 1 })"
+          :aria-current="index === activeIndex ? 'true' : undefined"
+          @click="goTo(index)"
+        />
+      </div>
       <HeroControls
         :is-playing="isPlaying"
         @prev="prev"
@@ -67,13 +85,17 @@
         @toggle="toggle"
       />
     </div>
+    <span class="sr-only" :aria-live="isPlaying ? 'off' : 'polite'">
+      {{ $t('copy.slidePosition_1tks8gn', { current: activeIndex + 1, total: slides.length }) }}
+    </span>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { HomeHero } from '~~/types/cms-section'
 
-const DURATION = 6000
+const DURATION = 5000
+const SWIPE_THRESHOLD = 48
 
 const props = defineProps<{ slides: HomeHero[] }>()
 
@@ -87,10 +109,13 @@ const displaySlides = computed(() =>
 )
 
 const currentIndex = ref(0)
+const activeIndex = computed(() => props.slides.length ? currentIndex.value % props.slides.length : 0)
 const isPlaying = ref(true)
 const reduced = ref(false)
 const noTransition = ref(false)
+const interactionPaused = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
+let touchStartX: number | null = null
 
 function stop() {
   if (timer) { clearInterval(timer); timer = null }
@@ -98,7 +123,7 @@ function stop() {
 
 function start() {
   stop()
-  if (reduced.value || !hasLoop.value) return
+  if (reduced.value || interactionPaused.value || !hasLoop.value) return
   timer = setInterval(advance, DURATION)
 }
 
@@ -171,6 +196,41 @@ function toggle() {
   if (isPlaying.value) start()
   else stop()
 }
+
+function goTo(index: number) {
+  currentIndex.value = index
+  if (isPlaying.value) start()
+}
+
+function pauseForInteraction() {
+  interactionPaused.value = true
+  stop()
+}
+
+function resumeAfterInteraction() {
+  interactionPaused.value = false
+  if (isPlaying.value) start()
+}
+
+function onTouchStart(event: TouchEvent) {
+  touchStartX = event.touches[0]?.clientX ?? null
+}
+
+function onTouchEnd(event: TouchEvent) {
+  const endX = event.changedTouches[0]?.clientX
+  if (touchStartX == null || endX == null) return
+
+  const distance = endX - touchStartX
+  touchStartX = null
+  if (Math.abs(distance) < SWIPE_THRESHOLD) return
+  if (distance < 0) next()
+  else prev()
+}
+
+watch(() => props.slides.length, () => {
+  currentIndex.value = 0
+  if (isPlaying.value) start()
+})
 
 onMounted(() => {
   reduced.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches

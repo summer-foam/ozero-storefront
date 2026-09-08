@@ -1,7 +1,7 @@
 <template>
   <div>
     <HeroSection :slides="heroSlides" />
-    <TrustBar />
+    <TrustBar :items="trustItems" />
     <ProductGridSkeleton v-if="pending" :title="$t('content.home.bestSellers')" />
     <BestSellersSection
       v-else
@@ -9,14 +9,7 @@
       :title="$t('content.home.bestSellers')"
       :products="bestSellers"
     />
-    <EditorialBanner
-      eyebrow="The OZERO Philosophy"
-      :title="'Grip the World.\nFeel Everything.'"
-      body="We design every glove from first principles — analysing how heat, moisture, and movement interact, so your hands perform exactly when you need them to."
-      :cta="{ label: 'Read More', to: '/about', ariaLabel: 'Read more about the OZERO philosophy' }"
-      image-alt="OZERO editorial lifestyle image"
-      image-src="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=800&q=80&fit=crop&auto=format"
-    />
+    <EditorialBanner v-bind="editorial" />
     <ProductGridSkeleton v-if="pending" :title="$t('content.home.newArrivals')" />
     <NewArrivalsSection
       v-else
@@ -42,7 +35,13 @@ useSeoMeta({
 // `pending` drives the Best Sellers / New Arrivals section skeletons below.
 // TODO: with the mock layer (NUXT_PUBLIC_USE_MOCK) data resolves instantly, so the
 // skeleton mainly serves the real-API path where the Home request is slower.
-const { heroSlides, bestSellers, newArrivals, categories, pending } = await useHomePage()
+const { heroSlides, bestSellers, newArrivals, categories, editorial, trustItems, pending } = await useHomePage()
+const route = useRoute()
+
+// Keep the header readable when Shopify has no published, usable home banner.
+watchEffect(() => {
+  route.meta.heroHeader = heroSlides.value.length > 0
+})
 
 // Default tile gradients, used only when a category has no image. TODO: source
 // per-category background/theme from the backend if the design needs it.
