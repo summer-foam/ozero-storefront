@@ -44,19 +44,6 @@
 
       <div class="flex items-center gap-1 md:justify-self-end">
         <div class="hidden gap-1 md:flex">
-          <UInput
-            :placeholder="t('common.actions.searchPlaceholder')"
-            icon="i-lucide-search"
-            variant="ghost"
-            size="sm"
-            :aria-label="t('common.actions.search')"
-            aria-haspopup="dialog"
-            readonly
-            width="20px"
-            class="cursor-pointer transition-colors duration-[450ms] ease-premium"
-            :ui="searchInputUi"
-            @focus="openDesktopSearch"
-          />
           <template v-for="action in desktopActions" :key="action.key">
             <UChip
               v-if="action.key === 'cart'"
@@ -84,6 +71,7 @@
               variant="ghost"
               size="sm"
               :aria-label="action.label"
+              :aria-haspopup="action.key === 'search' ? 'dialog' : undefined"
               class="transition-colors duration-[450ms] ease-premium"
               :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
               @click="action.onSelect?.()"
@@ -91,8 +79,7 @@
           </template>
           <MarketSwitcher
             compact
-            class="ml-1"
-            :class="isTransparent ? '!text-white/80 hover:!text-white' : '!text-neutral-700 hover:!text-neutral-950'"
+            :transparent="isTransparent"
           />
         </div>
 
@@ -126,6 +113,7 @@
               variant="ghost"
               size="sm"
               :aria-label="action.label"
+              :aria-haspopup="action.key === 'search' ? 'dialog' : undefined"
               class="transition-colors duration-[450ms] ease-premium"
               :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
               @click="action.onSelect?.()"
@@ -261,9 +249,7 @@ const actions = computed<HeaderAction[]>(() => [
   { key: 'cart', icon: 'i-lucide-shopping-bag', label: t('common.actions.cart'), onSelect: () => cartStore.open() },
 ])
 
-// Desktop already exposes the search input, so only Account + Cart remain as
-// standalone actions. Mobile keeps Search + Cart because it has no input field.
-const desktopActions = computed(() => actions.value.filter((action) => action.key !== 'search'))
+const desktopActions = actions
 
 const mobileActions = computed(() => actions.value.filter((action) => action.key !== 'account'))
 
@@ -271,27 +257,6 @@ const { y } = useWindowScroll()
 const route = useRoute()
 const isHeroPage = computed(() => route.meta.heroHeader === true)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
-
-// Release focus before opening the dialog. Otherwise UModal can restore focus
-// to this trigger on close, fire the focus handler again, and reopen itself.
-function openDesktopSearch(event: FocusEvent) {
-  const input = event.currentTarget as HTMLInputElement | null
-  input?.blur()
-  ui.openSearch()
-}
-
-const searchInputUi = computed(() => {
-  if (isTransparent.value) {
-    return {
-      base: '!text-white placeholder:!text-white/70 hover:!bg-white/10',
-      leadingIcon: '!text-white',
-    }
-  }
-  return {
-    base: '!text-neutral-800 placeholder:!text-neutral-400',
-    leadingIcon: '!text-neutral-600',
-  }
-})
 
 const isMenuOpen = ref(false)
 function openMenu() {

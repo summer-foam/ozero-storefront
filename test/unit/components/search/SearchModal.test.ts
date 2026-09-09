@@ -117,6 +117,13 @@ describe('SearchModal', () => {
     expect(document.activeElement).toBe(wrapper.get('button[aria-label="Close search"]').element)
     expect(document.activeElement).not.toBe(wrapper.get('[data-search-input="true"]').element)
 
+    const preventCloseDefault = vi.fn()
+    expect(content.onCloseAutoFocus).toEqual(expect.any(Function))
+    content.onCloseAutoFocus({ preventDefault: preventCloseDefault })
+    await nextTick()
+    expect(preventCloseDefault).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(outsideButton)
+
     wrapper.unmount()
     outsideButton.remove()
   })

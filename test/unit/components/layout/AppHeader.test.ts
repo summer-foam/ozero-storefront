@@ -9,9 +9,9 @@ const headerPath = fileURLToPath(
 describe('AppHeader responsive search actions', () => {
   const source = readFileSync(headerPath, 'utf8')
 
-  it('excludes the standalone search action from the desktop action list', () => {
+  it('includes the search icon in the desktop action list', () => {
     expect(source).toContain(
-      "const desktopActions = computed(() => actions.value.filter((action) => action.key !== 'search'))",
+      "const desktopActions = actions",
     )
     expect(source).toContain(
       '<template v-for="action in desktopActions" :key="action.key">',

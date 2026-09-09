@@ -24,7 +24,9 @@ function mountHeader() {
         NuxtImg: true,
         NuxtLink: true,
         MarketSwitcher: true,
-        UButton: true,
+        UButton: {
+          template: '<button v-bind="$attrs"><slot /></button>',
+        },
         UChip: true,
         UIcon: true,
         UInput: {
@@ -40,24 +42,27 @@ function mountHeader() {
 }
 
 describe('AppHeader desktop search interaction', () => {
-  it('opens the shared search modal and releases the header input focus', async () => {
+  it('opens on activation and allows focus restoration without reopening', async () => {
     const { wrapper, ui } = mountHeader()
-    const searchInput = wrapper.get('input[aria-label="Search"]')
+    const searchInput = wrapper.get('button[aria-label="Search"]')
 
     searchInput.element.focus()
     await nextTick()
-
+    expect(ui.isSearchOpen).toBe(false)
+    await searchInput.trigger('click')
     expect(ui.isSearchOpen).toBe(true)
-    expect(document.activeElement).not.toBe(searchInput.element)
-
+    expect(document.activeElement).toBe(searchInput.element)
+    ui.closeSearch()
+    await searchInput.trigger('focus')
+    expect(ui.isSearchOpen).toBe(false)
     wrapper.unmount()
   })
 
-  it('exposes the header field as a read-only dialog trigger without invalid textbox state', () => {
+  it('exposes an icon button as a dialog trigger without a header input', () => {
     const { wrapper } = mountHeader()
-    const searchInput = wrapper.get('input[aria-label="Search"]')
+    const searchInput = wrapper.get('button[aria-label="Search"]')
 
-    expect(searchInput.attributes('readonly')).toBeDefined()
+    expect(wrapper.find('input').exists()).toBe(false)
     expect(searchInput.attributes('aria-haspopup')).toBe('dialog')
     expect(searchInput.attributes('aria-expanded')).toBeUndefined()
 

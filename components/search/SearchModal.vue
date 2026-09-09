@@ -4,7 +4,7 @@
     side="right"
     :title="$t('commerce.search.searchOzero')"
     description="Find OZERO products."
-    :content="{ onOpenAutoFocus: preventDrawerAutoFocus }"
+    :content="{ onOpenAutoFocus: preventDrawerAutoFocus, onCloseAutoFocus: restoreTriggerFocus }"
     :ui="{
       overlay: 'bg-neutral-950/45 backdrop-blur-[1px]',
       content: 'w-full max-w-[560px] bg-white shadow-2xl ring-0 sm:max-w-[560px]',
@@ -80,6 +80,7 @@ const ui = useUiStore()
 const localePath = useLocalePath()
 const keyword = ref('')
 const closeButton = ref<HTMLButtonElement | null>(null)
+let returnFocusTo: HTMLElement | null = null
 const {
   data: discoveryData,
   pending: discoveryPending,
@@ -113,6 +114,13 @@ function followDiscoveryProduct() {
 
 function preventDrawerAutoFocus(event: Event) {
   event.preventDefault()
+  returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
   nextTick(() => closeButton.value?.focus())
+}
+
+function restoreTriggerFocus(event: Event) {
+  event.preventDefault()
+  if (returnFocusTo?.isConnected) returnFocusTo.focus({ preventScroll: true })
+  returnFocusTo = null
 }
 </script>
