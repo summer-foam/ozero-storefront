@@ -34,15 +34,14 @@
         </div>
       </div>
 
-      <div class="flex items-end justify-between gap-4" :class="compact ? 'mt-0.5' : 'mt-4'">
-        <div class="flex items-center gap-1.5 text-xs text-neutral-600">
+      <div class="flex flex-wrap items-end justify-between gap-3" :class="compact ? 'mt-2' : 'mt-4'">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs text-neutral-600">
           <span aria-hidden="true">{{ compact ? 'Qty:' : 'Quantity' }}</span>
-          <USelect
+          <QuantityStepper
             :model-value="item.quantity"
-            :items="quantityItems"
-            value-key="value"
-            size="xs"
-            class="w-16"
+            :max="maxQty"
+            compact
+            role="group"
             :aria-label="`Quantity for ${item.title}`"
             @update:model-value="updateQuantity"
           />
@@ -110,12 +109,6 @@ const emit = defineEmits<{
 }>()
 
 const maxQty = computed(() => props.item.maxQuantity ?? 10)
-const quantityItems = computed(() =>
-  Array.from({ length: Math.max(maxQty.value, 0) }, (_, index) => {
-    const quantity = index + 1
-    return { label: String(quantity), value: quantity }
-  }),
-)
 const subtotal = computed(() => props.item.price * props.item.quantity)
 const originalSubtotal = computed(() =>
   props.item.originalPrice && props.item.originalPrice > props.item.price

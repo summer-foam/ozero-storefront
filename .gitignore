@@ -104,6 +104,7 @@ docs/*
 !docs/app-header-navigation.md
 !docs/pdp-api-integration.md
 !docs/pdp-cart-reliability.md
+!docs/cart-quantity-selector.md
 !docs/msw-testing.md
 !docs/shopify-headless-migration.md
 !docs/shopify-test-catalog.md

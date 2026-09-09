@@ -37,26 +37,6 @@ function mountLineItem(item: CartItem = cartItem()) {
           props: ['name'],
           template: '<i :data-icon="name" />',
         },
-        USelect: {
-          name: 'USelect',
-          props: ['modelValue', 'items', 'valueKey', 'size'],
-          emits: ['update:modelValue'],
-          template: `
-            <select
-              :value="modelValue"
-              v-bind="$attrs"
-              @change="$emit('update:modelValue', $event.target.value)"
-            >
-              <option
-                v-for="item in items"
-                :key="item[valueKey]"
-                :value="item[valueKey]"
-              >
-                {{ item.label }}
-              </option>
-            </select>
-          `,
-        },
       },
     },
   })
@@ -75,26 +55,6 @@ function mountCompactLineItem(item: CartItem = cartItem()) {
           props: ['name'],
           template: '<i :data-icon="name" />',
         },
-        USelect: {
-          name: 'USelect',
-          props: ['modelValue', 'items', 'valueKey', 'size'],
-          emits: ['update:modelValue'],
-          template: `
-            <select
-              :value="modelValue"
-              v-bind="$attrs"
-              @change="$emit('update:modelValue', $event.target.value)"
-            >
-              <option
-                v-for="item in items"
-                :key="item[valueKey]"
-                :value="item[valueKey]"
-              >
-                {{ item.label }}
-              </option>
-            </select>
-          `,
-        },
       },
     },
   })
@@ -111,7 +71,8 @@ describe('CartLineItem', () => {
     expect(wrapper.text()).toContain('Save for Later')
     expect(wrapper.text()).toContain('Edit')
     expect(wrapper.text()).toContain('Remove')
-    expect(wrapper.findComponent({ name: 'USelect' }).exists()).toBe(true)
+    expect(wrapper.find('select').exists()).toBe(false)
+    expect(wrapper.find('[role=group][aria-label="Quantity for Winter Glove"]').exists()).toBe(true)
   })
 
   it('keeps the compact drawer row label and remove icon behavior', () => {
@@ -149,29 +110,33 @@ describe('CartLineItem', () => {
     expect(wrapper.text()).not.toContain('Ash / 38L')
   })
 
-  it('emits quantity updates from a USelect capped by maxQuantity', async () => {
-    const wrapper = mountLineItem()
-    const quantitySelect = wrapper.getComponent({ name: 'USelect' })
+  it.each([false, true])('emits single-step quantity updates (compact: %s)', async (compact) => {
+    const wrapper = compact ? mountCompactLineItem() : mountLineItem()
 
-    expect(quantitySelect.props('items')).toEqual([
-      { label: '1', value: 1 },
-      { label: '2', value: 2 },
-      { label: '3', value: 3 },
-      { label: '4', value: 4 },
-    ])
-    expect(quantitySelect.props('modelValue')).toBe(2)
+    await wrapper.get('button[aria-label="Increase quantity"]').trigger('click')
+    await wrapper.get('button[aria-label="Decrease quantity"]').trigger('click')
 
-    await wrapper.get('select').setValue('3')
-
-    expect(wrapper.emitted('updateQuantity')).toEqual([['sku-1', 3]])
+    expect(wrapper.emitted('updateQuantity')).toEqual([['sku-1', 3], ['sku-1', 1]])
   })
 
-  it('uses a compact USelect size for the quantity selector', () => {
-    const wrapper = mountLineItem()
-    const quantitySelect = wrapper.getComponent({ name: 'USelect' })
+  it('disables decrement at one and increment at the item limit', async () => {
+    const wrapper = mountLineItem(cartItem({ quantity: 1 }))
+    const decrease = wrapper.get('button[aria-label="Decrease quantity"]')
+    expect(decrease.attributes('disabled')).toBeDefined()
+    await decrease.trigger('click')
+    expect(wrapper.emitted('updateQuantity')).toBeUndefined()
 
-    expect(quantitySelect.props('size')).toBe('xs')
-    expect(quantitySelect.classes()).toContain('w-16')
+    await wrapper.setProps({ item: cartItem({ quantity: 4 }) })
+    const increase = wrapper.get('button[aria-label="Increase quantity"]')
+    expect(increase.attributes('disabled')).toBeDefined()
+    expect(decrease.attributes('disabled')).toBeUndefined()
+    await increase.trigger('click')
+    expect(wrapper.emitted('updateQuantity')).toBeUndefined()
+  })
+
+  it('retains the fallback maximum of ten when the item has no limit', () => {
+    const wrapper = mountLineItem(cartItem({ quantity: 10, maxQuantity: undefined }))
+    expect(wrapper.get('button[aria-label="Increase quantity"]').attributes('disabled')).toBeDefined()
   })
 
   it('shows subtotal price and subtotal strike price only when discounted', () => {
