@@ -3,6 +3,7 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import CheckoutPage from '~~/app/pages/checkout.vue'
 
 const checkoutMarketMocks = vi.hoisted(() => ({
@@ -12,7 +13,7 @@ const checkoutMarketMocks = vi.hoisted(() => ({
 }))
 
 mockNuxtImport('useStorefrontMarket', () => () => ({
-  checkoutEnabled: checkoutMarketMocks.checkoutEnabled,
+  checkoutEnabled: ref(checkoutMarketMocks.checkoutEnabled.value),
 }))
 mockNuxtImport('useCheckout', () => checkoutMarketMocks.useCheckout)
 mockNuxtImport('useCartStore', () => () => ({

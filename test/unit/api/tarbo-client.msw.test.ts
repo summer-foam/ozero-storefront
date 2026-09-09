@@ -18,6 +18,7 @@ const nuxtState = vi.hoisted(() => ({
 }))
 
 vi.mock('#app', () => ({
+  useNuxtApp: () => ({ $i18n: { locale: 'en' } }),
   useRuntimeConfig: () => ({ public: nuxtState.publicConfig }),
   useCookie: () => nuxtState.tokenCookie,
   createError: (input: { statusCode: number; statusMessage: string }) => {

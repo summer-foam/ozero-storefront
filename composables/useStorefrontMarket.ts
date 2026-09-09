@@ -3,10 +3,13 @@ import { getEnabledStorefrontMarket } from '~~/config/storefront-markets'
 type LocaleRef = { value: string }
 
 export function useStorefrontMarket(localeOverride?: LocaleRef) {
+  const i18n = localeOverride
+    ? undefined
+    : useNuxtApp().$i18n as { locale?: string | LocaleRef }
+
   const activeLocale = computed(() => {
     if (localeOverride) return localeOverride.value
 
-    const i18n = useNuxtApp().$i18n as { locale?: string | LocaleRef }
     const locale = i18n?.locale
     return typeof locale === 'string' ? locale : locale?.value ?? 'en'
   })
