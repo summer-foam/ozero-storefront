@@ -4,7 +4,7 @@ This document describes the Phase 1 `/about` and `/contact` storefront pages.
 
 ## Page Structure
 
-`/about` is a static brand story page inspired by premium athletic retail content structure, but written as original OZERO copy. It includes:
+`/about` now reads Shopify-managed sections and items while retaining its original layout. Missing content displays an updating state. See [Shopify support content](shopify-support-content.md) for the deployed definitions and authoring workflow. Its layout includes:
 
 - Hero story block with shopping and blog CTAs.
 - Mission section focused on warmth, grip, dexterity, and daily cold-weather use.
@@ -22,7 +22,7 @@ This document describes the Phase 1 `/about` and `/contact` storefront pages.
 
 ## Generated Assets
 
-The pages use local generated imagery stored in `public/generated/`:
+The original design assets remain in `public/generated/`. About now reads Shopify image references, with no local image fallback; Contact continues to use its existing asset:
 
 - `/generated/about-hero-winter-gloves.png`
 - `/generated/about-craft-glove-testing.png`

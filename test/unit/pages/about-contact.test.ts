@@ -2,7 +2,6 @@
 
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import AboutPage from '~~/app/pages/about.vue'
 import ContactPage from '~~/app/pages/contact.vue'
 
 const stubs = {
@@ -29,19 +28,6 @@ const stubs = {
 }
 
 describe('about and contact pages', () => {
-  it('renders the full About page with local imagery and shopping/blog CTAs', () => {
-    const wrapper = mount(AboutPage, {
-      global: { stubs },
-    })
-
-    expect(wrapper.text()).toContain('Engineered for the cold moments people still choose to move through.')
-    expect(wrapper.text()).toContain('Warmth without bulk')
-    expect(wrapper.text()).toContain('Shop winter gloves')
-    expect(wrapper.text()).toContain('Read the blog')
-    expect(wrapper.find('img[src="/generated/about-hero-winter-gloves.png"]').exists()).toBe(true)
-    expect(wrapper.find('img[src="/generated/about-craft-glove-testing.png"]').exists()).toBe(true)
-  })
-
   it('renders the Contact page with support shortcuts, form fields, and honeypot control', () => {
     const wrapper = mount(ContactPage, {
       global: { stubs },

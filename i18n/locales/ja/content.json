@@ -25,6 +25,18 @@
       "freeShipping": "100米ドル以上のご注文で送料無料",
       "freeReturns": "返品無料",
       "reviews": "3,200件以上のレビューで4.8評価"
+    },
+    "status": {
+      "updating": "ただいま内容を更新中です。",
+      "loading": "読み込み中…",
+      "error": "内容を読み込めませんでした。もう一度お試しください。",
+      "retry": "再試行"
+    },
+    "policies": {
+      "shipping": "配送ポリシー",
+      "returns": "返品・返金ポリシー",
+      "privacy": "プライバシーポリシー",
+      "terms": "利用規約"
     }
   }
 }

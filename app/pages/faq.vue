@@ -37,16 +37,16 @@
 
     <section class="container grid gap-10 py-12 lg:grid-cols-[280px_1fr] lg:py-16">
       <aside class="lg:sticky lg:top-24 lg:self-start">
-        <nav :aria-label="$t('copy.faqCategories_ti1kgh')" class="border-y border-neutral-200 py-5">
+        <nav v-if="faqSections.length" :aria-label="$t('copy.faqCategories_ti1kgh')" class="border-y border-neutral-200 py-5">
           <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('copy.categories_1upw6fh') }}</h2>
           <ol class="mt-4 space-y-3">
             <li v-for="category in faqSections" :key="category.slug">
-              <NuxtLinkLocale
-                :to="`#${category.slug}`"
+              <a
+                :href="`#${category.slug}`"
                 class="block text-sm leading-6 text-neutral-600 transition hover:text-neutral-950"
               >
                 {{ category.title }}
-              </NuxtLinkLocale>
+              </a>
             </li>
           </ol>
         </nav>
@@ -68,6 +68,7 @@
       </aside>
 
       <div class="space-y-12">
+        <ContentStatus v-if="error || pending || !faqSections.length" :error="Boolean(error)" :pending="pending" @retry="refresh()" />
         <section
           v-for="category in faqSections"
           :id="category.slug"
@@ -80,9 +81,10 @@
             <p class="mt-2 max-w-2xl text-sm leading-7 text-neutral-600">{{ category.description }}</p>
           </div>
 
-          <UAccordion :items="category.accordionItems">
+          <ContentStatus v-if="!category.items.length" />
+          <UAccordion v-else :items="category.accordionItems">
             <template #body="{ item }">
-              <p class="pb-5 text-sm leading-7 text-neutral-600">{{ item.answer }}</p>
+              <p class="whitespace-pre-line pb-5 text-sm leading-7 text-neutral-600">{{ item.answer }}</p>
             </template>
           </UAccordion>
         </section>
@@ -92,12 +94,15 @@
 </template>
 
 <script setup lang="ts">
-import { faqCategories } from '~~/data/support'
+import type { FAQCategory } from '~~/types/support'
 import { buildBreadcrumbSchema, buildFAQPageSchema } from '~~/utils/schema'
 
 const { siteUrl } = useRuntimeConfig().public
 const baseUrl = String(siteUrl).replace(/\/$/, '')
-const canonicalUrl = `${baseUrl}/faq`
+const localePath = useLocalePath()
+const canonicalUrl = computed(() => `${baseUrl}${localePath('/faq')}`)
+const { data, error, pending, refresh } = await useSupportContent('faq')
+const faqCategories = computed<FAQCategory[]>(() => error.value ? [] : data.value?.categories ?? [])
 
 const breadcrumbItems = [
   { label: 'Home', to: '/' },
@@ -125,27 +130,27 @@ const quickActions = [
   },
 ]
 
-const faqSections = faqCategories.map(category => ({
+const faqSections = computed(() => faqCategories.value.map(category => ({
   ...category,
   accordionItems: category.items.map(item => ({
     label: item.question,
     value: item.id,
     answer: item.answer,
   })),
-}))
+})))
 
-const faqSchema = buildFAQPageSchema(
-  faqCategories.flatMap(category =>
+const faqSchema = computed(() => buildFAQPageSchema(
+  faqCategories.value.flatMap(category =>
     category.items.map(item => ({
       question: item.question,
       answer: item.answer,
     }))
   )
-)
-const breadcrumbSchema = buildBreadcrumbSchema([
-  { name: 'Home', url: `${baseUrl}/` },
-  { name: 'FAQ', url: canonicalUrl },
-])
+))
+const breadcrumbSchema = computed(() => buildBreadcrumbSchema([
+  { name: 'Home', url: `${baseUrl}${localePath('/')}` },
+  { name: 'FAQ', url: canonicalUrl.value },
+]))
 
 useSeoMeta({
   title: 'FAQ',
@@ -154,11 +159,11 @@ useSeoMeta({
   ogDescription: 'Answers to common OZERO customer care questions about orders, shipping, returns, products, and payment.',
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
   script: [
-    { type: 'application/ld+json', innerHTML: JSON.stringify(faqSchema) },
-    { type: 'application/ld+json', innerHTML: JSON.stringify(breadcrumbSchema) },
+    ...(faqCategories.value.some(category => category.items.length) ? [{ key: 'faq-content', type: 'application/ld+json', innerHTML: JSON.stringify(faqSchema.value).replace(/</g, '\\u003c') }] : []),
+    { type: 'application/ld+json', innerHTML: JSON.stringify(breadcrumbSchema.value).replace(/</g, '\\u003c') },
   ],
-})
+}))
 </script>

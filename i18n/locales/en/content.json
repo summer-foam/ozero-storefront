@@ -25,6 +25,18 @@
       "freeShipping": "Free Shipping on orders USD 100+",
       "freeReturns": "Free Returns",
       "reviews": "4.8 from 3,200+ reviews"
+    },
+    "status": {
+      "updating": "Content is being updated.",
+      "loading": "Loading content…",
+      "error": "We could not load this content. Please try again.",
+      "retry": "Try again"
+    },
+    "policies": {
+      "shipping": "Shipping Policy",
+      "returns": "Returns & Refunds",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service"
     }
   }
 }

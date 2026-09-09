@@ -1,35 +1,5 @@
-export interface FAQItem {
-  id: string
-  question: string
-  answer: string
-}
-
-export interface FAQCategory {
-  slug: string
-  title: string
-  description: string
-  items: FAQItem[]
-}
-
-export interface PolicySection {
-  slug: string
-  title: string
-  paragraphs: string[]
-  bullets?: string[]
-}
-
-export interface PolicyPageContent {
-  slug: string
-  title: string
-  eyebrow: string
-  description: string
-  updatedAt: string
-  sections: PolicySection[]
-  seo: {
-    title: string
-    description: string
-  }
-}
+import type { FAQCategory, PolicyPageContent } from '~~/types/support'
+export type { FAQItem, FAQCategory, PolicySection, PolicyPageContent } from '~~/types/support'
 
 export const faqCategories: FAQCategory[] = [
   {

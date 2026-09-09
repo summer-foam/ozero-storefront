@@ -1,22 +1,7 @@
 <template>
-  <PolicyPage :content="policy" />
+  <PolicyPage :content="policy" :error="Boolean(error)" :pending="pending" @retry="refresh()" />
 </template>
 
 <script setup lang="ts">
-import { policyPages } from '~~/data/support'
-
-const policy = policyPages.terms
-const { siteUrl } = useRuntimeConfig().public
-const canonicalUrl = `${String(siteUrl).replace(/\/$/, '')}/policies/terms`
-
-useSeoMeta({
-  title: policy.seo.title,
-  description: policy.seo.description,
-  ogTitle: policy.title,
-  ogDescription: policy.seo.description,
-})
-
-useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
-})
+const { policy, error, pending, refresh } = await useSupportPolicy('terms')
 </script>
