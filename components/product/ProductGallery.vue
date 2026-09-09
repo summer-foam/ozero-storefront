@@ -12,8 +12,8 @@
         ref="mainCarousel"
         v-slot="{ item, index }"
         :items="images"
-        :arrows="images.length > 1"
-        :loop="images.length > 1"
+        :arrows="hasMultipleImages"
+        :loop="hasMultipleImages"
         class="w-full"
         :ui="{
           root: 'relative',
@@ -21,7 +21,7 @@
           prev: 'start-3 rounded-full bg-white/85 shadow-sm backdrop-blur-sm max-md:hidden',
           next: 'end-3 rounded-full bg-white/85 shadow-sm backdrop-blur-sm max-md:hidden',
         }"
-        @select="selectedIndex = $event"
+        @select="onSelect"
       >
         <button
           type="button"
@@ -33,7 +33,7 @@
           <NuxtImg
             :src="item"
             :alt="`${alt} — ${index + 1}`"
-            sizes="(min-width: 768px) 660px, 100vw"
+            sizes="100vw md:660px"
             :loading="index === 0 ? 'eager' : 'lazy'"
             :preload="index === 0"
             class="h-full w-full object-cover"
@@ -43,7 +43,7 @@
 
       <!-- Dots: mobile only -->
       <div
-        v-if="images.length > 1"
+        v-if="hasMultipleImages"
         class="mt-3 flex justify-center gap-2 md:hidden"
       >
         <button
@@ -60,7 +60,7 @@
 
       <!-- Thumbnails: desktop only -->
       <div
-        v-if="images.length > 1"
+        v-if="hasMultipleImages"
         class="mt-3 hidden justify-center gap-2 md:flex"
       >
         <button
@@ -86,10 +86,12 @@
 
       <!-- Fullscreen lightbox: works on desktop and mobile -->
       <UModal
+        v-if="lightboxMounted"
         v-model:open="lightboxOpen"
         fullscreen
         :close="false"
         :ui="{ content: 'bg-black/95' }"
+        @after:leave="lightboxMounted = false"
       >
         <template #content="{ close }">
           <div class="relative flex h-full w-full flex-col">
@@ -106,25 +108,26 @@
               v-slot="{ item, index }"
               :items="images"
               :start-index="selectedIndex"
-              :arrows="images.length > 1"
-              :loop="images.length > 1"
+              :arrows="hasMultipleImages"
+              :loop="hasMultipleImages"
               class="h-full w-full"
               :ui="{
                 root: 'h-full',
                 viewport: 'h-full',
                 container: 'h-full',
-                item: 'basis-full',
+                item: 'basis-full h-full',
                 prev: 'start-4 text-white border-white/30 bg-white/10 hover:bg-white/20',
                 next: 'end-4 text-white border-white/30 bg-white/10 hover:bg-white/20',
               }"
-              @select="selectedIndex = $event"
+              @select="onSelect"
             >
               <div class="flex h-full items-center justify-center p-4 md:p-12">
                 <NuxtImg
                   :src="item"
                   :alt="`${alt} — ${index + 1}`"
-                  sizes="100vw"
-                  class="max-h-full max-w-full object-contain"
+                  sizes="100vw md:1440px"
+                  class="lightbox-image h-full w-full object-contain transition-opacity duration-200 ease-out"
+                  :class="index === selectedIndex ? 'opacity-100' : 'opacity-0'"
                 />
               </div>
             </UCarousel>
@@ -136,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ images: string[]; alt: string }>()
+const props = defineProps<{ images: string[]; alt: string }>()
 
 // UCarousel exposes the (unwrapped) Embla API; we only call scrollTo.
 const mainCarousel = useTemplateRef<{
@@ -144,6 +147,8 @@ const mainCarousel = useTemplateRef<{
 }>('mainCarousel')
 const selectedIndex = ref(0)
 const lightboxOpen = ref(false)
+const lightboxMounted = ref(false)
+const hasMultipleImages = computed(() => props.images.length > 1)
 
 // Distance the pointer travelled between press and release. A swipe on the
 // carousel still fires a click, so we suppress the lightbox when it was a drag.
@@ -159,6 +164,10 @@ function scrollTo(index: number) {
   mainCarousel.value?.emblaApi?.scrollTo(index)
 }
 
+function onSelect(index: number) {
+  selectedIndex.value = index
+}
+
 function openLightbox(event: MouseEvent, index: number) {
   // detail === 0 is keyboard activation (Enter/Space) — always allow it.
   if (event.detail !== 0) {
@@ -166,6 +175,15 @@ function openLightbox(event: MouseEvent, index: number) {
     if (moved > DRAG_THRESHOLD) return
   }
   selectedIndex.value = index
+  lightboxMounted.value = true
   lightboxOpen.value = true
 }
 </script>
+
+<style scoped>
+@media (prefers-reduced-motion: reduce) {
+  .lightbox-image {
+    transition: none;
+  }
+}
+</style>

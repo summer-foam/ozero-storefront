@@ -19,7 +19,7 @@ PDP → useProductDetail → /api/shopify/recommendations → Storefront product
 PDP → useProductReviews → /api/judge-me/reviews → Judge.me Product + Reviews APIs
 ```
 
-推荐查询接收 Shopify Product GID，并以当前 storefront market 的 country/language 执行 `productRecommendations`。无推荐或请求失败时返回空数组，页面保留 “You may also like” 区块但不显示商品卡。
+推荐查询接收 Shopify Product GID，并以当前 storefront market 的 country/language 执行 `productRecommendations`。PDP 的 “You may also like” 区块按返回顺序最多展示 4 件商品，桌面与移动端、Shopify 与 mock 模式均适用；不足 4 件时按实际数量展示。无推荐或请求失败时返回空数组，页面保留区块但不显示商品卡。
 
 Judge.me 路由从 Shopify Product GID 中提取数字 external ID，先转换为 Judge.me internal product ID，再取：
 
