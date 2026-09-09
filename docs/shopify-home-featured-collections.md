@@ -68,6 +68,6 @@ Shopify home_featured_collection Metaobjects
 - 替换卡片：修改记录的 `collection` 引用。
 - 暂时隐藏卡片：将记录状态改为 Draft。
 - 新增卡片：创建一条记录，设置 Collection reference、排序值并发布为 Active。
-- Collection 的标题和图片直接来自被引用对象；需要调整视觉内容时应修改 Collection，而不是在 Nuxt 中硬编码覆盖。
+- Collection 的标题和图片来自被引用对象。四张生成产品图已上传并设置为 Shopify Collection 图片，首页优先使用后台图片，本地素材仅在后台缺图时备用。发布记录与维护方式见 [首页分类产品配图](home-category-images.md)。
 
 Shopify 参考：[Metaobjects](https://shopify.dev/docs/apps/build/metaobjects)、[Storefront API Metaobjects query](https://shopify.dev/docs/api/storefront/2026-07/queries/metaobjects)、[Collection reference union](https://shopify.dev/docs/api/storefront/2026-07/unions/MetafieldReference)。

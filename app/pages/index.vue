@@ -24,6 +24,7 @@
 
 <script setup lang="ts">
 import type { BlogPostSummary } from '~~/types/blog'
+import { HOME_CATEGORY_IMAGES } from '~~/config/home-category-images'
 
 definePageMeta({ heroHeader: true })
 
@@ -57,7 +58,7 @@ const categoryTiles = computed(() =>
     sublabel: c.productCount != null ? `${c.productCount} styles` : '',
     slug: c.slug,
     bgClass: TILE_GRADIENTS[i % TILE_GRADIENTS.length] as string,
-    image: c.image,
+    image: c.image || HOME_CATEGORY_IMAGES[c.slug],
   }))
 )
 

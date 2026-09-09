@@ -9,6 +9,7 @@ node_modules/
 # Nuxt / Nitro / build outputs
 .nuxt/
 .output/
+.output-category-check/
 .nitro/
 .data/
 dist/
@@ -110,6 +111,9 @@ docs/*
 !docs/shopify-test-catalog.md
 !docs/shopify-home-banner.md
 !docs/shopify-home-featured-collections.md
+!docs/home-category-images.md
+!docs/hero-pagination-position.md
+!docs/hero-secondary-cta.md
 !docs/shopify-home-editorial-trust-bar.md
 !docs/shopify-announcement-navigation.md
 !docs/shopify-pdp-recommendations-reviews.md

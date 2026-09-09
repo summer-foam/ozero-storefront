@@ -54,18 +54,20 @@
               :to="slide.primaryCta.to"
               class="inline-block bg-white px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-neutral-900 transition-colors hover:bg-neutral-100"
             >{{ slide.primaryCta.label }}</NuxtLinkLocale>
+            <!-- EXPLORE ALL is temporarily hidden; retain the secondary CTA for restoration.
             <NuxtLinkLocale
               :to="slide.secondaryCta.to"
               class="inline-block border border-white/50 px-8 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white hover:text-neutral-900"
             >{{ slide.secondaryCta.label }}</NuxtLinkLocale>
+            -->
           </div>
         </div>
       </div>
     </div>
 
-    <!-- controls: bottom-right, pinned to the viewport edge, clear of the CTAs; hidden for a single slide -->
-    <div v-if="slides.length > 1" class="absolute bottom-8 right-6 z-20 flex flex-col items-end gap-4 md:right-8">
-      <div class="flex items-center gap-2" role="group" :aria-label="$t('copy.heroBanner_qgbzp9')">
+    <!-- Pagination is bottom-centred; playback controls stay bottom-right. -->
+    <template v-if="slides.length > 1">
+      <div class="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2" role="group" :aria-label="$t('copy.heroBanner_qgbzp9')">
         <button
           v-for="(_, index) in slides"
           :key="index"
@@ -79,12 +81,13 @@
         />
       </div>
       <HeroControls
+        class="absolute bottom-8 right-6 z-20 md:right-8"
         :is-playing="isPlaying"
         @prev="prev"
         @next="next"
         @toggle="toggle"
       />
-    </div>
+    </template>
     <span class="sr-only" :aria-live="isPlaying ? 'off' : 'polite'">
       {{ $t('copy.slidePosition_1tks8gn', { current: activeIndex + 1, total: slides.length }) }}
     </span>

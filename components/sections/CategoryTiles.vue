@@ -20,13 +20,19 @@
             v-if="item.image"
             :src="item.image"
             :alt="item.label"
+            width="1086"
+            height="1448"
+            sizes="50vw lg:25vw"
+            format="webp"
+            loading="lazy"
+            decoding="async"
             class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div v-else :class="item.bgClass" class="absolute inset-0 transition-transform duration-500 group-hover:scale-105" />
           <!-- Bottom-weighted readability scrim: strong anchor behind the label
                (kept uniform across every tile) so white text stays legible even
                over bright/cluttered photo areas like snow. -->
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 via-35% to-transparent" />
           <div class="absolute bottom-0 left-0 p-5">
             <p class="text-sm font-bold uppercase tracking-[0.1em] text-white">{{ item.label }}</p>
             <p class="mt-1 text-xs text-white/80">{{ item.sublabel }}</p>

@@ -779,7 +779,13 @@ pnpm preview
 
 About、FAQ 和配送、退换货、隐私、服务条款四个政策页已接入 Shopify，保留现有 Nuxt 设计。已上传原有英文示例：About 6 个分区、9 个子项目和 2 张配图，FAQ 5 个分类、17 条问答，以及配送、退换货、服务条款；隐私政策保留后台已有版本。政策读取 Shopify「设置 → 政策」。缺少内容显示“正在更新中”，接口失败可重试。配置字段、填写步骤、翻译及缓存说明见 [`docs/shopify-support-content.md`](docs/shopify-support-content.md)。
 
+首页 Shop by Category 的冬季手套、运动手套、工作手套及帽子围巾四张 AI 产品配图已上传至 Shopify 并设置为对应 Collection 图片。主页优先读取后台图片，缺图时使用本地素材，支持响应式 WebP 与懒加载。发布记录、素材路径及生成提示词见 [`docs/home-category-images.md`](docs/home-category-images.md)。
+
 购物车页面与侧边购物车已使用 PDP 同款加减数量交互，并适配购物车紧凑样式，详见 [`docs/cart-quantity-selector.md`](docs/cart-quantity-selector.md)。
+
+首页 Hero 轮播圆点已调整至底部水平居中，详见 [`docs/hero-pagination-position.md`](docs/hero-pagination-position.md)。
+
+首页 Hero 的 EXPLORE ALL 按钮已通过模板注释隐藏，恢复方式见 [`docs/hero-secondary-cta.md`](docs/hero-secondary-cta.md)。
 
 PDP Shopify 加购已加入提交锁、相同请求去重、串行加购和桌面/移动端失败反馈；未知库存使用单次请求保护上限。已修正 Cart `?key` / CartLine `?cart` 完整 ID 校验，并通过真实接口创建、再次加购、恢复、更新和删除测试。具体行为、测试结果与已知边界见 [`docs/pdp-cart-reliability.md`](docs/pdp-cart-reliability.md)。
 
