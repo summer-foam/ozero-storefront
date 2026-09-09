@@ -70,6 +70,12 @@
       "backToCart": "カートに戻る"
     },
     "search": {
+      "loadedCount": "全{total}件中{loaded}件を表示",
+      "resultCount": "{count}件の検索結果",
+      "loadingMore": "検索結果をさらに読み込み中",
+      "loadingResults": "検索結果を読み込み中",
+      "resultsUnavailable": "検索結果を取得できません",
+      "resultAnnouncement": "「{keyword}」：{results}",
       "search": "検索",
       "searchOzero": "OZEROを検索",
       "searchProducts": "商品を検索",

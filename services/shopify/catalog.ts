@@ -36,7 +36,9 @@ export interface ShopifyCatalogCollectionsResult {
   pageInfo: ShopifyPageInfo
 }
 
-export type ShopifyCatalogSearchResult = ShopifyCatalogProductsResult
+export interface ShopifyCatalogSearchResult extends ShopifyCatalogProductsResult {
+  totalCount: number
+}
 
 interface ShopifyCatalogProductPayload {
   product?: ShopifyProduct | null
@@ -71,6 +73,7 @@ interface ShopifyCatalogCollectionsPayload {
 
 interface ShopifyCatalogSearchPayload {
   search?: {
+    totalCount: number
     nodes?: ShopifyProduct[] | null
     pageInfo?: ShopifyPageInfo | null
   } | null
@@ -123,7 +126,11 @@ export async function fetchShopifyCatalog(
 
   if (request.operation === 'search') {
     const payload = await client.query<ShopifyCatalogSearchPayload>(built.query, built.variables)
+    if (!payload.search || !Number.isInteger(payload.search.totalCount) || payload.search.totalCount < 0) {
+      throw new Error('Invalid Shopify search response')
+    }
     return {
+      totalCount: payload.search.totalCount,
       products: (payload.search?.nodes ?? []).map(mapShopifyProductCard),
       pageInfo: pageInfo(payload.search?.pageInfo),
     }

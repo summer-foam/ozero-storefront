@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 import { mapSearchResult } from '~~/services/adapters/search.adapter'
-import { searchShopifyProducts } from '~~/services/api/shopify'
+import { useShopifySearchResults } from './useShopifySearchResults'
 import type { SearchResult } from '~~/types/search'
 import { normalizeSearchKeyword, normalizeSearchPage } from '~~/utils/search'
 
@@ -27,10 +27,10 @@ function uniqueProducts(results: SearchResult[]) {
 }
 
 export function useSearchResults(keyword: Ref<string>) {
+  if (!useRuntimeConfig().public.useMock) return useShopifySearchResults(keyword)
   const route = useRoute()
   const router = useRouter()
   const storefront = useStorefrontMarket()
-  const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { searchProducts } = createSearchApi()
   const page = computed(() => Math.min(normalizeSearchPage(route.query.page), MAX_ACCUMULATED_PAGES))
   const marketKey = computed(() => storefront.cacheKey('search-results'))
@@ -46,24 +46,6 @@ export function useSearchResults(keyword: Ref<string>) {
       let appendError = ''
       let firstPageCount: number | undefined
       let loadedPage = 0
-
-      if (!useMock) {
-        const loaded = await searchShopifyProducts(requestKeyword, {
-          first: Math.min(requestedPage * PAGE_SIZE, 250),
-        }, {
-          country: storefront.countryCode.value,
-          language: storefront.language.value,
-        })
-        return {
-          keywordKey: requestKeyword,
-          marketKey: requestMarket,
-          loadedPage: requestedPage,
-          products: loaded.products,
-          totalCount: loaded.products.length,
-          pageCount: loaded.pageInfo.hasNextPage ? requestedPage + 1 : requestedPage,
-          blogPosts: [],
-        }
-      }
 
       for (let pageIndex = 1; pageIndex <= requestedPage; pageIndex += 1) {
         try {

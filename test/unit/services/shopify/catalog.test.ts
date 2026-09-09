@@ -3,6 +3,16 @@ import { fetchShopifyCatalog } from '../../../../services/shopify/catalog'
 import { parseShopifyCatalogRequest } from '../../../../server/utils/shopify/catalog'
 
 describe('Shopify catalog service', () => {
+  it('preserves the search total independently from page size', async () => {
+    const client = { query: vi.fn().mockResolvedValue({ search: {
+      totalCount: 301,
+      nodes: [],
+      pageInfo: { hasNextPage: true, hasPreviousPage: true, endCursor: 'next' },
+    } }) }
+    const result = await fetchShopifyCatalog(parseShopifyCatalogRequest({ operation: 'search', query: 'glove', first: 12, after: 'previous' }), client)
+    expect(result).toMatchObject({ products: [], totalCount: 301, pageInfo: { endCursor: 'next' } })
+    expect(client.query).toHaveBeenCalledWith(expect.stringContaining('totalCount'), expect.objectContaining({ after: 'previous', first: 12 }))
+  })
   it('returns a stable product detail and forwards contextual variables', async () => {
     const client = {
       query: vi.fn().mockResolvedValue({

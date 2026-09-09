@@ -273,6 +273,7 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
     return {
       query: `query Catalog($first: Int!, $query: String!${request.after ? ', $after: String' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
   search(first: $first, query: $query${request.after ? ', after: $after' : ''}, types: [PRODUCT]) {
+    totalCount
     nodes {
       ... on Product {${PRODUCT_FIELDS(2)}
       }

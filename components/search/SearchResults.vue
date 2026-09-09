@@ -34,6 +34,9 @@
         </div>
       </header>
       <CollectionGrid :products="products" :loading="pending" :columns="4" />
+      <p class="mt-6 text-center text-sm text-neutral-500" data-search-loaded-count>
+        {{ $t('commerce.search.loadedCount', { loaded: products.length, total: totalCount }) }}
+      </p>
 
       <div
         v-if="appendError"
@@ -41,7 +44,7 @@
         role="alert"
       >
         <p class="text-sm text-neutral-700">{{ appendError }}</p>
-        <UButton type="button" color="neutral" variant="outline" size="sm" class="min-h-11" @click="emit('retry')">
+        <UButton type="button" color="neutral" variant="outline" size="sm" class="min-h-11" :loading="pending" :disabled="pending" @click="emit('retry')">
           {{ $t('common.actions.retry') }}
         </UButton>
       </div>
@@ -84,7 +87,10 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { ProductCard } from '~~/types/product'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   keyword: string
@@ -101,11 +107,11 @@ const emit = defineEmits<{
   loadMore: []
 }>()
 
-const resultCountLabel = computed(() => `${props.totalCount} ${props.totalCount === 1 ? 'result' : 'results'}`)
+const resultCountLabel = computed(() => t('commerce.search.resultCount', { count: props.totalCount }, props.totalCount))
 const statusMessage = computed(() => {
-  if (props.pending && props.products.length) return 'Loading more search results'
-  if (props.pending) return 'Loading search results'
-  if (props.initialError || (props.appendError && !props.products.length)) return 'Search results unavailable'
-  return `${resultCountLabel.value} for “${props.keyword}”`
+  if (props.pending && props.products.length) return t('commerce.search.loadingMore')
+  if (props.pending) return t('commerce.search.loadingResults')
+  if (props.initialError || (props.appendError && !props.products.length)) return t('commerce.search.resultsUnavailable')
+  return t('commerce.search.resultAnnouncement', { results: resultCountLabel.value, keyword: props.keyword })
 })
 </script>

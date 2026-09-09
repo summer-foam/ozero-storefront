@@ -1,6 +1,6 @@
 import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 import type { ProductCard, ProductDetail } from '~~/types/product'
-import type { ShopifyCatalogProductsResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
+import type { ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
 import type { SearchDiscovery } from '~~/types/search'
 
 export interface ShopifyProductResponse {
@@ -28,7 +28,7 @@ export interface ShopifyCollectionsResponse {
   pageInfo: ShopifyPageInfo
 }
 
-export type ShopifySearchResponse = ShopifyCatalogProductsResult
+export type ShopifySearchResponse = ShopifyCatalogSearchResult
 
 export interface ShopifyProductListOptions {
   first?: number
@@ -158,6 +158,6 @@ export async function searchShopifyProducts(
 export async function getShopifySearchDiscovery(
   context: ShopifyCatalogContext = {},
 ): Promise<SearchDiscovery> {
-  const result = await getShopifyProducts({ first: 4, sortKey: 'BEST_SELLING' }, context)
+  const result = await getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context)
   return { words: [], products: result.products as ProductCard[] }
 }

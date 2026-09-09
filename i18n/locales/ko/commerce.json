@@ -67,6 +67,12 @@
       "items": "상품"
     },
     "search": {
+      "loadedCount": "총 {total}개 중 {loaded}개 표시",
+      "resultCount": "검색 결과 {count}개",
+      "loadingMore": "검색 결과 추가 로딩 중",
+      "loadingResults": "검색 결과 로딩 중",
+      "resultsUnavailable": "검색 결과를 불러올 수 없습니다",
+      "resultAnnouncement": "“{keyword}”: {results}",
       "search": "검색",
       "searchOzero": "OZERO 검색",
       "searchProducts": "상품 검색",

@@ -70,6 +70,7 @@ describe('SearchResults', () => {
     const wrapper = mountResults({ products, totalCount: 2, hasMore: true })
 
     expect(wrapper.get('[role="status"]').text()).toContain('2 results')
+    expect(wrapper.text()).toContain('Loaded 1 of 2 products')
     expect(wrapper.get('[data-collection-grid="true"]').text()).toContain('Winter Glove')
     expect(wrapper.get('button').text()).toBe('Load more')
     await wrapper.get('button').trigger('click')

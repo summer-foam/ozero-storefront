@@ -70,6 +70,12 @@
       "backToCart": "Back to cart"
     },
     "search": {
+      "loadedCount": "Loaded {loaded} of {total} products",
+      "resultCount": "{count} results | {count} result | {count} results",
+      "loadingMore": "Loading more search results",
+      "loadingResults": "Loading search results",
+      "resultsUnavailable": "Search results unavailable",
+      "resultAnnouncement": "{results} for “{keyword}”",
       "search": "Search",
       "searchOzero": "Search OZERO",
       "searchProducts": "Search products",

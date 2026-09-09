@@ -1,6 +1,6 @@
 # Storefront search
 
-Phase 1 provides submitted product search plus shared popular search terms and recommended products. The implementation keeps backend response quirks inside the API and adapter layers while pages consume stable search types. Typeahead, autocomplete, and per-keystroke suggestion requests are intentionally out of scope.
+Search provides submitted product search and shared recommendations. With `NUXT_PUBLIC_USE_MOCK=false`, results use the configured Shopify Storefront API; mock mode keeps the local Tarbo-shaped fixtures. Pages consume stable product/search types. Shopify popular terms currently remain empty: a maintainable source, typeahead, and `predictiveSearch` are deferred.
 
 All Phase 1 search surfaces describe the currently supported product scope as “Find OZERO products.” Collection and blog-result copy stays deferred until those result types are actually rendered.
 
@@ -9,7 +9,7 @@ All Phase 1 search surfaces describe the currently supported product scope as �
 - `/search` is the landing page. It renders the search form and discovery data, and calls `useSearchDiscovery` for popular terms and recommendations.
 - `/search/{keyword}` is the result route. Both the landing form and the result-page form use `buildSearchPath`: blank input returns to `/search`; a non-blank term is trimmed, URI-encoded, and navigated to `/search/{keyword}`.
 - Product search is submit-only. Typing does not call the product-search endpoint; a discovery-term click follows the same submit navigation path. The result page reads the route keyword and then loads results.
-- The optional `page` query is normalized and drives pagination. “Load more” pushes the next page while preserving unrelated query parameters. Accumulated restoration is capped at 50 pages and stops earlier at the first successful response's reported `pageCount`, bounding SSR work from user-controlled deep links.
+- The optional `page` query is normalized and drives pagination. “Load more” preserves unrelated query parameters. Shopify direct-link restoration is capped at 50 pages and stops earlier at `hasNextPage=false`; interactive loading can continue beyond 50 pages. The legacy/mock branch retains its overall 50-page bound.
 
 ## Global search drawer
 
@@ -25,6 +25,18 @@ Submitting the form or selecting a popular term closes the drawer, clears its lo
 `SearchResults.vue` keeps result retrieval on the dedicated page. It renders an explicit four-column desktop collection grid, separates the result count from the grid with a section header, distinguishes initial loading from append loading in its live announcement, and preserves existing products when an append retry is needed. Successful empty searches place shared discovery recommendations below the empty-state message instead of constraining them inside the centered empty-state action area.
 
 ## Backend request contracts
+
+### Shopify (non-mock)
+
+`searchShopifyProducts` calls `GET /api/shopify/catalog` with `operation=search`, `query`, `first=12`, and (after the first page) `after`. Country and language are forwarded through `@inContext`; tokens remain server-side. The GraphQL search is restricted to `types: [PRODUCT]` and returns `nodes`, `totalCount`, and cursor `pageInfo`.
+
+`ShopifyCatalogSearchResult` / `ShopifySearchResponse` carry `{ products, totalCount, pageInfo }`. The total is Shopify's search total for the same query and market, never `products.length` or the Admin catalog count. Invalid/missing totals raise a local search failure rather than silently displaying a fabricated zero. Product card fields continue through the Shopify adapter.
+
+The result header shows the total and the list footer shows “Loaded X of Y products”. X counts unique rendered products. Counts and loading announcements use the locale catalog. Pagination termination uses `hasNextPage`, independently of the count.
+
+References: [Storefront search](https://shopify.dev/docs/api/storefront/2026-07/queries/search), [search connection](https://shopify.dev/docs/api/storefront/2026-07/connections/SearchResultItemConnection).
+
+### Legacy request shape and mock fixtures
 
 Product results use `POST /api/Search/GetSearchDataSource` through the `searchProducts` method returned by `createSearchApi()`:
 
@@ -50,7 +62,13 @@ The search drawer keeps recommendations in a compact 2×2 grid. In compact mode,
 
 On the keyword result route, the empty-result discovery watcher still starts after the page mounts. A page-level unsettled-request flag makes the server render the same discovery skeleton state that the client initially hydrates, then keeps that feedback visible until `loadDiscovery()` settles even if composable pending propagation has not rendered yet. This avoids both an empty-content flash and hydration mismatch when an empty result URL is opened directly.
 
-`useSearchResults` owns keyword result loading. It synchronously creates its search API before `useAsyncData`, then loads every page from 1 through the bounded route depth, maps each response, de-duplicates accumulated products, exposes counts/event ID and typed `blogPosts`, and controls `loadMore`/`retry`. Internal results carry their normalized keyword, currency identity, and last successfully loaded page: data from a previous keyword/currency is hidden during a new request, while page-only increments keep the already-rendered products and Load more state visible. The control is hidden only after the final requested page succeeds. A later-page failure keeps previously loaded products and becomes an append error; a first-page failure becomes an initial error. Opening `?page=2` directly therefore restores pages 1 and 2 (12 + 3 products in the mock `glove` fixture), while a failed second page keeps the first 12 and remains retryable.
+`useSearchResults` selects `useShopifySearchResults` before initializing the legacy API when mock mode is disabled. The Shopify composable owns a page-local cursor ledger, serialized by `useAsyncData` for hydration. Each successful page is retained; clicking Load more requests only the next 12 products. Back/forward within that page instance reuses successful pages and renders only the requested depth. Refresh/direct navigation restores the cursor chain sequentially, up to the initial 50-page bound. Hydration restores the serialized ledger without fetching the first page again.
+
+The request identity includes normalized keyword, country, language, and currency. Changing it resets pagination to page 1 and hides old results. Each request captures its market context before awaiting; generation checks prevent stale responses from updating the active ledger, including after disposal. In-flight navigation/loading prevents duplicate Load more and Retry actions.
+
+An append failure preserves successful pages, their total and cursor. Retry resumes at the failed cursor, including during deep-link restoration; it does not refetch successful pages. A missing/non-advancing next cursor becomes a retryable error instead of an endless pagination loop. Product IDs (slug fallback) deduplicate overlapping pages without changing the server-reported total.
+
+The mock branch still creates its API synchronously, restores pages 1 through the bounded depth, maps Tarbo-shaped responses, and exposes counts/event ID/typed `blogPosts`. Opening `?page=2` directly restores the 12+3 mock fixture. Its existing retention/error behavior remains covered separately.
 
 ## Response compatibility and blog contamination
 
@@ -62,9 +80,9 @@ Blog data is read only from `blogModels.models`. Entries without a non-empty tit
 
 When `config.public.useMock` is enabled, both API functions avoid the network. Discovery uses `services/mocks/search-discovery.fixture.json`, while submitted product searches use the dedicated `services/mocks/search-results.fixture.json`. The search fixture contains 15 products and supports the discovery terms `winter gloves`, `work gloves`, `touchscreen gloves`, and `ski gloves` through each product's name, key name, or labels. The local API applies the requested page and page size, so a broad `glove` search previews the normal 12-item first page and a 3-item second page. Mock product responses include an empty blog page and `eventId: "mock-search"`.
 
-Both submitted-result and discovery fixture images reference files already available under `public/generated/`, keeping development preview independent from remote image hosts. The search API test verifies every discovery image URL resolves to a file under `public/`. Production configuration must set `NUXT_PUBLIC_USE_MOCK=false` and point `NUXT_PUBLIC_API_BASE` at the independently deployed OZERO backend; the production example includes the non-mock setting explicitly.
+Both submitted-result and discovery fixture images reference files under `public/generated/`. Non-mock search requires the server-side Shopify store domain, Storefront token and API version configured in env. Tarbo API settings remain relevant to the other legacy integrations, not Shopify search results.
 
-Live requests always include the normalized currency code in the `currency` header. Discovery caching and result request keys are currency-aware so changing currency does not reuse another currency’s data.
+Legacy requests use the currency header. Shopify requests send country/language context; Shopify determines market prices. Discovery shares eight best-selling products per market cache entry for ten minutes. `SearchDiscovery` displays at most eight on full pages and four in the drawer. Shopify discovery currently returns no popular words.
 
 ## Loading, empty, error, and retry states
 
@@ -74,7 +92,7 @@ Live requests always include the normalized currency code in the `currency` head
 - Append error: if a later page fails, existing products remain visible with the stable message “Unable to load more results.” and an inline “Try again” action. If restoration fails before any product can be accumulated, the result area shows a retryable local error instead of a misleading empty state or discovery recommendations.
 - Discovery error: an initial failure replaces terms/recommendations with “Unable to load recommendations.” and an inline Retry action. A background refresh failure keeps cached discovery visible and records the technical failure only in the console. Discovery failures do not route through the global error page. A successful discovery response with no terms or products renders no shell.
 - Technical errors: framework, network, and backend exception text is logged with a search-specific console label for diagnostics and is never copied into user-visible state.
-- Drawer focus: the search input is intentionally not autofocus-enabled. Initial focus moves to the close button, `USlideover` contains focus while open, and dismissal restores focus without forcing a mobile keyboard to appear.
+- Drawer focus: initial focus moves to the close button. The component records the opening active element and restores it on dismissal when it remains connected. Desktop activation uses click/Enter/Space, so restoring focus does not reopen the drawer. `USlideover` contains focus while open; the input does not automatically open the mobile keyboard.
 - The global 404 error page’s “Browse products” action links to `/search`; search API failures remain local to the search result/discovery UI.
 
 ## Blog rendering boundary
@@ -85,7 +103,9 @@ Live requests always include the normalized currency code in the `currency` head
 
 Focused coverage spans the search API, adapter, utilities, composables, components, and route pages. It covers synchronous API dependency capture, request contracts, response compatibility, 12+3 pagination and direct `?page=2` restoration, last-successful-page Load more state, later-page retention/retry, stable public errors with technical logging, ten-minute discovery expiry, currency switching, stale-content background refresh, malformed/case-duplicate term filtering, compact/full term limits, drawer placement/navigation cleanup, product-only scope copy, explicit result-grid layout, accessible append loading, discovery pill/product skeletons, independent partial-data sections, resolved-empty suppression, error replacement, and local loading/error transitions.
 
-The local Playwright regression covers desktop header-drawer submission, the 12-to-15-item “Load more” flow with unique product links, direct empty-result navigation plus discovery recommendations, the `/search` landing page, and mobile drawer focus/submission. Each scenario also fails on browser console errors, page errors, failed requests, or local HTTP responses with status 400 or higher. Blog-result presentation remains outside this Phase 1 browser scope.
+`scripts/search-browser-check.py` uses real Shopify data and injects an append outage in the browser. It checks retained products, same-cursor retry, unique links through the last page, fixed request size, hydration without first-page refetch, direct `?page=3` restoration, drawer focus, 4/8 recommendations, Japanese market rendering, and empty results. It fails on uncaught page errors. The injected HTTP failure is expected. Blog-result presentation remains outside this scope.
+
+Shopify-specific unit coverage lives in `useSearchResults.shopify.test.ts`, `shopify-search.test.ts`, and the catalog service/server tests. It includes 615 products across 52 interactive pages, real totals, overlapping pages, first/append errors, retry, stale keyword/country/language responses, corrupt cursors, hydration, and back/forward reuse. The shared Vue test setup loads `copy.json` so drawer accessibility assertions use the real translated names.
 
 Run the focused search tests while working on this flow:
 
@@ -100,3 +120,28 @@ pnpm test
 pnpm typecheck
 pnpm build:dev
 ```
+
+## Real-store fixtures and browser verification
+
+Run against the store in `.env.development`, using an already authenticated Shopify CLI session with product read/write and publication read/write permissions. CLI authorization is separate from the Storefront token.
+
+```bash
+python scripts/shopify-search-fixtures.py seed --live
+python scripts/search-browser-check.py --base http://localhost:3001 --keyword '*'
+python scripts/shopify-search-fixtures.py cleanup --live
+```
+
+The seed creates 255 products with a unique `ozerosearchqa...` marker, tracked zero stock and deny-overselling policy, and publishes only to `Ozero Headless`. It records created IDs and handles in ignored `tmp/search-qa/manifest.json`. Always run cleanup after verification, including failed browser runs; cleanup verifies each remote ID/handle/tag before deleting only the recorded fixtures, and verifies the marker has no remaining products. An interrupted seed must be inspected/cleaned before starting another run. No tokens are stored in the manifest.
+
+### Integration record — 2026-09-08
+
+- Configured store: `gv1j1n-cf.myshopify.com`; Storefront API `2026-07`.
+- Full unit suite: 124 files / 584 tests passed. `pnpm typecheck`, targeted ESLint and `pnpm build:dev` passed. The build reports existing dependency/deprecation/chunk-size warnings.
+- Existing `glove` search: total 48; first page 12; all 48 unique products loaded. Injected HTTP append failure retained the first 12, and Retry reused the same cursor without fetching page 1 again.
+- With 255 temporary zero-stock fixtures, wildcard `*` search returned 303 unique products across 26 pages (25 × 12 + 3), both in direct API traversal and the real browser. No repeated product links appeared; requests continued beyond 250 products.
+- Browser checks passed for direct page-3 restoration, full-page eight / drawer four recommendations, English/Japanese results, empty searches, desktop Escape focus restoration and mobile close-button focus restoration.
+- The built SSR application was also started separately and passed the same browser checks against the existing 48-product `glove` search, including hydration without first-page refetch.
+- Cleanup completed: all 255 recorded fixtures were deleted after ID/handle/tag checks; the Admin API confirmed zero remaining products for marker `ozerosearchqafa5073418a93`. Existing store products were not deleted. Independent code review found no important issues.
+- The shared test catalog now includes `copy.json`; existing focus assertions remain real DOM focus assertions. Two unrelated test harness mismatches found by the full suite were corrected: Tarbo MSW's missing `useNuxtApp` stub and the checkout-market test's non-ref market flag.
+
+**Observed upstream limit:** Queries ranking the nearly identical fixture titles by the unique marker returned overlapping Shopify pages despite advancing cursors. This also reproduced with direct Storefront GraphQL requests outside the app (one traversal returned 183 unique IDs from 255 nodes). The exact upstream cause is unconfirmed; `unavailableProducts: SHOW` and price sorting with tied prices did not remove it. Wildcard search traversed all 303 unique products successfully. The application deduplicates overlapping pages and retains the true total, but cannot reconstruct products omitted by an upstream cursor chain. Do not interpret this test as a guarantee of snapshot-consistent Shopify relevance results during catalog/index changes. No search-ranking workaround or change to the default relevance ordering was introduced.
