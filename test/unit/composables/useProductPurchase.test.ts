@@ -1,11 +1,15 @@
 // @vitest-environment nuxt
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick, ref } from 'vue'
 import { useProductPurchase } from '../../../composables/useProductPurchase'
 import { useCartStore } from '../../../stores/cart'
 import type { ProductDetail } from '../../../types/product'
+
+const runtime = vi.hoisted(() => ({ public: { useMock: true, 'seo-utils': {} }, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } }))
+mockNuxtImport('useRuntimeConfig', () => () => runtime)
 
 function productDetail(overrides: Partial<ProductDetail> = {}): ProductDetail {
   return {
@@ -61,6 +65,7 @@ describe('useProductPurchase', () => {
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
+    runtime.public.useMock = true
   })
 
   it('adds complete cart item data for the selected variant', () => {
@@ -159,5 +164,74 @@ describe('useProductPurchase', () => {
     expect(purchase.selectedColor).toBe('olive')
     expect(purchase.selectedSize).toBe('')
     expect(purchase.quantity).toBe(1)
+  })
+
+  it('blocks repeat submissions while awaiting the cart and clears pending state', async () => {
+    let finish!: (value: { success: boolean }) => void
+    const add = vi.spyOn(useCartStore(), 'addItem').mockReturnValue(new Promise(resolve => { finish = resolve }))
+    const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedSize = 's'
+    const pending = purchase.submit()
+    purchase.submit()
+    expect(purchase.isSubmitting).toBe(true)
+    expect(purchase.isActionable).toBe(false)
+    expect(add).toHaveBeenCalledTimes(1)
+    finish({ success: true })
+    await pending
+    expect(purchase.isSubmitting).toBe(false)
+    expect(purchase.isActionable).toBe(true)
+    expect(purchase.addError).toBe('')
+  })
+
+  it('exposes failure, keeps the selection and allows retry', async () => {
+    vi.spyOn(useCartStore(), 'addItem').mockResolvedValueOnce({ success: false }).mockResolvedValueOnce({ success: true })
+    const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedSize = 's'
+    await purchase.submit()
+    expect(purchase.addError).toBe('commerce.product.addFailed')
+    expect(purchase.isSubmitting).toBe(false)
+    expect(purchase.selectedSize).toBe('s')
+    const retry = purchase.submit()
+    expect(purchase.addError).toBe('')
+    await retry
+    expect(purchase.addError).toBe('')
+  })
+
+  it('allows quantities above ten for unknown stock without persisting invented inventory', async () => {
+    runtime.public.useMock = false
+    const purchase = useProductPurchase(ref(productDetail({
+      variants: [{ skuId: 'sku-black-s', colorId: 'black', sizeId: 's', price: 20, available: true }],
+    })))
+    const add = vi.spyOn(useCartStore(), 'addItem').mockResolvedValue({ success: true })
+    purchase.selectedSize = 's'
+    purchase.quantity = 12
+    await nextTick()
+    expect(purchase.quantity).toBe(12)
+    await purchase.submit()
+    expect(add.mock.calls[0]?.[0]).toMatchObject({ quantity: 12 })
+    expect(add.mock.calls[0]?.[0].maxQuantity).toBeUndefined()
+    purchase.quantity = 251
+    await nextTick()
+    expect(purchase.quantity).toBe(250)
+  })
+
+  it('releases the submission guard after an unexpected error', async () => {
+    vi.spyOn(useCartStore(), 'addItem').mockRejectedValueOnce(new Error('unexpected'))
+    const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedSize = 's'
+    await purchase.submit()
+    expect(purchase.isSubmitting).toBe(false)
+    expect(purchase.isActionable).toBe(true)
+    expect(purchase.addError).toBe('commerce.product.addFailed')
+  })
+
+  it('blocks a SKU with explicitly zero inventory', async () => {
+    const purchase = useProductPurchase(ref(productDetail({
+      variants: [{ skuId: 'sku-black-s', colorId: 'black', sizeId: 's', price: 20, available: true, maxQuantity: 0 }],
+    })))
+    purchase.selectedSize = 's'
+    await purchase.submit()
+    expect(purchase.isActionable).toBe(false)
+    expect(useCartStore().items).toEqual([])
   })
 })

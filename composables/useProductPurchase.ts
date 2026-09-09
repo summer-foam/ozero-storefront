@@ -7,8 +7,11 @@ export interface ProductPurchase {
   selectedColor: string
   selectedSize: string
   quantity: number
-  /** Maximum quantity for the selected SKU (falls back to the mock default). */
+  /** UI ceiling: known stock capped by the submission limit; not an inventory estimate. */
   maxQuantity: number
+  isSubmitting: boolean
+  /** Localized message key; empty when there is no add failure. */
+  addError: string
   /** SKU for the selected variant, falling back to the first variant before a size is chosen. */
   skuLabel: string
   priceLabel: string
@@ -36,10 +39,10 @@ export interface ProductPurchase {
    *  desktop panel button and the mobile sticky bar. */
   isActionable: boolean
   addLabel: string
-  addToBag: () => void
+  addToBag: () => Promise<void>
   notifyMe: () => void
-  /** One click handler for both Add-to-Bag buttons: notify when sold out, else add. */
-  submit: () => void
+  /** Shared desktop/mobile handler; invalid or pending submissions do nothing. */
+  submit: () => Promise<void>
 }
 
 /** Injection key for sharing the purchase controller from the PDP page down to
@@ -56,32 +59,38 @@ export function useProductPurchase(
   product: MaybeRefOrGetter<ProductDetail | null | undefined>,
 ): ProductPurchase {
   const cartStore = useCartStore()
+  const useMock = useRuntimeConfig().public.useMock
   const current = computed(() => toValue(product))
 
   const selectedColor = ref('')
   const selectedSize = ref('')
   const quantity = ref(1)
+  const isSubmitting = ref(false)
+  const addError = ref('')
 
   function reset() {
     selectedColor.value = current.value?.colors[0]?.id ?? ''
     selectedSize.value = ''
     quantity.value = 1
+    addError.value = ''
   }
   reset()
   watch(() => current.value?.id, reset)
 
-  const maxQuantity = computed(() => {
+  const stockQuantity = computed(() => {
     const p = current.value
-    if (!p) return 1
+    if (!p) return undefined
     const variant = findVariant(p.variants, selectedColor.value, selectedSize.value)
       ?? p.variants.find(item => item.colorId === selectedColor.value)
       ?? p.variants[0]
-    const stock = Number(variant?.maxQuantity)
-    return Number.isFinite(stock) && stock > 0 ? Math.max(1, Math.floor(stock)) : 10
+    const stock = variant?.maxQuantity
+    return stock != null && Number.isFinite(stock) && stock >= 0 ? Math.floor(stock) : undefined
   })
 
+  const maxQuantity = computed(() => Math.max(1, Math.min(stockQuantity.value ?? (useMock ? 10 : 250), 250)))
+
   watch([quantity, maxQuantity], ([value, max]) => {
-    const clamped = Math.min(Math.max(1, value), max)
+    const clamped = Number.isFinite(value) ? Math.min(Math.max(1, Math.floor(value)), max) : 1
     if (value !== clamped) quantity.value = clamped
   }, { immediate: true })
 
@@ -133,7 +142,7 @@ export function useProductPurchase(
   const available = computed(() => {
     const p = current.value
     if (!p) return false
-    return !p.variants.length || isVariantAvailable(p.variants, selectedColor.value, selectedSize.value)
+    return stockQuantity.value !== 0 && (!p.variants.length || isVariantAvailable(p.variants, selectedColor.value, selectedSize.value))
   })
 
   // Colours muted + struck through in the selector (still selectable, so the
@@ -182,7 +191,7 @@ export function useProductPurchase(
 
   // Notify Me is intentionally hidden for the mock-first launch, so a sold-out
   // selection must not leave a dead clickable CTA on the page.
-  const isActionable = computed(() => canAdd.value)
+  const isActionable = computed(() => canAdd.value && !isSubmitting.value)
 
   const addLabel = computed(() => {
     if (isNotifyMode.value) return 'Sold Out'
@@ -190,30 +199,39 @@ export function useProductPurchase(
     return 'Add to Bag'
   })
 
-  function addToBag() {
+  async function addToBag() {
     const p = current.value
-    if (!p || !canAdd.value) return
+    if (!p || !isActionable.value) return
+    isSubmitting.value = true
+    addError.value = ''
     const variant = findVariant(p.variants, selectedColor.value, selectedSize.value)
     const fallbackId = `${p.id}-${selectedColor.value}-${selectedSize.value}`
     const colorName = p.colors.find(c => c.id === selectedColor.value)?.name ?? ''
     const sizeLabel = p.sizes.find(s => s.id === selectedSize.value)?.label ?? ''
     const variantLabel = [colorName, sizeLabel].filter(Boolean).join(' / ')
 
-    cartStore.addItem({
-      id: variant?.skuId ?? fallbackId,
-      productId: p.id,
-      skuId: variant?.skuId ?? fallbackId,
-      title: p.title,
-      quantity: quantity.value,
-      price: resolvePrice(p, selectedColor.value, selectedSize.value),
-      image: p.image,
-      variant: variantLabel,
-      ...(colorName ? { color: colorName } : {}),
-      ...(sizeLabel ? { size: sizeLabel } : {}),
-      currency: p.currency,
-      originalPrice: resolveOriginalPrice(p, selectedColor.value, selectedSize.value) ?? undefined,
-      maxQuantity: maxQuantity.value,
-    })
+    try {
+      const result = await cartStore.addItem({
+        id: variant?.skuId ?? fallbackId,
+        productId: p.id,
+        skuId: variant?.skuId ?? fallbackId,
+        title: p.title,
+        quantity: Number.isFinite(quantity.value) ? Math.min(Math.max(1, Math.floor(quantity.value)), maxQuantity.value) : 1,
+        price: resolvePrice(p, selectedColor.value, selectedSize.value),
+        image: p.image,
+        variant: variantLabel,
+        ...(colorName ? { color: colorName } : {}),
+        ...(sizeLabel ? { size: sizeLabel } : {}),
+        currency: p.currency,
+        originalPrice: resolveOriginalPrice(p, selectedColor.value, selectedSize.value) ?? undefined,
+        ...(stockQuantity.value != null ? { maxQuantity: stockQuantity.value } : {}),
+      })
+      if (!result.success && current.value?.id === p.id) addError.value = 'commerce.product.addFailed'
+    } catch {
+      if (current.value?.id === p.id) addError.value = 'commerce.product.addFailed'
+    } finally {
+      isSubmitting.value = false
+    }
   }
 
   function notifyMe() {
@@ -222,8 +240,8 @@ export function useProductPurchase(
 
   // One click handler for both purchase buttons. Sold-out selections are
   // disabled until a purchasable variant is selected.
-  function submit() {
-    if (canAdd.value) addToBag()
+  async function submit() {
+    await addToBag()
   }
 
   return reactive({
@@ -231,6 +249,8 @@ export function useProductPurchase(
     selectedSize,
     quantity,
     maxQuantity,
+    isSubmitting,
+    addError,
     skuLabel,
     priceLabel,
     originalPriceLabel,

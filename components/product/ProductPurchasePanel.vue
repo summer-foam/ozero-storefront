@@ -38,15 +38,7 @@
     </div>
 
     <!-- Desktop Add-to-Bag — mobile uses the page's fixed bottom bar -->
-    <button
-      type="button"
-      class="mt-6 hidden h-12 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] transition-opacity md:flex"
-      :class="purchase.isActionable
-        ? 'bg-neutral-900 text-white hover:opacity-80'
-        : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
-      :disabled="!purchase.isActionable"
-      @click="purchase.submit()"
-    >{{ purchase.addLabel }}</button>
+    <ProductPurchaseAction class="mt-6 hidden md:block" />
 
     <ProductDetailsList :features="product.features" />
   </div>

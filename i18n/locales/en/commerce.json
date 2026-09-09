@@ -18,6 +18,8 @@
       "recommended": "Recommended additions"
     },
     "product": {
+      "adding": "Adding to bag…",
+      "addFailed": "We couldn't confirm your item was added. Check your bag, then try Add to Bag again if needed.",
       "products": "Products",
       "size": "Size",
       "sizeGuide": "Size Guide",

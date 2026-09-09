@@ -80,6 +80,21 @@ function gid(value: unknown, field: string, required = false): string | undefine
   return normalized
 }
 
+function cartResourceId(value: unknown, field: 'cartId' | 'lineId'): string | undefined {
+  if (value == null || value === '') return undefined
+  // Shopify cart tokens are opaque and can change format/length. Preserve the
+  // secret query parameter verbatim: mutations need the complete returned ID.
+  const pattern = field === 'cartId'
+    ? /^gid:\/\/shopify\/Cart\/[^\s?#]+(?:\?key=[^\s&#]+)?$/
+    : /^gid:\/\/shopify\/CartLine\/[^\s?#]+(?:\?cart=[^\s&#]+)?$/
+  if (typeof value !== 'string'
+    || !pattern.test(value)
+    || [...value].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)) {
+    throw new ShopifyCartInputError(`${field} is invalid.`)
+  }
+  return value
+}
+
 function quantity(value: unknown, required = false): number | undefined {
   if (value == null && !required) return undefined
   const parsed = Number(value)
@@ -132,9 +147,9 @@ export function parseShopifyCartRequest(input: unknown): ShopifyCartRequest {
     : undefined
   const request: ShopifyCartRequest = {
     operation,
-    cartId: gid(source.cartId, 'cartId'),
+    cartId: cartResourceId(source.cartId, 'cartId'),
     variantId: gid(source.variantId, 'variantId'),
-    lineId: gid(source.lineId, 'lineId'),
+    lineId: cartResourceId(source.lineId, 'lineId'),
     quantity: quantity(source.quantity),
     country: text(source.country, 'country'),
     ...(buyerIdentity ? { buyerIdentity } : {}),

@@ -12,6 +12,10 @@ import { defineStore } from 'pinia'
 
 const CART_STORAGE_KEY = 'ozero_cart_v1'
 
+export interface CartAddResult {
+  success: boolean
+}
+
 function readPersistedItems(): CartItem[] {
   if (typeof localStorage === 'undefined') return []
   try {
@@ -40,6 +44,9 @@ export const useCartStore = defineStore('cart', () => {
   const taxTotal = ref<number | null>(null)
   const isOpen = ref(false)
   let hydrated = false
+  // Private to this store instance: never share requests across SSR users.
+  let addQueue: Promise<unknown> = Promise.resolve()
+  const pendingAdds = new Map<string, Promise<CartAddResult>>()
 
   const count = computed(() => items.value.reduce((total, item) => total + item.quantity, 0))
   const subtotal = computed(() => items.value.reduce((total, item) => total + item.price * item.quantity, 0))
@@ -49,7 +56,7 @@ export const useCartStore = defineStore('cart', () => {
     hydrated = true
     items.value = readPersistedItems()
     cartId.value = readPersistedCartId()
-    if (cartId.value && !useRuntimeConfig().public.useMock) void syncRemoteCart(cartId.value)
+    if (cartId.value && !useRuntimeConfig().public.useMock) addQueue = syncRemoteCart(cartId.value)
   }
 
   if (typeof localStorage !== 'undefined') {
@@ -74,10 +81,9 @@ export const useCartStore = defineStore('cart', () => {
     isOpen.value = false
   }
 
-  function addItem(item: CartItem) {
+  function addItem(item: CartItem): Promise<CartAddResult> {
     if (!useRuntimeConfig().public.useMock && item.skuId.startsWith('gid://')) {
-      void addShopifyItem(item)
-      return
+      return addShopifyItem(item)
     }
     const existing = items.value.find(i => i.skuId === item.skuId)
     if (existing) {
@@ -90,6 +96,7 @@ export const useCartStore = defineStore('cart', () => {
       })
     }
     open()
+    return Promise.resolve({ success: true })
   }
 
   function updateQuantity(skuId: string, quantity: number) {
@@ -148,19 +155,31 @@ export const useCartStore = defineStore('cart', () => {
     }
   }
 
-  async function addShopifyItem(item: CartItem) {
-    try {
-      const country = useStorefrontMarket().countryCode.value
-      const result = cartId.value
-        ? await addShopifyCartLine(cartId.value, { variantId: item.skuId, quantity: item.quantity })
-        : await createShopifyCart({ variantId: item.skuId, quantity: item.quantity }, country)
-      if (result.cart) {
+  function addShopifyItem(item: CartItem): Promise<CartAddResult> {
+    hydrate()
+    // Capture Nuxt context and input before the queued async work starts.
+    const country = useStorefrontMarket().countryCode.value
+    const line = { variantId: item.skuId, quantity: item.quantity }
+    const key = JSON.stringify([line.variantId, line.quantity, country])
+    const pending = pendingAdds.get(key)
+    if (pending) return pending
+
+    const operation = addQueue.then(async (): Promise<CartAddResult> => {
+      try {
+        const result = cartId.value
+          ? await addShopifyCartLine(cartId.value, line)
+          : await createShopifyCart(line, country)
+        if (!result.cart?.id) return { success: false }
         replaceFromShopify(result.cart)
         open()
+        return { success: true }
+      } catch {
+        return { success: false }
       }
-    } catch (error) {
-      console.error('[shopify cart] add failed', error)
-    }
+    }).finally(() => pendingAdds.delete(key))
+    pendingAdds.set(key, operation)
+    addQueue = operation
+    return operation
   }
 
   return {

@@ -68,15 +68,7 @@
 
     <!-- Mobile sticky Add-to-Bag bar — desktop uses the panel's own button -->
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
-      <button
-        type="button"
-        class="flex h-12 w-full items-center justify-center text-xs font-semibold uppercase tracking-[0.12em] transition-opacity"
-        :class="purchase.isActionable
-          ? 'bg-neutral-900 text-white hover:opacity-80'
-          : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
-        :disabled="!purchase.isActionable"
-        @click="purchase.submit()"
-      >{{ purchase.addLabel }}</button>
+      <ProductPurchaseAction />
     </div>
   </div>
 </template>
