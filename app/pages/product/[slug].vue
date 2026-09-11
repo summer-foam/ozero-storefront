@@ -33,10 +33,12 @@
 
     <ProductDetailsAccordion :features="product.features" />
 
-    <section class="container py-16">
+    <section v-if="product.specGroups.length" class="container py-16">
       <h2 class="mb-6 text-xl font-bold tracking-tight">{{ $t('commerce.product.specifications') }}</h2>
       <ProductSpecs :groups="product.specGroups" />
     </section>
+
+    <ProductVideos :videos="product.videos" />
 
     <!-- Brand-story band sits after the core product info (features + specs) so
          the path to buy/details isn't interrupted; acts as a break before reviews. -->

@@ -34,6 +34,7 @@ export interface ProductSize {
 
 export interface ProductVariant {
   skuId: string
+  title?: string
   colorId: string
   sizeId: string
   price: number
@@ -89,6 +90,9 @@ export interface ProductVideo {
   title: string
   coverImage: string
   url: string
+  /** Present for an allowlisted external player; otherwise use native video. */
+  embedUrl?: string
+  mimeType?: string
   isCover?: boolean
   durationSeconds?: number
   celebrityName?: string

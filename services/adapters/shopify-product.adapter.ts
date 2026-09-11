@@ -2,11 +2,10 @@ import type {
   ProductCard,
   ProductColor,
   ProductDetail,
-  ProductFeature,
   ProductSize,
-  ProductSpecGroup,
   ProductVariant,
 } from '~~/types/product'
+import { mapShopifyProductDescription, mapShopifyProductVideos, type ShopifyProductMedia } from '~~/services/adapters/shopify-product-content.adapter'
 
 interface ShopifyMoney {
   amount?: string | number | null
@@ -46,8 +45,9 @@ export interface ShopifyProduct {
   priceRange?: { minVariantPrice?: ShopifyMoney | null } | null
   compareAtPriceRange?: { minVariantPrice?: ShopifyMoney | null } | null
   options?: Array<{ name?: string | null; values?: string[] | null }> | null
-  variants?: { nodes?: ShopifyProductVariant[] | null } | null
+  variants?: { nodes?: ShopifyProductVariant[] | null; pageInfo?: { hasNextPage: boolean; endCursor?: string | null } } | null
   seo?: { description?: string | null } | null
+  media?: { nodes?: Array<ShopifyProductMedia | null> | null } | null
 }
 
 function moneyAmount(money?: ShopifyMoney | null): number {
@@ -101,6 +101,7 @@ function mapVariant(variant: ShopifyProductVariant, product: ShopifyProduct): Pr
   const compareAt = originalPrice(moneyAmount(variant.compareAtPrice), price)
   return {
     skuId: String(variant.id ?? ''),
+    title: String(variant.title ?? ''),
     colorId: selectedOptionValue(variant, 'color'),
     sizeId: selectedOptionValue(variant, 'size'),
     price,
@@ -148,19 +149,18 @@ export function mapShopifyProductDetail(product?: ShopifyProduct | null): Produc
   const colors: ProductColor[] = optionValues(product, 'color').map(value => ({ id: value, name: value }))
   const sizes: ProductSize[] = optionValues(product, 'size').map(value => ({ id: value, label: value }))
   const variants = variantsOf(product).map(variant => mapVariant(variant, product ?? {}))
-  const features: ProductFeature[] = []
-  const specGroups: ProductSpecGroup[] = []
+  const content = mapShopifyProductDescription(product?.descriptionHtml)
 
   return {
     ...mapShopifyProductCard(product),
-    description: String(product?.description ?? ''),
+    description: content.description ?? String(product?.description ?? ''),
     subtitle: String(product?.seo?.description ?? ''),
     images,
     colors,
     sizes,
     variants,
-    features,
-    specGroups,
-    videos: [],
+    features: content.features,
+    specGroups: content.specGroups,
+    videos: mapShopifyProductVideos(product?.media?.nodes ?? [], product?.title ?? ''),
   }
 }

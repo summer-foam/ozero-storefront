@@ -7,7 +7,7 @@ export interface CollectionFilters {
   page: number
   minPrice?: number
   maxPrice?: number
-  /** Frontend-only filter until GetCategroysProduct exposes an availability param. */
+  /** Shopify available-for-sale filter; the mock backend filters locally. */
   inStockOnly?: boolean
   /** spec id -> selected value ids */
   specs: Record<string, string[]>

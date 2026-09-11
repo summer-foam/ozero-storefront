@@ -4,6 +4,7 @@ import { mapShopifyCollectionToCategory } from '~~/services/adapters/shopify-col
 import { mapSpecData } from '~~/services/adapters/spec.adapter'
 import { mapCollectionResult } from '~~/services/adapters/collection.adapter'
 import { getShopifyCollectionByHandle } from '~~/services/api/shopify'
+import { toShopifyCollectionFilters } from '~~/services/adapters/shopify-spec.adapter'
 import { parseFilters, filtersToQuery, filtersToBody } from '~~/utils/collection-filters'
 import type { CollectionFilters, CollectionResult } from '~~/types/collection'
 import type { ProductCard } from '~~/types/product'
@@ -14,19 +15,15 @@ const PAGE_REQUEST_CONCURRENCY = 4
 
 function shopifySort(sort: CollectionFilters['sort']) {
   if (sort === 'best-selling') return { sortKey: 'BEST_SELLING' as const }
-  if (sort === 'newest') return { sortKey: 'CREATED_AT' as const, reverse: true }
+  if (sort === 'newest') return { sortKey: 'CREATED' as const, reverse: true }
   return {}
 }
 
-function shopifyFilterQuery(filters: CollectionFilters): string | undefined {
-  const clauses: string[] = []
-  if (filters.inStockOnly) clauses.push('available_for_sale:true')
-  if (filters.minPrice != null) clauses.push(`variants.price:>=${filters.minPrice}`)
-  if (filters.maxPrice != null) clauses.push(`variants.price:<=${filters.maxPrice}`)
-  return clauses.length ? clauses.join(' AND ') : undefined
+interface CollectionPage extends CollectionResult {
+  endCursor?: string | null
 }
 
-interface CollectionState extends CollectionResult {
+interface CollectionState extends CollectionPage {
   loadedServerPage: number
 }
 
@@ -67,7 +64,7 @@ export async function useCollection(slug: Ref<string>) {
                 image: result.collection.image ? { url: result.collection.image } : undefined,
               })
             : resolveStorefrontCollection(slug.value),
-          spec: { facets: [], maxPrice: 0 },
+          spec: result.spec,
         }
       }
       const [cats, specs] = await Promise.all([getCategories(), getSpecs()])
@@ -79,17 +76,22 @@ export async function useCollection(slug: Ref<string>) {
     { watch: [slug, storefront.market] },
   )
 
-  async function fetchPage(filter: CollectionFilters, pageIndex: number) {
+  async function fetchPage(filter: CollectionFilters, pageIndex: number, after?: string | null, handle = slug.value, context = shopifyContext()): Promise<CollectionPage> {
     if (!useMock) {
-      const result = await getShopifyCollectionByHandle(slug.value, {
-        first: Math.min(pageIndex * PAGE_SIZE, 250),
-        query: shopifyFilterQuery(filter),
+      const result = await getShopifyCollectionByHandle(handle, {
+        first: PAGE_SIZE,
+        ...(after ? { after } : {}),
+        filters: toShopifyCollectionFilters(filter),
         ...shopifySort(filter.sort),
-      }, shopifyContext())
+      }, context)
+      if (result.pageInfo.hasNextPage && (!result.pageInfo.endCursor || result.pageInfo.endCursor === after)) {
+        throw new Error('Shopify collection pagination did not advance')
+      }
       return {
         products: result.products,
-        totalCount: result.products.length,
-        pageCount: result.pageInfo.hasNextPage ? pageIndex + 1 : pageIndex,
+        totalCount: result.totalCount,
+        pageCount: Math.ceil(result.totalCount / PAGE_SIZE),
+        endCursor: result.pageInfo.endCursor,
         ...(result.collection.image ? { banner: result.collection.image } : {}),
       }
     }
@@ -113,18 +115,28 @@ export async function useCollection(slug: Ref<string>) {
     () => storefront.cacheKey('collection-products', slug.value, filterKey.value),
     async () => {
       const filter = filters.value
-      const first = await fetchPage(filter, 1)
-      const targetPage = filter.inStockOnly
+      const handle = slug.value
+      const context = shopifyContext()
+      const first = await fetchPage(filter, 1, undefined, handle, context)
+      const targetPage = useMock && filter.inStockOnly
         ? first.pageCount
         : Math.min(filter.page, Math.max(first.pageCount, 1))
-      const remaining = targetPage > 1
-        ? await fetchPageRange(filter, 2, targetPage)
-        : []
+      const remaining: CollectionPage[] = []
+      if (!useMock) {
+        let cursor = first.endCursor
+        for (let page = 2; page <= targetPage; page++) {
+          if (!cursor) throw new Error('Shopify collection cursor is missing')
+          const next = await fetchPage(filter, page, cursor, handle, context)
+          remaining.push(next)
+          cursor = next.endCursor
+        }
+      } else if (targetPage > 1) remaining.push(...await fetchPageRange(filter, 2, targetPage))
       const pages = [first, ...remaining]
       const collected = uniqueProducts(pages.flatMap(page => page.products))
-      const products = filter.inStockOnly ? collected.filter(product => product.available) : collected
-      const totalCount = filter.inStockOnly ? products.length : first.totalCount
-      const pageCount = filter.inStockOnly ? Math.ceil(totalCount / PAGE_SIZE) : first.pageCount
+      const localAvailability = useMock && filter.inStockOnly
+      const products = localAvailability ? collected.filter(product => product.available) : collected
+      const totalCount = localAvailability ? products.length : first.totalCount
+      const pageCount = localAvailability ? Math.ceil(totalCount / PAGE_SIZE) : first.pageCount
 
       return {
         products,
@@ -132,6 +144,7 @@ export async function useCollection(slug: Ref<string>) {
         pageCount,
         banner: first.banner,
         loadedServerPage: targetPage,
+        endCursor: pages.at(-1)?.endCursor,
       }
     },
     { watch: [slug, filterKey, storefront.market] },
@@ -166,11 +179,14 @@ export async function useCollection(slug: Ref<string>) {
   async function loadMore() {
     if (!hasMore.value || loadingMore.value || !result.value) return
     const nextPage = filters.value.page + 1
+    const requestKey = storefront.cacheKey('collection-products', slug.value, filterKey.value)
+    const isCurrent = () => requestKey === storefront.cacheKey('collection-products', slug.value, filterKey.value)
     loadMoreError.value = null
     loadingMore.value = true
     try {
-      if (!filters.value.inStockOnly && nextPage > result.value.loadedServerPage) {
-        const next = await fetchPage(filters.value, nextPage)
+      if ((!useMock || !filters.value.inStockOnly) && nextPage > result.value.loadedServerPage) {
+        const next = await fetchPage(filters.value, nextPage, result.value.endCursor)
+        if (!isCurrent() || !result.value) return
         result.value = {
           ...result.value,
           products: uniqueProducts([...result.value.products, ...next.products]),
@@ -178,11 +194,12 @@ export async function useCollection(slug: Ref<string>) {
           pageCount: next.pageCount,
           banner: result.value.banner ?? next.banner,
           loadedServerPage: nextPage,
+          endCursor: next.endCursor,
         }
       }
-      await update({ page: nextPage })
+      if (isCurrent()) await update({ page: nextPage })
     } catch {
-      loadMoreError.value = "We couldn't load more products. Please try again."
+      if (isCurrent()) loadMoreError.value = "We couldn't load more products. Please try again."
     } finally {
       loadingMore.value = false
     }

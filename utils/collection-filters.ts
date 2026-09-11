@@ -38,10 +38,14 @@ export function parseFilters(query: Query): CollectionFilters {
   }
 
   const price = first(query.price)
-  const priceMatch = price?.match(/^(\d*)-(\d*)$/)
+  const priceMatch = price?.match(/^(\d+(?:\.\d+)?)?-(\d+(?:\.\d+)?)?$/)
   if (priceMatch && (priceMatch[1] || priceMatch[2])) {
-    filters.minPrice = priceMatch[1] ? Number(priceMatch[1]) : undefined
-    filters.maxPrice = priceMatch[2] ? Number(priceMatch[2]) : undefined
+    const min = priceMatch[1] ? Number(priceMatch[1]) : undefined
+    const max = priceMatch[2] ? Number(priceMatch[2]) : undefined
+    if ((min == null || Number.isFinite(min)) && (max == null || Number.isFinite(max)) && (min == null || max == null || min <= max)) {
+      filters.minPrice = min
+      filters.maxPrice = max
+    }
   }
 
   for (const [key, value] of Object.entries(query)) {

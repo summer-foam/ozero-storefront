@@ -3,6 +3,26 @@ import { fetchShopifyCatalog } from '../../../../services/shopify/catalog'
 import { parseShopifyCatalogRequest } from '../../../../server/utils/shopify/catalog'
 
 describe('Shopify catalog service', () => {
+  it('loads all variant pages for cart editing by product ID', async () => {
+    const client = { query: vi.fn()
+      .mockResolvedValueOnce({ product: { id: 'gid://shopify/Product/1', variants: { nodes: [{ id: 'v1', title: 'Black / M' }], pageInfo: { hasNextPage: true, endCursor: 'next' } } } })
+      .mockResolvedValueOnce({ product: { id: 'gid://shopify/Product/1', variants: { nodes: [{ id: 'v2', title: 'Black / L' }], pageInfo: { hasNextPage: false } } } }) }
+    const result = await fetchShopifyCatalog(parseShopifyCatalogRequest({ operation: 'product', productId: 'gid://shopify/Product/1' }), client)
+    expect(result).toMatchObject({ product: { variants: [{ skuId: 'v1', title: 'Black / M' }, { skuId: 'v2', title: 'Black / L' }] } })
+    expect(client.query).toHaveBeenLastCalledWith(expect.stringContaining('after: $after'), expect.objectContaining({ after: 'next' }))
+  })
+  it('returns collection specifications and a count independent of the returned page', async () => {
+    const client = { query: vi.fn().mockResolvedValue({ collection: { handle: 'men', products: {
+      nodes: [{ id: '1', handle: 'glove' }],
+      pageInfo: { hasNextPage: true, hasPreviousPage: false, endCursor: 'next' },
+      filters: [
+        { id: 'filter.v.availability', values: [{ count: 30, input: '{"available":true}' }, { count: 3, input: '{"available":false}' }] },
+        { id: 'filter.v.price', values: [{ input: '{"price":{"min":0,"max":99.5}}' }] },
+      ],
+    } } }) }
+    const result = await fetchShopifyCatalog(parseShopifyCatalogRequest({ operation: 'collection', handle: 'men', first: 1 }), client)
+    expect(result).toMatchObject({ totalCount: 33, spec: { maxPrice: 99.5, facets: [{ id: '5' }, { id: '6' }] } })
+  })
   it('preserves the search total independently from page size', async () => {
     const client = { query: vi.fn().mockResolvedValue({ search: {
       totalCount: 301,

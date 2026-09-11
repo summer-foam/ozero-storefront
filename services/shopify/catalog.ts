@@ -9,6 +9,8 @@ import {
   type ShopifyCatalogRequest,
 } from '~~/server/utils/shopify/catalog'
 import type { StorefrontGraphqlClient } from '~~/services/shopify/storefront.client'
+import { mapShopifySpecData, mapShopifyCollectionCount, type ShopifyFilter } from '~~/services/adapters/shopify-spec.adapter'
+import type { SpecData } from '~~/types/spec'
 
 export interface ShopifyPageInfo {
   hasNextPage: boolean
@@ -23,6 +25,8 @@ export interface ShopifyCatalogProductsResult {
 }
 
 export interface ShopifyCatalogCollectionResult extends ShopifyCatalogProductsResult {
+  spec: SpecData
+  totalCount: number
   collection: {
     handle: string
     title: string
@@ -58,6 +62,7 @@ interface ShopifyCatalogCollectionPayload {
     description?: string | null
     image?: { url?: string | null } | null
     products?: {
+      filters?: ShopifyFilter[] | null
       nodes?: ShopifyProduct[] | null
       pageInfo?: ShopifyPageInfo | null
     } | null
@@ -98,20 +103,52 @@ export async function fetchShopifyCatalog(
 
   if (request.operation === 'product') {
     const payload = await client.query<ShopifyCatalogProductPayload>(built.query, built.variables)
+    if (request.productId && payload.product) {
+      const product = payload.product
+      const variants = [...(product.variants?.nodes ?? [])]
+      let next = product.variants?.pageInfo
+      const cursors = new Set<string>()
+      // Cart editing must not silently omit variants beyond the first page.
+      while (next?.hasNextPage) {
+        if (!next.endCursor || cursors.has(next.endCursor) || cursors.size >= 8) throw new Error('Product options could not be fully loaded')
+        cursors.add(next.endCursor)
+        const pageQuery = buildShopifyCatalogQuery({ ...request, after: next.endCursor })
+        const page = await client.query<ShopifyCatalogProductPayload>(pageQuery.query, pageQuery.variables)
+        if (!page.product || page.product.id !== product.id || !page.product.variants?.pageInfo) throw new Error('Product options changed during loading')
+        variants.push(...(page.product.variants.nodes ?? []))
+        next = page.product.variants.pageInfo
+      }
+      product.variants = { nodes: variants }
+    }
     return { product: payload.product ? mapShopifyProductDetail(payload.product) : null }
   }
 
   if (request.operation === 'collection') {
     const payload = await client.query<ShopifyCatalogCollectionPayload>(built.query, built.variables)
     const collection = payload.collection
+    const filters = collection?.products?.filters ?? []
+    const available = request.filters?.find(filter => 'available' in filter)
+    const count = mapShopifyCollectionCount(filters, available && 'available' in available ? available.available : undefined)
+    const nodes = collection?.products?.nodes ?? []
+    // Never present a page length as a collection total when there are more pages.
+    if (count == null && (request.after || collection?.products?.pageInfo?.hasNextPage)) {
+      throw new Error('Shopify availability filter is required for collection counts')
+    }
+    for (const filter of request.filters ?? []) {
+      if ('variantOption' in filter && nodes.length && !filters.some(value => value.id === `filter.v.option.${filter.variantOption.name.toLowerCase()}`)) {
+        throw new Error('Shopify collection option filter is not configured')
+      }
+    }
     return {
+      spec: mapShopifySpecData(filters),
+      totalCount: count ?? nodes.length,
       collection: {
         handle: String(collection?.handle ?? request.handle ?? ''),
         title: String(collection?.title ?? ''),
         description: String(collection?.description ?? ''),
         image: String(collection?.image?.url ?? ''),
       },
-      products: (collection?.products?.nodes ?? []).map(mapShopifyProductCard),
+      products: nodes.map(mapShopifyProductCard),
       pageInfo: pageInfo(collection?.products?.pageInfo),
     }
   }

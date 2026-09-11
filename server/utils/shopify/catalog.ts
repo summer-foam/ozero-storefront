@@ -1,4 +1,7 @@
+import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
+
 export type ShopifyCatalogOperation = 'product' | 'products' | 'collection' | 'collections' | 'search'
+export type ShopifyCollectionSortKey = 'BEST_SELLING' | 'CREATED' | 'ID' | 'PRICE' | 'TITLE' | 'MANUAL' | 'COLLECTION_DEFAULT'
 
 export type ShopifyProductSortKey =
   | 'BEST_SELLING'
@@ -12,10 +15,12 @@ export type ShopifyProductSortKey =
 export interface ShopifyCatalogRequest {
   operation: ShopifyCatalogOperation
   handle?: string
+  productId?: string
   query?: string
   first: number
   after?: string
-  sortKey?: ShopifyProductSortKey
+  sortKey?: ShopifyProductSortKey | ShopifyCollectionSortKey
+  filters?: ShopifyCollectionFilter[]
   reverse: boolean
   country?: string
   language?: string
@@ -113,13 +118,43 @@ function parseOptionalText(value: unknown, field: string, maxLength: number): st
   return text
 }
 
-function parseSortKey(value: unknown): ShopifyProductSortKey | undefined {
+function parseSortKey(value: unknown, operation: ShopifyCatalogOperation): ShopifyCatalogRequest['sortKey'] {
   const sortKey = stringQueryValue(value).toUpperCase()
   if (!sortKey) return undefined
-  if (!SORT_KEYS.has(sortKey as ShopifyProductSortKey)) {
+  const supported = operation === 'collection'
+    ? new Set(['BEST_SELLING', 'CREATED', 'ID', 'PRICE', 'TITLE', 'MANUAL', 'COLLECTION_DEFAULT'])
+    : SORT_KEYS
+  if (!supported.has(sortKey as ShopifyProductSortKey)) {
     throw new ShopifyCatalogInputError('sortKey is not supported')
   }
-  return sortKey as ShopifyProductSortKey
+  return sortKey as ShopifyCatalogRequest['sortKey']
+}
+
+function parseFilters(value: unknown): ShopifyCollectionFilter[] | undefined {
+  const text = stringQueryValue(value)
+  if (!text) return undefined
+  const invalid = () => new ShopifyCatalogInputError('Invalid collection filters')
+  if (text.length > 5000) throw invalid()
+  let parsed: unknown
+  try { parsed = JSON.parse(text) } catch { throw invalid() }
+  if (!Array.isArray(parsed) || parsed.length > 20) throw invalid()
+  for (const filter of parsed) {
+    if (!filter || typeof filter !== 'object' || Object.keys(filter).length !== 1) throw invalid()
+    if ('available' in filter) {
+      if (typeof filter.available !== 'boolean') throw invalid()
+    } else if ('price' in filter) {
+      const price = filter.price
+      if (!price || typeof price !== 'object' || !Object.keys(price).length) throw invalid()
+      if (Object.entries(price).some(([key, bound]) => !['min', 'max'].includes(key) || typeof bound !== 'number' || !Number.isFinite(bound) || bound < 0)) throw invalid()
+      if (price.min != null && price.max != null && price.min > price.max) throw invalid()
+    } else if ('variantOption' in filter) {
+      const option = filter.variantOption
+      if (!option || typeof option !== 'object' || Object.keys(option).length !== 2) throw invalid()
+      if (![option.name, option.value].every(value => typeof value === 'string' && parseOptionalText(value, 'variantOption', 100))) throw invalid()
+      if (!['Color', 'Size'].includes(option.name)) throw invalid()
+    } else throw invalid()
+  }
+  return parsed
 }
 
 export function parseShopifyCatalogRequest(query: Record<string, unknown>): ShopifyCatalogRequest {
@@ -128,9 +163,17 @@ export function parseShopifyCatalogRequest(query: Record<string, unknown>): Shop
     throw new ShopifyCatalogInputError('Invalid catalog operation')
   }
 
-  const handle = parseHandle(query.handle, operation)
+  const productId = stringQueryValue(query.productId)
+  if (productId && (operation !== 'product' || !/^gid:\/\/shopify\/Product\/\d+$/.test(productId) || stringQueryValue(query.handle))) {
+    throw new ShopifyCatalogInputError('Invalid product ID or conflicting handle')
+  }
+  const handle = productId ? undefined : parseHandle(query.handle, operation)
   const after = parseOptionalText(query.after, 'after', 500)
   const searchQuery = parseOptionalText(query.query, 'query', 250)
+  if (operation === 'collection' && searchQuery) throw new ShopifyCatalogInputError('Use filters for collection products')
+  if (operation !== 'collection' && query.filters != null) throw new ShopifyCatalogInputError('filters require a collection')
+  const filters = parseFilters(query.filters)
+  const sortKey = parseSortKey(query.sortKey, operation)
   if (operation === 'search' && !searchQuery) {
     throw new ShopifyCatalogInputError('query is required for search')
   }
@@ -138,17 +181,19 @@ export function parseShopifyCatalogRequest(query: Record<string, unknown>): Shop
   return {
     operation,
     ...(handle ? { handle } : {}),
+    ...(productId ? { productId } : {}),
     ...(searchQuery ? { query: searchQuery } : {}),
     first: parseFirst(query.first),
     ...(after ? { after } : {}),
-    ...(parseSortKey(query.sortKey) ? { sortKey: parseSortKey(query.sortKey) } : {}),
+    ...(sortKey ? { sortKey } : {}),
+    ...(filters ? { filters } : {}),
     reverse: parseBoolean(query.reverse, 'reverse'),
     ...(parseCountry(query.country) ? { country: parseCountry(query.country) } : {}),
     ...(parseLanguage(query.language) ? { language: parseLanguage(query.language) } : {}),
   }
 }
 
-const PRODUCT_FIELDS = (variantFirst: number) => `
+const PRODUCT_FIELDS = (variantFirst: number, paginate = false, after = false) => `
   id
   handle
   title
@@ -160,7 +205,8 @@ const PRODUCT_FIELDS = (variantFirst: number) => `
   priceRange { minVariantPrice { amount currencyCode } }
   compareAtPriceRange { minVariantPrice { amount currencyCode } }
   options { name values }
-  variants(first: ${variantFirst}) {
+  variants(first: ${variantFirst}${after ? ', after: $after' : ''}) {
+    ${paginate ? 'pageInfo { hasNextPage endCursor }' : ''}
     nodes {
       id
       title
@@ -216,16 +262,33 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
   const definitions = contextDefinitions(request)
   const variables = request.operation === 'product'
     ? {
-        handle: request.handle,
+        ...(request.productId ? { productId: request.productId, ...(request.after ? { after: request.after } : {}) } : { handle: request.handle }),
         ...(request.country ? { country: request.country } : {}),
         ...(request.language ? { language: request.language } : {}),
       }
     : productListVariables(request)
 
   if (request.operation === 'product') {
+    const selector = request.productId ? 'id: $productId' : 'handle: $handle'
+    const selectorDefinition = request.productId ? '$productId: ID!' : '$handle: String!'
+    const fields = PRODUCT_FIELDS(250, Boolean(request.productId), Boolean(request.productId && request.after))
     return {
-      query: `query Catalog($handle: String!${definitions ? `, ${definitions}` : ''})${directive} {
-  product(handle: $handle) {${PRODUCT_FIELDS(250)}
+      query: `query Catalog(${selectorDefinition}${request.productId && request.after ? ', $after: String' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
+  product(${selector}) {${fields}
+    media(first: 250) {
+      nodes {
+        __typename
+        ... on Video {
+          id alt
+          previewImage { url }
+          sources { url mimeType }
+        }
+        ... on ExternalVideo {
+          id alt host originUrl embedUrl
+          previewImage { url }
+        }
+      }
+    }
   }
 }`,
       variables,
@@ -234,20 +297,21 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
 
   if (request.operation === 'collection') {
     return {
-      query: `query Catalog($handle: String!, $first: Int!${request.after ? ', $after: String' : ''}${request.query ? ', $query: String' : ''}${request.sortKey ? ', $sortKey: ProductSortKeys' : ''}${request.reverse ? ', $reverse: Boolean!' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
+      query: `query Catalog($handle: String!, $first: Int!${request.after ? ', $after: String' : ''}${request.filters ? ', $filters: [ProductFilter!]' : ''}${request.sortKey ? ', $sortKey: ProductCollectionSortKeys' : ''}${request.reverse ? ', $reverse: Boolean!' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
   collection(handle: $handle) {
     handle
     title
     description
     image { url altText }
-    products(${productListArguments(request)}) {
+    products(${productListArguments(request)}${request.filters ? ', filters: $filters' : ''}) {
       nodes {${PRODUCT_FIELDS(2)}
       }
       pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
+      filters { id values { id label count input } }
     }
   }
 }`,
-      variables: { handle: request.handle, ...variables },
+      variables: { handle: request.handle, ...variables, ...(request.filters ? { filters: request.filters } : {}) },
     }
   }
 

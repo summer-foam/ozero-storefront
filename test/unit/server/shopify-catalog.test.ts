@@ -5,6 +5,45 @@ import {
 } from '../../../server/utils/shopify/catalog'
 
 describe('Shopify catalog request boundary', () => {
+  it('loads cart products by validated product ID in the current market', () => {
+    const built = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ operation: 'product', productId: 'gid://shopify/Product/1', country: 'JP', language: 'JA' }))
+    expect(built.query).toContain('product(id: $productId)')
+    expect(built.variables).toEqual({ productId: 'gid://shopify/Product/1', country: 'JP', language: 'JA' })
+    expect(() => parseShopifyCatalogRequest({ operation: 'product', productId: 'gid://shopify/ProductVariant/1' })).toThrow()
+    expect(() => parseShopifyCatalogRequest({ operation: 'product', productId: 'gid://shopify/Product/1', handle: 'gloves' })).toThrow()
+  })
+  it('requests playable media only for PDP, keeping catalog lists lean', () => {
+    const detail = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ operation: 'product', handle: 'winter-glove' }))
+    expect(detail.query).toContain('media(first: 250)')
+    expect(detail.query).toContain('... on Video')
+    expect(detail.query).toContain('sources { url mimeType }')
+    expect(detail.query).toContain('... on ExternalVideo')
+    expect(detail.query).toContain('embedUrl')
+    const list = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ operation: 'products' }))
+    expect(list.query).not.toContain('media(')
+  })
+  it('passes structured collection filters and collection-specific sort keys', () => {
+    const filters = [{ variantOption: { name: 'Color', value: 'Sand' } }, { price: { min: 12.5, max: 40 } }, { available: true }]
+    const built = buildShopifyCatalogQuery(parseShopifyCatalogRequest({
+      operation: 'collection', handle: 'men', filters: JSON.stringify(filters), sortKey: 'CREATED', after: 'page-two',
+    }))
+    expect(built.variables).toMatchObject({ filters, sortKey: 'CREATED', after: 'page-two' })
+    expect(built.query).toContain('$filters: [ProductFilter!]')
+    expect(built.query).toContain('$sortKey: ProductCollectionSortKeys')
+    expect(built.query).toContain('filters: $filters')
+    expect(built.query).toContain('values { id label count input }')
+    expect(built.query).not.toContain('query: $query')
+  })
+
+  it('rejects malformed filters and parameters unsupported by collection.products', () => {
+    const base = { operation: 'collection', handle: 'men' }
+    for (const filters of ['{', '{}', '[{"available":"true"}]', '[{"price":{"min":-1}}]', '[{"price":{"min":50,"max":10}}]', '[{"variantOption":{"name":"Color"}}]', '[{"unknown":true}]']) {
+      expect(() => parseShopifyCatalogRequest({ ...base, filters })).toThrow()
+    }
+    expect(() => parseShopifyCatalogRequest({ ...base, query: 'variants.price:>10' })).toThrow()
+    expect(() => parseShopifyCatalogRequest({ ...base, sortKey: 'CREATED_AT' })).toThrow()
+    expect(() => parseShopifyCatalogRequest({ operation: 'products', sortKey: 'CREATED' })).toThrow()
+  })
   it('normalizes operation, pagination, country, and language inputs', () => {
     expect(parseShopifyCatalogRequest({
       operation: 'products',

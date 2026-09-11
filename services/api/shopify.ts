@@ -2,6 +2,9 @@ import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-coll
 import type { ProductCard, ProductDetail } from '~~/types/product'
 import type { ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
 import type { SearchDiscovery } from '~~/types/search'
+import type { SpecData } from '~~/types/spec'
+import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
+import type { ShopifyCollectionSortKey } from '~~/server/utils/shopify/catalog'
 
 export interface ShopifyProductResponse {
   product: ProductDetail | null
@@ -15,6 +18,8 @@ export interface ShopifyCatalogContext {
 export type ShopifyProductListResponse = ShopifyCatalogProductsResult
 
 export interface ShopifyCollectionResponse extends ShopifyCatalogProductsResult {
+  spec: SpecData
+  totalCount: number
   collection: {
     handle: string
     title: string
@@ -64,6 +69,17 @@ export async function getShopifyProductByHandle(
   })
 }
 
+export interface ShopifyCollectionListOptions extends Omit<ShopifyProductListOptions, 'query' | 'sortKey'> {
+  filters?: ShopifyCollectionFilter[]
+  sortKey?: ShopifyCollectionSortKey
+}
+
+export function getShopifyProductById(productId: string, context: ShopifyCatalogContext = {}): Promise<ShopifyProductResponse> {
+  return $fetch<ShopifyProductResponse>('/api/shopify/catalog', {
+    method: 'GET', query: { operation: 'product', productId, ...contextQuery(context) },
+  })
+}
+
 export async function getShopifyProductRecommendations(
   productId: string,
   context: ShopifyCatalogContext = {},
@@ -105,7 +121,7 @@ export async function getShopifyProducts(
 
 export async function getShopifyCollectionByHandle(
   handle: string,
-  options: ShopifyProductListOptions = {},
+  options: ShopifyCollectionListOptions = {},
   context: ShopifyCatalogContext = {},
 ): Promise<ShopifyCollectionResponse> {
   return $fetch<ShopifyCollectionResponse>('/api/shopify/catalog', {
@@ -115,7 +131,7 @@ export async function getShopifyCollectionByHandle(
       handle,
       first: options.first ?? 12,
       ...(options.after ? { after: options.after } : {}),
-      ...(options.query ? { query: options.query } : {}),
+      ...(options.filters?.length ? { filters: JSON.stringify(options.filters) } : {}),
       ...(options.sortKey ? { sortKey: options.sortKey } : {}),
       ...(options.reverse ? { reverse: 'true' } : {}),
       ...contextQuery(context),

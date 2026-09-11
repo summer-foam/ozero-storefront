@@ -3,6 +3,11 @@ import { parseFilters, filtersToQuery, filtersToBody, sortByValue, DEFAULT_SORT 
 import type { SortKey } from '../../../types/collection'
 
 describe('parseFilters', () => {
+  it('preserves decimal prices used by Shopify and rejects reversed ranges', () => {
+    expect(parseFilters({ price: '12.50-87.25' })).toMatchObject({ minPrice: 12.5, maxPrice: 87.25 })
+    expect(parseFilters({ price: '-87.25' })).toMatchObject({ maxPrice: 87.25 })
+    expect(parseFilters({ price: '80-10' }).minPrice).toBeUndefined()
+  })
   it('returns defaults for empty query', () => {
     expect(parseFilters({})).toEqual({ sort: DEFAULT_SORT, page: 1, specs: {} })
   })
