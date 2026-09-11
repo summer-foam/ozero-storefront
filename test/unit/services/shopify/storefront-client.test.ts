@@ -5,6 +5,14 @@ import {
 } from '~~/services/shopify/storefront.client'
 
 describe('Shopify Storefront GraphQL client', () => {
+  it('keeps buyer IP scoped to each request client', async () => {
+    const fetcher = vi.fn().mockResolvedValue({ data: { shop: { name: 'OZERO' } } })
+    const options = { endpoint: 'https://ozero.myshopify.com/api/2026-07/graphql.json', token: 'private', fetcher }
+    await createStorefrontGraphqlClient({ ...options, buyerIp: '203.0.113.8' }).query('query { shop { name } }')
+    await createStorefrontGraphqlClient(options).query('query { shop { name } }')
+    expect(fetcher.mock.calls[0]![1].headers['Shopify-Storefront-Buyer-IP']).toBe('203.0.113.8')
+    expect(fetcher.mock.calls[1]![1].headers).not.toHaveProperty('Shopify-Storefront-Buyer-IP')
+  })
   it('sends a private Storefront token with the server-side authentication header', async () => {
     const fetcher = vi.fn().mockResolvedValue({
       data: { shop: { name: 'OZERO' } },

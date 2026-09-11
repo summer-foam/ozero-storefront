@@ -18,6 +18,7 @@ describe('Shopify runtime configuration', () => {
     expect(config).toEqual({
       storeDomain: 'ozero.myshopify.com',
       checkoutAllowedHosts: '',
+      buyerIpHeader: '',
       storefrontPrivateToken: 'private-token',
       storefrontApiVersion: '2026-07',
       defaultCurrency: 'USD',

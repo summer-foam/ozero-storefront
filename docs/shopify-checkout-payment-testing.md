@@ -10,7 +10,9 @@ Important regression suites:
 - `test/unit/server/tarbo-proxy.test.ts`: transaction path casing/encoding, unsafe path rejection and retained non-payment consumers.
 - `test/unit/config/legacy-commerce.test.ts`: safe locale redirects and production mock exclusion.
 - `test/unit/services/shopify/checkout-security.test.ts`: exact trusted hosts, scheme, credentials, port and malformed URL rejection.
-- `test/unit/server/shopify-checkout.test.ts`: fresh Shopify data, empty/unknown/mismatched cart and upstream failure.
+- `test/unit/server/shopify-checkout.test.ts`: current buyer identity, guest identity clearing, fresh Shopify data, empty/unknown/mismatched cart and upstream failure.
+- `test/unit/server/shopify-checkout-route.test.ts`: server session binding, expired/revoked session, Origin, trusted buyer IP, and serialized cross-account checkout requests.
+- `test/unit/api/shopify-checkout-session.test.ts`: session observation before checkout and revalidation before navigation.
 - `test/unit/stores/cart.test.ts`: serialized writes, checkout mutation lock and failed writes.
 - `test/unit/composables/useCart.checkout.test.ts`: fresh URL, cached URL ignored, duplicate clicks, preview mode, query failure and market change.
 - `test/unit/adapters/customer-order.adapter.test.ts` and `test/unit/services/customer-orders.test.ts`: financial states, validated links, requested ID and customer ownership across pagination.

@@ -17,7 +17,8 @@ mockNuxtImport('useStorefrontMarket', () => () => market)
 mockNuxtImport('navigateTo', () => navigate)
 mockNuxtImport('useNotify', () => () => notify)
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
-vi.stubGlobal('$fetch', request)
+vi.stubGlobal('$fetch', (url: string, options: unknown) => url === '/api/shopify/auth/session'
+  ? Promise.resolve({ user: null, sessionKey: null }) : request(url, options))
 
 const base: Cart = { id: 'gid://shopify/Cart/1', checkoutUrl: 'https://store.myshopify.com/cart/c/fresh',
   items: [{ id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Gloves', quantity: 1, price: 40, originalPrice: 50, image: '', variant: '', currency: 'USD', lineSubtotal: 40, lineTotal: 40 }],

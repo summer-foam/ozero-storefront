@@ -1,6 +1,7 @@
 export interface ShopifyRuntimeConfig {
   storeDomain: string
   checkoutAllowedHosts?: string
+  buyerIpHeader?: string
   storefrontPrivateToken: string
   storefrontApiVersion: string
   defaultCurrency: string
@@ -45,6 +46,7 @@ export function readShopifyRuntimeConfig(env: Record<string, unknown> = process.
   return {
     storeDomain: normalizeShopifyDomain(valueOf(env, 'NUXT_SHOPIFY_STORE_DOMAIN')),
     checkoutAllowedHosts: valueOf(env, 'NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS'),
+    buyerIpHeader: valueOf(env, 'NUXT_SHOPIFY_BUYER_IP_HEADER'),
     storefrontPrivateToken: valueOf(env, 'NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN'),
     storefrontApiVersion: valueOf(env, 'NUXT_SHOPIFY_STOREFRONT_API_VERSION') || DEFAULT_STOREFRONT_API_VERSION,
     defaultCurrency: normalizeCurrency(valueOf(env, 'NUXT_SHOPIFY_DEFAULT_CURRENCY') || DEFAULT_CURRENCY),

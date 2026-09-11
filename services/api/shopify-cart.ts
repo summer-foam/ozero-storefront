@@ -35,8 +35,15 @@ export function getShopifyCart(cartId: string) {
   return request({ operation: 'get', cartId })
 }
 
-export function getShopifyCheckout(cartId: string): Promise<{ cart: Cart; checkoutUrl: string }> {
-  return $fetch<{ cart: Cart; checkoutUrl: string }>('/api/shopify/checkout', { method: 'POST', body: { cartId }, retry: 0 })
+export async function getShopifyCheckout(cartId: string): Promise<{ cart: Cart; checkoutUrl: string }> {
+  const session = await $fetch<{ sessionKey: string | null }>('/api/shopify/auth/session', { retry: 0 })
+  const result = await $fetch<{ cart: Cart; checkoutUrl: string }>('/api/shopify/checkout', {
+    method: 'POST', body: { cartId }, retry: 0, headers: { 'X-Ozero-Session': session.sessionKey ?? 'guest' },
+  })
+  // A different tab can log in/out while Shopify prepares the checkout.
+  const current = await $fetch<{ sessionKey: string | null }>('/api/shopify/auth/session', { retry: 0 })
+  if (current.sessionKey !== session.sessionKey) throw new Error('Your account changed. Please retry checkout.')
+  return result
 }
 
 export function createShopifyCart(line: ShopifyCartLineInput, country?: string) {

@@ -14,7 +14,9 @@ mockNuxtImport('useRuntimeConfig', () => () => runtime)
 mockNuxtImport('useStorefrontMarket', () => () => market)
 mockNuxtImport('navigateTo', () => navigate)
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
-vi.stubGlobal('$fetch', request)
+vi.stubGlobal('$fetch', (url: string, options: unknown) => url === '/api/shopify/auth/session'
+  ? Promise.resolve({ user: null, sessionKey: null })
+  : ['/api/shopify/cart', '/api/shopify/checkout'].includes(url) ? request(url, options) : Promise.resolve({}))
 
 const remote = { id: 'gid://shopify/Cart/1', checkoutUrl: 'https://store.myshopify.com/cart/c/fresh', items: [{ id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Gloves', quantity: 1, price: 10, image: '', variant: '', currency: 'USD' }], currency: 'USD', subtotal: 10 }
 
@@ -39,7 +41,7 @@ describe('cart to hosted checkout', () => {
     const { store, flow } = setup()
     request.mockResolvedValueOnce({ cart: remote }).mockResolvedValueOnce({ cart: remote, checkoutUrl: remote.checkoutUrl })
     expect(await flow.proceedToCheckout()).toBe(true)
-    expect(request).toHaveBeenLastCalledWith('/api/shopify/checkout', { method: 'POST', body: { cartId: remote.id }, retry: 0 })
+    expect(request).toHaveBeenLastCalledWith('/api/shopify/checkout', { method: 'POST', body: { cartId: remote.id }, retry: 0, headers: { 'X-Ozero-Session': 'guest' } })
     expect(navigate).toHaveBeenCalledWith(remote.checkoutUrl, { external: true })
     expect(store.items).toHaveLength(1)
   })

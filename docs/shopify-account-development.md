@@ -11,7 +11,7 @@
 - 临时 Shopify 配置 `shopify/newsletter/shopify.app.account-dev.toml` 已生成并忽略提交。该文件只能用于 dev preview，禁止 app deploy/release 临时地址。
 - Cloudflare 官方 Windows cloudflared 2026.9.0 下载到 `.data/tools/cloudflared.exe`，SHA256 已与官方发布 asset digest 核对：`547057326266f0e1c7d50d102dbd22ff283d740c055bd61e94f10e2c606f89af`。
 
-当前临时地址：`https://larry-alaska-seem-directories.trycloudflare.com`（支付改造联调重启；下文旧地址仅为历史记录）。Quick Tunnel 停止后地址将失效，重开通常会生成新地址；随后必须更新 `.env.account-dev`、临时 TOML 和 Headless 回调设置。
+当前状态：**已停止（2026-09-11）**。用户要求关闭临时联调，其他问题留到周一处理。最近使用的地址为 `https://removing-dom-sticky-talking.trycloudflare.com`，隧道已关闭，该地址不再提供本次联调服务；下文地址和进程信息仅为历史记录。当前店铺为 `ozero-store.myshopify.com`。重新启动 Quick Tunnel 通常会生成新地址，届时须更新 `.env.account-dev`、临时 TOML 和 Headless 回调设置。最新运行记录见本文末尾“Shopify 测试付款联调（2026-09-11）”。
 
 ## 当前未完成的依赖
 
@@ -165,3 +165,31 @@ Nuxt UI 下拉版本独立构建成功并已重启联调服务，英文、日文
 用户报告通用结账失败提示。独立测试购物车实测：创建200、更新市场200、最新结账准备422；直接读取同一购物车确认ID一致、商品存在、HTTPS结账主机与店铺一致。根因为 Nitro 运行时环境覆盖将店铺配置还原为带协议的地址，而新域名校验要求纯主机名。现在校验边界复用现有 Storefront 域名规范化逻辑，额外域名和实际跳转地址的严格校验保持有效。
 
 新增2项回归先失败，修复后5个相关测试文件共39项通过；独立构建完成并在同一临时域名更新服务。2026-09-10 07:15 UTC 公网复测同一诊断购物车：`POST /api/shopify/checkout` 从422恢复200，返回相同购物车、1个商品、`gv1j1n-cf.myshopify.com`结账地址和private/no-store。脱敏记录：`.data/account-dev/checkout-domain-live.json`。未提交支付、订单或客户联系方式；用户随后重试并反馈“没问题了”，确认结账跳转恢复正常；此确认不包含付款完成或支付状态全流程验收。
+
+## Shopify 测试付款联调（2026-09-11）
+
+用户授权重新启动临时线上联调，并确认 Shopify 后台已开启测试支付模式。该模式由用户确认，本次未读取或修改远端支付设置。
+
+- 测试入口：<https://removing-dom-sticky-talking.trycloudflare.com/cart>。
+- 当前 `.env.development` 店铺为 `ozero-store.myshopify.com`，结账接口实际返回同一店铺的 HTTPS 链接。
+- `.env.account-dev` 和临时 Shopify TOML 已更新公网域名；联调覆盖配置新增 `NUXT_SHOPIFY_BUYER_IP_HEADER=cf-connecting-ip`，服务只绑定 `127.0.0.1:4173`。
+- 工作区独立构建成功，当前产物为 `.data/account-dev/builds/2a3a9488-c25d-4b93-8676-b7fcae4d8a1c`；`active-build.json` 已指向该产物。构建最初被沙箱 `readlink EPERM` 阻止，外部执行重跑成功。
+- 启动时服务 PID 为19544，隧道 PID 为46364；旧服务24288、旧隧道12380已核实并停止。后续停止或重启前须重新核实 PID 和命令行。
+- 6个结账相关测试文件、47项测试通过。公网11次 HTTP 检查通过，覆盖首页、英日购物车、登录页、匿名会话、订单接口401、商品查询、诊断购物车创建、结账准备及清理。结账准备返回200、匹配的购物车、1个商品和 `private, no-store`。
+- 第一轮诊断脚本沿用了历史店铺域名断言；接口本身返回200。核对当前配置并修正诊断预期后完整复测通过，两轮诊断购物车都已清空。未提交订单、支付或客户联系方式；付款完成和订单状态仍由用户继续测试。
+
+游客可从商城加购并进入 Shopify 测试结账。若测试会员登录，需先在当前店铺的 Shopify Headless 后台同步以下白名单；本次没有修改或验证远端白名单：
+
+| 设置 | 值 |
+|---|---|
+| Callback URI | `https://removing-dom-sticky-talking.trycloudflare.com/api/shopify/auth/callback` |
+| Logout URI | `https://removing-dom-sticky-talking.trycloudflare.com/login?logged_out=1` |
+| JavaScript Origin | `https://removing-dom-sticky-talking.trycloudflare.com` |
+
+构建日志：`.data/account-dev/payment-build-20260911.log`；回归日志：`payment-tests-20260911.log`；服务日志：`payment-server-20260911.out.log` / `.err.log`；隧道日志：`tunnel-20260911-174230.out.log` / `.err.log`。脱敏公网验证记录：`.data/account-dev/payment-smoke-20260911.json`。
+
+保持电脑联网、不休眠，并保持服务和隧道进程运行。更新代码时沿用本文的独立构建启动方式；不重启隧道可保留当前域名。临时配置未发布为正式 Shopify 应用版本。
+
+### 联调已关闭（2026-09-11）
+
+按用户要求，核实命令行后关闭本次 Cloudflare 隧道 PID46364 和商城服务 PID19544。复核两个进程均已退出，`127.0.0.1:4173` 拒绝连接。保留构建、日志和配置供后续恢复使用。用户表示还有其他问题，留到周一处理；问题详情尚未提供，本次未继续排查或安排自动启动。

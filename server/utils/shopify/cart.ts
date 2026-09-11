@@ -17,9 +17,11 @@ export interface ShopifyCartRequest {
   discountCodes?: string[]
   country?: string
   buyerIdentity?: {
-    email?: string
+    // Server-owned only: parseShopifyCartRequest deliberately drops caller tokens.
+    customerAccessToken?: string | null
+    email?: string | null
     countryCode?: string
-    phone?: string
+    phone?: string | null
   }
   address?: {
     firstName?: string

@@ -3,7 +3,6 @@ import { beginShopifySignIn } from '~~/services/api/shopify-auth'
 export function useShopifyLogin() {
   const route = useRoute()
   const localePath = useLocalePath()
-  const useMock = useRuntimeConfig().public.useMock
   const submitting = ref(false)
   const submitFailed = ref(false)
   const failed = computed(() => submitFailed.value || route.query.error === 'signin')
@@ -26,5 +25,5 @@ export function useShopifyLogin() {
       submitting.value = false
     }
   }
-  return { useMock, submitting, failed, continueWithEmail }
+  return { submitting, failed, continueWithEmail }
 }

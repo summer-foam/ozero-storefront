@@ -1,14 +1,14 @@
 # Shopify checkout and payment boundary
 
-Updated 2026-09-10. This supersedes the local checkout bridge and direct Stripe/PayPal integration plans.
+Updated 2026-09-11. This supersedes the local checkout bridge and direct Stripe/PayPal integration plans.
 
 ## Customer flow
 
-Cart Checkout waits for pending cart writes, updates the buyer's current market, requests a fresh cart through `POST /api/shopify/checkout`, validates the Shopify checkout URL on the server and opens Shopify Hosted Checkout. The local `/checkout` form and PayPal Express button have been removed. `/checkout` and `/ja/checkout` redirect temporarily to their locale cart, discarding legacy query parameters.
+Cart Checkout waits for pending cart writes, updates the buyer's current market, binds the verified customer session (or clears the previous identity for guests), requests a fresh cart through `POST /api/shopify/checkout`, validates the Shopify checkout URL on the server and opens Shopify Hosted Checkout. Both identity update and fresh cart query forward a trusted buyer IP. Session changes during preparation stop navigation. See [checkout authentication and ingress configuration](shopify-checkout-authentication.md). The local `/checkout` form and PayPal Express button have been removed. `/checkout` and `/ja/checkout` redirect temporarily to their locale cart, discarding legacy query parameters.
 
 Shopify collects contact/delivery/payment details and determines final amounts, shipping, tax, currency, payment methods and the order result. Shopify's own configured PayPal option is unaffected. The storefront does not create payment intents or capture money.
 
-The new preparation endpoint accepts only a cart ID. Caller-provided amount, status, customer identity or redirect URL never determines the response. An invalid/missing cart returns 400, unusable cart/checkout URL returns 422, missing Shopify configuration returns 503, and upstream errors return a sanitized 502. Responses are private/no-store. A navigation or an expired cart is never treated as proof of payment.
+The preparation endpoint accepts only a cart ID in its body and requires the current `X-Ozero-Session` binding (`guest` for anonymous checkout) plus the configured storefront Origin. Caller-provided amount, status, customer identity or redirect URL never determines the response. An invalid/missing cart returns 400, invalid Origin returns 403, missing/stale session binding returns 409, unusable cart/checkout URL returns 422, missing Shopify/buyer-IP configuration returns 503, and upstream errors return a sanitized 502. Responses are private/no-store. A navigation or an expired cart is never treated as proof of payment.
 
 ## Retired interfaces
 
