@@ -124,6 +124,19 @@ export default defineNuxtConfig({
       siteUrl,
       apiBase: publicApiBase,
       useMock,
+      analytics: {
+        enabled: false,
+        environment: 'off',
+        gtmId: '',
+        allowedHosts: '',
+        debug: false,
+        itemContractVerified: false,
+      },
+      shopifyPrivacy: {
+        storefrontAccessToken: '',
+        checkoutRootDomain: '',
+        storefrontRootDomain: '',
+      },
       shopifyAppClientId: shopifyRuntime.adminClientId,
       defaultCurrency: shopifyRuntime.defaultCurrency,
     }

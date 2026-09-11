@@ -1,6 +1,6 @@
 <template>
-  <div class="group w-[72vw] flex-none snap-start sm:w-72 lg:w-[calc((100%-2rem)/3)]">
-    <NuxtLinkLocale class="block" :to="`/product/${product.slug}`">
+  <div ref="analyticsElement" class="group w-[72vw] flex-none snap-start sm:w-72 lg:w-[calc((100%-2rem)/3)]">
+    <NuxtLinkLocale class="block" :to="`/product/${product.slug}`" @click="select">
       <div
         class="relative aspect-[3/4] overflow-hidden bg-neutral-100"
         :class="elevated ? 'rounded-lg shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:-translate-y-1' : ''"
@@ -18,7 +18,7 @@
       </div>
     </NuxtLinkLocale>
     <div class="mt-3">
-      <NuxtLinkLocale :to="`/product/${product.slug}`">
+      <NuxtLinkLocale :to="`/product/${product.slug}`" @click="select">
         <p class="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900">{{ product.title }}</p>
       </NuxtLinkLocale>
       <div class="mt-1.5 flex items-center gap-2">
@@ -51,15 +51,20 @@
 
 <script setup lang="ts">
 import type { BestSeller } from '~~/types/product'
+import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
 // `elevated` opts the card into the floating shadow + hover-lift treatment.
 // Default off so PLP/other reuse keeps the flat editorial look; the homepage
 // sections pass it through.
-const props = withDefaults(defineProps<{ product: BestSeller; elevated?: boolean }>(), {
+const props = withDefaults(defineProps<{ product: BestSeller; elevated?: boolean; analyticsList?: AnalyticsListContext; analyticsIndex?: number }>(), {
   elevated: false,
+  analyticsList: undefined,
+  analyticsIndex: 0,
 })
 
 const { format } = useCurrency()
+const analyticsElement = ref<HTMLElement | null>(null)
+const { select } = useAnalyticsList({ element: analyticsElement, product: () => props.product, list: () => props.analyticsList, index: () => props.analyticsIndex ?? 0 })
 
 const activeColor = ref(props.product.colors?.[0]?.name ?? '')
 

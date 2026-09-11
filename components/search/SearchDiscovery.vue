@@ -72,6 +72,8 @@
               v-for="(product, index) in products"
               :key="product.id || product.slug || index"
               :product="product"
+              :analytics-list="{ id: 'search_discovery', name: 'Search discovery' }"
+              :analytics-index="index"
               :class="{ 'search-discovery-card--compact': compact }"
               @click="emit('navigate')"
             />

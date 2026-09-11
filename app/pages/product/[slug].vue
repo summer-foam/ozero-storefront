@@ -74,7 +74,7 @@
     />
 
     <hr class="border-neutral-200">
-    <ProductGridSection :title="$t('copy.youMayAlsoLike_szs0sv')" :products="(related || []).slice(0, 4)" />
+    <ProductGridSection :title="$t('copy.youMayAlsoLike_szs0sv')" :products="(related || []).slice(0, 4)" :analytics-list="{ id: 'pdp_related', name: 'Related products' }" />
 
     <!-- Mobile sticky Add-to-Bag bar — desktop uses the panel's own button -->
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
@@ -128,6 +128,7 @@ const reviewError = computed(() => productReviews.error.value)
 // Shared purchase controller: drives the mobile header price, the panel
 // selectors/desktop button, and the mobile sticky bar from one source of truth.
 const purchase = useProductPurchase(() => product.value)
+useAnalyticsProduct(product, slug, () => status.value === 'success')
 provide(ProductPurchaseKey, purchase)
 
 // Links the purchase panel's Details rows to the lower Details accordion:

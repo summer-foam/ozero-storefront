@@ -1,6 +1,7 @@
 <template>
-  <NuxtLinkLocale class="group block w-[72vw] flex-none snap-start sm:w-72 lg:w-auto" :to="`/product/${product.slug}`">
+  <NuxtLinkLocale class="group block w-[72vw] flex-none snap-start sm:w-72 lg:w-auto" :to="`/product/${product.slug}`" @click="select">
     <div
+      ref="analyticsElement"
       class="relative aspect-[4/5] overflow-hidden bg-neutral-100"
       :class="elevated ? 'rounded-lg shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:-translate-y-1' : ''"
     >
@@ -39,18 +40,25 @@
 
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
+import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
 const { format } = useCurrency()
 
 // `elevated` opts the card into the floating shadow + hover-lift treatment.
 // Default off so PLP/other reuse keeps the flat editorial look; the homepage
 // sections pass it through.
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   product: ProductCard
   badge?: string
   elevated?: boolean
+  analyticsList?: AnalyticsListContext
+  analyticsIndex?: number
 }>(), {
   badge: 'New',
   elevated: false,
+  analyticsList: undefined,
+  analyticsIndex: 0,
 })
+const analyticsElement = ref<HTMLElement | null>(null)
+const { select } = useAnalyticsList({ element: analyticsElement, product: () => props.product, list: () => props.analyticsList, index: () => props.analyticsIndex ?? 0 })
 </script>

@@ -1,10 +1,11 @@
 <template>
-  <article class="group block">
+  <article ref="analyticsElement" class="group block">
     <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
       <NuxtLinkLocale
         :to="productUrl"
         class="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900"
         :aria-label="`View ${product.title}`"
+        @click="select"
       >
         <NuxtImg
           v-if="product.image"
@@ -37,6 +38,7 @@
           :to="productUrl"
           data-card-action
           class="flex h-11 w-full items-center justify-center bg-white/95 px-4 text-xs font-semibold tracking-[0.1em] text-neutral-950 shadow-sm backdrop-blur-sm transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 motion-reduce:transition-none"
+          @click="select"
         >
           {{ $t('commerce.product.chooseOptions') }}
         </NuxtLinkLocale>
@@ -50,7 +52,7 @@
       </div>
     </div>
 
-    <NuxtLinkLocale :to="productUrl" class="mt-3 block focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+    <NuxtLinkLocale :to="productUrl" class="mt-3 block focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2" @click="select">
       <p class="text-sm font-semibold leading-snug">{{ product.title }}</p>
       <div class="mt-1 flex items-center gap-2">
         <span class="text-sm text-neutral-500">{{ format(product.price, product.currency) }}</span>
@@ -67,8 +69,11 @@
 
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
+import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
-const props = defineProps<{ product: ProductCard }>()
+const props = defineProps<{ product: ProductCard; analyticsList?: AnalyticsListContext; analyticsIndex?: number }>()
+const analyticsElement = ref<HTMLElement | null>(null)
+const { select } = useAnalyticsList({ element: analyticsElement, product: () => props.product, list: () => props.analyticsList, index: () => props.analyticsIndex ?? 0 })
 const { format } = useCurrency()
 const cartStore = useCartStore()
 const productUrl = computed(() => `/product/${props.product.slug}`)

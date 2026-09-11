@@ -43,6 +43,8 @@
       "accessories": "Accessories",
       "company": "Company",
       "contact": "Contact Us",
+      "cookieSettings": "Cookie settings",
+      "cookieSettingsError": "Unable to open cookie settings. Please try again.",
       "copyright": "© {year} OZERO. All rights reserved.",
       "faq": "FAQ",
       "help": "Help",

@@ -8,6 +8,7 @@
       elevated
       :title="$t('content.home.bestSellers')"
       :products="bestSellers"
+      :analytics-list="{ id: 'home_best_sellers', name: 'Home best sellers' }"
     />
     <EditorialBanner v-bind="editorial" />
     <ProductGridSkeleton v-if="pending" :title="$t('content.home.newArrivals')" />
@@ -16,6 +17,7 @@
       elevated
       :title="$t('content.home.newArrivals')"
       :products="newArrivals"
+      :analytics-list="{ id: 'home_new_arrivals', name: 'Home new arrivals' }"
     />
     <CategoryTiles :items="categoryTiles" />
     <BlogPreview :posts="blogPosts" />

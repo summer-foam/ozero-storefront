@@ -40,19 +40,21 @@
       class="-mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-2 scroll-smooth px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       :class="elevated ? 'py-4' : 'pb-2'"
     >
-      <BestSellerCard v-for="item in products" :key="item.id" :product="item" :elevated="elevated" />
+      <BestSellerCard v-for="(item, index) in products" :key="item.id" :product="item" :elevated="elevated" :analytics-list="analyticsList" :analytics-index="index" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { BestSeller } from '~~/types/product'
+import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
 withDefaults(defineProps<{
   title?: string
   subtitle?: string
   viewAllTo?: string
   products?: BestSeller[]
+  analyticsList?: AnalyticsListContext
   // Opt the cards into the floating shadow + hover-lift treatment (homepage only).
   // When on, the scroll track also gains vertical padding so the shadow/lift
   // isn't clipped by overflow-x-auto.
@@ -60,6 +62,10 @@ withDefaults(defineProps<{
 }>(), {
   products: () => [],
   elevated: false,
+  analyticsList: undefined,
+  title: undefined,
+  subtitle: undefined,
+  viewAllTo: undefined,
 })
 
 const track = ref<HTMLElement | null>(null)

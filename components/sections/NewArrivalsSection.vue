@@ -20,6 +20,8 @@
         :key="item.id"
         :product="item"
         :elevated="elevated"
+        :analytics-list="analyticsList"
+        :analytics-index="index"
         :class="index >= 4 ? 'lg:hidden' : ''"
       />
     </div>
@@ -36,12 +38,14 @@
 
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
+import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
 withDefaults(defineProps<{
   title?: string
   subtitle?: string
   viewAllTo?: string
   products?: ProductCard[]
+  analyticsList?: AnalyticsListContext
   // Opt the cards into the floating shadow + hover-lift treatment (homepage only).
   // When on, the scroll track gains vertical padding (reset at lg where the grid
   // doesn't clip) so the shadow/lift isn't clipped by overflow-x-auto.
@@ -49,5 +53,9 @@ withDefaults(defineProps<{
 }>(), {
   products: () => [],
   elevated: false,
+  analyticsList: undefined,
+  title: undefined,
+  subtitle: undefined,
+  viewAllTo: undefined,
 })
 </script>

@@ -52,6 +52,7 @@ const keyword = computed(() => normalizeSearchKeyword(String(route.params.keywor
 const keywordInput = ref(keyword.value)
 const heading = computed(() => keyword.value ? `Search results for "${keyword.value}"` : 'Search results')
 const results = await useSearchResults(keyword)
+useAnalyticsSearch(keyword, results)
 const {
   data: discoveryData,
   pending: discoveryPending,

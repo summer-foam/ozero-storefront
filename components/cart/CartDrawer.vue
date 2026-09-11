@@ -42,6 +42,13 @@ const cartStore = useCartStore()
 const localePath = useLocalePath()
 const notify = useNotify()
 
+useAnalyticsCartView({
+  surface: 'drawer',
+  active: () => cartStore.isOpen,
+  ready: () => !cartStore.updating && !cartStore.syncError,
+  items: () => cartStore.items,
+})
+
 onMounted(() => {
   cartStore.hydrate()
 })

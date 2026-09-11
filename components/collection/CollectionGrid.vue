@@ -4,6 +4,8 @@
       v-for="(p, index) in products"
       :key="p.id || p.slug || index"
       :product="p"
+      :analytics-list="analyticsList"
+      :analytics-index="index"
     />
     <template v-if="loading">
       <ProductCardSkeleton v-for="n in skeletonCount" :key="`sk-${n}`" />
@@ -13,8 +15,9 @@
 
 <script setup lang="ts">
 import type { ProductCard as ProductCardType } from '~~/types/product'
+import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
-const props = defineProps<{ products: ProductCardType[]; loading?: boolean; columns?: 3 | 4 }>()
+const props = defineProps<{ products: ProductCardType[]; loading?: boolean; columns?: 3 | 4; analyticsList?: AnalyticsListContext }>()
 
 const colClass = computed(() =>
   props.columns === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4',

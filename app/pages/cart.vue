@@ -181,6 +181,13 @@ const shippingLoading = ref(false)
 const itemCountLabel = computed(() => `${cart.cartStore.count} Item${cart.cartStore.count === 1 ? '' : 's'}`)
 const displayCurrency = computed(() => cart.cartStore.currency || cart.cartStore.items[0]?.currency || cart.currency.value)
 
+useAnalyticsCartView({
+  surface: 'page',
+  active: () => true,
+  ready: () => !initializing.value && !cart.cartStore.updating && !cart.cartStore.syncError,
+  items: () => cart.cartStore.items,
+})
+
 async function removeItem(lineId: string) {
   if (actions.blocked.value) return
   const item = cart.cartStore.items.find(i => i.id === lineId)

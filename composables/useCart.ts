@@ -6,6 +6,7 @@ import { getShippingEstimate, reconcileCart, validateCoupon } from '~~/services/
 import { mapProductCard } from '~~/services/adapters/product.adapter'
 import { getShopifyProducts } from '~~/services/api/shopify'
 import { getShopifyCheckout } from '~~/services/api/shopify-cart'
+import { buildCartAnalyticsPayload } from '~~/services/analytics/cart-events'
 import {
   calculateAmountToFreeShip,
   calculateCartDiscountTotal,
@@ -16,6 +17,7 @@ import {
 
 export function useCart() {
   const cartStore = useCartStore()
+  const analytics = useAnalytics()
   const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { format, currency } = useCurrency()
   const visitorId = useVisitorId()
@@ -223,6 +225,10 @@ export function useCart() {
       const target = new URL(result.checkoutUrl)
       if (target.protocol !== 'https:' || target.username || target.password || target.port) throw new Error('Invalid checkout')
       cartStore.replaceFromShopify(result.cart)
+      try {
+        const payload = buildCartAnalyticsPayload(result.cart.items)
+        if (payload) analytics.track('checkout_redirect', payload)
+      } catch { /* Tracking is optional; the validated checkout must still open. */ }
       await navigateTo(result.checkoutUrl, { external: true })
       return true
     } catch {

@@ -33,7 +33,7 @@
           <h2 class="mt-1 text-lg font-semibold tracking-tight text-neutral-950">{{ resultCountLabel }}</h2>
         </div>
       </header>
-      <CollectionGrid :products="products" :loading="pending" :columns="4" />
+      <CollectionGrid :products="products" :loading="pending" :columns="4" :analytics-list="{ id: 'search_results', name: 'Search results' }" />
       <p class="mt-6 text-center text-sm text-neutral-500" data-search-loaded-count>
         {{ $t('commerce.search.loadedCount', { loaded: products.length, total: totalCount }) }}
       </p>

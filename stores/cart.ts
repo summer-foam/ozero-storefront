@@ -9,6 +9,7 @@ import {
   updateShopifyCartDiscounts,
 } from '~~/services/api/shopify-cart'
 import { clampCartQuantity } from '~~/utils/cart'
+import { buildCartMutationEvents, type CartMutationIntent } from '~~/services/analytics/cart-events'
 import { computed, getCurrentInstance, onMounted, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 
@@ -41,6 +42,7 @@ function readPersistedCartId(): string | null {
 export const useCartStore = defineStore('cart', () => {
   const runtime = useRuntimeConfig()
   const market = useStorefrontMarket()
+  const analytics = useAnalytics()
   const items = ref<CartItem[]>([])
   const cartId = ref<string | null>(null)
   const checkoutUrl = ref('')
@@ -60,6 +62,8 @@ export const useCartStore = defineStore('cart', () => {
   let generation = 0
   let intentGeneration = 0
   let hydrated = false
+  // Detached from optimistic UI edits; only authoritative responses advance it.
+  let confirmedItems: CartItem[] | null = null
   // Private to this store instance: never share requests across SSR users.
   let addQueue: Promise<unknown> = Promise.resolve()
   const pendingAdds = new Map<string, Promise<CartAddResult>>()
@@ -67,6 +71,15 @@ export const useCartStore = defineStore('cart', () => {
   const count = computed(() => items.value.reduce((total, item) => total + item.quantity, 0))
   const subtotal = computed(() => remoteSubtotal.value ?? items.value.reduce((total, item) => total + item.price * item.quantity, 0))
   const updating = computed(() => pendingWrites.value > 0)
+
+  function trackMutation(before: readonly CartItem[] | null, intent: CartMutationIntent) {
+    if (!before || !confirmedItems) return
+    try {
+      for (const event of buildCartMutationEvents({ before, after: confirmedItems, intent })) {
+        analytics.track(event.name, event.payload)
+      }
+    } catch { /* Analytics must never alter a confirmed cart operation. */ }
+  }
 
   function enqueue<T>(work: () => Promise<T>): Promise<T> {
     pendingWrites.value++
@@ -139,7 +152,7 @@ export const useCartStore = defineStore('cart', () => {
     item.quantity = nextQuantity
     if (!runtime.public.useMock && cartId.value && item.id.startsWith('gid://')) {
       const id = cartId.value
-      queueCartWrite(() => updateShopifyCartLine(id, item.id, nextQuantity))
+      queueCartWrite(() => updateShopifyCartLine(id, item.id, nextQuantity), { type: 'quantity', variantIds: [item.skuId] })
     }
   }
 
@@ -149,7 +162,7 @@ export const useCartStore = defineStore('cart', () => {
     items.value = items.value.filter(i => i.skuId !== skuId)
     if (!runtime.public.useMock && cartId.value && item?.id.startsWith('gid://')) {
       const id = cartId.value
-      queueCartWrite(() => removeShopifyCartLine(id, item.id))
+      queueCartWrite(() => removeShopifyCartLine(id, item.id), { type: 'remove', variantIds: [item.skuId] })
     }
   }
 
@@ -182,6 +195,7 @@ export const useCartStore = defineStore('cart', () => {
         return true
       }
       if (!id || !lineId.startsWith('gid://shopify/CartLine/')) return false
+      const before = confirmedItems
       try {
         const result = replacement
           ? await updateShopifyCartLine(id, lineId, item.quantity, replacement.skuId)
@@ -195,6 +209,7 @@ export const useCartStore = defineStore('cart', () => {
             && items.value.filter(line => line.skuId === replacement.skuId).reduce((sum, line) => sum + line.quantity, 0) === expectedQuantity
           : !items.value.some(line => line.id === lineId)
         syncError.value = !confirmed
+        if (confirmed) trackMutation(before, { type: replacement ? 'replace' : 'remove', variantIds: [item.skuId, ...(replacement ? [replacement.skuId] : [])] })
         return confirmed
       } catch {
         if (generation === version) syncError.value = true
@@ -206,16 +221,19 @@ export const useCartStore = defineStore('cart', () => {
   const updateVariant = (lineId: string, replacement: CartItem) => changeLine(lineId, replacement)
   const removeLine = (lineId: string) => changeLine(lineId)
 
-  function queueCartWrite(work: () => Promise<{ cart: Cart | null }>) {
+  function queueCartWrite(work: () => Promise<{ cart: Cart | null }>, mutationIntent?: CartMutationIntent) {
     const id = cartId.value
     const version = generation
+    const country = market.countryCode.value
     void enqueue(async () => {
       if (generation !== version || cartId.value !== id) return
+      const before = confirmedItems
       try {
         const result = await work()
         if (generation !== version || cartId.value !== id) return
         if (!result.cart || result.cart.id !== id) { syncError.value = true; return }
         replaceFromShopify(result.cart)
+        if (mutationIntent && market.countryCode.value === country) trackMutation(before, mutationIntent)
       } catch { if (generation === version) syncError.value = true }
     })
   }
@@ -230,6 +248,7 @@ export const useCartStore = defineStore('cart', () => {
     generation++
     intentGeneration++
     items.value = []
+    confirmedItems = []
     cartId.value = null
     checkoutUrl.value = ''
     total.value = null
@@ -257,6 +276,7 @@ export const useCartStore = defineStore('cart', () => {
     discountTotal.value = cart.items.length ? cart.discountTotal ?? 0 : 0
     shippingDiscountTotal.value = cart.items.length ? cart.shippingDiscountTotal ?? 0 : 0
     items.value = cart.items
+    confirmedItems = cart.items.map(item => ({ ...item }))
   }
 
   function syncRemoteCart(id: string): Promise<boolean> {
@@ -295,6 +315,7 @@ export const useCartStore = defineStore('cart', () => {
       // clear/new identity invalidates a request against an existing cart.
       const id = cartId.value
       const activeVersion = generation
+      const before = id ? confirmedItems : []
       try {
         const result = cartId.value
           ? await addShopifyCartLine(cartId.value, line)
@@ -302,6 +323,7 @@ export const useCartStore = defineStore('cart', () => {
         if (generation !== activeVersion || cartId.value !== id) return { success: false }
         if (!result.cart?.id) { syncError.value = true; return { success: false } }
         replaceFromShopify(result.cart)
+        if (market.countryCode.value === country && (!id || result.cart.id === id)) trackMutation(before, { type: 'add', variantIds: [line.variantId] })
         open()
         return { success: true }
       } catch {

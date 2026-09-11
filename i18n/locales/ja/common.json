@@ -43,6 +43,8 @@
       "accessories": "アクセサリー",
       "company": "会社情報",
       "contact": "お問い合わせ",
+      "cookieSettings": "Cookie設定",
+      "cookieSettingsError": "Cookie設定を開けませんでした。もう一度お試しください。",
       "copyright": "© {year} OZERO. 無断転載を禁じます。",
       "faq": "よくある質問",
       "help": "ヘルプ",

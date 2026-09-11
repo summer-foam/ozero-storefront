@@ -23,8 +23,9 @@
         </ul>
       </div>
     </div>
-    <div class="border-t border-neutral-800 py-4 text-center text-xs text-white">
-      {{ $t('common.footer.copyright', { year: new Date().getFullYear() }) }}
+    <div class="flex flex-col items-center gap-2 border-t border-neutral-800 py-4 text-center text-xs text-white">
+      <span>{{ $t('common.footer.copyright', { year: new Date().getFullYear() }) }}</span>
+      <CookieSettingsButton />
     </div>
   </footer>
 </template>

@@ -8,8 +8,8 @@
     </div>
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      <div v-for="product in products" :key="product.id" class="space-y-3">
-        <ProductCard :product="product" />
+      <div v-for="(product, index) in products" :key="product.id" class="space-y-3">
+        <ProductCard :product="product" :analytics-list="{ id: 'cart_recommendations', name: 'Cart recommendations' }" :analytics-index="index" />
         <UButton
           block
           variant="outline"

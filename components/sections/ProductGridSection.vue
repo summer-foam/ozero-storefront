@@ -9,19 +9,24 @@
       >{{ $t('content.home.shopAll') }}</NuxtLinkLocale>
     </div>
     <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-      <ProductCard v-for="item in products" :key="item.id" :product="item" />
+      <ProductCard v-for="(item, index) in products" :key="item.id" :product="item" :analytics-list="analyticsList" :analytics-index="index" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { ProductCard } from '~~/types/product'
+import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
 withDefaults(defineProps<{
   title?: string
   viewAllTo?: string
   products?: ProductCard[]
+  analyticsList?: AnalyticsListContext
 }>(), {
-  products: () => []
+  products: () => [],
+  analyticsList: undefined,
+  title: undefined,
+  viewAllTo: undefined,
 })
 </script>
