@@ -58,9 +58,22 @@ Shopify home_featured_collection Metaobjects
 - 所有记录的 Collection 引用均无效；
 - Storefront 内容接口暂时失败。
 
-如果 Shopify 集合目录也失败或返回空列表，则继续回退到原有本地 Category fixture。Best Sellers 或 New Arrivals 的 Shopify 查询失败/返回空数据时，同样分别回退到现有本地商品 fixtures。因此单个 Shopify 首页数据源异常不会让整个首页进入错误态。
+如果 Shopify 集合目录也失败或返回空列表，则继续回退到原有本地 Category fixture。
+
+非 mock 模式下，Best Sellers 或 New Arrivals 的 Shopify 查询失败或返回空列表时，对应商品列表保持为空，不再展示本地示例商品；`products` 与 Best Sellers 保持一致。两个商品区块独立处理失败，成功的区块继续展示真实商品，其他首页区块正常加载，单个商品接口失败不会让整个首页进入错误态。
 
 `NUXT_PUBLIC_USE_MOCK=true` 时仍直接使用原有本地 Home/Category/Product fixtures，不请求 Shopify 精选集合。
+
+## 商品回退回归验证
+
+2026-09-11 移除非 mock 模式的商品 fixtures 回退，保留上述分类回退。测试覆盖商品接口同时失败、同时为空、单个区块失败或为空、真实商品正常返回，以及 mock 模式原有数据映射。
+
+```bash
+pnpm test test/unit/composables/useHomePage.shopify.test.ts test/unit/composables/useHomePage.test.ts
+pnpm build:dev
+```
+
+验证结果：上述两个测试文件共 16 个用例通过，`pnpm build:dev` 构建通过。
 
 ## 后续维护
 

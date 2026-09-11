@@ -3,6 +3,7 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HomeHero } from '~~/types/cms-section'
+import type { ProductCard } from '~~/types/product'
 import { useHomePage } from '../../../composables/useHomePage'
 
 const shopifyMocks = vi.hoisted(() => ({
@@ -51,6 +52,15 @@ const banner: HomeHero = {
   imageSrc: 'https://cdn.shopify.com/banner.jpg',
   primaryCta: { label: 'Shop now', to: '/collections/new-arrivals' },
   secondaryCta: { label: 'Our story', to: '/about' },
+}
+
+const bestSeller: ProductCard = {
+  id: 'gid://shopify/Product/1', slug: 'shopify-best-seller', title: 'Shopify Best Seller',
+  image: 'https://cdn.shopify.com/best-seller.jpg', price: 39, currency: 'USD', available: true,
+}
+const newArrival: ProductCard = {
+  id: 'gid://shopify/Product/2', slug: 'shopify-new-arrival', title: 'Shopify New Arrival',
+  image: 'https://cdn.shopify.com/new-arrival.jpg', price: 49, currency: 'USD', available: true,
 }
 
 describe('useHomePage with Shopify', () => {
@@ -132,7 +142,7 @@ describe('useHomePage with Shopify', () => {
     expect(page.error.value).toBeUndefined()
   })
 
-  it('uses local catalog fixtures when Shopify catalog requests fail', async () => {
+  it('keeps products empty and preserves category fallback when Shopify catalog requests fail', async () => {
     shopifyMocks.getFeaturedCollections.mockRejectedValue(new Error('Shopify content unavailable'))
     shopifyMocks.getProducts.mockReset().mockRejectedValue(new Error('Shopify catalog unavailable'))
     shopifyMocks.getCollections.mockRejectedValue(new Error('Shopify catalog unavailable'))
@@ -140,8 +150,10 @@ describe('useHomePage with Shopify', () => {
 
     const page = await useHomePage()
 
-    expect(page.bestSellers.value.length).toBeGreaterThan(0)
-    expect(page.newArrivals.value.length).toBeGreaterThan(0)
+    expect(page.products.value).toEqual([])
+    expect(page.bestSellers.value).toEqual([])
+    expect(page.newArrivals.value).toEqual([])
+    expect(page.heroSlides.value).toEqual([banner])
     expect(page.categories.value.map(category => category.slug)).toEqual([
       'winter-gloves',
       'sport',
@@ -151,19 +163,58 @@ describe('useHomePage with Shopify', () => {
     expect(page.error.value).toBeUndefined()
   })
 
-  it('uses local catalog fixtures when Shopify catalog responses are empty', async () => {
+  it('keeps products empty and preserves category fallback when Shopify catalog responses are empty', async () => {
     await clearNuxtData('home-page:en-US:USD')
 
     const page = await useHomePage()
 
-    expect(page.bestSellers.value.length).toBeGreaterThan(0)
-    expect(page.newArrivals.value.length).toBeGreaterThan(0)
+    expect(page.products.value).toEqual([])
+    expect(page.bestSellers.value).toEqual([])
+    expect(page.newArrivals.value).toEqual([])
     expect(page.categories.value.map(category => category.slug)).toEqual([
       'winter-gloves',
       'sport',
       'accessories',
       'work',
     ])
+  })
+
+  it('preserves real Shopify products in both product sections', async () => {
+    shopifyMocks.getProducts.mockReset().mockImplementation(async ({ sortKey }) => ({
+      products: sortKey === 'BEST_SELLING' ? [bestSeller] : [newArrival],
+      pageInfo: { hasNextPage: false, endCursor: null },
+    }))
+
+    const page = await useHomePage()
+
+    expect(page.products.value).toEqual([bestSeller])
+    expect(page.bestSellers.value).toEqual([bestSeller])
+    expect(page.newArrivals.value).toEqual([newArrival])
+  })
+
+  it.each([
+    { sortKey: 'BEST_SELLING', outcome: 'fails' },
+    { sortKey: 'CREATED_AT', outcome: 'fails' },
+    { sortKey: 'BEST_SELLING', outcome: 'is empty' },
+    { sortKey: 'CREATED_AT', outcome: 'is empty' },
+  ])('preserves the other product section when $sortKey $outcome', async ({ sortKey, outcome }) => {
+    shopifyMocks.getProducts.mockReset().mockImplementation(async (options) => {
+      if (options.sortKey === sortKey && outcome === 'fails') {
+        throw new Error('Shopify products unavailable')
+      }
+      return {
+        products: options.sortKey === sortKey ? [] : options.sortKey === 'BEST_SELLING' ? [bestSeller] : [newArrival],
+        pageInfo: { hasNextPage: false, endCursor: null },
+      }
+    })
+
+    const page = await useHomePage()
+
+    expect(page.products.value).toEqual(sortKey === 'BEST_SELLING' ? [] : [bestSeller])
+    expect(page.bestSellers.value).toEqual(sortKey === 'BEST_SELLING' ? [] : [bestSeller])
+    expect(page.newArrivals.value).toEqual(sortKey === 'CREATED_AT' ? [] : [newArrival])
+    expect(page.heroSlides.value).toEqual([banner])
+    expect(page.error.value).toBeUndefined()
   })
 
   it('exposes Shopify editorial and trust content in real API mode', async () => {

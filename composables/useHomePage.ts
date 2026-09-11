@@ -45,11 +45,11 @@ export async function useHomePage() {
           () => ({ slides: [] as HomeHero[], unavailable: true }),
         ),
         getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context)
-          .then(result => result.products.length ? result.products : fallback.bestSellers)
-          .catch(() => fallback.bestSellers),
+          .then(result => result.products)
+          .catch(() => [] as BestSeller[]),
         getShopifyProducts({ first: 8, sortKey: 'CREATED_AT', reverse: true }, context)
-          .then(result => result.products.length ? result.products : fallback.newArrivals)
-          .catch(() => fallback.newArrivals),
+          .then(result => result.products)
+          .catch(() => [] as ProductCard[]),
         categories,
         getShopifyHomeSupportingContent().catch(() => null),
       ])

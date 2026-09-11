@@ -16,9 +16,11 @@ describe('Shopify search API', () => {
 
   it('loads eight shared recommendations for the full page and compact drawer', async () => {
     const products = Array.from({ length: 8 }, (_, id) => ({ id: String(id) }))
-    const fetch = vi.fn().mockResolvedValue({ products })
+    const fetch = vi.fn().mockImplementation(async (url: string) => url === '/api/shopify/search-terms'
+      ? { words: ['Winter Gloves', 'Work Gloves'] }
+      : { products })
     vi.stubGlobal('$fetch', fetch)
-    expect(await getShopifySearchDiscovery({ country: 'US', language: 'en-US' })).toEqual({ words: [], products })
+    expect(await getShopifySearchDiscovery({ country: 'US', language: 'en-US' })).toEqual({ words: ['Winter Gloves', 'Work Gloves'], products })
     expect(fetch).toHaveBeenCalledWith('/api/shopify/catalog', { method: 'GET', query: {
       operation: 'products', first: 8, sortKey: 'BEST_SELLING', country: 'US', language: 'EN',
     } })

@@ -174,6 +174,9 @@ export async function searchShopifyProducts(
 export async function getShopifySearchDiscovery(
   context: ShopifyCatalogContext = {},
 ): Promise<SearchDiscovery> {
-  const result = await getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context)
-  return { words: [], products: result.products as ProductCard[] }
+  const [result, terms] = await Promise.all([
+    getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context),
+    $fetch<Pick<SearchDiscovery, 'words'>>('/api/shopify/search-terms', { method: 'GET' }),
+  ])
+  return { words: terms.words, products: result.products as ProductCard[] }
 }
