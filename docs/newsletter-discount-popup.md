@@ -1,5 +1,7 @@
 # Newsletter 订阅折扣弹窗 1.0
 
+> 2026-09-09：订阅接口已迁移到 Shopify，当前接入、服务端凭证、WELCOME15 规则及欢迎邮件配置见 [Shopify Newsletter](shopify-newsletter.md)。下文保留 Tarbo 1.0 的历史设计，旧 `/Home/Subscribe` 接口不再用于当前弹窗。
+
 ## 背景
 
 Newsletter / 订阅折扣弹窗用于在用户首次访问或准备离站时收集邮箱，并展示订阅换折扣的固定兑换码。当前后端不是为 OZERO storefront 专门开发，优惠码能力以现有 Tarbo 后端为准。

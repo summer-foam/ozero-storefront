@@ -68,6 +68,20 @@ describe('NewsletterPopup', () => {
     expect(componentMocks.subscribeNewsletter).not.toHaveBeenCalled()
   })
 
+  it('explains that submitting opts in to marketing emails', () => {
+    expect(mountPopup().text()).toContain('By signing up, you agree to receive marketing emails from OZERO.')
+  })
+
+  it('ignores repeated form submission while the first request is pending', async () => {
+    componentMocks.subscribeNewsletter.mockReturnValue(new Promise(() => {}))
+    const wrapper = mountPopup()
+    await wrapper.find('input[type="email"]').setValue('shopper@example.com')
+    await wrapper.find('form').trigger('submit')
+    await wrapper.find('form').trigger('submit')
+    expect(componentMocks.subscribeNewsletter).toHaveBeenCalledTimes(1)
+    expect(wrapper.emitted('subscribed')).toBeUndefined()
+  })
+
   it('shows an error for invalid email and does not request the API', async () => {
     const wrapper = mountPopup()
 

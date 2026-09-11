@@ -98,6 +98,7 @@
                     :placeholder="$t('copy.emailAddress_1cdit03')"
                     :aria-label="$t('copy.emailAddress_1cdit03')"
                     autocomplete="email"
+                    maxlength="254"
                     class="w-full bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400"
                   >
                 </div>
@@ -105,6 +106,7 @@
                 <p v-if="submitError" class="mt-1 text-xs text-red-500">{{ submitError }}</p>
 
                 <p class="mt-4 text-xs leading-relaxed text-neutral-400">
+                  {{ $t('copy.newsletterMarketingConsent') }}
                   {{ $t('copy.bySigningUpYouAgreeToOur_64ybh6') }}
                   <NuxtLinkLocale to="/policies/terms" class="underline transition-colors hover:text-neutral-600" @click="handleClose">{{ $t('copy.termsOfUse_1wr163q') }}</NuxtLinkLocale>
                   {{ $t('copy.and_47gkh2') }}
@@ -134,7 +136,7 @@
 <script setup lang="ts">
 import { newsletterOffer } from '~~/config/newsletter-offer'
 import { useAnalytics } from '~~/composables/useAnalytics'
-import { subscribeNewsletter } from '~~/services/api/newsletter'
+import { useNewsletterSubscription } from '~~/composables/useNewsletterSubscription'
 import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
 
 const props = defineProps<{
@@ -153,7 +155,7 @@ const email = ref('')
 const emailError = ref('')
 const submitError = ref('')
 const submitted = ref(false)
-const submitting = ref(false)
+const { submitting, subscribe } = useNewsletterSubscription()
 const route = useRoute()
 const { track } = useAnalytics()
 
@@ -180,6 +182,7 @@ function analyticsPayload(): NewsletterAnalyticsPayload {
 }
 
 async function onSubmit() {
+  if (submitting.value) return
   emailError.value = ''
   submitError.value = ''
   const trimmedEmail = email.value.trim()
@@ -193,10 +196,9 @@ async function onSubmit() {
     return
   }
 
-  submitting.value = true
   track('newsletter_popup_submit', analyticsPayload())
   try {
-    await subscribeNewsletter(trimmedEmail)
+    if (!await subscribe(trimmedEmail)) return
     submitted.value = true
     track('newsletter_popup_success', analyticsPayload())
     emit('subscribed')
@@ -204,9 +206,6 @@ async function onSubmit() {
   catch {
     submitError.value = 'We could not sign you up right now. Please try again.'
     track('newsletter_popup_error', analyticsPayload())
-  }
-  finally {
-    submitting.value = false
   }
 }
 

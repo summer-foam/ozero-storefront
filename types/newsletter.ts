@@ -7,10 +7,6 @@ export interface NewsletterOffer {
   autoExchange: boolean
 }
 
-export interface NewsletterSubscribeResponse {
-  msg?: string
-}
-
 export interface NewsletterSubscribeResult {
   message: string
 }

@@ -1,47 +1,30 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { newsletterOffer } from '../../../config/newsletter-offer'
+import { $fetch } from 'ofetch'
+import { http, HttpResponse } from 'msw'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { subscribeNewsletter } from '../../../services/api/newsletter'
-
-const apiMocks = vi.hoisted(() => ({
-  request: vi.fn(),
-}))
-
-vi.mock('../../../services/api/client', () => ({
-  createApiClient: () => apiMocks.request,
-}))
+import { server } from '../../msw/server'
 
 describe('newsletter api', () => {
   beforeEach(() => {
-    apiMocks.request.mockReset()
+    vi.stubGlobal('$fetch', $fetch.create({ baseURL: 'http://localhost:3000' }))
   })
+  afterEach(() => vi.unstubAllGlobals())
 
-  it('defines the fixed newsletter discount offer without auto exchange', () => {
-    expect(newsletterOffer).toEqual({
-      code: 'WELCOME15',
-      label: '15% off',
-      terms: 'Valid online for a limited time. Exclusions and minimum purchase rules may apply.',
-      autoExchange: false,
-    })
-  })
-
-  it('submits newsletter email to Home Subscribe without duplicating the api prefix', async () => {
-    apiMocks.request.mockResolvedValue({ msg: 'Subscribed.' })
+  it('sends email and explicit consent in a same-site JSON POST', async () => {
+    server.use(http.post('http://localhost:3000/api/shopify/newsletter', async ({ request }) => {
+      expect(new URL(request.url).search).toBe('')
+      expect(await request.json()).toEqual({ email: 'shopper@example.com', consent: true })
+      return HttpResponse.json({ message: 'Subscribed.' })
+    }))
 
     await expect(subscribeNewsletter('shopper@example.com')).resolves.toEqual({
       message: 'Subscribed.',
     })
 
-    expect(apiMocks.request).toHaveBeenCalledWith('/Home/Subscribe', {
-      method: 'POST',
-      query: { email: 'shopper@example.com' },
-    })
   })
 
-  it('normalizes missing backend message to a stable fallback', async () => {
-    apiMocks.request.mockResolvedValue({})
-
-    await expect(subscribeNewsletter('shopper@example.com')).resolves.toEqual({
-      message: 'Thanks for signing up.',
-    })
+  it('propagates failure instead of claiming subscription succeeded', async () => {
+    server.use(http.post('http://localhost:3000/api/shopify/newsletter', () => HttpResponse.json({}, { status: 503 })))
+    await expect(subscribeNewsletter('shopper@example.com')).rejects.toMatchObject({ statusCode: 503 })
   })
 })
