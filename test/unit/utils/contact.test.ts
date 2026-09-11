@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CONTACT_SUBJECT_OPTIONS,
-  buildContactApiPayload,
+  CONTACT_CATEGORY_OPTIONS,
   hasContactHoneypot,
+  normalizeContactForm,
   validateContactForm,
 } from '../../../utils/contact'
 import type { ContactFormInput } from '../../../types/contact'
@@ -10,70 +10,59 @@ import type { ContactFormInput } from '../../../types/contact'
 const validInput: ContactFormInput = {
   name: 'Ada Lovelace',
   email: 'shopper@example.com',
-  subject: 'order-support',
-  message: 'I need help choosing the right glove size for winter commuting.',
+  phone: '+1 415 555 0100',
+  category: 'order-support',
+  subject: 'Where is my order?',
+  message: 'I need help finding the shipment for my winter gloves.',
+  orderNumber: 'OZERO-1001',
   company: '',
+  locale: 'en',
 }
 
-describe('contact utils', () => {
-  it('accepts a complete contact form submission', () => {
+describe('contact form contract', () => {
+  it('accepts a category and an independent free-text subject', () => {
     expect(validateContactForm(validInput)).toEqual({})
   })
 
-  it('requires name, email, subject, and message', () => {
-    expect(validateContactForm({
-      name: '',
-      email: '',
-      subject: '',
-      message: '',
-      company: '',
-    })).toMatchObject({
-      name: 'Enter your name.',
-      email: 'Enter your email address.',
-      subject: 'Choose a topic.',
-      message: 'Enter a message.',
+  it('returns stable error codes for missing required fields', () => {
+    expect(validateContactForm({ name: '', email: '', category: '', subject: '', message: '' })).toEqual({
+      name: 'required', email: 'required', category: 'required', subject: 'required', message: 'required',
     })
   })
 
-  it('rejects invalid email and too-short message values', () => {
-    expect(validateContactForm({
-      ...validInput,
-      email: 'bad-email',
-      message: 'Too short.',
-    })).toMatchObject({
-      email: 'Enter a valid email address.',
-      message: 'Message must be at least 20 characters.',
+  it('distinguishes malformed email, unknown category and a short message', () => {
+    expect(validateContactForm({ ...validInput, email: 'bad', category: 'partnership', message: 'Too short.' })).toMatchObject({
+      email: 'email', category: 'category', message: 'messageShort',
     })
   })
 
-  it('rejects subjects outside the supported option list', () => {
-    expect(validateContactForm({
-      ...validInput,
-      subject: 'partnership',
-    })).toMatchObject({
-      subject: 'Choose a topic.',
+  it.each([
+    ['name', 'a'.repeat(101)],
+    ['email', `${'a'.repeat(250)}@example.com`],
+    ['phone', '1'.repeat(41)],
+    ['subject', 'a'.repeat(161)],
+    ['message', 'a'.repeat(5001)],
+    ['orderNumber', 'a'.repeat(65)],
+  ] as const)('rejects an overlong %s', (field, value) => {
+    expect(validateContactForm({ ...validInput, [field]: value })).toHaveProperty(field, 'tooLong')
+  })
+
+  it.each(['name', 'email', 'phone', 'subject', 'orderNumber'] as const)('rejects control characters in %s', field => {
+    expect(validateContactForm({ ...validInput, [field]: `safe\r\nBcc: attacker@example.com` })).toHaveProperty(field, 'invalid')
+  })
+
+  it('normalizes accepted values without inventing optional fields', () => {
+    expect(normalizeContactForm({ ...validInput, name: ' Ada Lovelace ', email: ' Shopper@Example.com ', phone: ' ', company: undefined })).toEqual({
+      name: 'Ada Lovelace', email: 'shopper@example.com', category: 'order-support', subject: 'Where is my order?',
+      message: 'I need help finding the shipment for my winter gloves.', orderNumber: 'OZERO-1001', locale: 'en',
     })
   })
 
-  it('detects honeypot spam without blocking empty honeypot submissions', () => {
-    expect(hasContactHoneypot({ ...validInput, company: 'Bot Company' })).toBe(true)
-    expect(hasContactHoneypot(validInput)).toBe(false)
-  })
-
-  it('maps the public form into the Tarbo leaveword payload', () => {
-    expect(buildContactApiPayload(validInput)).toEqual({
-      contactName: 'Ada Lovelace',
-      email: 'shopper@example.com',
-      content: '[Order support] I need help choosing the right glove size for winter commuting.',
-    })
-  })
-
-  it('exposes stable subject options for the contact page', () => {
-    expect(CONTACT_SUBJECT_OPTIONS.map(option => option.value)).toEqual([
-      'order-support',
-      'product-advice',
-      'returns-shipping',
-      'general',
+  it('keeps the honeypot and exposes stable category values', () => {
+    expect(hasContactHoneypot({ company: 'Bot Company' })).toBe(true)
+    expect(hasContactHoneypot({ company: '' })).toBe(false)
+    expect(CONTACT_CATEGORY_OPTIONS.map(option => option.value)).toEqual([
+      'order-support', 'product-advice', 'returns-shipping', 'general',
     ])
   })
 })

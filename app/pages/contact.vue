@@ -40,123 +40,13 @@
     </section>
 
     <section class="container grid gap-10 py-16 lg:grid-cols-[1fr_0.75fr] lg:py-24">
-      <form
-        id="contact-form"
-        class="border border-neutral-200 bg-white p-6 sm:p-8"
-        :aria-label="$t('content.pages.contactCare')"
-        novalidate
-        @submit.prevent="submitContact"
-      >
-        <div class="flex flex-col gap-2">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{{ $t('content.pages.sendMessage') }}</p>
-          <h2 class="text-3xl font-semibold leading-tight tracking-tight">{{ $t('copy.tellUsWhatIsGoingOn_lrfz17') }}</h2>
-          <p class="max-w-2xl text-sm leading-7 text-neutral-600">
-            {{ $t('copy.includeYourOrderNumberIfYouHaveOne_unzr5k') }}
-          </p>
-        </div>
-
-        <div class="mt-8 grid gap-5 sm:grid-cols-2">
-          <label for="contact-name" class="block text-sm font-medium text-neutral-950">
-            {{ $t('copy.name_4el6o6') }}
-            <input
-              id="contact-name"
-              v-model="form.name"
-              type="text"
-              autocomplete="name"
-              class="mt-2 h-12 w-full border border-neutral-300 bg-white px-4 text-base outline-none transition focus:border-neutral-950"
-              :aria-invalid="Boolean(errors.name)"
-            >
-            <span v-if="errors.name" class="mt-1 block text-sm text-red-600">{{ errors.name }}</span>
-          </label>
-
-          <label for="contact-email" class="block text-sm font-medium text-neutral-950">
-            {{ $t('copy.email_inbfc7') }}
-            <input
-              id="contact-email"
-              v-model="form.email"
-              type="email"
-              autocomplete="email"
-              class="mt-2 h-12 w-full border border-neutral-300 bg-white px-4 text-base outline-none transition focus:border-neutral-950"
-              :aria-invalid="Boolean(errors.email)"
-            >
-            <span v-if="errors.email" class="mt-1 block text-sm text-red-600">{{ errors.email }}</span>
-          </label>
-        </div>
-
-        <label for="contact-subject" class="mt-5 block text-sm font-medium text-neutral-950">
-          {{ $t('copy.topic_sxyan8') }}
-          <select
-            id="contact-subject"
-            v-model="form.subject"
-            class="mt-2 h-12 w-full border border-neutral-300 bg-white px-4 text-base outline-none transition focus:border-neutral-950"
-            :aria-invalid="Boolean(errors.subject)"
-          >
-            <option value="">{{ $t('copy.chooseATopic_6kzl7k') }}</option>
-            <option
-              v-for="option in CONTACT_SUBJECT_OPTIONS"
-              :key="option.value"
-              :value="option.value"
-            >
-              {{ option.label }}
-            </option>
-          </select>
-          <span v-if="errors.subject" class="mt-1 block text-sm text-red-600">{{ errors.subject }}</span>
-        </label>
-
-        <label for="contact-message" class="mt-5 block text-sm font-medium text-neutral-950">
-          {{ $t('copy.message_1cam7ic') }}
-          <textarea
-            id="contact-message"
-            v-model="form.message"
-            rows="6"
-            class="mt-2 w-full resize-y border border-neutral-300 bg-white px-4 py-3 text-base outline-none transition focus:border-neutral-950"
-            :aria-invalid="Boolean(errors.message)"
-          />
-          <span v-if="errors.message" class="mt-1 block text-sm text-red-600">{{ errors.message }}</span>
-        </label>
-
-        <label for="contact-company" class="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-          {{ $t('common.footer.company') }}
-          <input
-            id="contact-company"
-            v-model="form.company"
-            type="text"
-            name="company"
-            autocomplete="organization"
-            tabindex="-1"
-          >
-        </label>
-
-        <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-          <button
-            type="submit"
-            :disabled="submitting"
-            class="inline-flex h-12 items-center justify-center gap-2 bg-neutral-950 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]"
-          >
-            <UIcon v-if="submitting" name="i-lucide-loader-circle" class="size-4 animate-spin" />
-            {{ submitting ? 'Sending' : 'Send message' }}
-          </button>
-          <p class="text-xs leading-6 text-neutral-500">
-            {{ $t('copy.weUseYourDetailsOnlyToRespondTo_ypx2wu') }}
-          </p>
-        </div>
-
-        <p
-          v-if="submitMessage"
-          class="mt-5 border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
-          role="status"
-          aria-live="polite"
-        >
-          {{ submitMessage }}
-        </p>
-        <p
-          v-if="submitError"
-          class="mt-5 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          role="alert"
-        >
-          {{ submitError }}
-        </p>
-      </form>
+      <ContactForm
+        :form="form" :errors="errors" :images="images" :busy="busy" :submitting="submitting"
+        :processing="processing" :progress="progress" :total-bytes="totalBytes" :image-error="imageError"
+        :uncompressed="uncompressed" :sent="sent" :submit-error="submitError" :captcha-reset="captchaReset"
+        @update="updateField" @submit="submitContact" @add-images="addFiles" @remove-image="removeImage"
+        @captcha-token="captchaToken = $event"
+      />
 
       <aside class="flex flex-col gap-6">
         <section class="border border-neutral-200 p-6">
@@ -191,82 +81,29 @@
 </template>
 
 <script setup lang="ts">
-import type { ContactFormErrors, ContactFormInput, ContactSubmitResponse } from '~~/types/contact'
+import ContactForm from '~~/components/contact/ContactForm.vue'
+import type { ContactFormInput } from '~~/types/contact'
+import { useContactForm } from '~~/composables/useContactForm'
+import { CONTACT_CATEGORY_OPTIONS } from '~~/utils/contact'
 
-const supportShortcuts = [
-  {
-    icon: 'i-lucide-package-search',
-    title: 'Order support',
-    body: 'Questions about tracking, delivery timing, checkout, or changing an order.',
-    label: 'Use the form',
-    to: '#contact-form',
-  },
-  {
-    icon: 'i-lucide-message-circle-question',
-    title: 'Product advice',
-    body: 'Help choosing warmth level, fit, grip texture, touchscreen use, or care.',
-    label: 'Ask a specialist',
-    to: '#contact-form',
-  },
-]
-
-const messageTips = [
-  'Order number, if your question is order related.',
-  'Product name, size, color, and use case for product advice.',
-  'Photos can be requested by support after the first message if needed.',
-]
-
-const form = reactive<ContactFormInput>({
-  name: '',
-  email: '',
-  subject: 'order-support',
-  message: '',
-  company: '',
-})
-
-const errors = ref<ContactFormErrors>({})
-const submitting = ref(false)
-const submitMessage = ref('')
-const submitError = ref('')
-
-async function submitContact() {
-  submitMessage.value = ''
-  submitError.value = ''
-  errors.value = validateContactForm(form)
-
-  if (Object.keys(errors.value).length > 0) return
-
-  submitting.value = true
-  try {
-    const result = await $fetch<ContactSubmitResponse>('/api/contact', {
-      method: 'POST',
-      body: { ...form },
-    })
-
-    submitMessage.value = result.message
-    form.message = ''
-  }
-  catch (error: unknown) {
-    const apiError = error as {
-      data?: { data?: { errors?: unknown }, statusMessage?: unknown }
-      statusMessage?: unknown
-    }
-    const responseErrors = apiError.data?.data?.errors
-    if (responseErrors && typeof responseErrors === 'object') {
-      errors.value = responseErrors as ContactFormErrors
-    }
-    submitError.value = String(apiError.data?.statusMessage || apiError.statusMessage || 'We could not send your message right now. Please try again later.')
-  }
-  finally {
-    submitting.value = false
-  }
+const { locale, t } = useI18n()
+const { form, errors, busy, submitting, sent, submitError, captchaToken, captchaReset, uploads, submitContact } = useContactForm(() => locale.value)
+const { images, processing, progress, error: imageError, uncompressed, totalBytes, addFiles, removeImage } = uploads
+function updateField(field: keyof ContactFormInput, value: string) {
+  // Only visible fields are emitted by ContactForm; locale and CAPTCHA have their own sources.
+  if (field === 'category') form.category = CONTACT_CATEGORY_OPTIONS.find(option => option.value === value)?.value || ''
+  else if (field !== 'locale' && field !== 'captchaToken') form[field] = value
 }
-
+const supportShortcuts = computed(() => [
+  { icon: 'i-lucide-package-search', title: t('content.contact.categories.order-support'), body: t('content.contact.orderShortcut'), label: t('content.contact.useForm'), to: '#contact-form' },
+  { icon: 'i-lucide-message-circle-question', title: t('content.contact.categories.product-advice'), body: t('content.contact.productShortcut'), label: t('content.contact.askSpecialist'), to: '#contact-form' },
+])
+const messageTips = computed(() => [t('content.contact.tipOrder'), t('content.contact.tipProduct'), t('content.contact.tipImages')])
 useSeoMeta({
-  title: 'Contact OZERO Customer Care',
-  description: 'Contact OZERO for order support, product advice, shipping, returns, and general customer care questions.',
-  ogTitle: 'Contact OZERO',
-  ogDescription: 'Get help from OZERO customer care for orders, products, shipping, returns, and glove advice.',
+  title: () => t('content.contact.seoTitle'),
+  description: () => t('content.contact.seoDescription'),
+  ogTitle: () => t('content.contact.seoTitle'),
+  ogDescription: () => t('content.contact.seoDescription'),
   ogImage: '/generated/contact-support-winter-care.png',
 })
 </script>

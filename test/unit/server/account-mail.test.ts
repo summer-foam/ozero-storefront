@@ -25,6 +25,19 @@ describe('account mail delivery', () => {
     await createAccountMailTransport({ provider, from: 'OZERO <account@example.com>', resendApiKey: 'private-test-key', httpUrl: 'https://mail.example.com/send', httpToken: 'private-test-key' }, $fetch).send(verificationMail('old@example.com', '123456', 'en', 'old', 'request'))
     expect(calls).toBe(1)
   })
+  it('forwards Reply-To and attachments without changing the fixed recipient', async () => {
+    server.use(http.post('https://api.resend.com/emails', async ({ request }) => {
+      expect(await request.json()).toMatchObject({
+        to: ['care@example.com'], reply_to: 'shopper@example.com',
+        attachments: [{ filename: 'photo.jpg', content: '/9j/', content_type: 'image/jpeg' }],
+      })
+      return HttpResponse.json({ id: 'receipt' })
+    }))
+    await createAccountMailTransport({ provider: 'resend', from: 'contact@example.com', resendApiKey: 'secret' }, $fetch).send({
+      to: 'care@example.com', replyTo: 'shopper@example.com', subject: 'Contact request', text: 'Message', html: '<p>Message</p>',
+      idempotencyKey: 'contact/request/digest', attachments: [{ filename: 'photo.jpg', type: 'image/jpeg', content: '/9j/' }],
+    })
+  })
   it('sanitizes provider failures and never retries or falls back', async () => {
     let calls = 0
     server.use(http.post('https://api.resend.com/emails', () => { calls++; return HttpResponse.json({ message: 'sensitive upstream detail' }, { status: 503 }) }))

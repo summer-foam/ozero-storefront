@@ -1,0 +1,73 @@
+import { effectScope } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
+import { useContactForm } from '../../../composables/useContactForm'
+import type { ContactSubmission, ContactSubmitResponse } from '../../../types/contact'
+
+const valid = { name: 'Ada', email: 'ada@example.com', phone: '+1 555 0100', category: 'order-support', subject: 'My order', message: 'Please help me track my winter gloves.', orderNumber: '#1001', company: '' }
+
+describe('contact submission state', () => {
+  it('includes image bytes in the request and preserves images after a failed send', async () => {
+    const submitted: ContactSubmission[] = []
+    const scope = effectScope()
+    const contact = scope.run(() => useContactForm(() => 'en', async body => {
+      submitted.push(body)
+      throw { data: { data: { code: 'unavailable' } } }
+    }))!
+    Object.assign(contact.form, valid)
+    await contact.uploads.addFiles([new File([new Uint8Array([255, 216, 255, 224])], 'product.jpg', { type: 'image/jpeg' })])
+    await contact.submitContact()
+    expect(submitted[0]!.attachments).toEqual([{ filename: 'product.jpg', type: 'image/jpeg', content: '/9j/4A==' }])
+    expect(contact.uploads.images.value).toHaveLength(1)
+    expect(contact.submitError.value).toBe('unavailable')
+    scope.stop()
+  })
+
+  it('validates locally before sending, preserves failed details and reuses the id on retry', async () => {
+    const submitted: ContactSubmission[] = []
+    let fail = true
+    const scope = effectScope()
+    const contact = scope.run(() => useContactForm(() => 'ja', async body => {
+      submitted.push(body)
+      if (fail) throw { data: { data: { code: 'sendFailed' } } }
+      return { ok: true, message: 'Accepted' }
+    }))!
+    await contact.submitContact()
+    expect(contact.errors.value).toHaveProperty('name')
+    expect(submitted).toEqual([])
+    Object.assign(contact.form, valid)
+    contact.captchaToken.value = 'one-use-token'
+    await contact.submitContact()
+    expect(contact.form.message).toBe(valid.message)
+    expect(contact.submitError.value).toBe('sendFailed')
+    expect(contact.captchaToken.value).toBe('')
+    expect(contact.captchaReset.value).toBe(1)
+    expect(submitted[0]).toMatchObject({ ...valid, locale: 'ja', captchaToken: 'one-use-token', attachments: [] })
+    fail = false
+    await contact.submitContact()
+    expect(submitted[1]!.requestId).toBe(submitted[0]!.requestId)
+    expect(contact.sent.value).toBe(true)
+    expect(contact.form.message).toBe('')
+    scope.stop()
+  })
+
+  it('prevents concurrent submissions and renews the id when the message changes', async () => {
+    let finish!: (value: ContactSubmitResponse) => void
+    const send = vi.fn<(body: ContactSubmission) => Promise<ContactSubmitResponse>>(() => new Promise(resolve => { finish = resolve }))
+    const scope = effectScope()
+    const contact = scope.run(() => useContactForm(() => 'en', send))!
+    Object.assign(contact.form, valid)
+    const first = contact.submitContact()
+    await Promise.resolve()
+    await contact.submitContact()
+    expect(send).toHaveBeenCalledTimes(1)
+    finish({ ok: true, message: 'Accepted' })
+    await first
+    Object.assign(contact.form, { ...valid, message: 'This is a different request about sizing.' })
+    const second = contact.submitContact()
+    await Promise.resolve()
+    expect(send.mock.calls[1]![0].requestId).not.toBe(send.mock.calls[0]![0].requestId)
+    finish({ ok: true, message: 'Accepted' })
+    await second
+    scope.stop()
+  })
+})

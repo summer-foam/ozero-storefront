@@ -1,6 +1,16 @@
+import { $fetch as ofetch, type $Fetch } from 'ofetch'
 import { CustomerAuthError } from '../shopify/customer-auth'
 
-export interface AccountMailMessage { to: string; subject: string; text: string; html: string; idempotencyKey: string }
+export interface AccountMailAttachment { filename: string; type: string; content: string }
+export interface AccountMailMessage {
+  to: string
+  subject: string
+  text: string
+  html: string
+  idempotencyKey: string
+  replyTo?: string
+  attachments?: AccountMailAttachment[]
+}
 export interface AccountMailTransport { send(message: AccountMailMessage): Promise<void> }
 export interface AccountMailConfig {
   provider: string; from: string; resendApiKey?: string; httpUrl?: string; httpToken?: string
@@ -16,7 +26,7 @@ export function assertEmailChangeSender(config: AccountMailConfig): void {
   }
 }
 
-export function createAccountMailTransport(config: AccountMailConfig, fetcher: typeof $fetch = $fetch, smtp?: SmtpTransportFactory): AccountMailTransport {
+export function createAccountMailTransport(config: AccountMailConfig, fetcher: $Fetch = ofetch, smtp?: SmtpTransportFactory): AccountMailTransport {
   const unavailable = () => new CustomerAuthError(503, 'Account email delivery is not configured.')
   if (!config.from || /[\r\n]/.test(config.from)) throw unavailable()
   if (config.provider === 'smtp') {
@@ -37,12 +47,32 @@ export function createAccountMailTransport(config: AccountMailConfig, fetcher: t
   if (!token || /[\r\n]/.test(token)) throw unavailable()
   return {
     async send(message) {
-      if (!/^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/.test(message.to) || /[\r\n]/.test(message.subject)) throw new CustomerAuthError(400, 'Invalid email message.')
+      const email = /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/
+      if (!email.test(message.to) || /[\r\n]/.test(message.subject)
+        || (message.replyTo !== undefined && !email.test(message.replyTo))
+        || message.attachments?.some(file => !file.filename || /[\r\n]/.test(file.filename) || !file.type || !file.content)) {
+        throw new CustomerAuthError(400, 'Invalid email message.')
+      }
       try {
+        const body: Record<string, unknown> = {
+          from: config.from,
+          to: [message.to],
+          subject: message.subject,
+          text: message.text,
+          html: message.html,
+        }
+        if (message.replyTo) body.reply_to = message.replyTo
+        if (message.attachments?.length) {
+          body.attachments = message.attachments.map(file => ({
+            filename: file.filename,
+            content: file.content,
+            content_type: file.type,
+          }))
+        }
         const result = await fetcher<{ id?: string }>(endpoint, {
           method: 'POST', retry: 0, timeout: 10_000, redirect: 'error',
           headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': message.idempotencyKey },
-          body: { from: config.from, to: [message.to], subject: message.subject, text: message.text, html: message.html },
+          body,
         })
         if (!result?.id || typeof result.id !== 'string') throw new Error('Missing receipt')
       } catch { throw new CustomerAuthError(502, 'Verification email could not be delivered. Please retry later.') }

@@ -90,6 +90,16 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
     guestOrderCaptchaProvider: 'none',
+    contactCaptchaProvider: 'none',
+    contactClientIpHeader: '',
+    contactEmail: {
+      provider: '',
+      from: '',
+      to: '',
+      resendApiKey: '',
+      httpUrl: '',
+      httpToken: '',
+    },
     apiBase: privateApiBase,
     customerSessionSecret: '',
     customerSessionDir: './.data/customer-sessions',

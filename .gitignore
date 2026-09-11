@@ -93,12 +93,15 @@ tmp_screenshot.py
 
 # Docs
 docs/*
+!docs/tarbo-runtime-cleanup.md
 !docs/search.md
 !docs/cart-skeleton-loading.md
 !docs/about-contact-pages.md
+!docs/contact-email.md
 !docs/faq-policy-pages.md
 !docs/payment-result-pages.md
 !docs/shopify-checkout-payment.md
+!docs/shopify-checkout-authentication.md
 !docs/shopify-checkout-payment-testing.md
 !docs/shopify-cart-discounts.md
 !docs/shopify-cart-discounts-testing.md
@@ -154,3 +157,7 @@ public/mock-images/
 .env.account-dev
 shopify/newsletter/shopify.app.account-dev.toml
 !docs/shopify-account-development.md
+
+# Analytics implementation and operating runbooks
+!docs/analytics/
+!docs/analytics/**

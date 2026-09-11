@@ -15,7 +15,7 @@ This document describes the Phase 1 `/about` and `/contact` storefront pages.
 `/contact` is a customer care page with:
 
 - Support shortcuts for order support and product advice.
-- Validated contact form with name, email, topic, message, and honeypot field.
+- Validated contact form with name, email, optional phone, category, free-text subject, message, optional product photos and order number, and honeypot field.
 - Safe contact defaults: service hours and online support language, without an invented street address or phone number.
 - Success and failure feedback states.
 - Page-level `title`, `description`, and Open Graph metadata.
@@ -38,36 +38,11 @@ Browser submissions post to:
 POST /api/contact
 ```
 
-The server route validates the payload with `utils/contact.ts`, rejects honeypot submissions, and forwards valid messages to the Tarbo endpoint:
+The server route validates a bounded JSON payload, rejects honeypot submissions, enforces five images / 10 MB total, and sends email through the configured Resend or HTTP mail transport. The support recipient is configured through `NUXT_CONTACT_EMAIL_TO`; the customer's email is used as Reply-To. The old Tarbo endpoint is no longer used.
 
-```text
-POST {NUXT_API_BASE}/home/leaveword
-```
+Browser image compression runs in a dedicated Worker. Human verification is reserved through a client widget slot, token field, and server verifier interface; it defaults to disabled.
 
-Tarbo accepts only:
-
-```ts
-{
-  contactName: string
-  email: string
-  content: string
-}
-```
-
-Because Tarbo has no standalone `subject` field, the storefront maps the public form into:
-
-```text
-[Subject label] message body
-```
-
-The successful response contract exposed to the browser is:
-
-```ts
-{
-  ok: true
-  message: string
-}
-```
+See [Contact email delivery](contact-email.md) for configuration, attachment rules, proxy/body limits, retry behavior, tests and deployment acceptance.
 
 ## Replaceable Defaults
 
@@ -82,5 +57,5 @@ Current contact details intentionally avoid unverifiable business data. When rea
 
 Coverage added:
 
-- `test/unit/utils/contact.test.ts`: contact validation, honeypot detection, subject options, and Tarbo payload mapping.
-- `test/unit/pages/about-contact.test.ts`: page content, CTA/image references, contact form surface, and honeypot field presence.
+- `test/unit/utils/contact.test.ts`: field validation, honeypot detection, and stable contact categories.
+- `test/unit/pages/about-contact.test.ts`: page content, CTA/image references, contact form surface, honeypot, policy links, and validation announcement/focus.
