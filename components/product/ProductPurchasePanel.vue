@@ -40,7 +40,7 @@
     <!-- Desktop Add-to-Bag — mobile uses the page's fixed bottom bar -->
     <ProductPurchaseAction class="mt-6 hidden md:block" />
 
-    <ProductDetailsList :features="product.features" />
+    <ProductDetailsList :features="product.features" :saved="saved" :save-busy="saveBusy" :save-disabled="saveDisabled" :save-error="saveError" @save="$emit('save')" @retry-save="$emit('retry-save')" />
   </div>
 </template>
 
@@ -48,7 +48,8 @@
 import type { ProductDetail } from '~~/types/product'
 import { ProductPurchaseKey } from '~~/composables/useProductPurchase'
 
-defineProps<{ product: ProductDetail }>()
+defineProps<{ product: ProductDetail; saved?: boolean; saveBusy?: boolean; saveDisabled?: boolean; saveError?: string }>()
+defineEmits<{ save: []; 'retry-save': [] }>()
 
 const purchase = inject(ProductPurchaseKey)!
 

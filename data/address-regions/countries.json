@@ -1,0 +1,7122 @@
+[
+  {
+    "code": "AC",
+    "name": "Ascension Island",
+    "nameJa": "アセンション島",
+    "provinces": []
+  },
+  {
+    "code": "AD",
+    "name": "Andorra",
+    "nameJa": "アンドラ",
+    "provinces": []
+  },
+  {
+    "code": "AE",
+    "name": "United Arab Emirates",
+    "nameJa": "アラブ首長国連邦",
+    "provinces": [
+      {
+        "code": "AZ",
+        "name": "Abu Dhabi",
+        "nameJa": "アブダビ"
+      },
+      {
+        "code": "AJ",
+        "name": "Ajman",
+        "nameJa": "アジュマーン"
+      },
+      {
+        "code": "DU",
+        "name": "Dubai",
+        "nameJa": "ドバイ首長国"
+      },
+      {
+        "code": "FU",
+        "name": "Fujairah",
+        "nameJa": "フジャイラ"
+      },
+      {
+        "code": "RK",
+        "name": "Ras al-Khaimah",
+        "nameJa": "Ras al-Khaimah"
+      },
+      {
+        "code": "SH",
+        "name": "Sharjah",
+        "nameJa": "シャールジャ"
+      },
+      {
+        "code": "UQ",
+        "name": "Umm al-Quwain",
+        "nameJa": "Umm al-Quwain"
+      }
+    ]
+  },
+  {
+    "code": "AF",
+    "name": "Afghanistan",
+    "nameJa": "アフガニスタン",
+    "provinces": []
+  },
+  {
+    "code": "AG",
+    "name": "Antigua And Barbuda",
+    "nameJa": "アンティグア・バーブーダ",
+    "provinces": []
+  },
+  {
+    "code": "AI",
+    "name": "Anguilla",
+    "nameJa": "アンギラ",
+    "provinces": []
+  },
+  {
+    "code": "AL",
+    "name": "Albania",
+    "nameJa": "アルバニア",
+    "provinces": []
+  },
+  {
+    "code": "AM",
+    "name": "Armenia",
+    "nameJa": "アルメニア",
+    "provinces": []
+  },
+  {
+    "code": "AN",
+    "name": "Netherlands Antilles",
+    "nameJa": "Netherlands Antilles",
+    "provinces": []
+  },
+  {
+    "code": "AO",
+    "name": "Angola",
+    "nameJa": "アンゴラ",
+    "provinces": []
+  },
+  {
+    "code": "AR",
+    "name": "Argentina",
+    "nameJa": "アルゼンチン",
+    "provinces": [
+      {
+        "code": "B",
+        "name": "Buenos Aires",
+        "nameJa": "ブエノスアイレス州"
+      },
+      {
+        "code": "K",
+        "name": "Catamarca",
+        "nameJa": "カタマルカ州"
+      },
+      {
+        "code": "H",
+        "name": "Chaco",
+        "nameJa": "チャコ州"
+      },
+      {
+        "code": "U",
+        "name": "Chubut",
+        "nameJa": "チュブ州"
+      },
+      {
+        "code": "C",
+        "name": "Ciudad Autónoma de Buenos Aires",
+        "nameJa": "ブエノスアイレス自治都市"
+      },
+      {
+        "code": "X",
+        "name": "Córdoba",
+        "nameJa": "コルドバ州"
+      },
+      {
+        "code": "W",
+        "name": "Corrientes",
+        "nameJa": "コリエンテス州"
+      },
+      {
+        "code": "E",
+        "name": "Entre Ríos",
+        "nameJa": "エントレ・リオス州"
+      },
+      {
+        "code": "P",
+        "name": "Formosa",
+        "nameJa": "フォルモサ州"
+      },
+      {
+        "code": "Y",
+        "name": "Jujuy",
+        "nameJa": "フフイ州"
+      },
+      {
+        "code": "L",
+        "name": "La Pampa",
+        "nameJa": "ラ・パンパ州"
+      },
+      {
+        "code": "F",
+        "name": "La Rioja",
+        "nameJa": "ラ・リオハ州"
+      },
+      {
+        "code": "M",
+        "name": "Mendoza",
+        "nameJa": "メンドーサ州"
+      },
+      {
+        "code": "N",
+        "name": "Misiones",
+        "nameJa": "ミシオネス州"
+      },
+      {
+        "code": "Q",
+        "name": "Neuquén",
+        "nameJa": "ネウケン州"
+      },
+      {
+        "code": "R",
+        "name": "Río Negro",
+        "nameJa": "リオネグロ州"
+      },
+      {
+        "code": "A",
+        "name": "Salta",
+        "nameJa": "サルタ州"
+      },
+      {
+        "code": "J",
+        "name": "San Juan",
+        "nameJa": "サンフアン州"
+      },
+      {
+        "code": "D",
+        "name": "San Luis",
+        "nameJa": "サンルイス州"
+      },
+      {
+        "code": "Z",
+        "name": "Santa Cruz",
+        "nameJa": "サンタクルス州"
+      },
+      {
+        "code": "S",
+        "name": "Santa Fe",
+        "nameJa": "サンタフェ州"
+      },
+      {
+        "code": "G",
+        "name": "Santiago Del Estero",
+        "nameJa": "サンティアゴ・デル・エステロ州"
+      },
+      {
+        "code": "V",
+        "name": "Tierra Del Fuego",
+        "nameJa": "ティエラ・デル・フエゴ州"
+      },
+      {
+        "code": "T",
+        "name": "Tucumán",
+        "nameJa": "トゥクマン州"
+      }
+    ]
+  },
+  {
+    "code": "AT",
+    "name": "Austria",
+    "nameJa": "オーストリア",
+    "provinces": []
+  },
+  {
+    "code": "AU",
+    "name": "Australia",
+    "nameJa": "オーストラリア",
+    "provinces": [
+      {
+        "code": "ACT",
+        "name": "Australian Capital Territory",
+        "nameJa": "オーストラリア首都特別地域"
+      },
+      {
+        "code": "NSW",
+        "name": "New South Wales",
+        "nameJa": "ニューサウスウェールズ州"
+      },
+      {
+        "code": "NT",
+        "name": "Northern Territory",
+        "nameJa": "ノーザンテリトリー"
+      },
+      {
+        "code": "QLD",
+        "name": "Queensland",
+        "nameJa": "クイーンズランド州"
+      },
+      {
+        "code": "SA",
+        "name": "South Australia",
+        "nameJa": "南オーストラリア州"
+      },
+      {
+        "code": "TAS",
+        "name": "Tasmania",
+        "nameJa": "タスマニア州"
+      },
+      {
+        "code": "VIC",
+        "name": "Victoria",
+        "nameJa": "ビクトリア州"
+      },
+      {
+        "code": "WA",
+        "name": "Western Australia",
+        "nameJa": "西オーストラリア州"
+      }
+    ]
+  },
+  {
+    "code": "AW",
+    "name": "Aruba",
+    "nameJa": "アルバ",
+    "provinces": []
+  },
+  {
+    "code": "AX",
+    "name": "Aland Islands",
+    "nameJa": "オーランド諸島",
+    "provinces": []
+  },
+  {
+    "code": "AZ",
+    "name": "Azerbaijan",
+    "nameJa": "アゼルバイジャン",
+    "provinces": []
+  },
+  {
+    "code": "BA",
+    "name": "Bosnia And Herzegovina",
+    "nameJa": "ボスニア・ヘルツェゴビナ",
+    "provinces": []
+  },
+  {
+    "code": "BB",
+    "name": "Barbados",
+    "nameJa": "バルバドス",
+    "provinces": []
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "nameJa": "バングラデシュ",
+    "provinces": []
+  },
+  {
+    "code": "BE",
+    "name": "Belgium",
+    "nameJa": "ベルギー",
+    "provinces": []
+  },
+  {
+    "code": "BF",
+    "name": "Burkina Faso",
+    "nameJa": "ブルキナファソ",
+    "provinces": []
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "nameJa": "ブルガリア",
+    "provinces": []
+  },
+  {
+    "code": "BH",
+    "name": "Bahrain",
+    "nameJa": "バーレーン",
+    "provinces": []
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "nameJa": "ブルンジ",
+    "provinces": []
+  },
+  {
+    "code": "BJ",
+    "name": "Benin",
+    "nameJa": "ベナン",
+    "provinces": []
+  },
+  {
+    "code": "BL",
+    "name": "Saint Barthélemy",
+    "nameJa": "サン・バルテルミー",
+    "provinces": []
+  },
+  {
+    "code": "BM",
+    "name": "Bermuda",
+    "nameJa": "バミューダ",
+    "provinces": []
+  },
+  {
+    "code": "BN",
+    "name": "Brunei",
+    "nameJa": "ブルネイ",
+    "provinces": []
+  },
+  {
+    "code": "BO",
+    "name": "Bolivia",
+    "nameJa": "ボリビア",
+    "provinces": []
+  },
+  {
+    "code": "BQ",
+    "name": "Caribbean Netherlands",
+    "nameJa": "オランダ領カリブ",
+    "provinces": []
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "nameJa": "ブラジル",
+    "provinces": [
+      {
+        "code": "AC",
+        "name": "Acre",
+        "nameJa": "アクレ州"
+      },
+      {
+        "code": "AL",
+        "name": "Alagoas",
+        "nameJa": "アラゴアス州"
+      },
+      {
+        "code": "AP",
+        "name": "Amapá",
+        "nameJa": "アマパー州"
+      },
+      {
+        "code": "AM",
+        "name": "Amazonas",
+        "nameJa": "アマゾナス州"
+      },
+      {
+        "code": "BA",
+        "name": "Bahia",
+        "nameJa": "バイーア州"
+      },
+      {
+        "code": "CE",
+        "name": "Ceará",
+        "nameJa": "セアラー州"
+      },
+      {
+        "code": "DF",
+        "name": "Distrito Federal",
+        "nameJa": "ブラジリア連邦直轄区"
+      },
+      {
+        "code": "ES",
+        "name": "Espírito Santo",
+        "nameJa": "エスピリトサント州"
+      },
+      {
+        "code": "GO",
+        "name": "Goiás",
+        "nameJa": "ゴイアス州"
+      },
+      {
+        "code": "MA",
+        "name": "Maranhão",
+        "nameJa": "マラニョン州"
+      },
+      {
+        "code": "MT",
+        "name": "Mato Grosso",
+        "nameJa": "マットグロッソ州"
+      },
+      {
+        "code": "MS",
+        "name": "Mato Grosso do Sul",
+        "nameJa": "マットグロッソ・ド・スル州"
+      },
+      {
+        "code": "MG",
+        "name": "Minas Gerais",
+        "nameJa": "ミナスジェライス州"
+      },
+      {
+        "code": "PA",
+        "name": "Pará",
+        "nameJa": "パラー州"
+      },
+      {
+        "code": "PB",
+        "name": "Paraíba",
+        "nameJa": "パライバ州"
+      },
+      {
+        "code": "PR",
+        "name": "Paraná",
+        "nameJa": "パラナ州"
+      },
+      {
+        "code": "PE",
+        "name": "Pernambuco",
+        "nameJa": "ペルナンブーコ州"
+      },
+      {
+        "code": "PI",
+        "name": "Piauí",
+        "nameJa": "ピアウイ州"
+      },
+      {
+        "code": "RJ",
+        "name": "Rio de Janeiro",
+        "nameJa": "リオデジャネイロ州"
+      },
+      {
+        "code": "RN",
+        "name": "Rio Grande do Norte",
+        "nameJa": "リオグランデ・ド・ノルテ州"
+      },
+      {
+        "code": "RS",
+        "name": "Rio Grande do Sul",
+        "nameJa": "リオグランデ・ド・スル州"
+      },
+      {
+        "code": "RO",
+        "name": "Rondônia",
+        "nameJa": "ロンドニア州"
+      },
+      {
+        "code": "RR",
+        "name": "Roraima",
+        "nameJa": "ロライマ州"
+      },
+      {
+        "code": "SC",
+        "name": "Santa Catarina",
+        "nameJa": "サンタカタリーナ州"
+      },
+      {
+        "code": "SP",
+        "name": "São Paulo",
+        "nameJa": "サンパウロ州"
+      },
+      {
+        "code": "SE",
+        "name": "Sergipe",
+        "nameJa": "セルジッペ州"
+      },
+      {
+        "code": "TO",
+        "name": "Tocantins",
+        "nameJa": "トカンティンス州"
+      }
+    ]
+  },
+  {
+    "code": "BS",
+    "name": "Bahamas",
+    "nameJa": "バハマ",
+    "provinces": []
+  },
+  {
+    "code": "BT",
+    "name": "Bhutan",
+    "nameJa": "ブータン",
+    "provinces": []
+  },
+  {
+    "code": "BV",
+    "name": "Bouvet Island",
+    "nameJa": "ブーベ島",
+    "provinces": []
+  },
+  {
+    "code": "BW",
+    "name": "Botswana",
+    "nameJa": "ボツワナ",
+    "provinces": []
+  },
+  {
+    "code": "BY",
+    "name": "Belarus",
+    "nameJa": "ベラルーシ",
+    "provinces": []
+  },
+  {
+    "code": "BZ",
+    "name": "Belize",
+    "nameJa": "ベリーズ",
+    "provinces": []
+  },
+  {
+    "code": "CA",
+    "name": "Canada",
+    "nameJa": "カナダ",
+    "provinces": [
+      {
+        "code": "AB",
+        "name": "Alberta",
+        "nameJa": "アルバータ州"
+      },
+      {
+        "code": "BC",
+        "name": "British Columbia",
+        "nameJa": "ブリティッシュコロンビア州"
+      },
+      {
+        "code": "MB",
+        "name": "Manitoba",
+        "nameJa": "マニトバ州"
+      },
+      {
+        "code": "NB",
+        "name": "New Brunswick",
+        "nameJa": "ニューブランズウィック州"
+      },
+      {
+        "code": "NL",
+        "name": "Newfoundland and Labrador",
+        "nameJa": "ニューファンドランド・ラブラドール州"
+      },
+      {
+        "code": "NT",
+        "name": "Northwest Territories",
+        "nameJa": "ノースウエスト準州"
+      },
+      {
+        "code": "NS",
+        "name": "Nova Scotia",
+        "nameJa": "ノバスコシア州"
+      },
+      {
+        "code": "NU",
+        "name": "Nunavut",
+        "nameJa": "ヌナブト準州"
+      },
+      {
+        "code": "ON",
+        "name": "Ontario",
+        "nameJa": "オンタリオ州"
+      },
+      {
+        "code": "PE",
+        "name": "Prince Edward Island",
+        "nameJa": "プリンスエドワードアイランド州"
+      },
+      {
+        "code": "QC",
+        "name": "Quebec",
+        "nameJa": "ケベック州"
+      },
+      {
+        "code": "SK",
+        "name": "Saskatchewan",
+        "nameJa": "サスカチュワン州"
+      },
+      {
+        "code": "YT",
+        "name": "Yukon",
+        "nameJa": "ユーコン準州"
+      }
+    ]
+  },
+  {
+    "code": "CC",
+    "name": "Cocos (Keeling) Islands",
+    "nameJa": "ココス(キーリング)諸島",
+    "provinces": []
+  },
+  {
+    "code": "CD",
+    "name": "Congo, The Democratic Republic Of The",
+    "nameJa": "コンゴ民主共和国(キンシャサ)",
+    "provinces": []
+  },
+  {
+    "code": "CF",
+    "name": "Central African Republic",
+    "nameJa": "中央アフリカ共和国",
+    "provinces": []
+  },
+  {
+    "code": "CG",
+    "name": "Congo",
+    "nameJa": "コンゴ共和国(ブラザビル)",
+    "provinces": []
+  },
+  {
+    "code": "CH",
+    "name": "Switzerland",
+    "nameJa": "スイス",
+    "provinces": []
+  },
+  {
+    "code": "CI",
+    "name": "Côte d'Ivoire",
+    "nameJa": "コートジボワール",
+    "provinces": []
+  },
+  {
+    "code": "CK",
+    "name": "Cook Islands",
+    "nameJa": "クック諸島",
+    "provinces": []
+  },
+  {
+    "code": "CL",
+    "name": "Chile",
+    "nameJa": "チリ",
+    "provinces": [
+      {
+        "code": "AP",
+        "name": "Arica and Parinacota",
+        "nameJa": "アリカ・イ・パリナコータ州"
+      },
+      {
+        "code": "TA",
+        "name": "Tarapacá",
+        "nameJa": "タラパカ州"
+      },
+      {
+        "code": "AN",
+        "name": "Antofagasta",
+        "nameJa": "アントファガスタ州"
+      },
+      {
+        "code": "AT",
+        "name": "Atacama",
+        "nameJa": "アタカマ州"
+      },
+      {
+        "code": "CO",
+        "name": "Coquimbo",
+        "nameJa": "コキンボ州"
+      },
+      {
+        "code": "VS",
+        "name": "Valparaíso",
+        "nameJa": "バルパライソ州"
+      },
+      {
+        "code": "RM",
+        "name": "Santiago",
+        "nameJa": "首都州"
+      },
+      {
+        "code": "LI",
+        "name": "O'Higgins",
+        "nameJa": "リベルタドール・ベルナルド・オイギンス州"
+      },
+      {
+        "code": "ML",
+        "name": "Maule",
+        "nameJa": "マウレ州"
+      },
+      {
+        "code": "NB",
+        "name": "Ñuble",
+        "nameJa": "ニュブレ州"
+      },
+      {
+        "code": "BI",
+        "name": "Biobío",
+        "nameJa": "ビオビオ州"
+      },
+      {
+        "code": "AR",
+        "name": "Araucanía",
+        "nameJa": "ラ・アラウカニア州"
+      },
+      {
+        "code": "LR",
+        "name": "Los Ríos",
+        "nameJa": "ロス・リオス州"
+      },
+      {
+        "code": "LL",
+        "name": "Los Lagos",
+        "nameJa": "ロス・ラゴス州"
+      },
+      {
+        "code": "AI",
+        "name": "Aysén",
+        "nameJa": "アイセン・デル・ヘネラル・カルロス・イバニェス・デル・カンポ州"
+      },
+      {
+        "code": "MA",
+        "name": "Magallanes",
+        "nameJa": "マガジャネス・イ・デ・ラ・アンタルティカ・チレーナ州"
+      }
+    ]
+  },
+  {
+    "code": "CM",
+    "name": "Republic of Cameroon",
+    "nameJa": "カメルーン",
+    "provinces": []
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "nameJa": "中国",
+    "provinces": [
+      {
+        "code": "AH",
+        "name": "Anhui",
+        "nameJa": "安徽省"
+      },
+      {
+        "code": "BJ",
+        "name": "Beijing",
+        "nameJa": "北京市"
+      },
+      {
+        "code": "CQ",
+        "name": "Chongqing",
+        "nameJa": "重慶市"
+      },
+      {
+        "code": "FJ",
+        "name": "Fujian",
+        "nameJa": "福建省"
+      },
+      {
+        "code": "GS",
+        "name": "Gansu",
+        "nameJa": "甘粛省"
+      },
+      {
+        "code": "GD",
+        "name": "Guangdong",
+        "nameJa": "広東省"
+      },
+      {
+        "code": "GX",
+        "name": "Guangxi",
+        "nameJa": "広西チワン族自治区"
+      },
+      {
+        "code": "GZ",
+        "name": "Guizhou",
+        "nameJa": "貴州省"
+      },
+      {
+        "code": "HI",
+        "name": "Hainan",
+        "nameJa": "海南省"
+      },
+      {
+        "code": "HE",
+        "name": "Hebei",
+        "nameJa": "河北省"
+      },
+      {
+        "code": "HL",
+        "name": "Heilongjiang",
+        "nameJa": "黒竜江省"
+      },
+      {
+        "code": "HA",
+        "name": "Henan",
+        "nameJa": "河南省"
+      },
+      {
+        "code": "HB",
+        "name": "Hubei",
+        "nameJa": "湖北省"
+      },
+      {
+        "code": "HN",
+        "name": "Hunan",
+        "nameJa": "湖南省"
+      },
+      {
+        "code": "NM",
+        "name": "Inner Mongolia",
+        "nameJa": "内モンゴル自治区"
+      },
+      {
+        "code": "JS",
+        "name": "Jiangsu",
+        "nameJa": "江蘇省"
+      },
+      {
+        "code": "JX",
+        "name": "Jiangxi",
+        "nameJa": "江西省"
+      },
+      {
+        "code": "JL",
+        "name": "Jilin",
+        "nameJa": "吉林省"
+      },
+      {
+        "code": "LN",
+        "name": "Liaoning",
+        "nameJa": "遼寧省"
+      },
+      {
+        "code": "NX",
+        "name": "Ningxia",
+        "nameJa": "寧夏回族自治区"
+      },
+      {
+        "code": "QH",
+        "name": "Qinghai",
+        "nameJa": "青海省"
+      },
+      {
+        "code": "SN",
+        "name": "Shaanxi",
+        "nameJa": "陝西省"
+      },
+      {
+        "code": "SD",
+        "name": "Shandong",
+        "nameJa": "山東省"
+      },
+      {
+        "code": "SH",
+        "name": "Shanghai",
+        "nameJa": "上海市"
+      },
+      {
+        "code": "SX",
+        "name": "Shanxi",
+        "nameJa": "山西省"
+      },
+      {
+        "code": "SC",
+        "name": "Sichuan",
+        "nameJa": "四川省"
+      },
+      {
+        "code": "TJ",
+        "name": "Tianjin",
+        "nameJa": "天津市"
+      },
+      {
+        "code": "XJ",
+        "name": "Xinjiang",
+        "nameJa": "新疆ウイグル自治区"
+      },
+      {
+        "code": "YZ",
+        "name": "Xizang",
+        "nameJa": "チベット自治区"
+      },
+      {
+        "code": "YN",
+        "name": "Yunnan",
+        "nameJa": "雲南省"
+      },
+      {
+        "code": "ZJ",
+        "name": "Zhejiang",
+        "nameJa": "浙江省"
+      }
+    ]
+  },
+  {
+    "code": "CO",
+    "name": "Colombia",
+    "nameJa": "コロンビア",
+    "provinces": [
+      {
+        "code": "AMA",
+        "name": "Amazonas",
+        "nameJa": "アマソナス県"
+      },
+      {
+        "code": "ANT",
+        "name": "Antioquia",
+        "nameJa": "アンティオキア県"
+      },
+      {
+        "code": "ARA",
+        "name": "Arauca",
+        "nameJa": "アラウカ県"
+      },
+      {
+        "code": "ATL",
+        "name": "Atlántico",
+        "nameJa": "アトランティコ県"
+      },
+      {
+        "code": "DC",
+        "name": "Bogotá, D.C.",
+        "nameJa": "ボゴタ"
+      },
+      {
+        "code": "BOL",
+        "name": "Bolívar",
+        "nameJa": "ボリーバル県"
+      },
+      {
+        "code": "BOY",
+        "name": "Boyacá",
+        "nameJa": "ボヤカ県"
+      },
+      {
+        "code": "CAL",
+        "name": "Caldas",
+        "nameJa": "カルダス県"
+      },
+      {
+        "code": "CAQ",
+        "name": "Caquetá",
+        "nameJa": "カケタ県"
+      },
+      {
+        "code": "CAS",
+        "name": "Casanare",
+        "nameJa": "カサナレ県"
+      },
+      {
+        "code": "CAU",
+        "name": "Cauca",
+        "nameJa": "カウカ県"
+      },
+      {
+        "code": "CES",
+        "name": "Cesar",
+        "nameJa": "セサール県"
+      },
+      {
+        "code": "CHO",
+        "name": "Chocó",
+        "nameJa": "チョコ県"
+      },
+      {
+        "code": "COR",
+        "name": "Córdoba",
+        "nameJa": "コルドバ県"
+      },
+      {
+        "code": "CUN",
+        "name": "Cundinamarca",
+        "nameJa": "クンディナマルカ県"
+      },
+      {
+        "code": "GUA",
+        "name": "Guainía",
+        "nameJa": "グアイニア県"
+      },
+      {
+        "code": "GUV",
+        "name": "Guaviare",
+        "nameJa": "グアビアーレ県"
+      },
+      {
+        "code": "HUI",
+        "name": "Huila",
+        "nameJa": "ウイラ県"
+      },
+      {
+        "code": "LAG",
+        "name": "La Guajira",
+        "nameJa": "ラ・グアヒーラ県"
+      },
+      {
+        "code": "MAG",
+        "name": "Magdalena",
+        "nameJa": "マグダレーナ県"
+      },
+      {
+        "code": "MET",
+        "name": "Meta",
+        "nameJa": "メタ県"
+      },
+      {
+        "code": "NAR",
+        "name": "Nariño",
+        "nameJa": "ナリーニョ県"
+      },
+      {
+        "code": "NSA",
+        "name": "Norte de Santander",
+        "nameJa": "ノルテ・デ・サンタンデール県"
+      },
+      {
+        "code": "PUT",
+        "name": "Putumayo",
+        "nameJa": "プトゥマヨ県"
+      },
+      {
+        "code": "QUI",
+        "name": "Quindío",
+        "nameJa": "キンディオ県"
+      },
+      {
+        "code": "RIS",
+        "name": "Risaralda",
+        "nameJa": "リサラルダ県"
+      },
+      {
+        "code": "SAP",
+        "name": "San Andrés, Providencia y Santa Catalina",
+        "nameJa": "サン・アンドレス・イ・プロビデンシア県"
+      },
+      {
+        "code": "SAN",
+        "name": "Santander",
+        "nameJa": "サンタンデール県"
+      },
+      {
+        "code": "SUC",
+        "name": "Sucre",
+        "nameJa": "スクレ県"
+      },
+      {
+        "code": "TOL",
+        "name": "Tolima",
+        "nameJa": "トリマ県"
+      },
+      {
+        "code": "VAC",
+        "name": "Valle del Cauca",
+        "nameJa": "バジェ・デル・カウカ県"
+      },
+      {
+        "code": "VAU",
+        "name": "Vaupés",
+        "nameJa": "バウペス県"
+      },
+      {
+        "code": "VID",
+        "name": "Vichada",
+        "nameJa": "ビチャーダ県"
+      }
+    ]
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "nameJa": "コスタリカ",
+    "provinces": [
+      {
+        "code": "CR-A",
+        "name": "Alajuela",
+        "nameJa": "アラフエラ州"
+      },
+      {
+        "code": "CR-C",
+        "name": "Cartago",
+        "nameJa": "カルタゴ州"
+      },
+      {
+        "code": "CR-G",
+        "name": "Guanacaste",
+        "nameJa": "グアナカステ州"
+      },
+      {
+        "code": "CR-H",
+        "name": "Heredia",
+        "nameJa": "エレディア州"
+      },
+      {
+        "code": "CR-L",
+        "name": "Limón",
+        "nameJa": "リモン州"
+      },
+      {
+        "code": "CR-P",
+        "name": "Puntarenas",
+        "nameJa": "プンタレナス州"
+      },
+      {
+        "code": "CR-SJ",
+        "name": "San José",
+        "nameJa": "サンホセ州"
+      }
+    ]
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "nameJa": "キューバ",
+    "provinces": []
+  },
+  {
+    "code": "CV",
+    "name": "Cape Verde",
+    "nameJa": "カーボベルデ",
+    "provinces": []
+  },
+  {
+    "code": "CW",
+    "name": "Curaçao",
+    "nameJa": "キュラソー",
+    "provinces": []
+  },
+  {
+    "code": "CX",
+    "name": "Christmas Island",
+    "nameJa": "クリスマス島",
+    "provinces": []
+  },
+  {
+    "code": "CY",
+    "name": "Cyprus",
+    "nameJa": "キプロス",
+    "provinces": []
+  },
+  {
+    "code": "CZ",
+    "name": "Czech Republic",
+    "nameJa": "チェコ",
+    "provinces": []
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "nameJa": "ドイツ",
+    "provinces": []
+  },
+  {
+    "code": "DJ",
+    "name": "Djibouti",
+    "nameJa": "ジブチ",
+    "provinces": []
+  },
+  {
+    "code": "DK",
+    "name": "Denmark",
+    "nameJa": "デンマーク",
+    "provinces": []
+  },
+  {
+    "code": "DM",
+    "name": "Dominica",
+    "nameJa": "ドミニカ国",
+    "provinces": []
+  },
+  {
+    "code": "DO",
+    "name": "Dominican Republic",
+    "nameJa": "ドミニカ共和国",
+    "provinces": []
+  },
+  {
+    "code": "DZ",
+    "name": "Algeria",
+    "nameJa": "アルジェリア",
+    "provinces": []
+  },
+  {
+    "code": "EC",
+    "name": "Ecuador",
+    "nameJa": "エクアドル",
+    "provinces": []
+  },
+  {
+    "code": "EE",
+    "name": "Estonia",
+    "nameJa": "エストニア",
+    "provinces": []
+  },
+  {
+    "code": "EG",
+    "name": "Egypt",
+    "nameJa": "エジプト",
+    "provinces": [
+      {
+        "code": "SU",
+        "name": "6th of October",
+        "nameJa": "6th of October"
+      },
+      {
+        "code": "SHR",
+        "name": "Al Sharqia",
+        "nameJa": "シャルキーヤ県"
+      },
+      {
+        "code": "ALX",
+        "name": "Alexandria",
+        "nameJa": "アレクサンドリア県"
+      },
+      {
+        "code": "ASN",
+        "name": "Aswan",
+        "nameJa": "アスワン県"
+      },
+      {
+        "code": "AST",
+        "name": "Asyut",
+        "nameJa": "アシュート県"
+      },
+      {
+        "code": "BH",
+        "name": "Beheira",
+        "nameJa": "ブハイラ県"
+      },
+      {
+        "code": "BNS",
+        "name": "Beni Suef",
+        "nameJa": "ベニ・スエフ県"
+      },
+      {
+        "code": "C",
+        "name": "Cairo",
+        "nameJa": "カイロ県"
+      },
+      {
+        "code": "DK",
+        "name": "Dakahlia",
+        "nameJa": "ダカリーヤ県"
+      },
+      {
+        "code": "DT",
+        "name": "Damietta",
+        "nameJa": "ディムヤート県"
+      },
+      {
+        "code": "FYM",
+        "name": "Faiyum",
+        "nameJa": "ファイユーム県"
+      },
+      {
+        "code": "GH",
+        "name": "Gharbia",
+        "nameJa": "ガルビーヤ県"
+      },
+      {
+        "code": "GZ",
+        "name": "Giza",
+        "nameJa": "ギーザ県"
+      },
+      {
+        "code": "HU",
+        "name": "Helwan",
+        "nameJa": "Helwan"
+      },
+      {
+        "code": "IS",
+        "name": "Ismailia",
+        "nameJa": "イスマイリア県"
+      },
+      {
+        "code": "KFS",
+        "name": "Kafr el-Sheikh",
+        "nameJa": "カフル・アッシャイフ県"
+      },
+      {
+        "code": "LX",
+        "name": "Luxor",
+        "nameJa": "ルクソール県"
+      },
+      {
+        "code": "MT",
+        "name": "Matrouh",
+        "nameJa": "マトルーフ県"
+      },
+      {
+        "code": "MN",
+        "name": "Minya",
+        "nameJa": "ミニヤー県"
+      },
+      {
+        "code": "MNF",
+        "name": "Monufia",
+        "nameJa": "ミヌーフィーヤ県"
+      },
+      {
+        "code": "WAD",
+        "name": "New Valley",
+        "nameJa": "ニューバレー県"
+      },
+      {
+        "code": "SIN",
+        "name": "North Sinai",
+        "nameJa": "北シナイ県"
+      },
+      {
+        "code": "PTS",
+        "name": "Port Said",
+        "nameJa": "ポートサイド県"
+      },
+      {
+        "code": "KB",
+        "name": "Qalyubia",
+        "nameJa": "カリュービーヤ県"
+      },
+      {
+        "code": "KN",
+        "name": "Qena",
+        "nameJa": "ケナ県"
+      },
+      {
+        "code": "BA",
+        "name": "Red Sea",
+        "nameJa": "紅海県"
+      },
+      {
+        "code": "SHG",
+        "name": "Sohag",
+        "nameJa": "ソハーグ県"
+      },
+      {
+        "code": "JS",
+        "name": "South Sinai",
+        "nameJa": "南シナイ県"
+      },
+      {
+        "code": "SUZ",
+        "name": "Suez",
+        "nameJa": "スエズ県"
+      }
+    ]
+  },
+  {
+    "code": "EH",
+    "name": "Western Sahara",
+    "nameJa": "西サハラ",
+    "provinces": []
+  },
+  {
+    "code": "ER",
+    "name": "Eritrea",
+    "nameJa": "エリトリア",
+    "provinces": []
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "nameJa": "スペイン",
+    "provinces": [
+      {
+        "code": "C",
+        "name": "A Coruña",
+        "nameJa": "ア・コルーニャ県"
+      },
+      {
+        "code": "VI",
+        "name": "Álava",
+        "nameJa": "アラバ県"
+      },
+      {
+        "code": "AB",
+        "name": "Albacete",
+        "nameJa": "アルバセテ県"
+      },
+      {
+        "code": "A",
+        "name": "Alicante",
+        "nameJa": "アリカンテ県"
+      },
+      {
+        "code": "AL",
+        "name": "Almería",
+        "nameJa": "アルメリア県"
+      },
+      {
+        "code": "O",
+        "name": "Asturias",
+        "nameJa": "Asturias"
+      },
+      {
+        "code": "AV",
+        "name": "Ávila",
+        "nameJa": "アビラ県"
+      },
+      {
+        "code": "BA",
+        "name": "Badajoz",
+        "nameJa": "バダホス県"
+      },
+      {
+        "code": "PM",
+        "name": "Balears",
+        "nameJa": "バレアレス諸島²"
+      },
+      {
+        "code": "B",
+        "name": "Barcelona",
+        "nameJa": "バルセロナ県"
+      },
+      {
+        "code": "BU",
+        "name": "Burgos",
+        "nameJa": "ブルゴス県"
+      },
+      {
+        "code": "CC",
+        "name": "Cáceres",
+        "nameJa": "カセレス県"
+      },
+      {
+        "code": "CA",
+        "name": "Cádiz",
+        "nameJa": "カディス県"
+      },
+      {
+        "code": "S",
+        "name": "Cantabria",
+        "nameJa": "カンタブリア州²"
+      },
+      {
+        "code": "CS",
+        "name": "Castellón",
+        "nameJa": "カステリョン県"
+      },
+      {
+        "code": "CE",
+        "name": "Ceuta",
+        "nameJa": "セウタ"
+      },
+      {
+        "code": "CR",
+        "name": "Ciudad Real",
+        "nameJa": "シウダ・レアル県"
+      },
+      {
+        "code": "CO",
+        "name": "Córdoba",
+        "nameJa": "コルドバ県"
+      },
+      {
+        "code": "CU",
+        "name": "Cuenca",
+        "nameJa": "クエンカ県"
+      },
+      {
+        "code": "GI",
+        "name": "Girona",
+        "nameJa": "ジローナ県"
+      },
+      {
+        "code": "GR",
+        "name": "Granada",
+        "nameJa": "グラナダ県"
+      },
+      {
+        "code": "GU",
+        "name": "Guadalajara",
+        "nameJa": "グアダラハラ県"
+      },
+      {
+        "code": "SS",
+        "name": "Guipúzcoa",
+        "nameJa": "ギプスコア県"
+      },
+      {
+        "code": "H",
+        "name": "Huelva",
+        "nameJa": "ウエルバ県"
+      },
+      {
+        "code": "HU",
+        "name": "Huesca",
+        "nameJa": "ウエスカ県"
+      },
+      {
+        "code": "J",
+        "name": "Jaén",
+        "nameJa": "ハエン県"
+      },
+      {
+        "code": "LO",
+        "name": "La Rioja",
+        "nameJa": "ラ・リオハ州"
+      },
+      {
+        "code": "GC",
+        "name": "Las Palmas",
+        "nameJa": "ラス・パルマス県"
+      },
+      {
+        "code": "LE",
+        "name": "León",
+        "nameJa": "レオン県"
+      },
+      {
+        "code": "L",
+        "name": "Lleida",
+        "nameJa": "リェイダ県"
+      },
+      {
+        "code": "LU",
+        "name": "Lugo",
+        "nameJa": "ルーゴ県"
+      },
+      {
+        "code": "M",
+        "name": "Madrid",
+        "nameJa": "マドリード県"
+      },
+      {
+        "code": "MA",
+        "name": "Málaga",
+        "nameJa": "マラガ県"
+      },
+      {
+        "code": "ML",
+        "name": "Melilla",
+        "nameJa": "メリリャ"
+      },
+      {
+        "code": "MU",
+        "name": "Murcia",
+        "nameJa": "ムルシア県"
+      },
+      {
+        "code": "NA",
+        "name": "Navarra",
+        "nameJa": "ナバラ州²"
+      },
+      {
+        "code": "OR",
+        "name": "Ourense",
+        "nameJa": "オウレンセ県"
+      },
+      {
+        "code": "P",
+        "name": "Palencia",
+        "nameJa": "パレンシア県"
+      },
+      {
+        "code": "PO",
+        "name": "Pontevedra",
+        "nameJa": "ポンテベドラ県"
+      },
+      {
+        "code": "SA",
+        "name": "Salamanca",
+        "nameJa": "サラマンカ県"
+      },
+      {
+        "code": "TF",
+        "name": "Santa Cruz de Tenerife",
+        "nameJa": "サンタ・クルス・デ・テネリフェ県"
+      },
+      {
+        "code": "SG",
+        "name": "Segovia",
+        "nameJa": "セゴビア県"
+      },
+      {
+        "code": "SE",
+        "name": "Sevilla",
+        "nameJa": "セビリア県"
+      },
+      {
+        "code": "SO",
+        "name": "Soria",
+        "nameJa": "ソリア県"
+      },
+      {
+        "code": "T",
+        "name": "Tarragona",
+        "nameJa": "タラゴナ県"
+      },
+      {
+        "code": "TE",
+        "name": "Teruel",
+        "nameJa": "テルエル県"
+      },
+      {
+        "code": "TO",
+        "name": "Toledo",
+        "nameJa": "トレド県"
+      },
+      {
+        "code": "V",
+        "name": "Valencia",
+        "nameJa": "バレンシア県"
+      },
+      {
+        "code": "VA",
+        "name": "Valladolid",
+        "nameJa": "バリャドリッド県"
+      },
+      {
+        "code": "BI",
+        "name": "Vizcaya",
+        "nameJa": "ビスカヤ県"
+      },
+      {
+        "code": "ZA",
+        "name": "Zamora",
+        "nameJa": "サモラ県"
+      },
+      {
+        "code": "Z",
+        "name": "Zaragoza",
+        "nameJa": "サラゴサ県"
+      }
+    ]
+  },
+  {
+    "code": "ET",
+    "name": "Ethiopia",
+    "nameJa": "エチオピア",
+    "provinces": []
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "nameJa": "フィンランド",
+    "provinces": []
+  },
+  {
+    "code": "FJ",
+    "name": "Fiji",
+    "nameJa": "フィジー",
+    "provinces": []
+  },
+  {
+    "code": "FK",
+    "name": "Falkland Islands (Malvinas)",
+    "nameJa": "フォークランド諸島",
+    "provinces": []
+  },
+  {
+    "code": "FO",
+    "name": "Faroe Islands",
+    "nameJa": "フェロー諸島",
+    "provinces": []
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "nameJa": "フランス",
+    "provinces": []
+  },
+  {
+    "code": "GA",
+    "name": "Gabon",
+    "nameJa": "ガボン",
+    "provinces": []
+  },
+  {
+    "code": "GB",
+    "name": "United Kingdom",
+    "nameJa": "イギリス",
+    "provinces": []
+  },
+  {
+    "code": "GD",
+    "name": "Grenada",
+    "nameJa": "グレナダ",
+    "provinces": []
+  },
+  {
+    "code": "GE",
+    "name": "Georgia",
+    "nameJa": "ジョージア",
+    "provinces": []
+  },
+  {
+    "code": "GF",
+    "name": "French Guiana",
+    "nameJa": "仏領ギアナ",
+    "provinces": []
+  },
+  {
+    "code": "GG",
+    "name": "Guernsey",
+    "nameJa": "ガーンジー",
+    "provinces": []
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "nameJa": "ガーナ",
+    "provinces": []
+  },
+  {
+    "code": "GI",
+    "name": "Gibraltar",
+    "nameJa": "ジブラルタル",
+    "provinces": []
+  },
+  {
+    "code": "GL",
+    "name": "Greenland",
+    "nameJa": "グリーンランド",
+    "provinces": []
+  },
+  {
+    "code": "GM",
+    "name": "Gambia",
+    "nameJa": "ガンビア",
+    "provinces": []
+  },
+  {
+    "code": "GN",
+    "name": "Guinea",
+    "nameJa": "ギニア",
+    "provinces": []
+  },
+  {
+    "code": "GP",
+    "name": "Guadeloupe",
+    "nameJa": "グアドループ",
+    "provinces": []
+  },
+  {
+    "code": "GQ",
+    "name": "Equatorial Guinea",
+    "nameJa": "赤道ギニア",
+    "provinces": []
+  },
+  {
+    "code": "GR",
+    "name": "Greece",
+    "nameJa": "ギリシャ",
+    "provinces": []
+  },
+  {
+    "code": "GS",
+    "name": "South Georgia And The South Sandwich Islands",
+    "nameJa": "サウスジョージア・サウスサンドウィッチ諸島",
+    "provinces": []
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "nameJa": "グアテマラ",
+    "provinces": [
+      {
+        "code": "AVE",
+        "name": "Alta Verapaz",
+        "nameJa": "アルタ・ベラパス県"
+      },
+      {
+        "code": "BVE",
+        "name": "Baja Verapaz",
+        "nameJa": "バハ・ベラパス県"
+      },
+      {
+        "code": "CMT",
+        "name": "Chimaltenango",
+        "nameJa": "チマルテナンゴ県"
+      },
+      {
+        "code": "CQM",
+        "name": "Chiquimula",
+        "nameJa": "チキムラ県"
+      },
+      {
+        "code": "EPR",
+        "name": "El Progreso",
+        "nameJa": "エル・プログレソ県"
+      },
+      {
+        "code": "ESC",
+        "name": "Escuintla",
+        "nameJa": "エスクィントラ県"
+      },
+      {
+        "code": "GUA",
+        "name": "Guatemala",
+        "nameJa": "グアテマラ県"
+      },
+      {
+        "code": "HUE",
+        "name": "Huehuetenango",
+        "nameJa": "ウェウェテナンゴ県"
+      },
+      {
+        "code": "IZA",
+        "name": "Izabal",
+        "nameJa": "イサバル県"
+      },
+      {
+        "code": "JAL",
+        "name": "Jalapa",
+        "nameJa": "ハラパ県"
+      },
+      {
+        "code": "JUT",
+        "name": "Jutiapa",
+        "nameJa": "フティアパ県"
+      },
+      {
+        "code": "PET",
+        "name": "Petén",
+        "nameJa": "ペテン県"
+      },
+      {
+        "code": "QUE",
+        "name": "Quetzaltenango",
+        "nameJa": "ケツァルテナンゴ県"
+      },
+      {
+        "code": "QUI",
+        "name": "Quiché",
+        "nameJa": "キチェ県"
+      },
+      {
+        "code": "RET",
+        "name": "Retalhuleu",
+        "nameJa": "レタルレウ県"
+      },
+      {
+        "code": "SAC",
+        "name": "Sacatepéquez",
+        "nameJa": "サカテペケス県"
+      },
+      {
+        "code": "SMA",
+        "name": "San Marcos",
+        "nameJa": "サン・マルコス県"
+      },
+      {
+        "code": "SRO",
+        "name": "Santa Rosa",
+        "nameJa": "サンタ・ローサ県"
+      },
+      {
+        "code": "SOL",
+        "name": "Sololá",
+        "nameJa": "ソロラ県"
+      },
+      {
+        "code": "SUC",
+        "name": "Suchitepéquez",
+        "nameJa": "スチテペケス県"
+      },
+      {
+        "code": "TOT",
+        "name": "Totonicapán",
+        "nameJa": "トトニカパン県"
+      },
+      {
+        "code": "ZAC",
+        "name": "Zacapa",
+        "nameJa": "サカパ県"
+      }
+    ]
+  },
+  {
+    "code": "GW",
+    "name": "Guinea Bissau",
+    "nameJa": "ギニアビサウ",
+    "provinces": []
+  },
+  {
+    "code": "GY",
+    "name": "Guyana",
+    "nameJa": "ガイアナ",
+    "provinces": []
+  },
+  {
+    "code": "HK",
+    "name": "Hong Kong",
+    "nameJa": "中華人民共和国香港特別行政区",
+    "provinces": [
+      {
+        "code": "HK",
+        "name": "Hong Kong Island",
+        "nameJa": "Hong Kong Island"
+      },
+      {
+        "code": "KL",
+        "name": "Kowloon",
+        "nameJa": "Kowloon"
+      },
+      {
+        "code": "NT",
+        "name": "New Territories",
+        "nameJa": "New Territories"
+      }
+    ]
+  },
+  {
+    "code": "HM",
+    "name": "Heard Island And Mcdonald Islands",
+    "nameJa": "ハード島・マクドナルド諸島",
+    "provinces": []
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "nameJa": "ホンジュラス",
+    "provinces": []
+  },
+  {
+    "code": "HR",
+    "name": "Croatia",
+    "nameJa": "クロアチア",
+    "provinces": []
+  },
+  {
+    "code": "HT",
+    "name": "Haiti",
+    "nameJa": "ハイチ",
+    "provinces": []
+  },
+  {
+    "code": "HU",
+    "name": "Hungary",
+    "nameJa": "ハンガリー",
+    "provinces": []
+  },
+  {
+    "code": "ID",
+    "name": "Indonesia",
+    "nameJa": "インドネシア",
+    "provinces": [
+      {
+        "code": "AC",
+        "name": "Aceh",
+        "nameJa": "アチェ州"
+      },
+      {
+        "code": "BA",
+        "name": "Bali",
+        "nameJa": "バリ州"
+      },
+      {
+        "code": "BB",
+        "name": "Bangka Belitung",
+        "nameJa": "バンカ・ブリトゥン州"
+      },
+      {
+        "code": "BT",
+        "name": "Banten",
+        "nameJa": "バンテン州"
+      },
+      {
+        "code": "BE",
+        "name": "Bengkulu",
+        "nameJa": "ブンクル州"
+      },
+      {
+        "code": "GO",
+        "name": "Gorontalo",
+        "nameJa": "ゴロンタロ州"
+      },
+      {
+        "code": "JK",
+        "name": "Jakarta",
+        "nameJa": "ジャカルタ"
+      },
+      {
+        "code": "JA",
+        "name": "Jambi",
+        "nameJa": "ジャンビ州"
+      },
+      {
+        "code": "JB",
+        "name": "Jawa Barat",
+        "nameJa": "西ジャワ州"
+      },
+      {
+        "code": "JT",
+        "name": "Jawa Tengah",
+        "nameJa": "中部ジャワ州"
+      },
+      {
+        "code": "JI",
+        "name": "Jawa Timur",
+        "nameJa": "東ジャワ州"
+      },
+      {
+        "code": "KB",
+        "name": "Kalimantan Barat",
+        "nameJa": "西カリマンタン州"
+      },
+      {
+        "code": "KS",
+        "name": "Kalimantan Selatan",
+        "nameJa": "南カリマンタン州"
+      },
+      {
+        "code": "KT",
+        "name": "Kalimantan Tengah",
+        "nameJa": "中部カリマンタン州"
+      },
+      {
+        "code": "KI",
+        "name": "Kalimantan Timur",
+        "nameJa": "東カリマンタン州"
+      },
+      {
+        "code": "KU",
+        "name": "Kalimantan Utara",
+        "nameJa": "北カリマンタン州"
+      },
+      {
+        "code": "KR",
+        "name": "Kepulauan Riau",
+        "nameJa": "リアウ諸島州"
+      },
+      {
+        "code": "LA",
+        "name": "Lampung",
+        "nameJa": "ランプン州"
+      },
+      {
+        "code": "MA",
+        "name": "Maluku",
+        "nameJa": "マルク州"
+      },
+      {
+        "code": "MU",
+        "name": "Maluku Utara",
+        "nameJa": "北マルク州"
+      },
+      {
+        "code": "SU",
+        "name": "North Sumatra",
+        "nameJa": "北スマトラ州"
+      },
+      {
+        "code": "NB",
+        "name": "Nusa Tenggara Barat",
+        "nameJa": "西ヌサ・トゥンガラ州"
+      },
+      {
+        "code": "NT",
+        "name": "Nusa Tenggara Timur",
+        "nameJa": "東ヌサ・トゥンガラ州"
+      },
+      {
+        "code": "PA",
+        "name": "Papua",
+        "nameJa": "パプア州"
+      },
+      {
+        "code": "PB",
+        "name": "Papua Barat",
+        "nameJa": "西パプア州"
+      },
+      {
+        "code": "RI",
+        "name": "Riau",
+        "nameJa": "リアウ州"
+      },
+      {
+        "code": "SS",
+        "name": "South Sumatra",
+        "nameJa": "南スマトラ州"
+      },
+      {
+        "code": "SR",
+        "name": "Sulawesi Barat",
+        "nameJa": "西スラウェシ州"
+      },
+      {
+        "code": "SN",
+        "name": "Sulawesi Selatan",
+        "nameJa": "南スラウェシ州"
+      },
+      {
+        "code": "ST",
+        "name": "Sulawesi Tengah",
+        "nameJa": "中部スラウェシ州"
+      },
+      {
+        "code": "SG",
+        "name": "Sulawesi Tenggara",
+        "nameJa": "南東スラウェシ州"
+      },
+      {
+        "code": "SA",
+        "name": "Sulawesi Utara",
+        "nameJa": "北スラウェシ州"
+      },
+      {
+        "code": "SB",
+        "name": "West Sumatra",
+        "nameJa": "西スマトラ州"
+      },
+      {
+        "code": "YO",
+        "name": "Yogyakarta",
+        "nameJa": "ジョグジャカルタ特別州"
+      }
+    ]
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "nameJa": "アイルランド",
+    "provinces": [
+      {
+        "code": "CW",
+        "name": "Carlow",
+        "nameJa": "カーロウ州"
+      },
+      {
+        "code": "CN",
+        "name": "Cavan",
+        "nameJa": "キャバン州"
+      },
+      {
+        "code": "CE",
+        "name": "Clare",
+        "nameJa": "クレア州"
+      },
+      {
+        "code": "CO",
+        "name": "Cork",
+        "nameJa": "コーク州"
+      },
+      {
+        "code": "DL",
+        "name": "Donegal",
+        "nameJa": "ドニゴール州"
+      },
+      {
+        "code": "D",
+        "name": "Dublin",
+        "nameJa": "ダブリン州"
+      },
+      {
+        "code": "G",
+        "name": "Galway",
+        "nameJa": "ゴールウェイ州"
+      },
+      {
+        "code": "KY",
+        "name": "Kerry",
+        "nameJa": "ケリー州"
+      },
+      {
+        "code": "KE",
+        "name": "Kildare",
+        "nameJa": "キルデア州"
+      },
+      {
+        "code": "KK",
+        "name": "Kilkenny",
+        "nameJa": "キルケニー州"
+      },
+      {
+        "code": "LS",
+        "name": "Laois",
+        "nameJa": "ラオース州"
+      },
+      {
+        "code": "LM",
+        "name": "Leitrim",
+        "nameJa": "リートリム州"
+      },
+      {
+        "code": "LK",
+        "name": "Limerick",
+        "nameJa": "リムリック州"
+      },
+      {
+        "code": "LD",
+        "name": "Longford",
+        "nameJa": "ロングフォード州"
+      },
+      {
+        "code": "LH",
+        "name": "Louth",
+        "nameJa": "ラウス州"
+      },
+      {
+        "code": "MO",
+        "name": "Mayo",
+        "nameJa": "メイヨー州"
+      },
+      {
+        "code": "MH",
+        "name": "Meath",
+        "nameJa": "ミース州"
+      },
+      {
+        "code": "MN",
+        "name": "Monaghan",
+        "nameJa": "モナハン州"
+      },
+      {
+        "code": "OY",
+        "name": "Offaly",
+        "nameJa": "オファリー州"
+      },
+      {
+        "code": "RN",
+        "name": "Roscommon",
+        "nameJa": "ロスコモン州"
+      },
+      {
+        "code": "SO",
+        "name": "Sligo",
+        "nameJa": "スライゴ州"
+      },
+      {
+        "code": "TA",
+        "name": "Tipperary",
+        "nameJa": "ティペラリー州"
+      },
+      {
+        "code": "WD",
+        "name": "Waterford",
+        "nameJa": "ウォーターフォード州"
+      },
+      {
+        "code": "WH",
+        "name": "Westmeath",
+        "nameJa": "ウェストミース州"
+      },
+      {
+        "code": "WX",
+        "name": "Wexford",
+        "nameJa": "ウェックスフォード州"
+      },
+      {
+        "code": "WW",
+        "name": "Wicklow",
+        "nameJa": "ウィックロー州"
+      }
+    ]
+  },
+  {
+    "code": "IL",
+    "name": "Israel",
+    "nameJa": "イスラエル",
+    "provinces": []
+  },
+  {
+    "code": "IM",
+    "name": "Isle Of Man",
+    "nameJa": "マン島",
+    "provinces": []
+  },
+  {
+    "code": "IN",
+    "name": "India",
+    "nameJa": "インド",
+    "provinces": [
+      {
+        "code": "AN",
+        "name": "Andaman and Nicobar Islands",
+        "nameJa": "アンダマン・ニコバル諸島"
+      },
+      {
+        "code": "AP",
+        "name": "Andhra Pradesh",
+        "nameJa": "アーンドラ・プラデーシュ州"
+      },
+      {
+        "code": "AR",
+        "name": "Arunachal Pradesh",
+        "nameJa": "アルナーチャル・プラデーシュ州"
+      },
+      {
+        "code": "AS",
+        "name": "Assam",
+        "nameJa": "アッサム州"
+      },
+      {
+        "code": "BR",
+        "name": "Bihar",
+        "nameJa": "ビハール州"
+      },
+      {
+        "code": "CH",
+        "name": "Chandigarh",
+        "nameJa": "チャンディーガル"
+      },
+      {
+        "code": "CG",
+        "name": "Chhattisgarh",
+        "nameJa": "チャッティースガル州"
+      },
+      {
+        "code": "DN",
+        "name": "Dadra and Nagar Haveli",
+        "nameJa": "ダードラー及びナガル・ハヴェーリー連邦直轄領"
+      },
+      {
+        "code": "DD",
+        "name": "Daman and Diu",
+        "nameJa": "ダマン・ディーウ連邦直轄領"
+      },
+      {
+        "code": "DL",
+        "name": "Delhi",
+        "nameJa": "デリー"
+      },
+      {
+        "code": "GA",
+        "name": "Goa",
+        "nameJa": "ゴア州"
+      },
+      {
+        "code": "GJ",
+        "name": "Gujarat",
+        "nameJa": "グジャラート州"
+      },
+      {
+        "code": "HR",
+        "name": "Haryana",
+        "nameJa": "ハリヤーナー州"
+      },
+      {
+        "code": "HP",
+        "name": "Himachal Pradesh",
+        "nameJa": "ヒマーチャル・プラデーシュ州"
+      },
+      {
+        "code": "JK",
+        "name": "Jammu and Kashmir",
+        "nameJa": "ジャンムー・カシミール州"
+      },
+      {
+        "code": "JH",
+        "name": "Jharkhand",
+        "nameJa": "ジャールカンド州"
+      },
+      {
+        "code": "KA",
+        "name": "Karnataka",
+        "nameJa": "カルナータカ州"
+      },
+      {
+        "code": "KL",
+        "name": "Kerala",
+        "nameJa": "ケーララ州"
+      },
+      {
+        "code": "LA",
+        "name": "Ladakh",
+        "nameJa": "Ladakh"
+      },
+      {
+        "code": "LD",
+        "name": "Lakshadweep",
+        "nameJa": "ラクシャディープ諸島"
+      },
+      {
+        "code": "MP",
+        "name": "Madhya Pradesh",
+        "nameJa": "マディヤ・プラデーシュ州"
+      },
+      {
+        "code": "MH",
+        "name": "Maharashtra",
+        "nameJa": "マハーラーシュトラ州"
+      },
+      {
+        "code": "MN",
+        "name": "Manipur",
+        "nameJa": "マニプル州"
+      },
+      {
+        "code": "ML",
+        "name": "Meghalaya",
+        "nameJa": "メーガーラヤ州"
+      },
+      {
+        "code": "MZ",
+        "name": "Mizoram",
+        "nameJa": "ミゾラム州"
+      },
+      {
+        "code": "NL",
+        "name": "Nagaland",
+        "nameJa": "ナガランド州"
+      },
+      {
+        "code": "OR",
+        "name": "Odisha",
+        "nameJa": "オリッサ州"
+      },
+      {
+        "code": "PY",
+        "name": "Puducherry",
+        "nameJa": "ポンディシェリ連邦直轄領"
+      },
+      {
+        "code": "PB",
+        "name": "Punjab",
+        "nameJa": "パンジャーブ州"
+      },
+      {
+        "code": "RJ",
+        "name": "Rajasthan",
+        "nameJa": "ラージャスターン州"
+      },
+      {
+        "code": "SK",
+        "name": "Sikkim",
+        "nameJa": "シッキム州"
+      },
+      {
+        "code": "TN",
+        "name": "Tamil Nadu",
+        "nameJa": "タミル・ナードゥ州"
+      },
+      {
+        "code": "TS",
+        "name": "Telangana",
+        "nameJa": "テランガナ"
+      },
+      {
+        "code": "TR",
+        "name": "Tripura",
+        "nameJa": "トリプラ州"
+      },
+      {
+        "code": "UP",
+        "name": "Uttar Pradesh",
+        "nameJa": "ウッタル・プラデーシュ州"
+      },
+      {
+        "code": "UK",
+        "name": "Uttarakhand",
+        "nameJa": "ウッタラーカンド州"
+      },
+      {
+        "code": "WB",
+        "name": "West Bengal",
+        "nameJa": "西ベンガル州"
+      }
+    ]
+  },
+  {
+    "code": "IO",
+    "name": "British Indian Ocean Territory",
+    "nameJa": "英領インド洋地域",
+    "provinces": []
+  },
+  {
+    "code": "IQ",
+    "name": "Iraq",
+    "nameJa": "イラク",
+    "provinces": []
+  },
+  {
+    "code": "IR",
+    "name": "Iran, Islamic Republic Of",
+    "nameJa": "イラン",
+    "provinces": []
+  },
+  {
+    "code": "IS",
+    "name": "Iceland",
+    "nameJa": "アイスランド",
+    "provinces": []
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "nameJa": "イタリア",
+    "provinces": [
+      {
+        "code": "AG",
+        "name": "Agrigento",
+        "nameJa": "アグリジェント県"
+      },
+      {
+        "code": "AL",
+        "name": "Alessandria",
+        "nameJa": "アレッサンドリア県"
+      },
+      {
+        "code": "AN",
+        "name": "Ancona",
+        "nameJa": "アンコーナ県"
+      },
+      {
+        "code": "AO",
+        "name": "Aosta",
+        "nameJa": "ヴァッレ・ダオスタ州"
+      },
+      {
+        "code": "AR",
+        "name": "Arezzo",
+        "nameJa": "アレッツォ県"
+      },
+      {
+        "code": "AP",
+        "name": "Ascoli Piceno",
+        "nameJa": "アスコリ・ピチェーノ県"
+      },
+      {
+        "code": "AT",
+        "name": "Asti",
+        "nameJa": "アスティ県"
+      },
+      {
+        "code": "AV",
+        "name": "Avellino",
+        "nameJa": "アヴェッリーノ県"
+      },
+      {
+        "code": "BA",
+        "name": "Bari",
+        "nameJa": "バーリ県"
+      },
+      {
+        "code": "BT",
+        "name": "Barletta-Andria-Trani",
+        "nameJa": "Barletta-Andria-Trani"
+      },
+      {
+        "code": "BL",
+        "name": "Belluno",
+        "nameJa": "ベッルーノ県"
+      },
+      {
+        "code": "BN",
+        "name": "Benevento",
+        "nameJa": "ベネヴェント県"
+      },
+      {
+        "code": "BG",
+        "name": "Bergamo",
+        "nameJa": "ベルガモ県"
+      },
+      {
+        "code": "BI",
+        "name": "Biella",
+        "nameJa": "ビエッラ県"
+      },
+      {
+        "code": "BO",
+        "name": "Bologna",
+        "nameJa": "ボローニャ県"
+      },
+      {
+        "code": "BZ",
+        "name": "Bolzano",
+        "nameJa": "ボルツァーノ自治県"
+      },
+      {
+        "code": "BS",
+        "name": "Brescia",
+        "nameJa": "ブレシア県"
+      },
+      {
+        "code": "BR",
+        "name": "Brindisi",
+        "nameJa": "ブリンディジ県"
+      },
+      {
+        "code": "CA",
+        "name": "Cagliari",
+        "nameJa": "カリャリ県"
+      },
+      {
+        "code": "CL",
+        "name": "Caltanissetta",
+        "nameJa": "カルタニッセッタ県"
+      },
+      {
+        "code": "CB",
+        "name": "Campobasso",
+        "nameJa": "カンポバッソ県"
+      },
+      {
+        "code": "CE",
+        "name": "Caserta",
+        "nameJa": "カゼルタ県"
+      },
+      {
+        "code": "CT",
+        "name": "Catania",
+        "nameJa": "カターニア県"
+      },
+      {
+        "code": "CZ",
+        "name": "Catanzaro",
+        "nameJa": "カタンザーロ県"
+      },
+      {
+        "code": "CH",
+        "name": "Chieti",
+        "nameJa": "キエーティ県"
+      },
+      {
+        "code": "CO",
+        "name": "Como",
+        "nameJa": "コモ県"
+      },
+      {
+        "code": "CS",
+        "name": "Cosenza",
+        "nameJa": "コゼンツァ県"
+      },
+      {
+        "code": "CR",
+        "name": "Cremona",
+        "nameJa": "クレモナ県"
+      },
+      {
+        "code": "KR",
+        "name": "Crotone",
+        "nameJa": "クロトーネ県"
+      },
+      {
+        "code": "CN",
+        "name": "Cuneo",
+        "nameJa": "クーネオ県"
+      },
+      {
+        "code": "EN",
+        "name": "Enna",
+        "nameJa": "エンナ県"
+      },
+      {
+        "code": "FM",
+        "name": "Fermo",
+        "nameJa": "フェルモ県"
+      },
+      {
+        "code": "FE",
+        "name": "Ferrara",
+        "nameJa": "フェラーラ県"
+      },
+      {
+        "code": "FI",
+        "name": "Firenze",
+        "nameJa": "フィレンツェ県"
+      },
+      {
+        "code": "FG",
+        "name": "Foggia",
+        "nameJa": "フォッジャ県"
+      },
+      {
+        "code": "FC",
+        "name": "Forlì-Cesena",
+        "nameJa": "Forlì-Cesena"
+      },
+      {
+        "code": "FR",
+        "name": "Frosinone",
+        "nameJa": "フロジノーネ県"
+      },
+      {
+        "code": "OT",
+        "name": "Gallura Nord-Est Sardegna",
+        "nameJa": "Gallura Nord-Est Sardegna"
+      },
+      {
+        "code": "GE",
+        "name": "Genova",
+        "nameJa": "ジェノヴァ"
+      },
+      {
+        "code": "GO",
+        "name": "Gorizia",
+        "nameJa": "ゴリツィア県"
+      },
+      {
+        "code": "GR",
+        "name": "Grosseto",
+        "nameJa": "グロッセート県"
+      },
+      {
+        "code": "IM",
+        "name": "Imperia",
+        "nameJa": "インペリア県"
+      },
+      {
+        "code": "IS",
+        "name": "Isernia",
+        "nameJa": "イゼルニア県"
+      },
+      {
+        "code": "AQ",
+        "name": "L'Aquila",
+        "nameJa": "ラクイラ県"
+      },
+      {
+        "code": "SP",
+        "name": "La Spezia",
+        "nameJa": "ラ・スペツィア県"
+      },
+      {
+        "code": "LT",
+        "name": "Latina",
+        "nameJa": "ラティーナ県"
+      },
+      {
+        "code": "LE",
+        "name": "Lecce",
+        "nameJa": "レッチェ県"
+      },
+      {
+        "code": "LC",
+        "name": "Lecco",
+        "nameJa": "レッコ県"
+      },
+      {
+        "code": "LI",
+        "name": "Livorno",
+        "nameJa": "リヴォルノ県"
+      },
+      {
+        "code": "LO",
+        "name": "Lodi",
+        "nameJa": "ローディ県"
+      },
+      {
+        "code": "LU",
+        "name": "Lucca",
+        "nameJa": "ルッカ県"
+      },
+      {
+        "code": "MC",
+        "name": "Macerata",
+        "nameJa": "マチェラータ県"
+      },
+      {
+        "code": "MN",
+        "name": "Mantova",
+        "nameJa": "マントヴァ県"
+      },
+      {
+        "code": "MS",
+        "name": "Massa-Carrara",
+        "nameJa": "Massa-Carrara"
+      },
+      {
+        "code": "MT",
+        "name": "Matera",
+        "nameJa": "マテーラ県"
+      },
+      {
+        "code": "VS",
+        "name": "Medio Campidano",
+        "nameJa": "メディオ・カンピダーノ県"
+      },
+      {
+        "code": "ME",
+        "name": "Messina",
+        "nameJa": "メッシーナ県"
+      },
+      {
+        "code": "MI",
+        "name": "Milano",
+        "nameJa": "ミラノ県"
+      },
+      {
+        "code": "MO",
+        "name": "Modena",
+        "nameJa": "モデナ県"
+      },
+      {
+        "code": "MB",
+        "name": "Monza e Brianza",
+        "nameJa": "モンツァ・エ・ブリアンツァ県"
+      },
+      {
+        "code": "NA",
+        "name": "Napoli",
+        "nameJa": "ナポリ県"
+      },
+      {
+        "code": "NO",
+        "name": "Novara",
+        "nameJa": "ノヴァーラ県"
+      },
+      {
+        "code": "NU",
+        "name": "Nuoro",
+        "nameJa": "ヌーオロ県"
+      },
+      {
+        "code": "OG",
+        "name": "Ogliastra",
+        "nameJa": "オリアストラ県"
+      },
+      {
+        "code": "OR",
+        "name": "Oristano",
+        "nameJa": "オリスターノ県"
+      },
+      {
+        "code": "PD",
+        "name": "Padova",
+        "nameJa": "パドヴァ県"
+      },
+      {
+        "code": "PA",
+        "name": "Palermo",
+        "nameJa": "パレルモ県"
+      },
+      {
+        "code": "PR",
+        "name": "Parma",
+        "nameJa": "パルマ県"
+      },
+      {
+        "code": "PV",
+        "name": "Pavia",
+        "nameJa": "パヴィーア県"
+      },
+      {
+        "code": "PG",
+        "name": "Perugia",
+        "nameJa": "ペルージャ県"
+      },
+      {
+        "code": "PU",
+        "name": "Pesaro e Urbino",
+        "nameJa": "ペーザロ・エ・ウルビーノ県"
+      },
+      {
+        "code": "PE",
+        "name": "Pescara",
+        "nameJa": "ペスカーラ県"
+      },
+      {
+        "code": "PC",
+        "name": "Piacenza",
+        "nameJa": "ピアチェンツァ県"
+      },
+      {
+        "code": "PI",
+        "name": "Pisa",
+        "nameJa": "ピサ県"
+      },
+      {
+        "code": "PT",
+        "name": "Pistoia",
+        "nameJa": "ピストイア県"
+      },
+      {
+        "code": "PN",
+        "name": "Pordenone",
+        "nameJa": "ポルデノーネ県"
+      },
+      {
+        "code": "PZ",
+        "name": "Potenza",
+        "nameJa": "ポテンツァ県"
+      },
+      {
+        "code": "PO",
+        "name": "Prato",
+        "nameJa": "プラート県"
+      },
+      {
+        "code": "RG",
+        "name": "Ragusa",
+        "nameJa": "ラグーザ県"
+      },
+      {
+        "code": "RA",
+        "name": "Ravenna",
+        "nameJa": "ラヴェンナ県"
+      },
+      {
+        "code": "RC",
+        "name": "Reggio Calabria",
+        "nameJa": "レッジョ・カラブリア県"
+      },
+      {
+        "code": "RE",
+        "name": "Reggio Emilia",
+        "nameJa": "レッジョ・エミリア県"
+      },
+      {
+        "code": "RI",
+        "name": "Rieti",
+        "nameJa": "リエーティ県"
+      },
+      {
+        "code": "RN",
+        "name": "Rimini",
+        "nameJa": "リミニ県"
+      },
+      {
+        "code": "RM",
+        "name": "Roma",
+        "nameJa": "ローマ県"
+      },
+      {
+        "code": "RO",
+        "name": "Rovigo",
+        "nameJa": "ロヴィーゴ県"
+      },
+      {
+        "code": "SA",
+        "name": "Salerno",
+        "nameJa": "サレルノ県"
+      },
+      {
+        "code": "SS",
+        "name": "Sassari",
+        "nameJa": "サッサリ県"
+      },
+      {
+        "code": "SV",
+        "name": "Savona",
+        "nameJa": "サヴォーナ県"
+      },
+      {
+        "code": "SI",
+        "name": "Siena",
+        "nameJa": "シエーナ県"
+      },
+      {
+        "code": "SR",
+        "name": "Siracusa",
+        "nameJa": "シラクーザ県"
+      },
+      {
+        "code": "SO",
+        "name": "Sondrio",
+        "nameJa": "ソンドリオ県"
+      },
+      {
+        "code": "CI",
+        "name": "Sulcis Iglesiente",
+        "nameJa": "Sulcis Iglesiente"
+      },
+      {
+        "code": "TA",
+        "name": "Taranto",
+        "nameJa": "ターラント県"
+      },
+      {
+        "code": "TE",
+        "name": "Teramo",
+        "nameJa": "テーラモ県"
+      },
+      {
+        "code": "TR",
+        "name": "Terni",
+        "nameJa": "テルニ県"
+      },
+      {
+        "code": "TO",
+        "name": "Torino",
+        "nameJa": "トリノ県"
+      },
+      {
+        "code": "TP",
+        "name": "Trapani",
+        "nameJa": "トラーパニ県"
+      },
+      {
+        "code": "TN",
+        "name": "Trento",
+        "nameJa": "トレント自治県"
+      },
+      {
+        "code": "TV",
+        "name": "Treviso",
+        "nameJa": "トレヴィーゾ県"
+      },
+      {
+        "code": "TS",
+        "name": "Trieste",
+        "nameJa": "トリエステ県"
+      },
+      {
+        "code": "UD",
+        "name": "Udine",
+        "nameJa": "ウーディネ県"
+      },
+      {
+        "code": "VA",
+        "name": "Varese",
+        "nameJa": "ヴァレーゼ県"
+      },
+      {
+        "code": "VE",
+        "name": "Venezia",
+        "nameJa": "ヴェネツィア県"
+      },
+      {
+        "code": "VB",
+        "name": "Verbano-Cusio-Ossola",
+        "nameJa": "ヴェルバーノ・クジオ・オッソラ県"
+      },
+      {
+        "code": "VC",
+        "name": "Vercelli",
+        "nameJa": "ヴェルチェッリ県"
+      },
+      {
+        "code": "VR",
+        "name": "Verona",
+        "nameJa": "ヴェローナ県"
+      },
+      {
+        "code": "VV",
+        "name": "Vibo Valentia",
+        "nameJa": "ヴィボ・ヴァレンツィア県"
+      },
+      {
+        "code": "VI",
+        "name": "Vicenza",
+        "nameJa": "ヴィチェンツァ県"
+      },
+      {
+        "code": "VT",
+        "name": "Viterbo",
+        "nameJa": "ヴィテルボ県"
+      }
+    ]
+  },
+  {
+    "code": "JE",
+    "name": "Jersey",
+    "nameJa": "ジャージー",
+    "provinces": []
+  },
+  {
+    "code": "JM",
+    "name": "Jamaica",
+    "nameJa": "ジャマイカ",
+    "provinces": []
+  },
+  {
+    "code": "JO",
+    "name": "Jordan",
+    "nameJa": "ヨルダン",
+    "provinces": []
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "nameJa": "日本",
+    "provinces": [
+      {
+        "code": "JP-01",
+        "name": "Hokkaidō",
+        "nameJa": "北海道"
+      },
+      {
+        "code": "JP-02",
+        "name": "Aomori",
+        "nameJa": "青森県"
+      },
+      {
+        "code": "JP-03",
+        "name": "Iwate",
+        "nameJa": "岩手県"
+      },
+      {
+        "code": "JP-04",
+        "name": "Miyagi",
+        "nameJa": "宮城県"
+      },
+      {
+        "code": "JP-05",
+        "name": "Akita",
+        "nameJa": "秋田県"
+      },
+      {
+        "code": "JP-06",
+        "name": "Yamagata",
+        "nameJa": "山形県"
+      },
+      {
+        "code": "JP-07",
+        "name": "Fukushima",
+        "nameJa": "福島県"
+      },
+      {
+        "code": "JP-08",
+        "name": "Ibaraki",
+        "nameJa": "茨城県"
+      },
+      {
+        "code": "JP-09",
+        "name": "Tochigi",
+        "nameJa": "栃木県"
+      },
+      {
+        "code": "JP-10",
+        "name": "Gunma",
+        "nameJa": "群馬県"
+      },
+      {
+        "code": "JP-11",
+        "name": "Saitama",
+        "nameJa": "埼玉県"
+      },
+      {
+        "code": "JP-12",
+        "name": "Chiba",
+        "nameJa": "千葉県"
+      },
+      {
+        "code": "JP-13",
+        "name": "Tōkyō",
+        "nameJa": "東京都"
+      },
+      {
+        "code": "JP-14",
+        "name": "Kanagawa",
+        "nameJa": "神奈川県"
+      },
+      {
+        "code": "JP-15",
+        "name": "Niigata",
+        "nameJa": "新潟県"
+      },
+      {
+        "code": "JP-16",
+        "name": "Toyama",
+        "nameJa": "富山県"
+      },
+      {
+        "code": "JP-17",
+        "name": "Ishikawa",
+        "nameJa": "石川県"
+      },
+      {
+        "code": "JP-18",
+        "name": "Fukui",
+        "nameJa": "福井県"
+      },
+      {
+        "code": "JP-19",
+        "name": "Yamanashi",
+        "nameJa": "山梨県"
+      },
+      {
+        "code": "JP-20",
+        "name": "Nagano",
+        "nameJa": "長野県"
+      },
+      {
+        "code": "JP-21",
+        "name": "Gifu",
+        "nameJa": "岐阜県"
+      },
+      {
+        "code": "JP-22",
+        "name": "Shizuoka",
+        "nameJa": "静岡県"
+      },
+      {
+        "code": "JP-23",
+        "name": "Aichi",
+        "nameJa": "愛知県"
+      },
+      {
+        "code": "JP-24",
+        "name": "Mie",
+        "nameJa": "三重県"
+      },
+      {
+        "code": "JP-25",
+        "name": "Shiga",
+        "nameJa": "滋賀県"
+      },
+      {
+        "code": "JP-26",
+        "name": "Kyōto",
+        "nameJa": "京都府"
+      },
+      {
+        "code": "JP-27",
+        "name": "Ōsaka",
+        "nameJa": "大阪府"
+      },
+      {
+        "code": "JP-28",
+        "name": "Hyōgo",
+        "nameJa": "兵庫県"
+      },
+      {
+        "code": "JP-29",
+        "name": "Nara",
+        "nameJa": "奈良県"
+      },
+      {
+        "code": "JP-30",
+        "name": "Wakayama",
+        "nameJa": "和歌山県"
+      },
+      {
+        "code": "JP-31",
+        "name": "Tottori",
+        "nameJa": "鳥取県"
+      },
+      {
+        "code": "JP-32",
+        "name": "Shimane",
+        "nameJa": "島根県"
+      },
+      {
+        "code": "JP-33",
+        "name": "Okayama",
+        "nameJa": "岡山県"
+      },
+      {
+        "code": "JP-34",
+        "name": "Hiroshima",
+        "nameJa": "広島県"
+      },
+      {
+        "code": "JP-35",
+        "name": "Yamaguchi",
+        "nameJa": "山口県"
+      },
+      {
+        "code": "JP-36",
+        "name": "Tokushima",
+        "nameJa": "徳島県"
+      },
+      {
+        "code": "JP-37",
+        "name": "Kagawa",
+        "nameJa": "香川県"
+      },
+      {
+        "code": "JP-38",
+        "name": "Ehime",
+        "nameJa": "愛媛県"
+      },
+      {
+        "code": "JP-39",
+        "name": "Kōchi",
+        "nameJa": "高知県"
+      },
+      {
+        "code": "JP-40",
+        "name": "Fukuoka",
+        "nameJa": "福岡県"
+      },
+      {
+        "code": "JP-41",
+        "name": "Saga",
+        "nameJa": "佐賀県"
+      },
+      {
+        "code": "JP-42",
+        "name": "Nagasaki",
+        "nameJa": "長崎県"
+      },
+      {
+        "code": "JP-43",
+        "name": "Kumamoto",
+        "nameJa": "熊本県"
+      },
+      {
+        "code": "JP-44",
+        "name": "Ōita",
+        "nameJa": "大分県"
+      },
+      {
+        "code": "JP-45",
+        "name": "Miyazaki",
+        "nameJa": "宮崎県"
+      },
+      {
+        "code": "JP-46",
+        "name": "Kagoshima",
+        "nameJa": "鹿児島県"
+      },
+      {
+        "code": "JP-47",
+        "name": "Okinawa",
+        "nameJa": "沖縄県"
+      }
+    ]
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "nameJa": "ケニア",
+    "provinces": []
+  },
+  {
+    "code": "KG",
+    "name": "Kyrgyzstan",
+    "nameJa": "キルギス",
+    "provinces": []
+  },
+  {
+    "code": "KH",
+    "name": "Cambodia",
+    "nameJa": "カンボジア",
+    "provinces": []
+  },
+  {
+    "code": "KI",
+    "name": "Kiribati",
+    "nameJa": "キリバス",
+    "provinces": []
+  },
+  {
+    "code": "KM",
+    "name": "Comoros",
+    "nameJa": "コモロ",
+    "provinces": []
+  },
+  {
+    "code": "KN",
+    "name": "Saint Kitts And Nevis",
+    "nameJa": "セントクリストファー・ネーヴィス",
+    "provinces": []
+  },
+  {
+    "code": "KP",
+    "name": "Korea, Democratic People's Republic Of",
+    "nameJa": "北朝鮮",
+    "provinces": []
+  },
+  {
+    "code": "KR",
+    "name": "South Korea",
+    "nameJa": "韓国",
+    "provinces": [
+      {
+        "code": "KR-26",
+        "name": "Busan",
+        "nameJa": "釜山広域市"
+      },
+      {
+        "code": "KR-43",
+        "name": "Chungbuk",
+        "nameJa": "忠清北道"
+      },
+      {
+        "code": "KR-44",
+        "name": "Chungnam",
+        "nameJa": "忠清南道"
+      },
+      {
+        "code": "KR-27",
+        "name": "Daegu",
+        "nameJa": "大邱広域市"
+      },
+      {
+        "code": "KR-30",
+        "name": "Daejeon",
+        "nameJa": "大田広域市"
+      },
+      {
+        "code": "KR-42",
+        "name": "Gangwon",
+        "nameJa": "江原道 (南)"
+      },
+      {
+        "code": "KR-29",
+        "name": "Gwangju",
+        "nameJa": "光州広域市"
+      },
+      {
+        "code": "KR-47",
+        "name": "Gyeongbuk",
+        "nameJa": "慶尚北道"
+      },
+      {
+        "code": "KR-41",
+        "name": "Gyeonggi",
+        "nameJa": "京畿道"
+      },
+      {
+        "code": "KR-48",
+        "name": "Gyeongnam",
+        "nameJa": "慶尚南道"
+      },
+      {
+        "code": "KR-28",
+        "name": "Incheon",
+        "nameJa": "仁川広域市"
+      },
+      {
+        "code": "KR-49",
+        "name": "Jeju",
+        "nameJa": "済州特別自治道"
+      },
+      {
+        "code": "KR-45",
+        "name": "Jeonbuk",
+        "nameJa": "全羅北道"
+      },
+      {
+        "code": "KR-46",
+        "name": "Jeonnam",
+        "nameJa": "全羅南道"
+      },
+      {
+        "code": "KR-50",
+        "name": "Sejong",
+        "nameJa": "世宗特別自治市"
+      },
+      {
+        "code": "KR-11",
+        "name": "Seoul",
+        "nameJa": "ソウル特別市"
+      },
+      {
+        "code": "KR-31",
+        "name": "Ulsan",
+        "nameJa": "蔚山広域市"
+      }
+    ]
+  },
+  {
+    "code": "KW",
+    "name": "Kuwait",
+    "nameJa": "クウェート",
+    "provinces": [
+      {
+        "code": "KW-AH",
+        "name": "Al Ahmadi",
+        "nameJa": "アハマディ県"
+      },
+      {
+        "code": "KW-KU",
+        "name": "Al Asimah",
+        "nameJa": "アースィマ県"
+      },
+      {
+        "code": "KW-FA",
+        "name": "Al Farwaniyah",
+        "nameJa": "ファルワーニーヤ県"
+      },
+      {
+        "code": "KW-JA",
+        "name": "Al Jahra",
+        "nameJa": "ジャハラー県"
+      },
+      {
+        "code": "KW-HA",
+        "name": "Hawalli",
+        "nameJa": "ハワリ県"
+      },
+      {
+        "code": "KW-MU",
+        "name": "Mubarak Al-Kabeer",
+        "nameJa": "Mubarak Al-Kabeer"
+      }
+    ]
+  },
+  {
+    "code": "KY",
+    "name": "Cayman Islands",
+    "nameJa": "ケイマン諸島",
+    "provinces": []
+  },
+  {
+    "code": "KZ",
+    "name": "Kazakhstan",
+    "nameJa": "カザフスタン",
+    "provinces": []
+  },
+  {
+    "code": "LA",
+    "name": "Lao People's Democratic Republic",
+    "nameJa": "ラオス",
+    "provinces": []
+  },
+  {
+    "code": "LB",
+    "name": "Lebanon",
+    "nameJa": "レバノン",
+    "provinces": []
+  },
+  {
+    "code": "LC",
+    "name": "Saint Lucia",
+    "nameJa": "セントルシア",
+    "provinces": []
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "nameJa": "リヒテンシュタイン",
+    "provinces": []
+  },
+  {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "nameJa": "スリランカ",
+    "provinces": []
+  },
+  {
+    "code": "LR",
+    "name": "Liberia",
+    "nameJa": "リベリア",
+    "provinces": []
+  },
+  {
+    "code": "LS",
+    "name": "Lesotho",
+    "nameJa": "レソト",
+    "provinces": []
+  },
+  {
+    "code": "LT",
+    "name": "Lithuania",
+    "nameJa": "リトアニア",
+    "provinces": []
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "nameJa": "ルクセンブルク",
+    "provinces": []
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "nameJa": "ラトビア",
+    "provinces": []
+  },
+  {
+    "code": "LY",
+    "name": "Libyan Arab Jamahiriya",
+    "nameJa": "リビア",
+    "provinces": []
+  },
+  {
+    "code": "MA",
+    "name": "Morocco",
+    "nameJa": "モロッコ",
+    "provinces": []
+  },
+  {
+    "code": "MC",
+    "name": "Monaco",
+    "nameJa": "モナコ",
+    "provinces": []
+  },
+  {
+    "code": "MD",
+    "name": "Moldova, Republic of",
+    "nameJa": "モルドバ",
+    "provinces": []
+  },
+  {
+    "code": "ME",
+    "name": "Montenegro",
+    "nameJa": "モンテネグロ",
+    "provinces": []
+  },
+  {
+    "code": "MF",
+    "name": "Saint Martin",
+    "nameJa": "サン・マルタン",
+    "provinces": []
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "nameJa": "マダガスカル",
+    "provinces": []
+  },
+  {
+    "code": "MK",
+    "name": "North Macedonia",
+    "nameJa": "北マケドニア",
+    "provinces": []
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "nameJa": "マリ",
+    "provinces": []
+  },
+  {
+    "code": "MM",
+    "name": "Myanmar",
+    "nameJa": "ミャンマー (ビルマ)",
+    "provinces": []
+  },
+  {
+    "code": "MN",
+    "name": "Mongolia",
+    "nameJa": "モンゴル",
+    "provinces": []
+  },
+  {
+    "code": "MO",
+    "name": "Macao",
+    "nameJa": "中華人民共和国マカオ特別行政区",
+    "provinces": []
+  },
+  {
+    "code": "MQ",
+    "name": "Martinique",
+    "nameJa": "マルティニーク",
+    "provinces": []
+  },
+  {
+    "code": "MR",
+    "name": "Mauritania",
+    "nameJa": "モーリタニア",
+    "provinces": []
+  },
+  {
+    "code": "MS",
+    "name": "Montserrat",
+    "nameJa": "モントセラト",
+    "provinces": []
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "nameJa": "マルタ",
+    "provinces": []
+  },
+  {
+    "code": "MU",
+    "name": "Mauritius",
+    "nameJa": "モーリシャス",
+    "provinces": []
+  },
+  {
+    "code": "MV",
+    "name": "Maldives",
+    "nameJa": "モルディブ",
+    "provinces": []
+  },
+  {
+    "code": "MW",
+    "name": "Malawi",
+    "nameJa": "マラウイ",
+    "provinces": []
+  },
+  {
+    "code": "MX",
+    "name": "Mexico",
+    "nameJa": "メキシコ",
+    "provinces": [
+      {
+        "code": "AGS",
+        "name": "Aguascalientes",
+        "nameJa": "アグアスカリエンテス州"
+      },
+      {
+        "code": "BC",
+        "name": "Baja California",
+        "nameJa": "バハ・カリフォルニア州"
+      },
+      {
+        "code": "BCS",
+        "name": "Baja California Sur",
+        "nameJa": "バハ・カリフォルニア・スル州"
+      },
+      {
+        "code": "CAMP",
+        "name": "Campeche",
+        "nameJa": "カンペチェ州"
+      },
+      {
+        "code": "CHIS",
+        "name": "Chiapas",
+        "nameJa": "チアパス州"
+      },
+      {
+        "code": "CHIH",
+        "name": "Chihuahua",
+        "nameJa": "チワワ州"
+      },
+      {
+        "code": "DF",
+        "name": "Ciudad de México",
+        "nameJa": "メキシコシティ"
+      },
+      {
+        "code": "COAH",
+        "name": "Coahuila",
+        "nameJa": "コアウイラ州"
+      },
+      {
+        "code": "COL",
+        "name": "Colima",
+        "nameJa": "コリマ州"
+      },
+      {
+        "code": "DGO",
+        "name": "Durango",
+        "nameJa": "ドゥランゴ州"
+      },
+      {
+        "code": "GTO",
+        "name": "Guanajuato",
+        "nameJa": "グアナフアト州"
+      },
+      {
+        "code": "GRO",
+        "name": "Guerrero",
+        "nameJa": "ゲレーロ州"
+      },
+      {
+        "code": "HGO",
+        "name": "Hidalgo",
+        "nameJa": "イダルゴ州"
+      },
+      {
+        "code": "JAL",
+        "name": "Jalisco",
+        "nameJa": "ハリスコ州"
+      },
+      {
+        "code": "MEX",
+        "name": "México",
+        "nameJa": "メヒコ州"
+      },
+      {
+        "code": "MICH",
+        "name": "Michoacán",
+        "nameJa": "ミチョアカン州"
+      },
+      {
+        "code": "MOR",
+        "name": "Morelos",
+        "nameJa": "モレロス州"
+      },
+      {
+        "code": "NAY",
+        "name": "Nayarit",
+        "nameJa": "ナヤリット州"
+      },
+      {
+        "code": "NL",
+        "name": "Nuevo León",
+        "nameJa": "ヌエボ・レオン州"
+      },
+      {
+        "code": "OAX",
+        "name": "Oaxaca",
+        "nameJa": "オアハカ州"
+      },
+      {
+        "code": "PUE",
+        "name": "Puebla",
+        "nameJa": "プエブラ州"
+      },
+      {
+        "code": "QRO",
+        "name": "Querétaro",
+        "nameJa": "ケレタロ州"
+      },
+      {
+        "code": "Q ROO",
+        "name": "Quintana Roo",
+        "nameJa": "キンタナ・ロー州"
+      },
+      {
+        "code": "SLP",
+        "name": "San Luis Potosí",
+        "nameJa": "サン・ルイス・ポトシ州"
+      },
+      {
+        "code": "SIN",
+        "name": "Sinaloa",
+        "nameJa": "シナロア州"
+      },
+      {
+        "code": "SON",
+        "name": "Sonora",
+        "nameJa": "ソノラ州"
+      },
+      {
+        "code": "TAB",
+        "name": "Tabasco",
+        "nameJa": "タバスコ州"
+      },
+      {
+        "code": "TAMPS",
+        "name": "Tamaulipas",
+        "nameJa": "タマウリパス州"
+      },
+      {
+        "code": "TLAX",
+        "name": "Tlaxcala",
+        "nameJa": "トラスカラ州"
+      },
+      {
+        "code": "VER",
+        "name": "Veracruz",
+        "nameJa": "ベラクルス州"
+      },
+      {
+        "code": "YUC",
+        "name": "Yucatán",
+        "nameJa": "ユカタン州"
+      },
+      {
+        "code": "ZAC",
+        "name": "Zacatecas",
+        "nameJa": "サカテカス州"
+      }
+    ]
+  },
+  {
+    "code": "MY",
+    "name": "Malaysia",
+    "nameJa": "マレーシア",
+    "provinces": [
+      {
+        "code": "JHR",
+        "name": "Johor",
+        "nameJa": "ジョホール州"
+      },
+      {
+        "code": "KDH",
+        "name": "Kedah",
+        "nameJa": "ケダ州"
+      },
+      {
+        "code": "KTN",
+        "name": "Kelantan",
+        "nameJa": "クランタン州"
+      },
+      {
+        "code": "KUL",
+        "name": "Kuala Lumpur",
+        "nameJa": "クアラルンプール"
+      },
+      {
+        "code": "LBN",
+        "name": "Labuan",
+        "nameJa": "ラブアン"
+      },
+      {
+        "code": "MLK",
+        "name": "Melaka",
+        "nameJa": "ムラカ州"
+      },
+      {
+        "code": "NSN",
+        "name": "Negeri Sembilan",
+        "nameJa": "ヌグリ・スンビラン州"
+      },
+      {
+        "code": "PHG",
+        "name": "Pahang",
+        "nameJa": "パハン州"
+      },
+      {
+        "code": "PNG",
+        "name": "Penang",
+        "nameJa": "ペナン州"
+      },
+      {
+        "code": "PRK",
+        "name": "Perak",
+        "nameJa": "ペラ州"
+      },
+      {
+        "code": "PLS",
+        "name": "Perlis",
+        "nameJa": "プルリス州"
+      },
+      {
+        "code": "PJY",
+        "name": "Putrajaya",
+        "nameJa": "プトラジャヤ"
+      },
+      {
+        "code": "SBH",
+        "name": "Sabah",
+        "nameJa": "サバ州"
+      },
+      {
+        "code": "SWK",
+        "name": "Sarawak",
+        "nameJa": "サラワク州"
+      },
+      {
+        "code": "SGR",
+        "name": "Selangor",
+        "nameJa": "セランゴール州"
+      },
+      {
+        "code": "TRG",
+        "name": "Terengganu",
+        "nameJa": "トレンガヌ州"
+      }
+    ]
+  },
+  {
+    "code": "MZ",
+    "name": "Mozambique",
+    "nameJa": "モザンビーク",
+    "provinces": []
+  },
+  {
+    "code": "NA",
+    "name": "Namibia",
+    "nameJa": "ナミビア",
+    "provinces": []
+  },
+  {
+    "code": "NC",
+    "name": "New Caledonia",
+    "nameJa": "ニューカレドニア",
+    "provinces": []
+  },
+  {
+    "code": "NE",
+    "name": "Niger",
+    "nameJa": "ニジェール",
+    "provinces": []
+  },
+  {
+    "code": "NF",
+    "name": "Norfolk Island",
+    "nameJa": "ノーフォーク島",
+    "provinces": []
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "nameJa": "ナイジェリア",
+    "provinces": [
+      {
+        "code": "AB",
+        "name": "Abia",
+        "nameJa": "アビア州"
+      },
+      {
+        "code": "FC",
+        "name": "Abuja Federal Capital Territory",
+        "nameJa": "連邦首都地区"
+      },
+      {
+        "code": "AD",
+        "name": "Adamawa",
+        "nameJa": "アダマワ州"
+      },
+      {
+        "code": "AK",
+        "name": "Akwa Ibom",
+        "nameJa": "アクワ・イボム州"
+      },
+      {
+        "code": "AN",
+        "name": "Anambra",
+        "nameJa": "アナンブラ州"
+      },
+      {
+        "code": "BA",
+        "name": "Bauchi",
+        "nameJa": "バウチ州"
+      },
+      {
+        "code": "BY",
+        "name": "Bayelsa",
+        "nameJa": "バイエルサ州"
+      },
+      {
+        "code": "BE",
+        "name": "Benue",
+        "nameJa": "ベヌエ州"
+      },
+      {
+        "code": "BO",
+        "name": "Borno",
+        "nameJa": "ボルノ州"
+      },
+      {
+        "code": "CR",
+        "name": "Cross River",
+        "nameJa": "クロスリバー州"
+      },
+      {
+        "code": "DE",
+        "name": "Delta",
+        "nameJa": "デルタ州"
+      },
+      {
+        "code": "EB",
+        "name": "Ebonyi",
+        "nameJa": "エボニ州"
+      },
+      {
+        "code": "ED",
+        "name": "Edo",
+        "nameJa": "エド州"
+      },
+      {
+        "code": "EK",
+        "name": "Ekiti",
+        "nameJa": "エキティ州"
+      },
+      {
+        "code": "EN",
+        "name": "Enugu",
+        "nameJa": "エヌグ州"
+      },
+      {
+        "code": "GO",
+        "name": "Gombe",
+        "nameJa": "ゴンベ州"
+      },
+      {
+        "code": "IM",
+        "name": "Imo",
+        "nameJa": "イモ州"
+      },
+      {
+        "code": "JI",
+        "name": "Jigawa",
+        "nameJa": "ジガワ州"
+      },
+      {
+        "code": "KD",
+        "name": "Kaduna",
+        "nameJa": "カドゥナ州"
+      },
+      {
+        "code": "KN",
+        "name": "Kano",
+        "nameJa": "カノ州"
+      },
+      {
+        "code": "KT",
+        "name": "Katsina",
+        "nameJa": "カツィナ州"
+      },
+      {
+        "code": "KE",
+        "name": "Kebbi",
+        "nameJa": "ケビ州"
+      },
+      {
+        "code": "KO",
+        "name": "Kogi",
+        "nameJa": "コギ州"
+      },
+      {
+        "code": "KW",
+        "name": "Kwara",
+        "nameJa": "クワラ州"
+      },
+      {
+        "code": "LA",
+        "name": "Lagos",
+        "nameJa": "レゴス州"
+      },
+      {
+        "code": "NA",
+        "name": "Nasarawa",
+        "nameJa": "ナサラワ州"
+      },
+      {
+        "code": "NI",
+        "name": "Niger",
+        "nameJa": "ナイジャ州"
+      },
+      {
+        "code": "OG",
+        "name": "Ogun",
+        "nameJa": "オグン州"
+      },
+      {
+        "code": "ON",
+        "name": "Ondo",
+        "nameJa": "オンド州"
+      },
+      {
+        "code": "OS",
+        "name": "Osun",
+        "nameJa": "オスン州"
+      },
+      {
+        "code": "OY",
+        "name": "Oyo",
+        "nameJa": "オヨ州"
+      },
+      {
+        "code": "PL",
+        "name": "Plateau",
+        "nameJa": "プラトー州"
+      },
+      {
+        "code": "RI",
+        "name": "Rivers",
+        "nameJa": "リバーズ州"
+      },
+      {
+        "code": "SO",
+        "name": "Sokoto",
+        "nameJa": "ソコト州"
+      },
+      {
+        "code": "TA",
+        "name": "Taraba",
+        "nameJa": "タラバ州"
+      },
+      {
+        "code": "YO",
+        "name": "Yobe",
+        "nameJa": "ヨベ州"
+      },
+      {
+        "code": "ZA",
+        "name": "Zamfara",
+        "nameJa": "ザムファラ州"
+      }
+    ]
+  },
+  {
+    "code": "NI",
+    "name": "Nicaragua",
+    "nameJa": "ニカラグア",
+    "provinces": []
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands",
+    "nameJa": "オランダ",
+    "provinces": []
+  },
+  {
+    "code": "NO",
+    "name": "Norway",
+    "nameJa": "ノルウェー",
+    "provinces": []
+  },
+  {
+    "code": "NP",
+    "name": "Nepal",
+    "nameJa": "ネパール",
+    "provinces": []
+  },
+  {
+    "code": "NR",
+    "name": "Nauru",
+    "nameJa": "ナウル",
+    "provinces": []
+  },
+  {
+    "code": "NU",
+    "name": "Niue",
+    "nameJa": "ニウエ",
+    "provinces": []
+  },
+  {
+    "code": "NZ",
+    "name": "New Zealand",
+    "nameJa": "ニュージーランド",
+    "provinces": [
+      {
+        "code": "AUK",
+        "name": "Auckland",
+        "nameJa": "オークランド地方"
+      },
+      {
+        "code": "BOP",
+        "name": "Bay of Plenty",
+        "nameJa": "ベイ・オブ・プレンティ地方"
+      },
+      {
+        "code": "CAN",
+        "name": "Canterbury",
+        "nameJa": "カンタベリー地方"
+      },
+      {
+        "code": "CIT",
+        "name": "Chatham Islands",
+        "nameJa": "チャタム諸島"
+      },
+      {
+        "code": "GIS",
+        "name": "Gisborne",
+        "nameJa": "ギズボーン地方"
+      },
+      {
+        "code": "HKB",
+        "name": "Hawke's Bay",
+        "nameJa": "ホークス・ベイ地方"
+      },
+      {
+        "code": "MWT",
+        "name": "Manawatu-Wanganui",
+        "nameJa": "マナワツ・ワンガヌイ地方"
+      },
+      {
+        "code": "MBH",
+        "name": "Marlborough",
+        "nameJa": "マールボロ地方"
+      },
+      {
+        "code": "NSN",
+        "name": "Nelson",
+        "nameJa": "ネルソン地方"
+      },
+      {
+        "code": "NTL",
+        "name": "Northland",
+        "nameJa": "ノースランド地方"
+      },
+      {
+        "code": "OTA",
+        "name": "Otago",
+        "nameJa": "オタゴ地方"
+      },
+      {
+        "code": "STL",
+        "name": "Southland",
+        "nameJa": "サウスランド地方"
+      },
+      {
+        "code": "TKI",
+        "name": "Taranaki",
+        "nameJa": "タラナキ地方"
+      },
+      {
+        "code": "TAS",
+        "name": "Tasman",
+        "nameJa": "タスマン地方"
+      },
+      {
+        "code": "WKO",
+        "name": "Waikato",
+        "nameJa": "ワイカト地方"
+      },
+      {
+        "code": "WGN",
+        "name": "Wellington",
+        "nameJa": "ウェリントン地方"
+      },
+      {
+        "code": "WTC",
+        "name": "West Coast",
+        "nameJa": "ウェスト・コースト地方"
+      }
+    ]
+  },
+  {
+    "code": "OM",
+    "name": "Oman",
+    "nameJa": "オマーン",
+    "provinces": []
+  },
+  {
+    "code": "PA",
+    "name": "Panama",
+    "nameJa": "パナマ",
+    "provinces": [
+      {
+        "code": "PA-1",
+        "name": "Bocas del Toro",
+        "nameJa": "ボカス・デル・トーロ県"
+      },
+      {
+        "code": "PA-4",
+        "name": "Chiriquí",
+        "nameJa": "チリキ県"
+      },
+      {
+        "code": "PA-2",
+        "name": "Coclé",
+        "nameJa": "コクレ県"
+      },
+      {
+        "code": "PA-3",
+        "name": "Colón",
+        "nameJa": "コロン県"
+      },
+      {
+        "code": "PA-5",
+        "name": "Darién",
+        "nameJa": "ダリエン県"
+      },
+      {
+        "code": "PA-EM",
+        "name": "Emberá",
+        "nameJa": "エンベラ自治区"
+      },
+      {
+        "code": "PA-6",
+        "name": "Herrera",
+        "nameJa": "エレーラ県"
+      },
+      {
+        "code": "PA-KY",
+        "name": "Kuna Yala",
+        "nameJa": "クナ・ヤラ自治区"
+      },
+      {
+        "code": "PA-7",
+        "name": "Los Santos",
+        "nameJa": "ロス・サントス県"
+      },
+      {
+        "code": "PA-NB",
+        "name": "Ngöbe-Buglé",
+        "nameJa": "ノベ・ブグレ自治区"
+      },
+      {
+        "code": "PA-8",
+        "name": "Panamá",
+        "nameJa": "パナマ県"
+      },
+      {
+        "code": "PA-10",
+        "name": "Panamá Oeste",
+        "nameJa": "西パナマ県"
+      },
+      {
+        "code": "PA-9",
+        "name": "Veraguas",
+        "nameJa": "ベラグアス県"
+      }
+    ]
+  },
+  {
+    "code": "PE",
+    "name": "Peru",
+    "nameJa": "ペルー",
+    "provinces": [
+      {
+        "code": "PE-AMA",
+        "name": "Amazonas",
+        "nameJa": "アマソナス県"
+      },
+      {
+        "code": "PE-ANC",
+        "name": "Áncash",
+        "nameJa": "アンカシュ県"
+      },
+      {
+        "code": "PE-APU",
+        "name": "Apurímac",
+        "nameJa": "アプリマク県"
+      },
+      {
+        "code": "PE-ARE",
+        "name": "Arequipa",
+        "nameJa": "アレキパ県"
+      },
+      {
+        "code": "PE-AYA",
+        "name": "Ayacucho",
+        "nameJa": "アヤクーチョ県"
+      },
+      {
+        "code": "PE-CAJ",
+        "name": "Cajamarca",
+        "nameJa": "カハマルカ県"
+      },
+      {
+        "code": "PE-CAL",
+        "name": "Callao",
+        "nameJa": "カヤオ特別区"
+      },
+      {
+        "code": "PE-CUS",
+        "name": "Cuzco",
+        "nameJa": "クスコ県"
+      },
+      {
+        "code": "PE-HUV",
+        "name": "Huancavelica",
+        "nameJa": "ワンカベリカ県"
+      },
+      {
+        "code": "PE-HUC",
+        "name": "Huánuco",
+        "nameJa": "ワヌコ県"
+      },
+      {
+        "code": "PE-ICA",
+        "name": "Ica",
+        "nameJa": "イカ県"
+      },
+      {
+        "code": "PE-JUN",
+        "name": "Junín",
+        "nameJa": "フニン県"
+      },
+      {
+        "code": "PE-LAL",
+        "name": "La Libertad",
+        "nameJa": "ラ・リベルタ県"
+      },
+      {
+        "code": "PE-LAM",
+        "name": "Lambayeque",
+        "nameJa": "ランバイエケ県"
+      },
+      {
+        "code": "PE-LIM",
+        "name": "Lima (departamento)",
+        "nameJa": "リマ県"
+      },
+      {
+        "code": "PE-LMA",
+        "name": "Lima (provincia)",
+        "nameJa": "リマ郡"
+      },
+      {
+        "code": "PE-LOR",
+        "name": "Loreto",
+        "nameJa": "ロレート県"
+      },
+      {
+        "code": "PE-MDD",
+        "name": "Madre de Dios",
+        "nameJa": "マードレ・デ・ディオス県"
+      },
+      {
+        "code": "PE-MOQ",
+        "name": "Moquegua",
+        "nameJa": "モケグア県"
+      },
+      {
+        "code": "PE-PAS",
+        "name": "Pasco",
+        "nameJa": "パスコ県"
+      },
+      {
+        "code": "PE-PIU",
+        "name": "Piura",
+        "nameJa": "ピウラ県"
+      },
+      {
+        "code": "PE-PUN",
+        "name": "Puno",
+        "nameJa": "プーノ県"
+      },
+      {
+        "code": "PE-SAM",
+        "name": "San Martín",
+        "nameJa": "サン・マルティン県"
+      },
+      {
+        "code": "PE-TAC",
+        "name": "Tacna",
+        "nameJa": "タクナ県"
+      },
+      {
+        "code": "PE-TUM",
+        "name": "Tumbes",
+        "nameJa": "トゥンベス県"
+      },
+      {
+        "code": "PE-UCA",
+        "name": "Ucayali",
+        "nameJa": "ウカヤリ県"
+      }
+    ]
+  },
+  {
+    "code": "PF",
+    "name": "French Polynesia",
+    "nameJa": "仏領ポリネシア",
+    "provinces": []
+  },
+  {
+    "code": "PG",
+    "name": "Papua New Guinea",
+    "nameJa": "パプアニューギニア",
+    "provinces": []
+  },
+  {
+    "code": "PH",
+    "name": "Philippines",
+    "nameJa": "フィリピン",
+    "provinces": [
+      {
+        "code": "PH-ABR",
+        "name": "Abra",
+        "nameJa": "アブラ州"
+      },
+      {
+        "code": "PH-AGN",
+        "name": "Agusan del Norte",
+        "nameJa": "北アグサン州"
+      },
+      {
+        "code": "PH-AGS",
+        "name": "Agusan del Sur",
+        "nameJa": "南アグサン州"
+      },
+      {
+        "code": "PH-AKL",
+        "name": "Aklan",
+        "nameJa": "アクラン州"
+      },
+      {
+        "code": "PH-ALB",
+        "name": "Albay",
+        "nameJa": "アルバイ州"
+      },
+      {
+        "code": "PH-ANT",
+        "name": "Antique",
+        "nameJa": "アンティーケ州"
+      },
+      {
+        "code": "PH-APA",
+        "name": "Apayao",
+        "nameJa": "アパヤオ州"
+      },
+      {
+        "code": "PH-AUR",
+        "name": "Aurora",
+        "nameJa": "アウロラ州"
+      },
+      {
+        "code": "PH-BAS",
+        "name": "Basilan",
+        "nameJa": "バシラン州"
+      },
+      {
+        "code": "PH-BAN",
+        "name": "Bataan",
+        "nameJa": "バターン州"
+      },
+      {
+        "code": "PH-BTN",
+        "name": "Batanes",
+        "nameJa": "バタネス州"
+      },
+      {
+        "code": "PH-BTG",
+        "name": "Batangas",
+        "nameJa": "バタンガス州"
+      },
+      {
+        "code": "PH-BEN",
+        "name": "Benguet",
+        "nameJa": "ベンゲット州"
+      },
+      {
+        "code": "PH-BIL",
+        "name": "Biliran",
+        "nameJa": "ビリラン州"
+      },
+      {
+        "code": "PH-BOH",
+        "name": "Bohol",
+        "nameJa": "ボホール州"
+      },
+      {
+        "code": "PH-BUK",
+        "name": "Bukidnon",
+        "nameJa": "ブキドノン州"
+      },
+      {
+        "code": "PH-BUL",
+        "name": "Bulacan",
+        "nameJa": "ブラカン州"
+      },
+      {
+        "code": "PH-CAG",
+        "name": "Cagayan",
+        "nameJa": "カガヤン州"
+      },
+      {
+        "code": "PH-CAN",
+        "name": "Camarines Norte",
+        "nameJa": "北カマリネス州"
+      },
+      {
+        "code": "PH-CAS",
+        "name": "Camarines Sur",
+        "nameJa": "南カマリネス州"
+      },
+      {
+        "code": "PH-CAM",
+        "name": "Camiguin",
+        "nameJa": "カミギン州"
+      },
+      {
+        "code": "PH-CAP",
+        "name": "Capiz",
+        "nameJa": "カピス州"
+      },
+      {
+        "code": "PH-CAT",
+        "name": "Catanduanes",
+        "nameJa": "カタンドゥアネス州"
+      },
+      {
+        "code": "PH-CAV",
+        "name": "Cavite",
+        "nameJa": "カヴィテ州"
+      },
+      {
+        "code": "PH-CEB",
+        "name": "Cebu",
+        "nameJa": "セブ州"
+      },
+      {
+        "code": "PH-NCO",
+        "name": "Cotabato",
+        "nameJa": "コタバト州"
+      },
+      {
+        "code": "PH-COM",
+        "name": "Davao de Oro",
+        "nameJa": "コンポステラ・バレー州"
+      },
+      {
+        "code": "PH-DAV",
+        "name": "Davao del Norte",
+        "nameJa": "ダバオ州"
+      },
+      {
+        "code": "PH-DAS",
+        "name": "Davao del Sur",
+        "nameJa": "南ダバオ州"
+      },
+      {
+        "code": "PH-DVO",
+        "name": "Davao Occidental",
+        "nameJa": "Davao Occidental"
+      },
+      {
+        "code": "PH-DAO",
+        "name": "Davao Oriental",
+        "nameJa": "東ダバオ州"
+      },
+      {
+        "code": "PH-DIN",
+        "name": "Dinagat Islands",
+        "nameJa": "ディナガット・アイランズ州"
+      },
+      {
+        "code": "PH-EAS",
+        "name": "Eastern Samar",
+        "nameJa": "東サマル州"
+      },
+      {
+        "code": "PH-GUI",
+        "name": "Guimaras",
+        "nameJa": "ギマラス州"
+      },
+      {
+        "code": "PH-IFU",
+        "name": "Ifugao",
+        "nameJa": "イフガオ州"
+      },
+      {
+        "code": "PH-ILN",
+        "name": "Ilocos Norte",
+        "nameJa": "北イロコス州"
+      },
+      {
+        "code": "PH-ILS",
+        "name": "Ilocos Sur",
+        "nameJa": "南イロコス州"
+      },
+      {
+        "code": "PH-ILI",
+        "name": "Iloilo",
+        "nameJa": "イロイロ州"
+      },
+      {
+        "code": "PH-ISA",
+        "name": "Isabela",
+        "nameJa": "イサベラ州"
+      },
+      {
+        "code": "PH-KAL",
+        "name": "Kalinga",
+        "nameJa": "カリンガ州"
+      },
+      {
+        "code": "PH-LUN",
+        "name": "La Union",
+        "nameJa": "ラウニオン州"
+      },
+      {
+        "code": "PH-LAG",
+        "name": "Laguna",
+        "nameJa": "ラグナ州"
+      },
+      {
+        "code": "PH-LAN",
+        "name": "Lanao del Norte",
+        "nameJa": "北ラナオ州"
+      },
+      {
+        "code": "PH-LAS",
+        "name": "Lanao del Sur",
+        "nameJa": "南ラナオ州"
+      },
+      {
+        "code": "PH-LEY",
+        "name": "Leyte",
+        "nameJa": "レイテ州"
+      },
+      {
+        "code": "PH-MAG",
+        "name": "Maguindanao",
+        "nameJa": "マギンダナオ州"
+      },
+      {
+        "code": "PH-MAD",
+        "name": "Marinduque",
+        "nameJa": "マリンドゥケ州"
+      },
+      {
+        "code": "PH-MAS",
+        "name": "Masbate",
+        "nameJa": "マスバテ州"
+      },
+      {
+        "code": "PH-00",
+        "name": "Metro Manila",
+        "nameJa": "マニラ首都圏"
+      },
+      {
+        "code": "PH-MSC",
+        "name": "Misamis Occidental",
+        "nameJa": "西ミサミス州"
+      },
+      {
+        "code": "PH-MSR",
+        "name": "Misamis Oriental",
+        "nameJa": "東ミサミス州"
+      },
+      {
+        "code": "PH-MOU",
+        "name": "Mountain Province",
+        "nameJa": "マウンテン州"
+      },
+      {
+        "code": "PH-NEC",
+        "name": "Negros Occidental",
+        "nameJa": "西ネグロス州"
+      },
+      {
+        "code": "PH-NER",
+        "name": "Negros Oriental",
+        "nameJa": "東ネグロス州"
+      },
+      {
+        "code": "PH-NSA",
+        "name": "Northern Samar",
+        "nameJa": "北サマル州"
+      },
+      {
+        "code": "PH-NUE",
+        "name": "Nueva Ecija",
+        "nameJa": "ヌエヴァ・エシハ州"
+      },
+      {
+        "code": "PH-NUV",
+        "name": "Nueva Vizcaya",
+        "nameJa": "ヌエヴァ・ヴィスカヤ州"
+      },
+      {
+        "code": "PH-MDC",
+        "name": "Occidental Mindoro",
+        "nameJa": "西ミンドロ州"
+      },
+      {
+        "code": "PH-MDR",
+        "name": "Oriental Mindoro",
+        "nameJa": "東ミンドロ州"
+      },
+      {
+        "code": "PH-PLW",
+        "name": "Palawan",
+        "nameJa": "パラワン州"
+      },
+      {
+        "code": "PH-PAM",
+        "name": "Pampanga",
+        "nameJa": "パンパンガ州"
+      },
+      {
+        "code": "PH-PAN",
+        "name": "Pangasinan",
+        "nameJa": "パンガシナン州"
+      },
+      {
+        "code": "PH-QUE",
+        "name": "Quezon",
+        "nameJa": "ケソン州"
+      },
+      {
+        "code": "PH-QUI",
+        "name": "Quirino",
+        "nameJa": "キリノ州"
+      },
+      {
+        "code": "PH-RIZ",
+        "name": "Rizal",
+        "nameJa": "リサール州"
+      },
+      {
+        "code": "PH-ROM",
+        "name": "Romblon",
+        "nameJa": "ロンブロン州"
+      },
+      {
+        "code": "PH-WSA",
+        "name": "Samar",
+        "nameJa": "サマル州"
+      },
+      {
+        "code": "PH-SAR",
+        "name": "Sarangani",
+        "nameJa": "サランガニ州"
+      },
+      {
+        "code": "PH-SIG",
+        "name": "Siquijor",
+        "nameJa": "シキホル州"
+      },
+      {
+        "code": "PH-SOR",
+        "name": "Sorsogon",
+        "nameJa": "ソルソゴン州"
+      },
+      {
+        "code": "PH-SCO",
+        "name": "South Cotabato",
+        "nameJa": "南コタバト州"
+      },
+      {
+        "code": "PH-SLE",
+        "name": "Southern Leyte",
+        "nameJa": "南レイテ州"
+      },
+      {
+        "code": "PH-SUK",
+        "name": "Sultan Kudarat",
+        "nameJa": "スルタン・クダラット州"
+      },
+      {
+        "code": "PH-SLU",
+        "name": "Sulu",
+        "nameJa": "スールー州"
+      },
+      {
+        "code": "PH-SUN",
+        "name": "Surigao del Norte",
+        "nameJa": "北スリガオ州"
+      },
+      {
+        "code": "PH-SUR",
+        "name": "Surigao del Sur",
+        "nameJa": "南スリガオ州"
+      },
+      {
+        "code": "PH-TAR",
+        "name": "Tarlac",
+        "nameJa": "タルラック州"
+      },
+      {
+        "code": "PH-TAW",
+        "name": "Tawi-Tawi",
+        "nameJa": "タウイタウイ州"
+      },
+      {
+        "code": "PH-ZMB",
+        "name": "Zambales",
+        "nameJa": "サンバレス州"
+      },
+      {
+        "code": "PH-ZAN",
+        "name": "Zamboanga del Norte",
+        "nameJa": "北サンボアンガ州"
+      },
+      {
+        "code": "PH-ZAS",
+        "name": "Zamboanga del Sur",
+        "nameJa": "南サンボアンガ州"
+      },
+      {
+        "code": "PH-ZSI",
+        "name": "Zamboanga Sibugay",
+        "nameJa": "サンボアンガ・シブガイ州"
+      }
+    ]
+  },
+  {
+    "code": "PK",
+    "name": "Pakistan",
+    "nameJa": "パキスタン",
+    "provinces": []
+  },
+  {
+    "code": "PL",
+    "name": "Poland",
+    "nameJa": "ポーランド",
+    "provinces": []
+  },
+  {
+    "code": "PM",
+    "name": "Saint Pierre And Miquelon",
+    "nameJa": "サンピエール島・ミクロン島",
+    "provinces": []
+  },
+  {
+    "code": "PN",
+    "name": "Pitcairn",
+    "nameJa": "ピトケアン諸島",
+    "provinces": []
+  },
+  {
+    "code": "PS",
+    "name": "Palestinian Territory, Occupied",
+    "nameJa": "パレスチナ自治区",
+    "provinces": []
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "nameJa": "ポルトガル",
+    "provinces": [
+      {
+        "code": "PT-20",
+        "name": "Açores",
+        "nameJa": "アゾレス諸島"
+      },
+      {
+        "code": "PT-01",
+        "name": "Aveiro",
+        "nameJa": "アヴェイロ県"
+      },
+      {
+        "code": "PT-02",
+        "name": "Beja",
+        "nameJa": "ベージャ県"
+      },
+      {
+        "code": "PT-03",
+        "name": "Braga",
+        "nameJa": "ブラガ県"
+      },
+      {
+        "code": "PT-04",
+        "name": "Bragança",
+        "nameJa": "ブラガンサ県"
+      },
+      {
+        "code": "PT-05",
+        "name": "Castelo Branco",
+        "nameJa": "カステロ・ブランコ県"
+      },
+      {
+        "code": "PT-06",
+        "name": "Coimbra",
+        "nameJa": "コインブラ県"
+      },
+      {
+        "code": "PT-07",
+        "name": "Évora",
+        "nameJa": "エヴォラ県"
+      },
+      {
+        "code": "PT-08",
+        "name": "Faro",
+        "nameJa": "ファーロ県"
+      },
+      {
+        "code": "PT-09",
+        "name": "Guarda",
+        "nameJa": "グアルダ県"
+      },
+      {
+        "code": "PT-10",
+        "name": "Leiria",
+        "nameJa": "レイリア県"
+      },
+      {
+        "code": "PT-11",
+        "name": "Lisboa",
+        "nameJa": "リスボン県"
+      },
+      {
+        "code": "PT-30",
+        "name": "Madeira",
+        "nameJa": "マデイラ諸島"
+      },
+      {
+        "code": "PT-12",
+        "name": "Portalegre",
+        "nameJa": "ポルタレグレ県"
+      },
+      {
+        "code": "PT-13",
+        "name": "Porto",
+        "nameJa": "ポルト県"
+      },
+      {
+        "code": "PT-14",
+        "name": "Santarém",
+        "nameJa": "サンタレン県"
+      },
+      {
+        "code": "PT-15",
+        "name": "Setúbal",
+        "nameJa": "セトゥーバル県"
+      },
+      {
+        "code": "PT-16",
+        "name": "Viana do Castelo",
+        "nameJa": "ヴィアナ・ド・カステロ県"
+      },
+      {
+        "code": "PT-17",
+        "name": "Vila Real",
+        "nameJa": "ヴィラ・レアル県"
+      },
+      {
+        "code": "PT-18",
+        "name": "Viseu",
+        "nameJa": "ヴィゼウ県"
+      }
+    ]
+  },
+  {
+    "code": "PY",
+    "name": "Paraguay",
+    "nameJa": "パラグアイ",
+    "provinces": []
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "nameJa": "カタール",
+    "provinces": []
+  },
+  {
+    "code": "RE",
+    "name": "Reunion",
+    "nameJa": "レユニオン",
+    "provinces": []
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "nameJa": "ルーマニア",
+    "provinces": [
+      {
+        "code": "AB",
+        "name": "Alba",
+        "nameJa": "アルバ県"
+      },
+      {
+        "code": "AR",
+        "name": "Arad",
+        "nameJa": "アラド県"
+      },
+      {
+        "code": "AG",
+        "name": "Argeș",
+        "nameJa": "アルジェシュ県"
+      },
+      {
+        "code": "BC",
+        "name": "Bacău",
+        "nameJa": "バカウ県"
+      },
+      {
+        "code": "BH",
+        "name": "Bihor",
+        "nameJa": "ビホル県"
+      },
+      {
+        "code": "BN",
+        "name": "Bistrița-Năsăud",
+        "nameJa": "Bistrița-Năsăud"
+      },
+      {
+        "code": "BT",
+        "name": "Botoșani",
+        "nameJa": "ボトシャニ県"
+      },
+      {
+        "code": "BV",
+        "name": "Brașov",
+        "nameJa": "ブラショフ県"
+      },
+      {
+        "code": "BR",
+        "name": "Brăila",
+        "nameJa": "ブライラ県"
+      },
+      {
+        "code": "B",
+        "name": "București",
+        "nameJa": "ブカレスト"
+      },
+      {
+        "code": "BZ",
+        "name": "Buzău",
+        "nameJa": "ブザウ県"
+      },
+      {
+        "code": "CL",
+        "name": "Călărași",
+        "nameJa": "カララシ県"
+      },
+      {
+        "code": "CS",
+        "name": "Caraș-Severin",
+        "nameJa": "Caraș-Severin"
+      },
+      {
+        "code": "CJ",
+        "name": "Cluj",
+        "nameJa": "クルジュ県"
+      },
+      {
+        "code": "CT",
+        "name": "Constanța",
+        "nameJa": "コンスタンツァ県"
+      },
+      {
+        "code": "CV",
+        "name": "Covasna",
+        "nameJa": "コヴァスナ県"
+      },
+      {
+        "code": "DB",
+        "name": "Dâmbovița",
+        "nameJa": "ドゥンボヴィツァ県"
+      },
+      {
+        "code": "DJ",
+        "name": "Dolj",
+        "nameJa": "ドルジュ県"
+      },
+      {
+        "code": "GL",
+        "name": "Galați",
+        "nameJa": "ガラツィ県"
+      },
+      {
+        "code": "GR",
+        "name": "Giurgiu",
+        "nameJa": "ジュルジュ県"
+      },
+      {
+        "code": "GJ",
+        "name": "Gorj",
+        "nameJa": "ゴルジュ県"
+      },
+      {
+        "code": "HR",
+        "name": "Harghita",
+        "nameJa": "ハルギタ県"
+      },
+      {
+        "code": "HD",
+        "name": "Hunedoara",
+        "nameJa": "フネドアラ県"
+      },
+      {
+        "code": "IS",
+        "name": "Iași",
+        "nameJa": "ヤシ県"
+      },
+      {
+        "code": "IL",
+        "name": "Ialomița",
+        "nameJa": "ヤロミツァ県"
+      },
+      {
+        "code": "IF",
+        "name": "Ilfov",
+        "nameJa": "イルフォヴ県"
+      },
+      {
+        "code": "MM",
+        "name": "Maramureș",
+        "nameJa": "マラムレシュ県"
+      },
+      {
+        "code": "MH",
+        "name": "Mehedinți",
+        "nameJa": "メヘディンチ県"
+      },
+      {
+        "code": "MS",
+        "name": "Mureș",
+        "nameJa": "ムレシュ県"
+      },
+      {
+        "code": "NT",
+        "name": "Neamț",
+        "nameJa": "ネアムツ県"
+      },
+      {
+        "code": "OT",
+        "name": "Olt",
+        "nameJa": "オルト県"
+      },
+      {
+        "code": "PH",
+        "name": "Prahova",
+        "nameJa": "プラホヴァ県"
+      },
+      {
+        "code": "SJ",
+        "name": "Sălaj",
+        "nameJa": "サラージュ県"
+      },
+      {
+        "code": "SM",
+        "name": "Satu Mare",
+        "nameJa": "サトゥ・マーレ県"
+      },
+      {
+        "code": "SB",
+        "name": "Sibiu",
+        "nameJa": "シビウ県"
+      },
+      {
+        "code": "SV",
+        "name": "Suceava",
+        "nameJa": "スチャヴァ県"
+      },
+      {
+        "code": "TR",
+        "name": "Teleorman",
+        "nameJa": "テレオルマン県"
+      },
+      {
+        "code": "TM",
+        "name": "Timiș",
+        "nameJa": "ティミシュ県"
+      },
+      {
+        "code": "TL",
+        "name": "Tulcea",
+        "nameJa": "トゥルチャ県"
+      },
+      {
+        "code": "VL",
+        "name": "Vâlcea",
+        "nameJa": "ヴルチャ県"
+      },
+      {
+        "code": "VS",
+        "name": "Vaslui",
+        "nameJa": "ヴァスルイ県"
+      },
+      {
+        "code": "VN",
+        "name": "Vrancea",
+        "nameJa": "ヴランチャ県"
+      }
+    ]
+  },
+  {
+    "code": "RS",
+    "name": "Serbia",
+    "nameJa": "セルビア",
+    "provinces": []
+  },
+  {
+    "code": "RU",
+    "name": "Russia",
+    "nameJa": "ロシア",
+    "provinces": [
+      {
+        "code": "AD",
+        "name": "Republic of Adygeya",
+        "nameJa": "アディゲ共和国"
+      },
+      {
+        "code": "AL",
+        "name": "Altai Republic",
+        "nameJa": "アルタイ共和国"
+      },
+      {
+        "code": "ALT",
+        "name": "Altai Krai",
+        "nameJa": "アルタイ地方"
+      },
+      {
+        "code": "AMU",
+        "name": "Amur Oblast",
+        "nameJa": "アムール州"
+      },
+      {
+        "code": "ARK",
+        "name": "Arkhangelsk Oblast",
+        "nameJa": "アルハンゲリスク州"
+      },
+      {
+        "code": "AST",
+        "name": "Astrakhan Oblast",
+        "nameJa": "アストラハン州"
+      },
+      {
+        "code": "BA",
+        "name": "Republic of Bashkortostan",
+        "nameJa": "バシコルトスタン共和国"
+      },
+      {
+        "code": "BEL",
+        "name": "Belgorod Oblast",
+        "nameJa": "ベルゴロド州"
+      },
+      {
+        "code": "BRY",
+        "name": "Bryansk Oblast",
+        "nameJa": "ブリャンスク州"
+      },
+      {
+        "code": "BU",
+        "name": "Republic of Buryatia",
+        "nameJa": "ブリヤート共和国"
+      },
+      {
+        "code": "CE",
+        "name": "Chechen Republic",
+        "nameJa": "チェチェン共和国"
+      },
+      {
+        "code": "CHE",
+        "name": "Chelyabinsk Oblast",
+        "nameJa": "チェリャビンスク州"
+      },
+      {
+        "code": "CHU",
+        "name": "Chukotka Autonomous Okrug",
+        "nameJa": "チュクチ自治管区"
+      },
+      {
+        "code": "CU",
+        "name": "Chuvash Republic",
+        "nameJa": "チュヴァシ共和国"
+      },
+      {
+        "code": "DA",
+        "name": "Republic of Dagestan",
+        "nameJa": "ダゲスタン共和国"
+      },
+      {
+        "code": "IN",
+        "name": "Republic of Ingushetia",
+        "nameJa": "イングーシ共和国"
+      },
+      {
+        "code": "IRK",
+        "name": "Irkutsk Oblast",
+        "nameJa": "イルクーツク州"
+      },
+      {
+        "code": "IVA",
+        "name": "Ivanovo Oblast",
+        "nameJa": "イヴァノヴォ州"
+      },
+      {
+        "code": "YEV",
+        "name": "Jewish Autonomous Oblast",
+        "nameJa": "ユダヤ自治州"
+      },
+      {
+        "code": "KB",
+        "name": "Kabardino-Balkarian Republic",
+        "nameJa": "カバルダ・バルカル共和国"
+      },
+      {
+        "code": "KGD",
+        "name": "Kaliningrad Oblast",
+        "nameJa": "カリーニングラード州"
+      },
+      {
+        "code": "KL",
+        "name": "Republic of Kalmykia",
+        "nameJa": "カルムイク共和国"
+      },
+      {
+        "code": "KLU",
+        "name": "Kaluga Oblast",
+        "nameJa": "カルーガ州"
+      },
+      {
+        "code": "KAM",
+        "name": "Kamchatka Krai",
+        "nameJa": "カムチャツカ地方"
+      },
+      {
+        "code": "KC",
+        "name": "Karachay–Cherkess Republic",
+        "nameJa": "カラチャイ・チェルケス共和国"
+      },
+      {
+        "code": "KR",
+        "name": "Republic of Karelia",
+        "nameJa": "カレリア共和国"
+      },
+      {
+        "code": "KEM",
+        "name": "Kemerovo Oblast",
+        "nameJa": "ケメロヴォ州"
+      },
+      {
+        "code": "KHA",
+        "name": "Khabarovsk Krai",
+        "nameJa": "ハバロフスク地方"
+      },
+      {
+        "code": "KK",
+        "name": "Republic of Khakassia",
+        "nameJa": "ハカス共和国"
+      },
+      {
+        "code": "KHM",
+        "name": "Khanty-Mansi Autonomous Okrug",
+        "nameJa": "ハンティ・マンシ自治管区・ユグラ"
+      },
+      {
+        "code": "KIR",
+        "name": "Kirov Oblast",
+        "nameJa": "キーロフ州"
+      },
+      {
+        "code": "KO",
+        "name": "Komi Republic",
+        "nameJa": "コミ共和国"
+      },
+      {
+        "code": "KOS",
+        "name": "Kostroma Oblast",
+        "nameJa": "コストロマ州"
+      },
+      {
+        "code": "KDA",
+        "name": "Krasnodar Krai",
+        "nameJa": "クラスノダール地方"
+      },
+      {
+        "code": "KYA",
+        "name": "Krasnoyarsk Krai",
+        "nameJa": "クラスノヤルスク地方"
+      },
+      {
+        "code": "KGN",
+        "name": "Kurgan Oblast",
+        "nameJa": "クルガン州"
+      },
+      {
+        "code": "KRS",
+        "name": "Kursk Oblast",
+        "nameJa": "クルスク州"
+      },
+      {
+        "code": "LEN",
+        "name": "Leningrad Oblast",
+        "nameJa": "レニングラード州"
+      },
+      {
+        "code": "LIP",
+        "name": "Lipetsk Oblast",
+        "nameJa": "リペツク州"
+      },
+      {
+        "code": "MAG",
+        "name": "Magadan Oblast",
+        "nameJa": "マガダン州"
+      },
+      {
+        "code": "ME",
+        "name": "Mari El Republic",
+        "nameJa": "マリ・エル共和国"
+      },
+      {
+        "code": "MO",
+        "name": "Republic of Mordovia",
+        "nameJa": "モルドヴィア共和国"
+      },
+      {
+        "code": "MOW",
+        "name": "Moscow",
+        "nameJa": "モスクワ"
+      },
+      {
+        "code": "MOS",
+        "name": "Moscow Oblast",
+        "nameJa": "モスクワ州"
+      },
+      {
+        "code": "MUR",
+        "name": "Murmansk Oblast",
+        "nameJa": "ムルマンスク州"
+      },
+      {
+        "code": "NEN",
+        "name": "Nenets Autonomous Okrug",
+        "nameJa": "ネネツ自治管区"
+      },
+      {
+        "code": "NIZ",
+        "name": "Nizhny Novgorod Oblast",
+        "nameJa": "ニジニ・ノヴゴロド州"
+      },
+      {
+        "code": "NGR",
+        "name": "Novgorod Oblast",
+        "nameJa": "ノヴゴロド州"
+      },
+      {
+        "code": "NVS",
+        "name": "Novosibirsk Oblast",
+        "nameJa": "ノヴォシビルスク州"
+      },
+      {
+        "code": "OMS",
+        "name": "Omsk Oblast",
+        "nameJa": "オムスク州"
+      },
+      {
+        "code": "ORE",
+        "name": "Orenburg Oblast",
+        "nameJa": "オレンブルク州"
+      },
+      {
+        "code": "ORL",
+        "name": "Oryol Oblast",
+        "nameJa": "オリョール州"
+      },
+      {
+        "code": "PNZ",
+        "name": "Penza Oblast",
+        "nameJa": "ペンザ州"
+      },
+      {
+        "code": "PER",
+        "name": "Perm Krai",
+        "nameJa": "ペルミ地方"
+      },
+      {
+        "code": "PRI",
+        "name": "Primorsky Krai",
+        "nameJa": "沿海地方"
+      },
+      {
+        "code": "PSK",
+        "name": "Pskov Oblast",
+        "nameJa": "プスコフ州"
+      },
+      {
+        "code": "ROS",
+        "name": "Rostov Oblast",
+        "nameJa": "ロストフ州"
+      },
+      {
+        "code": "RYA",
+        "name": "Ryazan Oblast",
+        "nameJa": "リャザン州"
+      },
+      {
+        "code": "SPE",
+        "name": "Saint Petersburg",
+        "nameJa": "サンクトペテルブルク"
+      },
+      {
+        "code": "SA",
+        "name": "Sakha Republic (Yakutia)",
+        "nameJa": "サハ共和国"
+      },
+      {
+        "code": "SAK",
+        "name": "Sakhalin Oblast",
+        "nameJa": "サハリン州"
+      },
+      {
+        "code": "SAM",
+        "name": "Samara Oblast",
+        "nameJa": "サマラ州"
+      },
+      {
+        "code": "SAR",
+        "name": "Saratov Oblast",
+        "nameJa": "サラトフ州"
+      },
+      {
+        "code": "SE",
+        "name": "Republic of North Ossetia–Alania",
+        "nameJa": "北オセチア共和国"
+      },
+      {
+        "code": "SMO",
+        "name": "Smolensk Oblast",
+        "nameJa": "スモレンスク州"
+      },
+      {
+        "code": "STA",
+        "name": "Stavropol Krai",
+        "nameJa": "スタヴロポリ地方"
+      },
+      {
+        "code": "SVE",
+        "name": "Sverdlovsk Oblast",
+        "nameJa": "スヴェルドロフスク州"
+      },
+      {
+        "code": "TAM",
+        "name": "Tambov Oblast",
+        "nameJa": "タンボフ州"
+      },
+      {
+        "code": "TA",
+        "name": "Republic of Tatarstan",
+        "nameJa": "タタールスタン共和国"
+      },
+      {
+        "code": "TOM",
+        "name": "Tomsk Oblast",
+        "nameJa": "トムスク州"
+      },
+      {
+        "code": "TUL",
+        "name": "Tula Oblast",
+        "nameJa": "トゥーラ州"
+      },
+      {
+        "code": "TVE",
+        "name": "Tver Oblast",
+        "nameJa": "トヴェリ州"
+      },
+      {
+        "code": "TYU",
+        "name": "Tyumen Oblast",
+        "nameJa": "チュメニ州"
+      },
+      {
+        "code": "TY",
+        "name": "Tyva Republic",
+        "nameJa": "トゥヴァ共和国"
+      },
+      {
+        "code": "UD",
+        "name": "Udmurtia",
+        "nameJa": "ウドムルト共和国"
+      },
+      {
+        "code": "ULY",
+        "name": "Ulyanovsk Oblast",
+        "nameJa": "ウリヤノフスク州"
+      },
+      {
+        "code": "VLA",
+        "name": "Vladimir Oblast",
+        "nameJa": "ヴラジーミル州"
+      },
+      {
+        "code": "VGG",
+        "name": "Volgograd Oblast",
+        "nameJa": "ヴォルゴグラード州"
+      },
+      {
+        "code": "VLG",
+        "name": "Vologda Oblast",
+        "nameJa": "ヴォログダ州"
+      },
+      {
+        "code": "VOR",
+        "name": "Voronezh Oblast",
+        "nameJa": "ヴォロネジ州"
+      },
+      {
+        "code": "YAN",
+        "name": "Yamalo-Nenets Autonomous Okrug",
+        "nameJa": "ヤマロ・ネネツ自治管区"
+      },
+      {
+        "code": "YAR",
+        "name": "Yaroslavl Oblast",
+        "nameJa": "ヤロスラヴリ州"
+      },
+      {
+        "code": "ZAB",
+        "name": "Zabaykalsky Krai",
+        "nameJa": "ザバイカリエ地方"
+      }
+    ]
+  },
+  {
+    "code": "RW",
+    "name": "Rwanda",
+    "nameJa": "ルワンダ",
+    "provinces": []
+  },
+  {
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "nameJa": "サウジアラビア",
+    "provinces": []
+  },
+  {
+    "code": "SB",
+    "name": "Solomon Islands",
+    "nameJa": "ソロモン諸島",
+    "provinces": []
+  },
+  {
+    "code": "SC",
+    "name": "Seychelles",
+    "nameJa": "セーシェル",
+    "provinces": []
+  },
+  {
+    "code": "SD",
+    "name": "Sudan",
+    "nameJa": "スーダン",
+    "provinces": []
+  },
+  {
+    "code": "SE",
+    "name": "Sweden",
+    "nameJa": "スウェーデン",
+    "provinces": []
+  },
+  {
+    "code": "SG",
+    "name": "Singapore",
+    "nameJa": "シンガポール",
+    "provinces": []
+  },
+  {
+    "code": "SH",
+    "name": "Saint Helena",
+    "nameJa": "セントヘレナ",
+    "provinces": []
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "nameJa": "スロベニア",
+    "provinces": []
+  },
+  {
+    "code": "SJ",
+    "name": "Svalbard And Jan Mayen",
+    "nameJa": "スバールバル諸島・ヤンマイエン島",
+    "provinces": []
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "nameJa": "スロバキア",
+    "provinces": []
+  },
+  {
+    "code": "SL",
+    "name": "Sierra Leone",
+    "nameJa": "シエラレオネ",
+    "provinces": []
+  },
+  {
+    "code": "SM",
+    "name": "San Marino",
+    "nameJa": "サンマリノ",
+    "provinces": []
+  },
+  {
+    "code": "SN",
+    "name": "Senegal",
+    "nameJa": "セネガル",
+    "provinces": []
+  },
+  {
+    "code": "SO",
+    "name": "Somalia",
+    "nameJa": "ソマリア",
+    "provinces": []
+  },
+  {
+    "code": "SR",
+    "name": "Suriname",
+    "nameJa": "スリナム",
+    "provinces": []
+  },
+  {
+    "code": "SS",
+    "name": "South Sudan",
+    "nameJa": "南スーダン",
+    "provinces": []
+  },
+  {
+    "code": "ST",
+    "name": "Sao Tome And Principe",
+    "nameJa": "サントメ・プリンシペ",
+    "provinces": []
+  },
+  {
+    "code": "SV",
+    "name": "El Salvador",
+    "nameJa": "エルサルバドル",
+    "provinces": [
+      {
+        "code": "SV-AH",
+        "name": "Ahuachapán",
+        "nameJa": "アワチャパン"
+      },
+      {
+        "code": "SV-CA",
+        "name": "Cabañas",
+        "nameJa": "カバーニャス"
+      },
+      {
+        "code": "SV-CH",
+        "name": "Chalatenango",
+        "nameJa": "チャラテナンゴ"
+      },
+      {
+        "code": "SV-CU",
+        "name": "Cuscatlán",
+        "nameJa": "クスカトラン"
+      },
+      {
+        "code": "SV-LI",
+        "name": "La Libertad",
+        "nameJa": "ラリベルタ"
+      },
+      {
+        "code": "SV-PA",
+        "name": "La Paz",
+        "nameJa": "ラ・パス"
+      },
+      {
+        "code": "SV-UN",
+        "name": "La Unión",
+        "nameJa": "ラ・ウニオン"
+      },
+      {
+        "code": "SV-MO",
+        "name": "Morazán",
+        "nameJa": "モラサン"
+      },
+      {
+        "code": "SV-SM",
+        "name": "San Miguel",
+        "nameJa": "サンミゲル"
+      },
+      {
+        "code": "SV-SS",
+        "name": "San Salvador",
+        "nameJa": "サン・サルバドル"
+      },
+      {
+        "code": "SV-SV",
+        "name": "San Vicente",
+        "nameJa": "サン・ビセンテ"
+      },
+      {
+        "code": "SV-SA",
+        "name": "Santa Ana",
+        "nameJa": "サンタ・アナ"
+      },
+      {
+        "code": "SV-SO",
+        "name": "Sonsonate",
+        "nameJa": "ソンソナーテ"
+      },
+      {
+        "code": "SV-US",
+        "name": "Usulután",
+        "nameJa": "ウスルタン"
+      }
+    ]
+  },
+  {
+    "code": "SX",
+    "name": "Sint Maarten",
+    "nameJa": "シント・マールテン",
+    "provinces": []
+  },
+  {
+    "code": "SY",
+    "name": "Syria",
+    "nameJa": "シリア",
+    "provinces": []
+  },
+  {
+    "code": "SZ",
+    "name": "Eswatini",
+    "nameJa": "エスワティニ",
+    "provinces": []
+  },
+  {
+    "code": "TA",
+    "name": "Tristan da Cunha",
+    "nameJa": "トリスタン・ダ・クーニャ",
+    "provinces": []
+  },
+  {
+    "code": "TC",
+    "name": "Turks and Caicos Islands",
+    "nameJa": "タークス・カイコス諸島",
+    "provinces": []
+  },
+  {
+    "code": "TD",
+    "name": "Chad",
+    "nameJa": "チャド",
+    "provinces": []
+  },
+  {
+    "code": "TF",
+    "name": "French Southern Territories",
+    "nameJa": "仏領極南諸島",
+    "provinces": []
+  },
+  {
+    "code": "TG",
+    "name": "Togo",
+    "nameJa": "トーゴ",
+    "provinces": []
+  },
+  {
+    "code": "TH",
+    "name": "Thailand",
+    "nameJa": "タイ",
+    "provinces": [
+      {
+        "code": "TH-37",
+        "name": "Amnat Charoen",
+        "nameJa": "アムナートチャルーン県"
+      },
+      {
+        "code": "TH-15",
+        "name": "Ang Thong",
+        "nameJa": "アーントーン県"
+      },
+      {
+        "code": "TH-10",
+        "name": "Bangkok",
+        "nameJa": "バンコク"
+      },
+      {
+        "code": "TH-38",
+        "name": "Bueng Kan",
+        "nameJa": "ブンカーン県"
+      },
+      {
+        "code": "TH-31",
+        "name": "Buriram",
+        "nameJa": "ブリーラム県"
+      },
+      {
+        "code": "TH-24",
+        "name": "Chachoengsao",
+        "nameJa": "チャチューンサオ県"
+      },
+      {
+        "code": "TH-18",
+        "name": "Chai Nat",
+        "nameJa": "チャイナート県"
+      },
+      {
+        "code": "TH-36",
+        "name": "Chaiyaphum",
+        "nameJa": "チャイヤプーム県"
+      },
+      {
+        "code": "TH-22",
+        "name": "Chanthaburi",
+        "nameJa": "チャンタブリー県"
+      },
+      {
+        "code": "TH-50",
+        "name": "Chiang Mai",
+        "nameJa": "チエンマイ県"
+      },
+      {
+        "code": "TH-57",
+        "name": "Chiang Rai",
+        "nameJa": "チエンラーイ県"
+      },
+      {
+        "code": "TH-20",
+        "name": "Chon Buri",
+        "nameJa": "チョンブリー県"
+      },
+      {
+        "code": "TH-86",
+        "name": "Chumphon",
+        "nameJa": "チュムポーン県"
+      },
+      {
+        "code": "TH-46",
+        "name": "Kalasin",
+        "nameJa": "カーラシン県"
+      },
+      {
+        "code": "TH-62",
+        "name": "Kamphaeng Phet",
+        "nameJa": "カムペーンペット県"
+      },
+      {
+        "code": "TH-71",
+        "name": "Kanchanaburi",
+        "nameJa": "カーンチャナブリー県"
+      },
+      {
+        "code": "TH-40",
+        "name": "Khon Kaen",
+        "nameJa": "コーンケン県"
+      },
+      {
+        "code": "TH-81",
+        "name": "Krabi",
+        "nameJa": "クラビー県"
+      },
+      {
+        "code": "TH-52",
+        "name": "Lampang",
+        "nameJa": "ラムパーン県"
+      },
+      {
+        "code": "TH-51",
+        "name": "Lamphun",
+        "nameJa": "ラムプーン県"
+      },
+      {
+        "code": "TH-42",
+        "name": "Loei",
+        "nameJa": "ルーイ県"
+      },
+      {
+        "code": "TH-16",
+        "name": "Lopburi",
+        "nameJa": "ロッブリー県"
+      },
+      {
+        "code": "TH-58",
+        "name": "Mae Hong Son",
+        "nameJa": "メーホンソーン県"
+      },
+      {
+        "code": "TH-44",
+        "name": "Maha Sarakham",
+        "nameJa": "マハーサーラカーム県"
+      },
+      {
+        "code": "TH-49",
+        "name": "Mukdahan",
+        "nameJa": "ムックダーハーン県"
+      },
+      {
+        "code": "TH-26",
+        "name": "Nakhon Nayok",
+        "nameJa": "ナコーンナーヨック県"
+      },
+      {
+        "code": "TH-73",
+        "name": "Nakhon Pathom",
+        "nameJa": "ナコーンパトム県"
+      },
+      {
+        "code": "TH-48",
+        "name": "Nakhon Phanom",
+        "nameJa": "ナコーンパノム県"
+      },
+      {
+        "code": "TH-30",
+        "name": "Nakhon Ratchasima",
+        "nameJa": "ナコーンラーチャシーマー県"
+      },
+      {
+        "code": "TH-60",
+        "name": "Nakhon Sawan",
+        "nameJa": "ナコーンサワン県"
+      },
+      {
+        "code": "TH-80",
+        "name": "Nakhon Si Thammarat",
+        "nameJa": "ナコーンシータンマラート県"
+      },
+      {
+        "code": "TH-55",
+        "name": "Nan",
+        "nameJa": "ナーン県"
+      },
+      {
+        "code": "TH-96",
+        "name": "Narathiwat",
+        "nameJa": "ナラーティワート県"
+      },
+      {
+        "code": "TH-39",
+        "name": "Nong Bua Lam Phu",
+        "nameJa": "ノーンブワラムプー県"
+      },
+      {
+        "code": "TH-43",
+        "name": "Nong Khai",
+        "nameJa": "ノーンカーイ県"
+      },
+      {
+        "code": "TH-12",
+        "name": "Nonthaburi",
+        "nameJa": "ノンタブリー県"
+      },
+      {
+        "code": "TH-13",
+        "name": "Pathum Thani",
+        "nameJa": "パトゥムターニー県"
+      },
+      {
+        "code": "TH-94",
+        "name": "Pattani",
+        "nameJa": "パッターニー県"
+      },
+      {
+        "code": "TH-S",
+        "name": "Pattaya",
+        "nameJa": "パッタヤー"
+      },
+      {
+        "code": "TH-82",
+        "name": "Phangnga",
+        "nameJa": "パンガー県"
+      },
+      {
+        "code": "TH-93",
+        "name": "Phatthalung",
+        "nameJa": "パッタルン県"
+      },
+      {
+        "code": "TH-56",
+        "name": "Phayao",
+        "nameJa": "パヤオ県"
+      },
+      {
+        "code": "TH-67",
+        "name": "Phetchabun",
+        "nameJa": "ペッチャブーン県"
+      },
+      {
+        "code": "TH-76",
+        "name": "Phetchaburi",
+        "nameJa": "ペッチャブリー県"
+      },
+      {
+        "code": "TH-66",
+        "name": "Phichit",
+        "nameJa": "ピチット県"
+      },
+      {
+        "code": "TH-65",
+        "name": "Phitsanulok",
+        "nameJa": "ピッサヌローク県"
+      },
+      {
+        "code": "TH-14",
+        "name": "Phra Nakhon Si Ayutthaya",
+        "nameJa": "アユタヤ県"
+      },
+      {
+        "code": "TH-54",
+        "name": "Phrae",
+        "nameJa": "プレー県"
+      },
+      {
+        "code": "TH-83",
+        "name": "Phuket",
+        "nameJa": "プーケット県"
+      },
+      {
+        "code": "TH-25",
+        "name": "Prachin Buri",
+        "nameJa": "プラーチーンブリー県"
+      },
+      {
+        "code": "TH-77",
+        "name": "Prachuap Khiri Khan",
+        "nameJa": "プラチュワップキーリーカン県"
+      },
+      {
+        "code": "TH-85",
+        "name": "Ranong",
+        "nameJa": "ラノーン県"
+      },
+      {
+        "code": "TH-70",
+        "name": "Ratchaburi",
+        "nameJa": "ラーチャブリー県"
+      },
+      {
+        "code": "TH-21",
+        "name": "Rayong",
+        "nameJa": "ラヨーン県"
+      },
+      {
+        "code": "TH-45",
+        "name": "Roi Et",
+        "nameJa": "ローイエット県"
+      },
+      {
+        "code": "TH-27",
+        "name": "Sa Kaeo",
+        "nameJa": "サケーオ県"
+      },
+      {
+        "code": "TH-47",
+        "name": "Sakon Nakhon",
+        "nameJa": "サコンナコーン県"
+      },
+      {
+        "code": "TH-11",
+        "name": "Samut Prakan",
+        "nameJa": "サムットプラーカーン県"
+      },
+      {
+        "code": "TH-74",
+        "name": "Samut Sakhon",
+        "nameJa": "サムットサーコーン県"
+      },
+      {
+        "code": "TH-75",
+        "name": "Samut Songkhram",
+        "nameJa": "サムットソンクラーム県"
+      },
+      {
+        "code": "TH-19",
+        "name": "Saraburi",
+        "nameJa": "サラブリー県"
+      },
+      {
+        "code": "TH-91",
+        "name": "Satun",
+        "nameJa": "サトゥーン県"
+      },
+      {
+        "code": "TH-17",
+        "name": "Sing Buri",
+        "nameJa": "シンブリー県"
+      },
+      {
+        "code": "TH-33",
+        "name": "Sisaket",
+        "nameJa": "シーサケート県"
+      },
+      {
+        "code": "TH-90",
+        "name": "Songkhla",
+        "nameJa": "ソンクラー県"
+      },
+      {
+        "code": "TH-64",
+        "name": "Sukhothai",
+        "nameJa": "スコータイ県"
+      },
+      {
+        "code": "TH-72",
+        "name": "Suphan Buri",
+        "nameJa": "スパンブリー県"
+      },
+      {
+        "code": "TH-84",
+        "name": "Surat Thani",
+        "nameJa": "スラートターニー県"
+      },
+      {
+        "code": "TH-32",
+        "name": "Surin",
+        "nameJa": "スリン県"
+      },
+      {
+        "code": "TH-63",
+        "name": "Tak",
+        "nameJa": "ターク県"
+      },
+      {
+        "code": "TH-92",
+        "name": "Trang",
+        "nameJa": "トラン県"
+      },
+      {
+        "code": "TH-23",
+        "name": "Trat",
+        "nameJa": "トラート県"
+      },
+      {
+        "code": "TH-34",
+        "name": "Ubon Ratchathani",
+        "nameJa": "ウボンラーチャターニー県"
+      },
+      {
+        "code": "TH-41",
+        "name": "Udon Thani",
+        "nameJa": "ウドーンターニー県"
+      },
+      {
+        "code": "TH-61",
+        "name": "Uthai Thani",
+        "nameJa": "ウタイターニー県"
+      },
+      {
+        "code": "TH-53",
+        "name": "Uttaradit",
+        "nameJa": "ウッタラディット県"
+      },
+      {
+        "code": "TH-95",
+        "name": "Yala",
+        "nameJa": "ヤラー県"
+      },
+      {
+        "code": "TH-35",
+        "name": "Yasothon",
+        "nameJa": "ヤソートーン県"
+      }
+    ]
+  },
+  {
+    "code": "TJ",
+    "name": "Tajikistan",
+    "nameJa": "タジキスタン",
+    "provinces": []
+  },
+  {
+    "code": "TK",
+    "name": "Tokelau",
+    "nameJa": "トケラウ",
+    "provinces": []
+  },
+  {
+    "code": "TL",
+    "name": "Timor Leste",
+    "nameJa": "東ティモール",
+    "provinces": []
+  },
+  {
+    "code": "TM",
+    "name": "Turkmenistan",
+    "nameJa": "トルクメニスタン",
+    "provinces": []
+  },
+  {
+    "code": "TN",
+    "name": "Tunisia",
+    "nameJa": "チュニジア",
+    "provinces": []
+  },
+  {
+    "code": "TO",
+    "name": "Tonga",
+    "nameJa": "トンガ",
+    "provinces": []
+  },
+  {
+    "code": "TR",
+    "name": "Turkey",
+    "nameJa": "トルコ",
+    "provinces": []
+  },
+  {
+    "code": "TT",
+    "name": "Trinidad and Tobago",
+    "nameJa": "トリニダード・トバゴ",
+    "provinces": []
+  },
+  {
+    "code": "TV",
+    "name": "Tuvalu",
+    "nameJa": "ツバル",
+    "provinces": []
+  },
+  {
+    "code": "TW",
+    "name": "Taiwan",
+    "nameJa": "台湾",
+    "provinces": []
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzania, United Republic Of",
+    "nameJa": "タンザニア",
+    "provinces": []
+  },
+  {
+    "code": "UA",
+    "name": "Ukraine",
+    "nameJa": "ウクライナ",
+    "provinces": []
+  },
+  {
+    "code": "UG",
+    "name": "Uganda",
+    "nameJa": "ウガンダ",
+    "provinces": []
+  },
+  {
+    "code": "UM",
+    "name": "United States Minor Outlying Islands",
+    "nameJa": "合衆国領有小離島",
+    "provinces": []
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "nameJa": "アメリカ合衆国",
+    "provinces": [
+      {
+        "code": "AL",
+        "name": "Alabama",
+        "nameJa": "アラバマ州"
+      },
+      {
+        "code": "AK",
+        "name": "Alaska",
+        "nameJa": "アラスカ州"
+      },
+      {
+        "code": "AS",
+        "name": "American Samoa",
+        "nameJa": "American Samoa"
+      },
+      {
+        "code": "AZ",
+        "name": "Arizona",
+        "nameJa": "アリゾナ州"
+      },
+      {
+        "code": "AR",
+        "name": "Arkansas",
+        "nameJa": "アーカンソー州"
+      },
+      {
+        "code": "CA",
+        "name": "California",
+        "nameJa": "カリフォルニア州"
+      },
+      {
+        "code": "CO",
+        "name": "Colorado",
+        "nameJa": "コロラド州"
+      },
+      {
+        "code": "CT",
+        "name": "Connecticut",
+        "nameJa": "コネチカット州"
+      },
+      {
+        "code": "DE",
+        "name": "Delaware",
+        "nameJa": "デラウェア州"
+      },
+      {
+        "code": "DC",
+        "name": "District of Columbia",
+        "nameJa": "コロンビア特別区"
+      },
+      {
+        "code": "FM",
+        "name": "Federated States of Micronesia",
+        "nameJa": "Federated States of Micronesia"
+      },
+      {
+        "code": "FL",
+        "name": "Florida",
+        "nameJa": "フロリダ州"
+      },
+      {
+        "code": "GA",
+        "name": "Georgia",
+        "nameJa": "ジョージア州"
+      },
+      {
+        "code": "GU",
+        "name": "Guam",
+        "nameJa": "Guam"
+      },
+      {
+        "code": "HI",
+        "name": "Hawaii",
+        "nameJa": "ハワイ州"
+      },
+      {
+        "code": "ID",
+        "name": "Idaho",
+        "nameJa": "アイダホ州"
+      },
+      {
+        "code": "IL",
+        "name": "Illinois",
+        "nameJa": "イリノイ州"
+      },
+      {
+        "code": "IN",
+        "name": "Indiana",
+        "nameJa": "インディアナ州"
+      },
+      {
+        "code": "IA",
+        "name": "Iowa",
+        "nameJa": "アイオワ州"
+      },
+      {
+        "code": "KS",
+        "name": "Kansas",
+        "nameJa": "カンザス州"
+      },
+      {
+        "code": "KY",
+        "name": "Kentucky",
+        "nameJa": "ケンタッキー州"
+      },
+      {
+        "code": "LA",
+        "name": "Louisiana",
+        "nameJa": "ルイジアナ州"
+      },
+      {
+        "code": "ME",
+        "name": "Maine",
+        "nameJa": "メイン州"
+      },
+      {
+        "code": "MH",
+        "name": "Marshall Islands",
+        "nameJa": "Marshall Islands"
+      },
+      {
+        "code": "MD",
+        "name": "Maryland",
+        "nameJa": "メリーランド州"
+      },
+      {
+        "code": "MA",
+        "name": "Massachusetts",
+        "nameJa": "マサチューセッツ州"
+      },
+      {
+        "code": "MI",
+        "name": "Michigan",
+        "nameJa": "ミシガン州"
+      },
+      {
+        "code": "MN",
+        "name": "Minnesota",
+        "nameJa": "ミネソタ州"
+      },
+      {
+        "code": "MS",
+        "name": "Mississippi",
+        "nameJa": "ミシシッピ州"
+      },
+      {
+        "code": "MO",
+        "name": "Missouri",
+        "nameJa": "ミズーリ州"
+      },
+      {
+        "code": "MT",
+        "name": "Montana",
+        "nameJa": "モンタナ州"
+      },
+      {
+        "code": "NE",
+        "name": "Nebraska",
+        "nameJa": "ネブラスカ州"
+      },
+      {
+        "code": "NV",
+        "name": "Nevada",
+        "nameJa": "ネバダ州"
+      },
+      {
+        "code": "NH",
+        "name": "New Hampshire",
+        "nameJa": "ニューハンプシャー州"
+      },
+      {
+        "code": "NJ",
+        "name": "New Jersey",
+        "nameJa": "ニュージャージー州"
+      },
+      {
+        "code": "NM",
+        "name": "New Mexico",
+        "nameJa": "ニューメキシコ州"
+      },
+      {
+        "code": "NY",
+        "name": "New York",
+        "nameJa": "ニューヨーク州"
+      },
+      {
+        "code": "NC",
+        "name": "North Carolina",
+        "nameJa": "ノースカロライナ州"
+      },
+      {
+        "code": "ND",
+        "name": "North Dakota",
+        "nameJa": "ノースダコタ州"
+      },
+      {
+        "code": "MP",
+        "name": "Northern Mariana Islands",
+        "nameJa": "Northern Mariana Islands"
+      },
+      {
+        "code": "OH",
+        "name": "Ohio",
+        "nameJa": "オハイオ州"
+      },
+      {
+        "code": "OK",
+        "name": "Oklahoma",
+        "nameJa": "オクラホマ州"
+      },
+      {
+        "code": "OR",
+        "name": "Oregon",
+        "nameJa": "オレゴン州"
+      },
+      {
+        "code": "PW",
+        "name": "Palau",
+        "nameJa": "Palau"
+      },
+      {
+        "code": "PA",
+        "name": "Pennsylvania",
+        "nameJa": "ペンシルベニア州"
+      },
+      {
+        "code": "PR",
+        "name": "Puerto Rico",
+        "nameJa": "Puerto Rico"
+      },
+      {
+        "code": "RI",
+        "name": "Rhode Island",
+        "nameJa": "ロードアイランド州"
+      },
+      {
+        "code": "SC",
+        "name": "South Carolina",
+        "nameJa": "サウスカロライナ州"
+      },
+      {
+        "code": "SD",
+        "name": "South Dakota",
+        "nameJa": "サウスダコタ州"
+      },
+      {
+        "code": "TN",
+        "name": "Tennessee",
+        "nameJa": "テネシー州"
+      },
+      {
+        "code": "TX",
+        "name": "Texas",
+        "nameJa": "テキサス州"
+      },
+      {
+        "code": "UT",
+        "name": "Utah",
+        "nameJa": "ユタ州"
+      },
+      {
+        "code": "VT",
+        "name": "Vermont",
+        "nameJa": "バーモント州"
+      },
+      {
+        "code": "VA",
+        "name": "Virginia",
+        "nameJa": "バージニア州"
+      },
+      {
+        "code": "WA",
+        "name": "Washington",
+        "nameJa": "ワシントン州"
+      },
+      {
+        "code": "WV",
+        "name": "West Virginia",
+        "nameJa": "ウェストバージニア州"
+      },
+      {
+        "code": "WI",
+        "name": "Wisconsin",
+        "nameJa": "ウィスコンシン州"
+      },
+      {
+        "code": "WY",
+        "name": "Wyoming",
+        "nameJa": "ワイオミング州"
+      },
+      {
+        "code": "VI",
+        "name": "Virgin Islands",
+        "nameJa": "Virgin Islands"
+      },
+      {
+        "code": "AA",
+        "name": "Armed Forces Americas",
+        "nameJa": "Armed Forces Americas"
+      },
+      {
+        "code": "AE",
+        "name": "Armed Forces Europe",
+        "nameJa": "Armed Forces Europe"
+      },
+      {
+        "code": "AP",
+        "name": "Armed Forces Pacific",
+        "nameJa": "Armed Forces Pacific"
+      }
+    ]
+  },
+  {
+    "code": "UY",
+    "name": "Uruguay",
+    "nameJa": "ウルグアイ",
+    "provinces": [
+      {
+        "code": "UY-AR",
+        "name": "Artigas",
+        "nameJa": "アルティガス県"
+      },
+      {
+        "code": "UY-CA",
+        "name": "Canelones",
+        "nameJa": "カネロネス県"
+      },
+      {
+        "code": "UY-CL",
+        "name": "Cerro Largo",
+        "nameJa": "セロ・ラルゴ県"
+      },
+      {
+        "code": "UY-CO",
+        "name": "Colonia",
+        "nameJa": "コロニア県"
+      },
+      {
+        "code": "UY-DU",
+        "name": "Durazno",
+        "nameJa": "ドゥラスノ県"
+      },
+      {
+        "code": "UY-FS",
+        "name": "Flores",
+        "nameJa": "フロレス県"
+      },
+      {
+        "code": "UY-FD",
+        "name": "Florida",
+        "nameJa": "フロリダ県"
+      },
+      {
+        "code": "UY-LA",
+        "name": "Lavalleja",
+        "nameJa": "ラバジェハ県"
+      },
+      {
+        "code": "UY-MA",
+        "name": "Maldonado",
+        "nameJa": "マルドナド県"
+      },
+      {
+        "code": "UY-MO",
+        "name": "Montevideo",
+        "nameJa": "モンテビデオ県"
+      },
+      {
+        "code": "UY-PA",
+        "name": "Paysandú",
+        "nameJa": "パイサンドゥ県"
+      },
+      {
+        "code": "UY-RN",
+        "name": "Río Negro",
+        "nameJa": "リオ・ネグロ県"
+      },
+      {
+        "code": "UY-RV",
+        "name": "Rivera",
+        "nameJa": "リベラ県"
+      },
+      {
+        "code": "UY-RO",
+        "name": "Rocha",
+        "nameJa": "ロチャ県"
+      },
+      {
+        "code": "UY-SA",
+        "name": "Salto",
+        "nameJa": "サルト県"
+      },
+      {
+        "code": "UY-SJ",
+        "name": "San José",
+        "nameJa": "サン・ホセ県"
+      },
+      {
+        "code": "UY-SO",
+        "name": "Soriano",
+        "nameJa": "ソリアノ県"
+      },
+      {
+        "code": "UY-TA",
+        "name": "Tacuarembó",
+        "nameJa": "タクアレンボー県"
+      },
+      {
+        "code": "UY-TT",
+        "name": "Treinta y Tres",
+        "nameJa": "トレインタ・イ・トレス県"
+      }
+    ]
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbekistan",
+    "nameJa": "ウズベキスタン",
+    "provinces": []
+  },
+  {
+    "code": "VA",
+    "name": "Holy See (Vatican City State)",
+    "nameJa": "バチカン市国",
+    "provinces": []
+  },
+  {
+    "code": "VC",
+    "name": "St. Vincent",
+    "nameJa": "セントビンセント及びグレナディーン諸島",
+    "provinces": []
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela",
+    "nameJa": "ベネズエラ",
+    "provinces": [
+      {
+        "code": "VE-Z",
+        "name": "Amazonas",
+        "nameJa": "アマソナス州"
+      },
+      {
+        "code": "VE-B",
+        "name": "Anzoátegui",
+        "nameJa": "アンソアテギ州"
+      },
+      {
+        "code": "VE-C",
+        "name": "Apure",
+        "nameJa": "アプレ州"
+      },
+      {
+        "code": "VE-D",
+        "name": "Aragua",
+        "nameJa": "アラグア州"
+      },
+      {
+        "code": "VE-E",
+        "name": "Barinas",
+        "nameJa": "バリナス州"
+      },
+      {
+        "code": "VE-F",
+        "name": "Bolívar",
+        "nameJa": "ボリバル州"
+      },
+      {
+        "code": "VE-G",
+        "name": "Carabobo",
+        "nameJa": "カラボボ州"
+      },
+      {
+        "code": "VE-H",
+        "name": "Cojedes",
+        "nameJa": "コヘデス州"
+      },
+      {
+        "code": "VE-Y",
+        "name": "Delta Amacuro",
+        "nameJa": "デルタアマクロ州"
+      },
+      {
+        "code": "VE-W",
+        "name": "Dependencias Federales",
+        "nameJa": "ベネズエラ連邦保護領"
+      },
+      {
+        "code": "VE-A",
+        "name": "Distrito Capital",
+        "nameJa": "首都地区"
+      },
+      {
+        "code": "VE-I",
+        "name": "Falcón",
+        "nameJa": "ファルコン州"
+      },
+      {
+        "code": "VE-J",
+        "name": "Guárico",
+        "nameJa": "グアリコ州"
+      },
+      {
+        "code": "VE-X",
+        "name": "La Guaira",
+        "nameJa": "バルガス州"
+      },
+      {
+        "code": "VE-K",
+        "name": "Lara",
+        "nameJa": "ララ州"
+      },
+      {
+        "code": "VE-L",
+        "name": "Mérida",
+        "nameJa": "メリダ州"
+      },
+      {
+        "code": "VE-M",
+        "name": "Miranda",
+        "nameJa": "ミランダ州"
+      },
+      {
+        "code": "VE-N",
+        "name": "Monagas",
+        "nameJa": "モナガス州"
+      },
+      {
+        "code": "VE-O",
+        "name": "Nueva Esparta",
+        "nameJa": "ヌエバ・エスパルタ州"
+      },
+      {
+        "code": "VE-P",
+        "name": "Portuguesa",
+        "nameJa": "ポルトゥゲサ州"
+      },
+      {
+        "code": "VE-R",
+        "name": "Sucre",
+        "nameJa": "スクレ州"
+      },
+      {
+        "code": "VE-S",
+        "name": "Táchira",
+        "nameJa": "タチラ州"
+      },
+      {
+        "code": "VE-T",
+        "name": "Trujillo",
+        "nameJa": "トルヒージョ州"
+      },
+      {
+        "code": "VE-U",
+        "name": "Yaracuy",
+        "nameJa": "ヤラクイ州"
+      },
+      {
+        "code": "VE-V",
+        "name": "Zulia",
+        "nameJa": "スリア州"
+      }
+    ]
+  },
+  {
+    "code": "VG",
+    "name": "Virgin Islands, British",
+    "nameJa": "英領ヴァージン諸島",
+    "provinces": []
+  },
+  {
+    "code": "VN",
+    "name": "Vietnam",
+    "nameJa": "ベトナム",
+    "provinces": []
+  },
+  {
+    "code": "VU",
+    "name": "Vanuatu",
+    "nameJa": "バヌアツ",
+    "provinces": []
+  },
+  {
+    "code": "WF",
+    "name": "Wallis And Futuna",
+    "nameJa": "ウォリス・フツナ",
+    "provinces": []
+  },
+  {
+    "code": "WS",
+    "name": "Samoa",
+    "nameJa": "サモア",
+    "provinces": []
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "nameJa": "コソボ",
+    "provinces": []
+  },
+  {
+    "code": "YE",
+    "name": "Yemen",
+    "nameJa": "イエメン",
+    "provinces": []
+  },
+  {
+    "code": "YT",
+    "name": "Mayotte",
+    "nameJa": "マヨット",
+    "provinces": []
+  },
+  {
+    "code": "ZA",
+    "name": "South Africa",
+    "nameJa": "南アフリカ",
+    "provinces": [
+      {
+        "code": "EC",
+        "name": "Eastern Cape",
+        "nameJa": "東ケープ州"
+      },
+      {
+        "code": "FS",
+        "name": "Free State",
+        "nameJa": "フリーステイト州"
+      },
+      {
+        "code": "GP",
+        "name": "Gauteng",
+        "nameJa": "Gauteng"
+      },
+      {
+        "code": "NL",
+        "name": "KwaZulu-Natal",
+        "nameJa": "KwaZulu-Natal"
+      },
+      {
+        "code": "LP",
+        "name": "Limpopo",
+        "nameJa": "リンポポ州"
+      },
+      {
+        "code": "MP",
+        "name": "Mpumalanga",
+        "nameJa": "ムプマランガ州"
+      },
+      {
+        "code": "NW",
+        "name": "North West",
+        "nameJa": "北西州"
+      },
+      {
+        "code": "NC",
+        "name": "Northern Cape",
+        "nameJa": "北ケープ州"
+      },
+      {
+        "code": "WC",
+        "name": "Western Cape",
+        "nameJa": "西ケープ州"
+      }
+    ]
+  },
+  {
+    "code": "ZM",
+    "name": "Zambia",
+    "nameJa": "ザンビア",
+    "provinces": []
+  },
+  {
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "nameJa": "ジンバブエ",
+    "provinces": []
+  }
+]

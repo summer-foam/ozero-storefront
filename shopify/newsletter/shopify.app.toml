@@ -1,0 +1,44 @@
+# Shared OZERO app: newsletter, private customer fields and merchant account request review.
+# Set application_url and redirect_urls to the deployed HTTPS storefront before app deploy.
+client_id = "04c0625f05fb96449ffc880ed3f38e56"
+name = "OZERO"
+application_url = "https://www.ozero.com/shopify/account-requests"
+embedded = true
+
+[access_scopes]
+scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders"
+
+[auth]
+redirect_urls = ["https://www.ozero.com/shopify/account-requests"]
+
+[webhooks]
+api_version = "2026-07"
+
+[build]
+automatically_update_urls_on_dev = false
+
+[[webhooks.subscriptions]]
+topics = ["orders/updated", "orders/cancelled", "orders/paid", "refunds/create", "returns/approve", "returns/decline", "returns/close", "returns/update", "fulfillments/create", "fulfillments/update"]
+uri = "/api/shopify/webhooks/account-orders"
+
+[customer.metafields.app.nickname]
+name = "Nickname"
+type = "single_line_text_field"
+access.admin = "merchant_read"
+access.storefront = "none"
+access.customer_account = "none"
+
+[customer.metafields.app.birthday]
+name = "Birthday"
+type = "date"
+access.admin = "merchant_read"
+access.storefront = "none"
+access.customer_account = "none"
+
+[customer.metafields.app.gender]
+name = "Gender"
+type = "single_line_text_field"
+access.admin = "merchant_read"
+access.storefront = "none"
+access.customer_account = "none"
+validations.choices = ["female", "male", "non_binary", "prefer_not_to_say"]

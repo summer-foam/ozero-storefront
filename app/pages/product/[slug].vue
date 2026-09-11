@@ -25,7 +25,15 @@
 
       <div class="grid grid-cols-1 gap-8 md:grid-cols-[1.5fr_1fr] md:gap-12">
         <ProductGallery :images="product.images" :alt="product.title" />
-        <ProductPurchasePanel :product="product" />
+        <ProductPurchasePanel
+          :product="product"
+          :saved="wishlist.store.savedIds.includes(product.id)"
+          :save-disabled="!isShopifyProductId(product.id)"
+          :save-busy="wishlist.store.busy"
+          :save-error="wishlist.errorMessage.value"
+          @save="wishlist.store.toggle(product.id)"
+          @retry-save="wishlist.store.initialize(true)"
+        />
       </div>
     </section>
 
@@ -84,6 +92,7 @@ import { useProductReviews } from '~~/composables/useProductReviews'
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
 const storefront = useStorefrontMarket()
+const wishlist = useWishlist()
 
 const { fetchBySlug, fetchRelated } = useProductDetail()
 

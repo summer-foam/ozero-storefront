@@ -1,5 +1,9 @@
 <template>
-  <LoginForm :redirect-to="redirectTo" />
+  <div class="space-y-5">
+  <UAlert v-if="route.query.changed === 'email'" color="success" :title="$t('account.portal.emailChanged')" />
+  <LoginForm v-if="shopifyLogin.useMock" :redirect-to="redirectTo" />
+  <ShopifyLoginPanel v-else :busy="shopifyLogin.submitting.value" :failed="shopifyLogin.failed.value" @continue="shopifyLogin.continueWithEmail" />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -8,6 +12,7 @@ definePageMeta({
 })
 
 const route = useRoute()
+const shopifyLogin = useShopifyLogin()
 
 const redirectTo = computed(() => {
   const redirect = route.query.redirect

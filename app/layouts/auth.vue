@@ -17,6 +17,8 @@ interface AuthPresentation {
 }
 
 const route = useRoute()
+const useMock = useRuntimeConfig().public.useMock
+const { t } = useI18n()
 
 const presentations: Record<string, AuthPresentation> = {
   '/login': {
@@ -37,5 +39,9 @@ const presentations: Record<string, AuthPresentation> = {
 }
 
 const presentationPath = computed(() => route.path.length > 1 ? route.path.replace(/\/+$/, '') : route.path)
-const presentation = computed(() => presentations[presentationPath.value] ?? presentations['/login']!)
+const presentation = computed(() => useMock ? (presentations[presentationPath.value] ?? presentations['/login']!) : {
+  eyebrow: 'OZERO account',
+  title: t('commerce.wishlist.welcomeTitle'),
+  description: t('commerce.wishlist.welcomeDescription'),
+})
 </script>

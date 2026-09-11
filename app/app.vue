@@ -7,6 +7,7 @@
       <NuxtPage />
     </NuxtLayout>
     <NewsletterPopup
+      v-if="!isMerchantPage"
       :model-value="isNewsletterOpen"
       :trigger="newsletterTrigger"
       @update:model-value="handleNewsletterModelUpdate"
@@ -22,6 +23,8 @@
 // defined here apply to every page so social platforms always have something
 // to render. og:title/og:description and canonical/og:url are inferred from
 // the page title/description and `site` config by @nuxtjs/seo.
+const currentRoute = useRoute()
+const isMerchantPage = computed(() => /^\/(?:ja\/)?shopify(?:\/|$)/.test(currentRoute.path))
 const { siteUrl } = useRuntimeConfig().public
 const { t } = useI18n()
 const localePath = useLocalePath()

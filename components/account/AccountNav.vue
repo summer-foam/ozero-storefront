@@ -20,16 +20,16 @@
 <script setup lang="ts">
 const route = useRoute()
 
-const items = [
-  { to: '/account', label: 'Dashboard', icon: 'i-lucide-layout-dashboard' },
-  { to: '/account/orders', label: 'Orders', icon: 'i-lucide-package' },
-  { to: '/account/settings', label: 'Settings', icon: 'i-lucide-user-cog' },
-  { to: '/account/address-book', label: 'Address Book', icon: 'i-lucide-map-pin' },
-  { to: '/account/favorites', label: 'Saved Items', icon: 'i-lucide-heart' },
-]
-
+const { t } = useI18n()
+const items = computed(() => [
+  { to: '/account/orders', label: t('account.portal.orders'), icon: 'i-lucide-package' },
+  { to: '/account/settings', label: t('account.portal.profile'), icon: 'i-lucide-user-cog' },
+  { to: '/account/address-book', label: t('account.portal.addresses'), icon: 'i-lucide-map-pin' },
+  { to: '/account/requests', label: t('account.portal.requests'), icon: 'i-lucide-rotate-ccw' },
+  { to: '/account/favorites', label: t('account.portal.favorites'), icon: 'i-lucide-heart' },
+])
 function isActive(path: string) {
-  if (path === '/account') return route.path === path
-  return route.path === path || route.path.startsWith(`${path}/`)
+  const current = route.path.replace(/^\/ja(?=\/|$)/, '')
+  return current === path || current.startsWith(`${path}/`)
 }
 </script>

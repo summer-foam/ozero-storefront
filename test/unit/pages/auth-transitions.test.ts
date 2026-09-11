@@ -53,8 +53,9 @@ describe('auth page transitions', () => {
 
     expect(wrapper.findAll('[data-auth-shell]')).toHaveLength(1)
     expect(wrapper.find('[data-auth-shell]').element).toBe(shellElement)
-    expect(wrapper.text()).toContain('Recover your account securely.')
-    expect(wrapper.text()).toContain('Reset your password')
+    await vi.waitFor(() => expect(useRouter().currentRoute.value.path).toBe('/login'))
+    expect(wrapper.text()).toContain('Built for warm returns.')
+    expect(wrapper.text()).not.toContain('Reset your password')
 
     await useRouter().push('/register/')
     await flushPromises()
@@ -64,7 +65,8 @@ describe('auth page transitions', () => {
     await useRouter().push('/forgot-password/')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Recover your account securely.')
+    await vi.waitFor(() => expect(useRouter().currentRoute.value.path).toBe('/login'))
+    expect(wrapper.text()).toContain('Built for warm returns.')
 
     wrapper.unmount()
   })

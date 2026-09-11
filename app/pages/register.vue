@@ -1,5 +1,6 @@
 <template>
-  <RegisterForm :redirect-to="redirectTo" />
+  <RegisterForm v-if="shopifyLogin.useMock" :redirect-to="redirectTo" />
+  <ShopifyLoginPanel v-else :busy="shopifyLogin.submitting.value" :failed="shopifyLogin.failed.value" @continue="shopifyLogin.continueWithEmail" />
 </template>
 
 <script setup lang="ts">
@@ -8,6 +9,7 @@ definePageMeta({
 })
 
 const route = useRoute()
+const shopifyLogin = useShopifyLogin()
 
 const redirectTo = computed(() => {
   const redirect = route.query.redirect
