@@ -7,8 +7,6 @@ import { STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
 const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || '/api/tarbo'
 const privateApiBase = process.env.NUXT_API_BASE || 'http://api.tarbo.shop/api'
-const stripePublishableKey = process.env.NUXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
-const paypalClientId = process.env.NUXT_PUBLIC_PAYPAL_CLIENT_ID || ''
 const shopifyRuntime = readShopifyRuntimeConfig(process.env)
 const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
   loc: `/collections/${collection.slug}`,
@@ -118,8 +116,6 @@ export default defineNuxtConfig({
       useMock,
       shopifyAppClientId: shopifyRuntime.adminClientId,
       defaultCurrency: shopifyRuntime.defaultCurrency,
-      stripePublishableKey,
-      paypalClientId
     }
   },
   site: {

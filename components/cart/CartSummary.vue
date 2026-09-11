@@ -40,9 +40,19 @@
 
       <div class="flex items-center justify-between border-t border-neutral-200 py-4">
         <span class="font-semibold text-neutral-950">{{ $t('commerce.cart.estimatedTotal') }}</span>
-        <span class="text-base font-semibold text-neutral-950">{{ currency }} {{ format(total, currency) }}</span>
+        <span class="text-base font-semibold text-neutral-950">
+          {{ total == null ? '\u2014' : `${currency} ${format(total, currency)}` }}
+        </span>
       </div>
+      <p class="pb-1 text-xs text-neutral-500">{{ $t('commerce.cart.estimatedNote') }}</p>
     </div>
+
+    <p v-if="updating" role="status" aria-live="polite" class="text-sm text-neutral-600">
+      {{ $t('commerce.cart.updating') }}
+    </p>
+    <p v-if="syncError" role="alert" class="text-sm text-red-600">
+      {{ $t('commerce.cart.syncFailed') }}
+    </p>
 
     <div class="grid gap-2">
       <UButton
@@ -50,42 +60,39 @@
         size="lg"
         class="h-13 bg-brand font-semibold tracking-wide text-white hover:bg-brand/90"
         :loading="loading"
+        :disabled="checkoutDisabled"
         @click="emit('checkout')"
       >
         {{ $t('copy.checkout_1svjaex') }}
-      </UButton>
-      <UButton
-        block
-        size="lg"
-        class="h-13 bg-[#0070ba] text-lg font-semibold italic text-white hover:bg-[#005ea6]"
-        :loading="expressLoading === 'paypal'"
-        @click="emit('express', 'paypal')"
-      >
-        PayPal
       </UButton>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import type { CheckoutPaymentProvider } from '~~/types/checkout'
-
 const { format } = useCurrency()
+const { t } = useI18n()
 
 const props = defineProps<{
   subtotal: number
   discount: number
-  shipping: number
-  total: number
+  shipping: number | null
+  total: number | null
   currency: string
   loading?: boolean
-  expressLoading?: CheckoutPaymentProvider | null
+  updating?: boolean
+  syncError?: boolean
 }>()
 
 const emit = defineEmits<{
   checkout: []
-  express: [provider: CheckoutPaymentProvider]
 }>()
 
-const shippingLabel = computed(() => props.shipping > 0 ? format(props.shipping, props.currency) : 'FREE')
+const shippingLabel = computed(() => {
+  if (props.shipping == null) return t('commerce.cart.shippingAtCheckout')
+  return props.shipping > 0
+    ? format(props.shipping, props.currency)
+    : t('commerce.cart.shippingFree')
+})
+const checkoutDisabled = computed(() => props.loading || props.updating || props.syncError || props.total == null)
 </script>

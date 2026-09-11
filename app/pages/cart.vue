@@ -16,6 +16,22 @@
         {{ $t('common.actions.continueShopping') }}
       </UButton>
 
+      <UAlert
+        v-if="cart.checkoutError.value"
+        class="mt-5"
+        color="error"
+        variant="soft"
+        icon="i-lucide-circle-alert"
+        :description="cart.checkoutError.value"
+      />
+
+      <div v-if="cart.cartStore.syncError" class="mt-5" role="alert">
+        <p class="mb-2 text-sm text-red-600">{{ $t('commerce.cart.syncFailed') }}</p>
+        <UButton :loading="cart.cartStore.updating" :disabled="cart.cartStore.updating || cart.checkoutLoading.value" color="neutral" @click="cart.refreshCart">
+          {{ $t('commerce.cart.retrySync') }}
+        </UButton>
+      </div>
+
       <EmptyState
         v-if="!cart.cartStore.items.length"
         icon="i-lucide-shopping-cart"
@@ -28,7 +44,9 @@
         </template>
       </EmptyState>
 
-      <template v-else>
+      <p v-if="actions.saveError.value" role="alert" class="mt-5 text-sm text-red-700">{{ $t(actions.saveError.value) }}</p>
+
+      <template v-if="cart.cartStore.items.length">
         <div class="mt-4 grid gap-10 lg:grid-cols-[minmax(0,800px)_446px] lg:items-start lg:justify-between">
           <div>
             <section class="bg-white">
@@ -36,7 +54,7 @@
                 <UIcon name="i-lucide-truck" class="size-5 text-neutral-950" />
                 <span class="font-semibold text-neutral-950">{{ $t('copy.shipItems_lrnj47') }}</span>
                 <span class="h-5 w-px bg-neutral-300" />
-                <span class="text-neutral-950">{{ $t('commerce.cart.freeShipping') }}</span>
+                <span class="text-neutral-950">{{ $t(cart.shippingFee.value === 0 ? 'commerce.cart.freeShipping' : 'commerce.cart.shippingAtCheckout') }}</span>
               </div>
 
               <!-- <div class="flex items-center gap-3 border-b border-neutral-200 bg-neutral-200 px-3 py-4 text-sm font-semibold text-neutral-950">
@@ -46,15 +64,21 @@
 
               <CartReconNotice :changes="cart.reconChanges.value" />
 
-              <div class="border-b border-neutral-200">
+              <div
+                class="border-b border-neutral-200"
+                :class="{ 'pointer-events-none opacity-60': actions.blocked.value }"
+                :aria-busy="cart.checkoutLoading.value || actions.busy.value || cart.cartStore.updating"
+                :inert="actions.blocked.value"
+              >
                 <CartLineItem
                   v-for="item in cart.cartStore.items"
-                  :key="item.skuId"
+                  :key="item.id"
                   :item="item"
+                  :save-disabled="useMock || !isShopifyProductId(item.productId)"
                   @update-quantity="cart.cartStore.updateQuantity"
-                  @remove="removeItem"
-                  @save="saveForLater"
-                  @edit="editItem"
+                  @remove="removeItem(item.id)"
+                  @save="actions.saveForLater(item.id)"
+                  @edit="actions.openEditor(item.id)"
                 />
               </div>
             </section>
@@ -82,18 +106,6 @@
               @add="addRecommendation"
             />
 
-            <section class="mt-8 border-t border-neutral-400 pt-7">
-              <h2 class="text-2xl font-semibold text-neutral-950">{{ $t('commerce.cart.savedItems') }}</h2>
-              <div class="mt-3 flex items-center gap-3 border border-neutral-200 bg-white px-4 py-4 text-sm text-neutral-950">
-                <UIcon name="i-lucide-circle-user-round" class="size-5 shrink-0" />
-                <p>
-                  <NuxtLinkLocale to="/account" class="font-semibold underline underline-offset-4">{{ $t('copy.signIn_w9nig3') }}</NuxtLinkLocale>
-                  {{ $t('copy.or_puzibo') }}
-                  <NuxtLinkLocale to="/account" class="font-semibold underline underline-offset-4">{{ $t('copy.joinMembership_1s7chcj') }}</NuxtLinkLocale>
-                  {{ $t('copy.toEasilySaveYourItemsForLater_14mlngu') }}
-                </p>
-              </div>
-            </section>
           </div>
 
           <div class="space-y-5 lg:sticky lg:top-24">
@@ -110,9 +122,10 @@
 
             <CartCouponForm
               v-model:coupon-code="cart.couponCode.value"
-              :applied-coupon="cart.appliedCoupon.value"
+              :discount-codes="cart.discountCodes.value"
               :error="cart.couponError.value"
               :loading="cart.couponLoading.value"
+              :disabled="cart.checkoutLoading.value || cart.cartStore.updating || actions.busy.value"
               @apply="cart.applyCoupon"
               @remove="cart.removeCoupon"
             />
@@ -123,47 +136,55 @@
               :shipping="cart.shippingFee.value"
               :total="cart.grandTotal.value"
               :currency="displayCurrency"
-              :loading="checkoutLoading"
-              :express-loading="checkoutFlow.expressLoading.value"
+              :loading="cart.checkoutLoading.value"
+              :updating="cart.cartStore.updating || actions.busy.value"
+              :sync-error="cart.cartStore.syncError"
               @checkout="checkout"
-              @express="startExpressCheckout"
             />
           </div>
         </div>
       </template>
+
+      <section class="mt-8 max-w-[800px] border-t border-neutral-400 pt-7">
+        <h2 class="text-2xl font-semibold text-neutral-950">{{ $t('commerce.cart.savedItems') }}</h2>
+        <p v-if="!useMock" class="mt-3 text-sm text-neutral-600">{{ $t(actions.wishlist.store.authenticated ? 'commerce.wishlist.accountSaved' : 'commerce.wishlist.guestSaved') }}</p>
+        <UButton class="mt-4" color="neutral" variant="outline" :to="localePath('/account/favorites')">{{ $t('commerce.cart.actions.viewWishlist') }}</UButton>
+      </section>
+
+      <CartVariantEditor
+        :open="Boolean(actions.editingItem.value)"
+        :item="actions.editingItem.value"
+        :product="actions.product.value"
+        :loading="actions.loading.value"
+        :busy="actions.busy.value || cart.checkoutLoading.value || cart.cartStore.updating"
+        :error="actions.editError.value"
+        :sync-error="cart.cartStore.syncError"
+        @close="actions.closeEditor"
+        @retry="actions.retryEditor"
+        @confirm="actions.confirmVariant"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import type { CheckoutPaymentProvider } from '~~/types/checkout'
 import type { ProductCard } from '~~/types/product'
+import { isShopifyProductId } from '~~/utils/wishlist'
 
 const cart = useCart()
-const checkoutFlow = useCheckout()
+const actions = useCartItemActions()
+const useMock = Boolean(useRuntimeConfig().public.useMock)
 const notify = useNotify()
 const localePath = useLocalePath()
-const checkoutLoading = ref(false)
 const initializing = ref(true)
 const shippingLoading = ref(false)
 const itemCountLabel = computed(() => `${cart.cartStore.count} Item${cart.cartStore.count === 1 ? '' : 's'}`)
-const displayCurrency = computed(() => cart.cartStore.items[0]?.currency ?? cart.currency.value)
+const displayCurrency = computed(() => cart.cartStore.currency || cart.cartStore.items[0]?.currency || cart.currency.value)
 
-function removeItem(skuId: string) {
-  const item = cart.cartStore.items.find(i => i.skuId === skuId)
-  cart.cartStore.removeItem(skuId)
-  if (item) notify.success(`Removed ${item.title} from cart`)
-}
-
-function saveForLater(skuId: string) {
-  const item = cart.cartStore.items.find(i => i.skuId === skuId)
-  notify.info('Sign in to save items for later', {
-    description: item ? `${item.title} can be saved after membership login.` : undefined,
-  })
-}
-
-function editItem() {
-  notify.info('Edit options will be connected with SKU selection in phase 2.')
+async function removeItem(lineId: string) {
+  if (actions.blocked.value) return
+  const item = cart.cartStore.items.find(i => i.id === lineId)
+  if (item && await cart.cartStore.removeLine(lineId)) notify.success(`Removed ${item.title} from cart`)
 }
 
 // Recommendation cards carry no SKU/variant, so we route to the PDP for
@@ -173,16 +194,8 @@ function addRecommendation(product: ProductCard) {
 }
 
 async function checkout() {
-  checkoutLoading.value = true
-  try {
-    await cart.proceedToCheckout()
-  } finally {
-    checkoutLoading.value = false
-  }
-}
-
-async function startExpressCheckout(provider: CheckoutPaymentProvider) {
-  await checkoutFlow.startExpressCheckout(provider)
+  if (actions.editingItem.value) return
+  await cart.proceedToCheckout()
 }
 
 async function loadShippingWithState() {
@@ -196,6 +209,7 @@ async function loadShippingWithState() {
 
 onMounted(async () => {
   cart.cartStore.hydrate()
+  await cart.cartStore.waitForCartWrites()
 
   if (!cart.cartStore.items.length) {
     initializing.value = false
@@ -203,14 +217,13 @@ onMounted(async () => {
   }
 
   try {
-    await Promise.all([
+    // Restore authoritative prices and the current market before optional content.
+    // A recommendation failure must not skip cart reconciliation.
+    await cart.reconcile()
+    await Promise.allSettled([
       loadShippingWithState(),
       cart.loadRecommendations(),
     ])
-
-    if (cart.cartStore.items.length) {
-      await cart.reconcile()
-    }
   } finally {
     initializing.value = false
   }

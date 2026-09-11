@@ -5,6 +5,26 @@ import {
 } from '../../../server/utils/shopify/cart'
 
 describe('Shopify cart request contract', () => {
+  it('replaces merchandise on the existing cart line while retaining quantity', () => {
+    const built = buildShopifyCartMutation(parseShopifyCartRequest({
+      operation: 'update', cartId: 'gid://shopify/Cart/1',
+      lineId: 'gid://shopify/CartLine/1', variantId: 'gid://shopify/ProductVariant/2', quantity: 3,
+    }))
+    expect(built.variables.lines).toEqual([{ id: 'gid://shopify/CartLine/1', merchandiseId: 'gid://shopify/ProductVariant/2', quantity: 3 }])
+  })
+  it('preserves every discount code instead of silently truncating the replacement list', () => {
+    const discountCodes = Array.from({ length: 250 }, (_, index) => `CODE${index}`)
+    const request = parseShopifyCartRequest({ operation: 'discount', cartId: 'gid://shopify/Cart/1', discountCodes })
+    expect(buildShopifyCartMutation(request).variables.discountCodes).toEqual(discountCodes)
+  })
+
+  it('rejects an oversized discount list without silently deleting existing codes', () => {
+    expect(() => parseShopifyCartRequest({
+      operation: 'discount', cartId: 'gid://shopify/Cart/1',
+      discountCodes: Array.from({ length: 251 }, (_, index) => `CODE${index}`),
+    })).toThrow(/250/)
+  })
+
   it.each(['get', 'add', 'update', 'remove', 'discount', 'buyerIdentity', 'deliveryAddress'])('preserves the full cart ID for %s', (operation) => {
     const cartId = 'gid://shopify/Cart/test-token?key=test-secret'
     const request = parseShopifyCartRequest({

@@ -1,10 +1,11 @@
-import type { CartReconChange } from '~~/types/cart'
+import type { CartDiscountCode, CartReconChange } from '~~/types/cart'
 import type { ProductCard } from '~~/types/product'
 import type { CouponValidationResult, ShippingEstimate } from '~~/services/api/cart'
 import { getBestSellers } from '~~/services/api/home'
 import { getShippingEstimate, reconcileCart, validateCoupon } from '~~/services/api/cart'
 import { mapProductCard } from '~~/services/adapters/product.adapter'
 import { getShopifyProducts } from '~~/services/api/shopify'
+import { getShopifyCheckout } from '~~/services/api/shopify-cart'
 import {
   calculateAmountToFreeShip,
   calculateCartDiscountTotal,
@@ -19,67 +20,126 @@ export function useCart() {
   const { format, currency } = useCurrency()
   const visitorId = useVisitorId()
   const notify = useNotify()
-  const localePath = useLocalePath()
+  const { t } = useI18n()
+  const market = useStorefrontMarket()
+  const checkoutLoading = computed(() => cartStore.checkoutPending)
+  const checkoutError = ref('')
+  let marketRevision = 0
 
   const couponCode = ref('')
-  const appliedCoupon = ref<CouponValidationResult | null>(null)
+  const mockCoupon = ref<CouponValidationResult | null>(null)
   const couponError = ref('')
   const couponLoading = ref(false)
+  const discountCodes = computed<CartDiscountCode[]>(() => useMock
+    ? (mockCoupon.value?.code && cartStore.items.length ? [{ code: mockCoupon.value.code, applicable: mockCoupon.value.valid }] : [])
+    : cartStore.discountCodes)
+  const appliedCoupon = computed<CouponValidationResult | null>(() => {
+    if (!useMock) {
+      const entry = discountCodes.value.find(code => code.applicable)
+      return entry ? { valid: true, code: entry.code } : null
+    }
+    const coupon = mockCoupon.value
+    if (!coupon || !cartStore.items.length) return null
+    const discountAmount = coupon.discountType === 'percent'
+      ? cartStore.subtotal * (coupon.discountValue ?? 0) / 100
+      : coupon.discountType === 'fixed' ? Math.min(cartStore.subtotal, coupon.discountValue ?? 0) : 0
+    return { ...coupon, discountAmount }
+  })
 
   const shipping = ref<ShippingEstimate | null>(null)
   const reconChanges = ref<CartReconChange[]>([])
   const recommendations = ref<ProductCard[]>([])
   const recommendationsLoading = ref(false)
 
-  const couponDiscount = computed(() => appliedCoupon.value?.discountAmount ?? 0)
-  const discountTotal = computed(() => calculateCartDiscountTotal(cartStore.items, couponDiscount.value))
+  const couponDiscount = computed(() => useMock ? appliedCoupon.value?.discountAmount ?? 0
+    : cartStore.discounts.filter(discount => discount.source === 'code' && discount.target === 'items').reduce((sum, discount) => sum + discount.amount, 0))
+  const discountTotal = computed(() => useMock ? calculateCartDiscountTotal(cartStore.items, couponDiscount.value) : cartStore.discountTotal)
   const freeShipThreshold = computed(() => shipping.value?.threshold ?? 0)
   const amountToFreeShip = computed(() => calculateAmountToFreeShip(cartStore.subtotal, freeShipThreshold.value))
   const freeShipProgress = computed(() => calculateFreeShipProgress(cartStore.subtotal, freeShipThreshold.value))
   const shippingFee = computed(() => {
+    if (!useMock) return null
     if (appliedCoupon.value?.discountType === 'free_shipping') return 0
     return calculateShippingFee(cartStore.subtotal, shipping.value)
   })
-  const grandTotal = computed(() => calculateGrandTotal({
+  const grandTotal = computed(() => useMock ? calculateGrandTotal({
     subtotal: cartStore.subtotal,
     discount: discountTotal.value,
-    shipping: shippingFee.value,
-  }))
+    shipping: shippingFee.value ?? 0,
+  }) : cartStore.total)
 
   async function applyCoupon() {
+    if (couponLoading.value || cartStore.checkoutPending) return
     const code = couponCode.value.trim()
     couponError.value = ''
     if (!code) {
-      couponError.value = 'Enter a promo code.'
+      couponError.value = t('commerce.cart.promo.empty')
       return
     }
 
     couponLoading.value = true
     try {
       if (!useMock) {
-        couponError.value = 'Promo codes are not enabled for this launch.'
+        if (!await cartStore.updateDiscountCode(code)) {
+          couponError.value = t('commerce.cart.promo.unavailable')
+          return
+        }
+        const applied = discountCodes.value.find(entry => entry.code.toUpperCase() === code.toUpperCase())
+        if (!applied?.applicable) {
+          couponError.value = t('commerce.cart.promo.invalid')
+          return
+        }
+        couponCode.value = ''
+        notify.success(t('commerce.cart.promo.applied', { code: applied.code }))
         return
       }
       const result = await validateCoupon(code, cartStore.subtotal)
       if (!result.valid) {
-        appliedCoupon.value = null
-        couponError.value = result.message ?? 'Enter a valid promo code.'
+        couponError.value = t('commerce.cart.promo.invalid')
         return
       }
 
-      appliedCoupon.value = result
-      couponCode.value = result.code ?? code.toUpperCase()
-      notify.success(result.message ?? `${couponCode.value} applied.`)
+      mockCoupon.value = result
+      couponCode.value = ''
+      notify.success(t('commerce.cart.promo.applied', { code: result.code ?? code.toUpperCase() }))
+    } catch {
+      couponError.value = t('commerce.cart.promo.unavailable')
     } finally {
       couponLoading.value = false
     }
   }
 
-  function removeCoupon() {
-    appliedCoupon.value = null
+  async function removeCoupon(code: string) {
+    if (couponLoading.value || cartStore.checkoutPending) return
     couponError.value = ''
-    couponCode.value = ''
+    couponLoading.value = true
+    try {
+      if (useMock) mockCoupon.value = null
+      else if (!await cartStore.updateDiscountCode(code, true)
+        || discountCodes.value.some(entry => entry.code.toUpperCase() === code.toUpperCase())) {
+        couponError.value = t('commerce.cart.promo.unavailable')
+        return
+      }
+      notify.success(t('commerce.cart.promo.removed', { code }))
+    } catch {
+      couponError.value = t('commerce.cart.promo.unavailable')
+    } finally { couponLoading.value = false }
   }
+
+  async function refreshCart() {
+    couponError.value = ''
+    checkoutError.value = ''
+    await reconcile()
+  }
+
+  watch(() => market.countryCode.value, async (country) => {
+    marketRevision++
+    if (!useMock && cartStore.cartId && !cartStore.checkoutPending) await cartStore.ensureCurrentMarket(country)
+  }, { flush: 'sync' })
+
+  watch(() => cartStore.items.length, (length) => {
+    if (!length) mockCoupon.value = null
+  })
 
   async function loadShipping() {
     shipping.value = useMock ? await getShippingEstimate(cartStore.subtotal) : null
@@ -88,8 +148,9 @@ export function useCart() {
   async function reconcile() {
     if (!useMock) {
       if (cartStore.cartId) await cartStore.syncRemoteCart(cartStore.cartId)
+      if (cartStore.cartId && !cartStore.syncError) await cartStore.ensureCurrentMarket(market.countryCode.value)
       reconChanges.value = []
-      return { changes: [], ok: true }
+      return { changes: [], ok: !cartStore.syncError }
     }
     const result = await reconcileCart(cartStore.items, visitorId.value)
     const currentSkuIds = new Set(cartStore.items.map(item => item.skuId))
@@ -142,16 +203,35 @@ export function useCart() {
   }
 
   async function proceedToCheckout() {
-    if (!useMock) {
-      if (cartStore.cartId && !cartStore.checkoutUrl) await cartStore.syncRemoteCart(cartStore.cartId)
-      if (!cartStore.checkoutUrl) return false
-      await navigateTo(cartStore.checkoutUrl, { external: true })
+    if (cartStore.checkoutPending || cartStore.itemActionPending) return false
+    checkoutError.value = ''
+    cartStore.checkoutPending = true
+    const country = market.countryCode.value
+    const revision = marketRevision
+    try {
+      if (useMock) { checkoutError.value = t('commerce.hostedCheckout.previewUnavailable'); return false }
+      if (!await cartStore.waitForCartWrites()) {
+        checkoutError.value = t('commerce.hostedCheckout.cartChanged')
+        if (cartStore.cartId) await cartStore.syncRemoteCart(cartStore.cartId)
+        return false
+      }
+      if (!await cartStore.ensureCurrentMarket(country, true) || !cartStore.cartId || !await cartStore.waitForCartWrites()) throw new Error('Cart unavailable')
+      const id = cartStore.cartId
+      const result = await getShopifyCheckout(id)
+      if (marketRevision !== revision || cartStore.cartId !== id || market.countryCode.value !== country || result.cart.id !== id || !result.cart.items.length) throw new Error('Cart changed')
+      // The server validates the exact shop host. Never use a persisted checkoutUrl.
+      const target = new URL(result.checkoutUrl)
+      if (target.protocol !== 'https:' || target.username || target.password || target.port) throw new Error('Invalid checkout')
+      cartStore.replaceFromShopify(result.cart)
+      await navigateTo(result.checkoutUrl, { external: true })
       return true
+    } catch {
+      checkoutError.value = t('commerce.hostedCheckout.unavailable')
+      return false
+    } finally {
+      cartStore.checkoutPending = false
+      if (!useMock && marketRevision !== revision && cartStore.cartId) await reconcile()
     }
-    const result = await reconcile()
-    if (!result.ok) return false
-    await navigateTo(localePath('/checkout'))
-    return true
   }
 
   return {
@@ -160,6 +240,8 @@ export function useCart() {
     currency,
     couponCode,
     appliedCoupon,
+    discountCodes,
+    refreshCart,
     couponError,
     couponLoading,
     applyCoupon,
@@ -179,5 +261,7 @@ export function useCart() {
     recommendationsLoading,
     loadRecommendations,
     proceedToCheckout,
+    checkoutLoading,
+    checkoutError,
   }
 }

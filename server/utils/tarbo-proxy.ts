@@ -8,6 +8,9 @@ export const TARBO_LOCALE_HEADER = 'x-ozero-locale'
 
 export class TarboProxyInputError extends Error {}
 export class TarboProxyConfigError extends Error {}
+export class TarboPaymentRetiredError extends Error {
+  constructor() { super('Legacy payment endpoints are retired.') }
+}
 
 export function resolveTarboProxyMarket(
   localeHeader: string | null | undefined,
@@ -47,7 +50,7 @@ function fullyDecodePath(path: string): string {
     if (next === decoded) return decoded
     decoded = next
   }
-  return decoded
+  throw new TarboProxyInputError('Invalid proxy path encoding')
 }
 
 function normalizeProxyPath(path: string): string {
@@ -56,7 +59,7 @@ function normalizeProxyPath(path: string): string {
   const hasTraversal = segments.some(segment => segment === '.' || segment === '..')
   const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(decoded)
 
-  if (!decoded || hasTraversal || hasScheme || decoded.includes('\\') || decoded.includes('\0')) {
+  if (!decoded || hasTraversal || hasScheme || /[\\\s\u0000-\u001f\u007f?#;]/.test(decoded) || segments.some(segment => !segment)) {
     throw new TarboProxyInputError('Invalid proxy path')
   }
   return decoded
@@ -80,6 +83,12 @@ export function buildTarboProxyTarget(
   }
 
   const normalizedPath = normalizeProxyPath(path)
+  const retiredPath = normalizedPath.toLowerCase().replace(/^(?:api\/)+/, '').replace(/\/+$/, '')
+  if (/^(?:paypal|stripepay|payssion|payment|checkout)(?:\/|$)/.test(retiredPath)
+    || /^order\/(?:cart_settleaccounts|cart_directpurchase|updateorderpaymethod|getorderpayment|getorderstate|getsettlementsuccessdata)(?:\/|$)/.test(retiredPath)
+    || /^shoppingcart\/checkoutcart(?:\/|$)/.test(retiredPath)) {
+    throw new TarboPaymentRetiredError()
+  }
   const basePath = upstream.pathname.replace(/\/+$/, '')
   upstream.pathname = `${basePath}/${normalizedPath}`
   upstream.search = search.startsWith('?') ? search : ''

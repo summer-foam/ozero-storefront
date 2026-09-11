@@ -152,4 +152,28 @@ describe('CartLineItem', () => {
     expect(fullPrice.text()).toContain('$40.00')
     expect(fullPrice.text()).not.toContain('$60.00')
   })
+
+  it('uses backend line totals and only strikes a greater meaningful original amount', () => {
+    const discounted = mountLineItem(cartItem({
+      price: 20,
+      quantity: 2,
+      lineTotal: 30,
+      lineSubtotal: 40,
+      originalPrice: 18,
+    }))
+
+    expect(discounted.text()).toContain('$30.00')
+    expect(discounted.text()).toContain('$40.00')
+    expect(discounted.text()).not.toContain('$36.00')
+
+    const noStrike = mountLineItem(cartItem({
+      price: 20,
+      quantity: 2,
+      lineTotal: 40,
+      lineSubtotal: 35,
+      originalPrice: 20,
+    }))
+    expect(noStrike.text()).toContain('$40.00')
+    expect(noStrike.find('.line-through').exists()).toBe(false)
+  })
 })

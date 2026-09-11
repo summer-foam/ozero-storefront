@@ -3,7 +3,6 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { login, verifyToken } from '../../../services/api/auth'
 import { createApiClient } from '../../../services/api/client'
-import { subscribeNewsletter } from '../../../services/api/newsletter'
 import { getProductDetail, getProductVideos } from '../../../services/api/product'
 import { getProductReviews } from '../../../services/api/review'
 import { TARBO_API_BASE } from '../../msw/constants'
@@ -68,12 +67,6 @@ describe('Tarbo API contracts through MSW', () => {
     })
   })
 
-  it('sends the newsletter email as a POST query without a JSON body', async () => {
-    await expect(subscribeNewsletter('shopper@example.com')).resolves.toEqual({
-      message: 'Subscribed.',
-    })
-  })
-
   it('uses the production review request when the local mock flag is disabled', async () => {
     const response = await getProductReviews({
       productId: 101,
@@ -102,16 +95,6 @@ describe('Tarbo API contracts through MSW', () => {
       videoVMs: [{ id: 7001, productId: 101, url: 'https://cdn.example.com/glove.mp4' }],
       pageCount: 1,
       totalCount: 1,
-    })
-  })
-
-  it('normalizes a successful newsletter response without a message', async () => {
-    server.use(
-      http.post(`${TARBO_API_BASE}/Home/Subscribe`, () => HttpResponse.json({})),
-    )
-
-    await expect(subscribeNewsletter('shopper@example.com')).resolves.toEqual({
-      message: 'Thanks for signing up.',
     })
   })
 

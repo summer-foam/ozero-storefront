@@ -12,6 +12,21 @@ export interface CartItem {
   currency: string
   originalPrice?: number
   maxQuantity?: number
+  lineSubtotal?: number
+  lineTotal?: number
+}
+
+export interface CartDiscountCode {
+  code: string
+  applicable: boolean
+}
+
+export interface CartDiscount {
+  source: 'code' | 'automatic' | 'custom'
+  target: 'items' | 'shipping'
+  code?: string
+  title?: string
+  amount: number
 }
 
 export interface Cart {
@@ -20,8 +35,13 @@ export interface Cart {
   items: CartItem[]
   currency?: string
   subtotal?: number
+  /** Merchandise subtotal before line/cart discounts; excludes compare-at savings. */
+  itemsSubtotal?: number
   total?: number
   discountTotal?: number
+  shippingDiscountTotal?: number
+  discountCodes?: CartDiscountCode[]
+  discounts?: CartDiscount[]
   taxTotal?: number
 }
 

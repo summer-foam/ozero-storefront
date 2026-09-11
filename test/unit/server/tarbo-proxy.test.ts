@@ -7,6 +7,17 @@ import {
 } from '../../../server/utils/tarbo-proxy'
 
 describe('Tarbo proxy boundary', () => {
+  it.each([
+    'PayPal/CreatePayPalCheckout', 'stripePay/GetPaymentStatus',
+    'STRIPEPAY/createPaymentIntent', 'order/Cart_SettleAccounts',
+    'order/Cart_DirectPurchase', 'order/UpdateOrderPayMethod',
+    'order/getOrderState', 'order/GetSettlementSuccessData',
+    'ShoppingCart/CheckOutCart', '%50ayPal/CompletePayment',
+    '%2550ayPal/PayPal_Approve', 'api/PayPal/PayPal_Create',
+  ])('retires transaction proxy path %s', path => {
+    expect(() => buildTarboProxyTarget('https://legacy.test/api', path, '?mock=true'))
+      .toThrowError(/legacy payment/i)
+  })
   it('maps enabled storefront locales to the only trusted upstream currency header', () => {
     expect(resolveTarboProxyMarket(undefined)).toMatchObject({ locale: 'en', currency: 'USD' })
     expect(resolveTarboProxyMarket('ja')).toMatchObject({ locale: 'ja', currency: 'JPY' })

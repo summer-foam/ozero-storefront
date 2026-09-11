@@ -16,9 +16,10 @@ export function calculateLineOriginalDiscount(item: CartItem): number {
   return (item.originalPrice - item.price) * item.quantity
 }
 
-export function calculateCartDiscountTotal(items: CartItem[], couponDiscount = 0): number {
-  const lineDiscount = items.reduce((total, item) => total + calculateLineOriginalDiscount(item), 0)
-  return Math.max(0, lineDiscount + couponDiscount)
+export function calculateCartDiscountTotal(_items: CartItem[], couponDiscount = 0): number {
+  // Prices already include compare-at markdowns. Only an additional coupon
+  // reduces the sale-price subtotal. Shopify totals are returned by the server.
+  return Math.max(0, couponDiscount)
 }
 
 export function calculateAmountToFreeShip(subtotal: number, threshold: number): number {

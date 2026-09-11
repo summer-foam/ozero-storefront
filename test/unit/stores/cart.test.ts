@@ -7,11 +7,12 @@ import { useCartStore } from '../../../stores/cart'
 import type { CartItem } from '../../../types/cart'
 import type { ShopifyCartResponse } from '../../../services/api/shopify-cart'
 
-const { request, runtime } = vi.hoisted(() => ({
+const { request, runtime, market } = vi.hoisted(() => ({
   request: vi.fn(), runtime: { public: { useMock: true, 'seo-utils': {} }, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } },
+  market: { countryCode: { value: 'US' } },
 }))
 mockNuxtImport('useRuntimeConfig', () => () => runtime)
-mockNuxtImport('useStorefrontMarket', () => () => ({ countryCode: { value: 'US' } }))
+mockNuxtImport('useStorefrontMarket', () => () => market)
 vi.stubGlobal('$fetch', request)
 
 function deferred() {
@@ -41,10 +42,127 @@ function cartItem(overrides: Partial<CartItem> = {}): CartItem {
 }
 
 describe('useCartStore', () => {
+  it('keeps the original line until a variant replacement is confirmed and adopts server totals', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    const original = cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1', quantity: 3 })
+    store.replaceFromShopify(remoteCart([original]).cart!)
+    const pending = deferred()
+    request.mockReturnValueOnce(pending.promise)
+    const replacement = { ...original, skuId: 'gid://shopify/ProductVariant/2', price: 30 }
+    const operation = store.updateVariant(original.id, replacement)
+    await nextTick()
+    expect(store.items[0]?.skuId).toBe(original.skuId)
+    expect(store.updating).toBe(true)
+    expect(request.mock.calls[0]?.[1].body).toMatchObject({ operation: 'update', lineId: original.id, variantId: replacement.skuId, quantity: 3 })
+    pending.resolve({ cart: { ...remoteCart([replacement]).cart!, total: 90 } })
+    await expect(operation).resolves.toBe(true)
+    expect(store.items[0]?.skuId).toBe(replacement.skuId)
+    expect(store.total).toBe(90)
+  })
+
+  it('retains the cart line if confirmed removal fails', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    const original = cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1' })
+    store.replaceFromShopify(remoteCart([original]).cart!)
+    request.mockRejectedValueOnce(new Error('offline'))
+    await expect(store.removeLine(original.id)).resolves.toBe(false)
+    expect(store.items).toEqual([original])
+    expect(store.syncError).toBe(true)
+  })
+
+  it('adopts a merged target variant without losing quantities or creating a second mutation', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    const original = cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1', quantity: 3 })
+    const target = cartItem({ id: 'gid://shopify/CartLine/2', skuId: 'gid://shopify/ProductVariant/2', quantity: 2 })
+    store.replaceFromShopify(remoteCart([original, target]).cart!)
+    request.mockResolvedValueOnce(remoteCart([{ ...target, quantity: 5 }]))
+    expect(await store.updateVariant(original.id, target)).toBe(true)
+    expect(store.items).toEqual([{ ...target, quantity: 5 }])
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it('discards an in-flight variant response after the cart is cleared', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    const original = cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1' })
+    const replacement = { ...original, skuId: 'gid://shopify/ProductVariant/2' }
+    store.replaceFromShopify(remoteCart([original]).cart!)
+    const pending = deferred()
+    request.mockReturnValueOnce(pending.promise)
+    const operation = store.updateVariant(original.id, replacement)
+    await nextTick()
+    store.clear()
+    pending.resolve(remoteCart([replacement]))
+    expect(await operation).toBe(false)
+    expect(store.items).toEqual([])
+    expect(store.cartId).toBeNull()
+  })
+
+  it('does not report full success when Shopify reduces the replacement quantity', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    const original = cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1', quantity: 3 })
+    const replacement = { ...original, skuId: 'gid://shopify/ProductVariant/2' }
+    store.replaceFromShopify(remoteCart([original]).cart!)
+    request.mockResolvedValueOnce(remoteCart([{ ...replacement, quantity: 1 }]))
+    expect(await store.updateVariant(original.id, replacement)).toBe(false)
+    expect(store.items[0]?.quantity).toBe(1)
+    expect(store.syncError).toBe(true)
+  })
+  it('cancels queued additions when the cart is explicitly cleared', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    const firstResponse = deferred()
+    request.mockReturnValueOnce(firstResponse.promise).mockResolvedValue(remoteCart())
+    const first = store.addItem(cartItem({ skuId: 'gid://shopify/ProductVariant/1' }))
+    const second = store.addItem(cartItem({ skuId: 'gid://shopify/ProductVariant/2' }))
+    await nextTick()
+    store.clear()
+    firstResponse.resolve(remoteCart())
+    await Promise.all([first, second])
+    expect(store.items).toEqual([])
+    expect(store.cartId).toBeNull()
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+  it('waits for quantity and removal writes before allowing checkout to use the remote cart', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    store.replaceFromShopify(remoteCart([cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1' })]).cart!)
+    const updating = deferred()
+    request.mockReturnValueOnce(updating.promise).mockResolvedValueOnce(remoteCart([]))
+    store.updateQuantity('gid://shopify/ProductVariant/1', 3)
+    store.removeItem('gid://shopify/ProductVariant/1')
+    let ready = false
+    const waiting = store.waitForCartWrites().then(() => { ready = true })
+    await Promise.resolve()
+    expect(ready).toBe(false)
+    updating.resolve(remoteCart([cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1', quantity: 3 })]))
+    await waiting
+    expect(store.items).toEqual([])
+    expect(request.mock.calls.map(call => call[1].body.operation)).toEqual(['update', 'remove'])
+  })
+  it('blocks new mutations during checkout and reports a failed queued write', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    store.replaceFromShopify(remoteCart([cartItem({ id: 'gid://shopify/CartLine/1', skuId: 'gid://shopify/ProductVariant/1' })]).cart!)
+    request.mockRejectedValueOnce(new Error('network secret'))
+    store.updateQuantity('gid://shopify/ProductVariant/1', 2)
+    await expect(store.waitForCartWrites()).resolves.toBe(false)
+    store.checkoutPending = true
+    store.updateQuantity('gid://shopify/ProductVariant/1', 4)
+    store.removeItem('gid://shopify/ProductVariant/1')
+    await expect(store.addItem(cartItem())).resolves.toEqual({ success: false })
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(store.items).toHaveLength(1)
+  })
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
     runtime.public.useMock = true
+    market.countryCode.value = 'US'
     request.mockReset()
   })
 
@@ -172,5 +290,29 @@ describe('useCartStore', () => {
     expect(await second).toEqual({ success: true })
     expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'create', variantId: 'gid://shopify/ProductVariant/1', quantity: 1, country: 'US' } })
     expect(store.items[0]?.skuId).toBe('gid://shopify/ProductVariant/1')
+  })
+
+  it('updates an existing cart to the current market before reordering and uses server prices', async () => {
+    runtime.public.useMock = false
+    market.countryCode.value = 'JP'
+    const store = useCartStore()
+    store.replaceFromShopify(remoteCart().cart!)
+    const current = remoteCart([cartItem({ price: 3200, currency: 'JPY', skuId: 'gid://shopify/ProductVariant/1' })])
+    current.cart!.currency = 'JPY'; current.cart!.total = 3200
+    request.mockResolvedValueOnce(current)
+    expect(await store.ensureCurrentMarket()).toBe(true)
+    expect(request).toHaveBeenCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'buyerIdentity', cartId: 'gid://shopify/Cart/1', buyerIdentity: { countryCode: 'JP' } } })
+    expect(store.items[0]).toMatchObject({ price: 3200, currency: 'JPY' })
+    expect(store.total).toBe(3200)
+  })
+
+  it('fails market preparation without replacing the cart when Shopify does not confirm it', async () => {
+    runtime.public.useMock = false
+    const store = useCartStore()
+    store.replaceFromShopify(remoteCart().cart!)
+    request.mockRejectedValueOnce(new Error('offline'))
+    expect(await store.ensureCurrentMarket()).toBe(false)
+    expect(store.total).toBe(22)
+    expect(store.items[0]?.price).toBe(20)
   })
 })

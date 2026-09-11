@@ -1,10 +1,12 @@
-import type { Cart, CartItem } from '~~/types/cart'
+import type { Cart, CartDiscount, CartDiscountCode, CartItem } from '~~/types/cart'
 import {
   addShopifyCartLine,
   createShopifyCart,
   getShopifyCart,
   removeShopifyCartLine,
   updateShopifyCartLine,
+  updateShopifyCartBuyerIdentity,
+  updateShopifyCartDiscounts,
 } from '~~/services/api/shopify-cart'
 import { clampCartQuantity } from '~~/utils/cart'
 import { computed, getCurrentInstance, onMounted, ref, watch } from 'vue'
@@ -37,26 +39,49 @@ function readPersistedCartId(): string | null {
 }
 
 export const useCartStore = defineStore('cart', () => {
+  const runtime = useRuntimeConfig()
+  const market = useStorefrontMarket()
   const items = ref<CartItem[]>([])
   const cartId = ref<string | null>(null)
   const checkoutUrl = ref('')
   const total = ref<number | null>(null)
   const taxTotal = ref<number | null>(null)
+  const remoteSubtotal = ref<number | null>(null)
+  const currency = ref('')
+  const discountCodes = ref<CartDiscountCode[]>([])
+  const discounts = ref<CartDiscount[]>([])
+  const discountTotal = ref(0)
+  const shippingDiscountTotal = ref(0)
+  const pendingWrites = ref(0)
+  const syncError = ref(false)
   const isOpen = ref(false)
+  const checkoutPending = ref(false)
+  const itemActionPending = ref(false)
+  let generation = 0
+  let intentGeneration = 0
   let hydrated = false
   // Private to this store instance: never share requests across SSR users.
   let addQueue: Promise<unknown> = Promise.resolve()
   const pendingAdds = new Map<string, Promise<CartAddResult>>()
 
   const count = computed(() => items.value.reduce((total, item) => total + item.quantity, 0))
-  const subtotal = computed(() => items.value.reduce((total, item) => total + item.price * item.quantity, 0))
+  const subtotal = computed(() => remoteSubtotal.value ?? items.value.reduce((total, item) => total + item.price * item.quantity, 0))
+  const updating = computed(() => pendingWrites.value > 0)
+
+  function enqueue<T>(work: () => Promise<T>): Promise<T> {
+    pendingWrites.value++
+    const operation = addQueue.then(work).finally(() => { pendingWrites.value-- })
+    // A failed operation must not poison subsequent reconciliation work.
+    addQueue = operation.catch(() => { syncError.value = true })
+    return operation
+  }
 
   function hydrate() {
     if (hydrated) return
     hydrated = true
     items.value = readPersistedItems()
     cartId.value = readPersistedCartId()
-    if (cartId.value && !useRuntimeConfig().public.useMock) addQueue = syncRemoteCart(cartId.value)
+    if (cartId.value && !runtime.public.useMock) void syncRemoteCart(cartId.value)
   }
 
   if (typeof localStorage !== 'undefined') {
@@ -82,7 +107,8 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function addItem(item: CartItem): Promise<CartAddResult> {
-    if (!useRuntimeConfig().public.useMock && item.skuId.startsWith('gid://')) {
+    if (checkoutPending.value || itemActionPending.value) return Promise.resolve({ success: false })
+    if (!runtime.public.useMock && item.skuId.startsWith('gid://')) {
       return addShopifyItem(item)
     }
     const existing = items.value.find(i => i.skuId === item.skuId)
@@ -100,6 +126,7 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function updateQuantity(skuId: string, quantity: number) {
+    if (checkoutPending.value || itemActionPending.value) return
     const item = items.value.find(i => i.skuId === skuId)
     if (!item) return
 
@@ -110,76 +137,233 @@ export const useCartStore = defineStore('cart', () => {
     }
 
     item.quantity = nextQuantity
-    if (!useRuntimeConfig().public.useMock && cartId.value && item.id.startsWith('gid://')) {
-      void updateShopifyCartLine(cartId.value, item.id, nextQuantity).then(result => {
-        if (result.cart) replaceFromShopify(result.cart)
-      }).catch(error => console.error('[shopify cart] quantity update failed', error))
+    if (!runtime.public.useMock && cartId.value && item.id.startsWith('gid://')) {
+      const id = cartId.value
+      queueCartWrite(() => updateShopifyCartLine(id, item.id, nextQuantity))
     }
   }
 
   function removeItem(skuId: string) {
+    if (checkoutPending.value || itemActionPending.value) return
     const item = items.value.find(i => i.skuId === skuId)
     items.value = items.value.filter(i => i.skuId !== skuId)
-    if (!useRuntimeConfig().public.useMock && cartId.value && item?.id.startsWith('gid://')) {
-      void removeShopifyCartLine(cartId.value, item.id).then(result => {
-        if (result.cart) replaceFromShopify(result.cart)
-      }).catch(error => console.error('[shopify cart] line removal failed', error))
+    if (!runtime.public.useMock && cartId.value && item?.id.startsWith('gid://')) {
+      const id = cartId.value
+      queueCartWrite(() => removeShopifyCartLine(id, item.id))
     }
+  }
+
+  // These actions keep the original line visible until Shopify confirms the change.
+  // Use line IDs: multiple cart lines may reference the same variant.
+  function changeLine(lineId: string, replacement?: CartItem): Promise<boolean> {
+    if (checkoutPending.value || syncError.value) return Promise.resolve(false)
+    const version = generation
+    const id = cartId.value
+    const country = market.countryCode.value
+    return enqueue(async () => {
+      const current = () => generation === version && cartId.value === id && market.countryCode.value === country
+      if (!current() || syncError.value) return false
+      const item = items.value.find(line => line.id === lineId)
+      if (!item || (replacement && replacement.productId !== item.productId)) return false
+      if (replacement?.skuId === item.skuId) return true
+      const expectedQuantity = replacement
+        ? item.quantity + items.value.filter(line => line.id !== lineId && line.skuId === replacement.skuId).reduce((sum, line) => sum + line.quantity, 0)
+        : 0
+      if (runtime.public.useMock) {
+        const remaining = items.value.filter(line => line.id !== lineId)
+        if (replacement) {
+          const existing = remaining.find(line => line.skuId === replacement.skuId)
+          const quantity = (existing?.quantity ?? 0) + item.quantity
+          if (replacement.maxQuantity != null && quantity > replacement.maxQuantity) return false
+          if (existing) existing.quantity = quantity
+          else remaining.push({ ...replacement, id: item.id, quantity: item.quantity })
+        }
+        items.value = remaining
+        return true
+      }
+      if (!id || !lineId.startsWith('gid://shopify/CartLine/')) return false
+      try {
+        const result = replacement
+          ? await updateShopifyCartLine(id, lineId, item.quantity, replacement.skuId)
+          : await removeShopifyCartLine(id, lineId)
+        if (!current()) { if (generation === version) syncError.value = true; return false }
+        if (result.cart?.id !== id) { syncError.value = true; return false }
+        replaceFromShopify(result.cart)
+        const confirmed = replacement
+          ? items.value.some(line => line.skuId === replacement.skuId)
+            && !items.value.some(line => line.id === lineId && line.skuId === item.skuId)
+            && items.value.filter(line => line.skuId === replacement.skuId).reduce((sum, line) => sum + line.quantity, 0) === expectedQuantity
+          : !items.value.some(line => line.id === lineId)
+        syncError.value = !confirmed
+        return confirmed
+      } catch {
+        if (generation === version) syncError.value = true
+        return false
+      }
+    })
+  }
+
+  const updateVariant = (lineId: string, replacement: CartItem) => changeLine(lineId, replacement)
+  const removeLine = (lineId: string) => changeLine(lineId)
+
+  function queueCartWrite(work: () => Promise<{ cart: Cart | null }>) {
+    const id = cartId.value
+    const version = generation
+    void enqueue(async () => {
+      if (generation !== version || cartId.value !== id) return
+      try {
+        const result = await work()
+        if (generation !== version || cartId.value !== id) return
+        if (!result.cart || result.cart.id !== id) { syncError.value = true; return }
+        replaceFromShopify(result.cart)
+      } catch { if (generation === version) syncError.value = true }
+    })
+  }
+
+  async function waitForCartWrites(): Promise<boolean> {
+    let observed: Promise<unknown>
+    do { observed = addQueue; await observed } while (observed !== addQueue)
+    return !syncError.value
   }
 
   function clear() {
+    generation++
+    intentGeneration++
     items.value = []
+    cartId.value = null
+    checkoutUrl.value = ''
     total.value = null
     taxTotal.value = null
+    remoteSubtotal.value = null
+    currency.value = ''
+    discountCodes.value = []
+    discounts.value = []
+    discountTotal.value = 0
+    shippingDiscountTotal.value = 0
+    syncError.value = false
   }
 
   function replaceFromShopify(cart: Cart) {
+    if (cart.id && cartId.value && cart.id !== cartId.value) intentGeneration++
+    if (cart.id && cart.id !== cartId.value) generation++
     cartId.value = cart.id ?? cartId.value
-    checkoutUrl.value = cart.checkoutUrl ?? checkoutUrl.value
+    checkoutUrl.value = cart.checkoutUrl ?? ''
     total.value = cart.total ?? null
     taxTotal.value = cart.taxTotal ?? null
+    remoteSubtotal.value = cart.itemsSubtotal ?? null
+    currency.value = cart.currency ?? cart.items[0]?.currency ?? ''
+    discountCodes.value = cart.items.length ? cart.discountCodes ?? [] : []
+    discounts.value = cart.items.length ? cart.discounts ?? [] : []
+    discountTotal.value = cart.items.length ? cart.discountTotal ?? 0 : 0
+    shippingDiscountTotal.value = cart.items.length ? cart.shippingDiscountTotal ?? 0 : 0
     items.value = cart.items
   }
 
-  async function syncRemoteCart(id: string) {
-    try {
-      const result = await getShopifyCart(id)
-      if (result.cart) replaceFromShopify(result.cart)
-      else {
-        cartId.value = null
-        checkoutUrl.value = ''
-        items.value = []
+  function syncRemoteCart(id: string): Promise<boolean> {
+    const version = generation
+    return enqueue(async () => {
+      if (cartId.value !== id || generation !== version) return false
+      try {
+        const result = await getShopifyCart(id)
+        if (cartId.value !== id || generation !== version) return false
+        if (result.cart?.id === id) replaceFromShopify(result.cart)
+        else if (!result.cart) clear()
+        else { syncError.value = true; return false }
+        syncError.value = false
+        return true
+      } catch {
+        if (generation === version) syncError.value = true
+        return false
       }
-    } catch (error) {
-      console.error('[shopify cart] restore failed', error)
-    }
+    })
   }
 
   function addShopifyItem(item: CartItem): Promise<CartAddResult> {
+    if (checkoutPending.value || itemActionPending.value) return Promise.resolve({ success: false })
     hydrate()
     // Capture Nuxt context and input before the queued async work starts.
-    const country = useStorefrontMarket().countryCode.value
+    const country = market.countryCode.value
     const line = { variantId: item.skuId, quantity: item.quantity }
     const key = JSON.stringify([line.variantId, line.quantity, country])
     const pending = pendingAdds.get(key)
     if (pending) return pending
 
-    const operation = addQueue.then(async (): Promise<CartAddResult> => {
+    const intent = intentGeneration
+    const operation = enqueue(async (): Promise<CartAddResult> => {
+      if (intent !== intentGeneration) return { success: false }
+      // Earlier queued additions may create the first cart. Only an explicit
+      // clear/new identity invalidates a request against an existing cart.
+      const id = cartId.value
+      const activeVersion = generation
       try {
         const result = cartId.value
           ? await addShopifyCartLine(cartId.value, line)
           : await createShopifyCart(line, country)
-        if (!result.cart?.id) return { success: false }
+        if (generation !== activeVersion || cartId.value !== id) return { success: false }
+        if (!result.cart?.id) { syncError.value = true; return { success: false } }
         replaceFromShopify(result.cart)
         open()
         return { success: true }
       } catch {
+        if (generation === activeVersion) syncError.value = true
         return { success: false }
       }
     }).finally(() => pendingAdds.delete(key))
     pendingAdds.set(key, operation)
-    addQueue = operation
     return operation
+  }
+
+  function ensureCurrentMarket(countryCode = market.countryCode.value, forCheckout = false): Promise<boolean> {
+    if (checkoutPending.value && !forCheckout) return Promise.resolve(false)
+    hydrate()
+    if (runtime.public.useMock) return Promise.resolve(true)
+    const intent = intentGeneration
+    const operation = enqueue(async () => {
+      if (intent !== intentGeneration || market.countryCode.value !== countryCode) return false
+      // A new cart receives the current country when its first line is created.
+      if (!cartId.value) return true
+      const id = cartId.value
+      const version = generation
+      try {
+        const result = await updateShopifyCartBuyerIdentity(id, { countryCode })
+        if (version !== generation || id !== cartId.value) return false
+        if (market.countryCode.value !== countryCode) { syncError.value = true; return false }
+        if (!result.cart?.id || result.cart.id !== id) { syncError.value = true; return false }
+        replaceFromShopify(result.cart)
+        return true
+      } catch { if (generation === version) syncError.value = true; return false }
+    })
+    return operation
+  }
+
+  function updateDiscountCode(code: string, remove = false): Promise<boolean> {
+    if (checkoutPending.value || itemActionPending.value || !code.trim()) return Promise.resolve(false)
+    hydrate()
+    const countryCode = market.countryCode.value
+    const version = generation
+    return enqueue(async () => {
+      if (version !== generation || !cartId.value || !items.value.length) return false
+      const id = cartId.value
+      const current = () => version === generation && cartId.value === id && market.countryCode.value === countryCode
+      try {
+        if (!current()) { syncError.value = true; return false }
+        const prepared = await updateShopifyCartBuyerIdentity(id, { countryCode })
+        if (!current() || prepared.cart?.id !== id) { if (generation === version) syncError.value = true; return false }
+        replaceFromShopify(prepared.cart)
+        const normalized = code.trim().toUpperCase()
+        const codes = discountCodes.value.map(entry => entry.code).filter(existing => existing.toUpperCase() !== normalized)
+        if (!remove) codes.push(code.trim())
+        const result = await updateShopifyCartDiscounts(id, codes)
+        if (!current() || result.cart?.id !== id) { if (generation === version) syncError.value = true; return false }
+        replaceFromShopify(result.cart)
+        // A valid returned cart also reconciles an earlier ambiguous failure.
+        syncError.value = false
+        return true
+      } catch {
+        if (generation === version) syncError.value = true
+        return false
+      }
+    })
   }
 
   return {
@@ -188,7 +372,18 @@ export const useCartStore = defineStore('cart', () => {
     checkoutUrl,
     total,
     taxTotal,
+    currency,
+    discountCodes,
+    discounts,
+    discountTotal,
+    shippingDiscountTotal,
+    updating,
+    syncError,
+    updateDiscountCode,
     isOpen,
+    checkoutPending,
+    itemActionPending,
+    waitForCartWrites,
     count,
     subtotal,
     hydrate,
@@ -197,9 +392,12 @@ export const useCartStore = defineStore('cart', () => {
     close,
     addItem,
     addShopifyItem,
+    ensureCurrentMarket,
     replaceFromShopify,
     updateQuantity,
     removeItem,
+    removeLine,
+    updateVariant,
     clear,
   }
 })

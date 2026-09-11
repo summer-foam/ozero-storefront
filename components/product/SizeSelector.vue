@@ -2,7 +2,7 @@
   <div>
     <div class="mb-2 flex items-center justify-between">
       <p class="text-xs uppercase tracking-[0.1em] text-neutral-500">{{ $t('commerce.product.size') }}</p>
-      <button type="button" class="text-xs text-neutral-500 underline transition-colors hover:text-neutral-900" @click="$emit('open-size-guide')">{{ $t('commerce.product.sizeGuide') }}</button>
+      <button v-if="!hideSizeGuide" type="button" class="text-xs text-neutral-500 underline transition-colors hover:text-neutral-900" @click="$emit('open-size-guide')">{{ $t('commerce.product.sizeGuide') }}</button>
     </div>
     <div class="flex flex-wrap gap-2">
       <button
@@ -34,7 +34,7 @@
 import type { ProductSize } from '~~/types/product'
 
 const props = withDefaults(
-  defineProps<{ sizes: ProductSize[]; modelValue: string; unavailable?: string[] }>(),
+  defineProps<{ sizes: ProductSize[]; modelValue: string; unavailable?: string[]; hideSizeGuide?: boolean }>(),
   { unavailable: () => [] },
 )
 defineEmits<{ 'update:modelValue': [value: string]; 'open-size-guide': [] }>()

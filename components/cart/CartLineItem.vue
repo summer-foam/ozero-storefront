@@ -65,7 +65,7 @@
       >
         <p>{{ $t('commerce.cart.freeReturns') }}</p>
         <div class="flex flex-wrap gap-3 text-sm text-neutral-950">
-          <button type="button" class="underline underline-offset-4" :aria-label="`Save ${item.title} for later`" @click="emit('save', item.skuId)">
+          <button type="button" class="underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50" :disabled="saveDisabled" :aria-label="`Save ${item.title} for later`" @click="emit('save', item.skuId)">
             {{ $t('copy.saveForLater_yghz9l') }}
           </button>
           <span class="text-neutral-300" aria-hidden="true">|</span>
@@ -100,6 +100,7 @@ const { format } = useCurrency()
 const props = defineProps<{
   item: CartItem
   compact?: boolean
+  saveDisabled?: boolean
 }>()
 const emit = defineEmits<{
   updateQuantity: [skuId: string, quantity: number]
@@ -109,12 +110,15 @@ const emit = defineEmits<{
 }>()
 
 const maxQty = computed(() => props.item.maxQuantity ?? 10)
-const subtotal = computed(() => props.item.price * props.item.quantity)
-const originalSubtotal = computed(() =>
-  props.item.originalPrice && props.item.originalPrice > props.item.price
-    ? props.item.originalPrice * props.item.quantity
-    : null,
-)
+const subtotal = computed(() => props.item.lineTotal ?? props.item.price * props.item.quantity)
+const originalSubtotal = computed(() => {
+  const candidates = [
+    props.item.lineSubtotal,
+    props.item.originalPrice != null ? props.item.originalPrice * props.item.quantity : undefined,
+  ].filter((amount): amount is number => amount != null && amount > subtotal.value)
+
+  return candidates.length ? Math.max(...candidates) : null
+})
 
 const specLines = computed(() => {
   const lines: string[] = []

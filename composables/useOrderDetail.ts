@@ -1,9 +1,9 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import type { OrderDetail } from '~~/types/order'
-import { confirmOrderReceipt, continueOrderPayment, getOrderDetail } from '~~/services/api/order'
+import { confirmOrderReceipt, getOrderDetail } from '~~/services/api/order'
 
 export type OrderDetailContext = 'account' | 'standalone'
-export type OrderDetailAction = 'continue-payment' | 'confirm-receipt' | ''
+export type OrderDetailAction = 'confirm-receipt' | ''
 
 export interface UseOrderDetailOptions {
   orderNumber: MaybeRefOrGetter<string | undefined>
@@ -83,27 +83,6 @@ export function useOrderDetail(options: UseOrderDetailOptions) {
     }
   }
 
-  async function continuePayment() {
-    if (!order.value || actionLoading.value) return
-
-    actionLoading.value = 'continue-payment'
-    try {
-      const result = await continueOrderPayment({
-        orderNumber: order.value.orderNumber,
-        email: order.value.email || currentEmail.value || undefined,
-      })
-      await navigateTo(result.redirectTo, { external: result.redirectTo.startsWith('http') })
-    }
-    catch (paymentError) {
-      notify.error('Could not continue payment', {
-        description: actionErrorMessage(paymentError, 'Please try again or contact customer care with your order number.'),
-      })
-    }
-    finally {
-      actionLoading.value = ''
-    }
-  }
-
   async function confirmReceipt() {
     if (!order.value || actionLoading.value) return
 
@@ -133,7 +112,6 @@ export function useOrderDetail(options: UseOrderDetailOptions) {
     afterSalesTo,
     load,
     refresh: load,
-    continuePayment,
     confirmReceipt,
   }
 }

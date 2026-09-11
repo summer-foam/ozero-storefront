@@ -25,8 +25,9 @@ const items: CartItem[] = [
 ]
 
 describe('cart utility calculations', () => {
-  it('calculates row discount plus coupon discount', () => {
-    expect(calculateCartDiscountTotal(items, 5)).toBe(25)
+  it('does not deduct compare-at savings again from sale-price subtotal', () => {
+    expect(calculateCartDiscountTotal(items, 5)).toBe(5)
+    expect(calculateCartDiscountTotal(items)).toBe(0)
   })
 
   it('calculates shipping fee from the free shipping threshold', () => {

@@ -1,3 +1,5 @@
+> **已退役（2026-09-10）**：本文保留为历史记录。本站 `/checkout` 过渡页和模拟交易接口已移除/停用；当前行为以 [Shopify 结账与支付边界](shopify-checkout-payment.md) 及 [验收清单](shopify-checkout-payment-testing.md) 为准。不得按本文恢复模拟成功响应或直接 Stripe/PayPal 支付流程。
+
 # Payment Result Pages
 
 Status: Phase 1 page experience implemented against local payment-status contracts.

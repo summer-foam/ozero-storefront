@@ -14,13 +14,6 @@ export interface OrderListRequest {
   dateRange?: string[]
 }
 
-export type ContinueOrderPaymentRequest = OrderDetailRequest
-
-export interface ContinueOrderPaymentResult {
-  redirectTo: string
-  mock: boolean
-}
-
 export interface ConfirmOrderReceiptRequest {
   orderNumber: string
 }
@@ -39,13 +32,6 @@ function shouldUseMock(): boolean {
   } catch {
     return true
   }
-}
-
-export async function createOrder(body: Record<string, unknown>) {
-  return createApiClient()('/Order/Cart_SettleAccounts', {
-    method: 'POST',
-    body
-  })
 }
 
 export async function getOrderList(request: OrderListRequest = {}): Promise<OrderListResult> {
@@ -80,28 +66,6 @@ export async function getOrderDetail(query: OrderDetailRequest): Promise<OrderDe
   })
 
   return mapOrderDetail(raw)
-}
-
-export async function continueOrderPayment(query: ContinueOrderPaymentRequest): Promise<ContinueOrderPaymentResult> {
-  if (shouldUseMock()) {
-    const params = new URLSearchParams({
-      order: query.orderNumber,
-      provider: 'stripe',
-      mock: 'true',
-    })
-    if (query.email) params.set('email', query.email)
-
-    return {
-      redirectTo: `/payment/success?${params.toString()}`,
-      mock: true,
-    }
-  }
-
-  // TODO: Replace this with Tarbo's live payment-resume endpoint once the order payment contract is verified.
-  return {
-    redirectTo: `/payment/success?order=${encodeURIComponent(query.orderNumber)}`,
-    mock: false,
-  }
 }
 
 export async function confirmOrderReceipt(request: ConfirmOrderReceiptRequest): Promise<OrderActionResult> {

@@ -86,9 +86,10 @@ describe('cart page', () => {
     expect(wrapper.text()).toContain('FREE standard shipping')
     expect(wrapper.text()).toContain('Define Cropped Jacket *Nulu')
     expect(wrapper.text()).toContain('Saved Items')
-    expect(wrapper.text()).toContain('Sign in')
+    expect(wrapper.text()).toContain('View Wishlist')
     expect(wrapper.text()).toContain('Summary')
-    expect(wrapper.text()).toContain('PayPal')
+    expect(wrapper.text()).toContain('CHECKOUT')
+    expect(wrapper.text()).not.toContain('PayPal')
   })
 
   it('shows a page skeleton while the first cart load is in progress', () => {
@@ -118,5 +119,39 @@ describe('cart page', () => {
     expect(wrapper.text()).not.toContain('Loading cart')
     expect(wrapper.text()).toContain('Your cart is empty')
     expect(wrapper.text()).toContain('Continue shopping')
+    expect(wrapper.text()).not.toContain('CHECKOUT')
+    expect(wrapper.text()).not.toContain('Summary')
+  })
+
+  it('keeps cart controls visible after a save failure so the customer can retry', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    await useCartStore().addItem(item)
+    const wrapper = mount(CartPage, { global: { plugins: [pinia], stubs: stubs() } })
+    await flushPromises()
+    const state = wrapper.vm as unknown as { actions: { saveError: { value: string } } }
+    state.actions.saveError.value = 'commerce.wishlist.updateError'
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toBeTruthy()
+    expect(wrapper.get(`button[aria-label="Save ${item.title} for later"]`).exists()).toBe(true)
+    expect(wrapper.text()).toContain('Summary')
+    wrapper.unmount()
+  })
+
+  it('keeps checkout errors visible when the cart becomes empty', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useCartStore()
+    await store.addItem(item)
+    const wrapper = mount(CartPage, { global: { plugins: [pinia], stubs: stubs() } })
+    await flushPromises()
+    await wrapper.findAll('button').find(button => button.text().includes('CHECKOUT'))!.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Checkout is unavailable for preview items')
+    store.clear()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Your cart is empty')
+    expect(wrapper.text()).toContain('Checkout is unavailable for preview items')
+    wrapper.unmount()
   })
 })

@@ -2,6 +2,7 @@ import {
   TARBO_LOCALE_HEADER,
   TarboProxyConfigError,
   TarboProxyInputError,
+  TarboPaymentRetiredError,
   buildTarboProxyHeaders,
   buildTarboProxyTarget,
   resolveTarboProxyMarket,
@@ -31,6 +32,10 @@ export default defineEventHandler(async (event) => {
     })
   }
   catch (error) {
+    if (error instanceof TarboPaymentRetiredError) {
+      setResponseHeader(event, 'cache-control', 'no-store')
+      throw createError({ statusCode: 410, statusMessage: 'Legacy payment endpoints are retired.', data: { code: 'LEGACY_PAYMENT_DISABLED' } })
+    }
     if (error instanceof TarboProxyInputError) {
       throw createError({ statusCode: 400, statusMessage: error.message })
     }

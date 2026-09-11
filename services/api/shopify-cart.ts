@@ -35,6 +35,10 @@ export function getShopifyCart(cartId: string) {
   return request({ operation: 'get', cartId })
 }
 
+export function getShopifyCheckout(cartId: string): Promise<{ cart: Cart; checkoutUrl: string }> {
+  return $fetch<{ cart: Cart; checkoutUrl: string }>('/api/shopify/checkout', { method: 'POST', body: { cartId }, retry: 0 })
+}
+
 export function createShopifyCart(line: ShopifyCartLineInput, country?: string) {
   return request({
     operation: 'create',
@@ -48,8 +52,8 @@ export function addShopifyCartLine(cartId: string, line: ShopifyCartLineInput) {
   return request({ operation: 'add', cartId, variantId: line.variantId, quantity: line.quantity })
 }
 
-export function updateShopifyCartLine(cartId: string, lineId: string, quantity: number) {
-  return request({ operation: 'update', cartId, lineId, quantity })
+export function updateShopifyCartLine(cartId: string, lineId: string, quantity: number, variantId?: string) {
+  return request({ operation: 'update', cartId, lineId, quantity, ...(variantId ? { variantId } : {}) })
 }
 
 export function removeShopifyCartLine(cartId: string, lineId: string) {

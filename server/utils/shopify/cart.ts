@@ -122,6 +122,9 @@ export function parseShopifyCartRequest(input: unknown): ShopifyCartRequest {
   const source = input && typeof input === 'object' ? input as Record<string, unknown> : {}
   const operation = text(source.operation, 'operation', true) as ShopifyCartOperation
   if (!OPERATIONS.has(operation)) throw new ShopifyCartInputError('operation is invalid.')
+  if (Array.isArray(source.discountCodes) && source.discountCodes.length > 250) {
+    throw new ShopifyCartInputError('discountCodes must not contain more than 250 values.')
+  }
 
   const buyer = nestedObject(source.buyerIdentity)
   const address = nestedObject(source.address)
@@ -155,7 +158,7 @@ export function parseShopifyCartRequest(input: unknown): ShopifyCartRequest {
     ...(buyerIdentity ? { buyerIdentity } : {}),
     ...(deliveryAddress ? { address: deliveryAddress } : {}),
     discountCodes: Array.isArray(source.discountCodes)
-      ? source.discountCodes.map(code => text(code, 'discountCode', true)!).slice(0, 10)
+      ? source.discountCodes.map(code => text(code, 'discountCode', true)!)
       : undefined,
   }
 
@@ -189,6 +192,15 @@ const CART_FIELDS = `
   id
   checkoutUrl
   totalQuantity
+  discountCodes { code applicable }
+  discountApplications {
+    __typename
+    targetType
+    totalAllocatedAmount { amount currencyCode }
+    ... on CartCodeDiscountApplication { code }
+    ... on CartAutomaticDiscountApplication { title }
+    ... on CartCustomDiscountApplication { title }
+  }
   cost {
     subtotalAmount { amount currencyCode }
     totalAmount { amount currencyCode }
@@ -198,7 +210,12 @@ const CART_FIELDS = `
     nodes {
       id
       quantity
-      cost { totalAmount { amount currencyCode } }
+      cost {
+        amountPerQuantity { amount currencyCode }
+        compareAtAmountPerQuantity { amount currencyCode }
+        subtotalAmount { amount currencyCode }
+        totalAmount { amount currencyCode }
+      }
       merchandise {
         ... on ProductVariant {
           id
@@ -254,7 +271,7 @@ export function buildShopifyCartMutation(request: ShopifyCartRequest): ShopifyCa
   if (request.operation === 'update') {
     return {
       query: mutation('cartLinesUpdate', 'cartId: $cartId, lines: $lines', '$cartId: ID!, $lines: [CartLineUpdateInput!]!'),
-      variables: { cartId: request.cartId, lines: [{ id: request.lineId, quantity: request.quantity }] },
+      variables: { cartId: request.cartId, lines: [{ id: request.lineId, quantity: request.quantity, ...(request.variantId ? { merchandiseId: request.variantId } : {}) }] },
     }
   }
   if (request.operation === 'remove') {

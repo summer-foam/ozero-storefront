@@ -14,15 +14,6 @@
 
         <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
           <UButton
-            v-if="order.actions.canContinuePayment"
-            color="neutral"
-            icon="i-lucide-credit-card"
-            :loading="actionLoading === 'continue-payment'"
-            @click="$emit('continuePayment')"
-          >
-            {{ $t('commerce.order.continuePayment') }}
-          </UButton>
-          <UButton
             v-if="order.actions.canConfirmReceipt"
             variant="outline"
             color="neutral"
@@ -85,12 +76,11 @@ import type { OrderDetail } from '~~/types/order'
 
 const props = defineProps<{
   order: OrderDetail
-  actionLoading?: 'continue-payment' | 'confirm-receipt' | ''
+  actionLoading?: 'confirm-receipt' | ''
   afterSalesTo: RouteLocationRaw
 }>()
 
 defineEmits<{
-  continuePayment: []
   confirmReceipt: []
 }>()
 
