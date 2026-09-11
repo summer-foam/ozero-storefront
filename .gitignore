@@ -98,10 +98,17 @@ docs/*
 !docs/about-contact-pages.md
 !docs/faq-policy-pages.md
 !docs/payment-result-pages.md
+!docs/shopify-checkout-payment.md
+!docs/shopify-checkout-payment-testing.md
+!docs/shopify-cart-discounts.md
+!docs/shopify-cart-discounts-testing.md
 !docs/newsletter-discount-popup.md
+!docs/shopify-newsletter.md
+!docs/shopify-wishlist.md
 !docs/guest-order-lookup.md
 !docs/app-header-search.md
 !docs/collection-plp.md
+!docs/shopify-collection-filters.md
 !docs/app-header-navigation.md
 !docs/pdp-api-integration.md
 !docs/pdp-cart-reliability.md
@@ -117,10 +124,14 @@ docs/*
 !docs/shopify-home-editorial-trust-bar.md
 !docs/shopify-announcement-navigation.md
 !docs/shopify-pdp-recommendations-reviews.md
+!docs/shopify-pdp-extended-content.md
+!docs/shopify-product-sitemap.md
 !docs/shopify-support-content.md
 !docs/superpowers/
 !docs/superpowers/plans/
 !docs/superpowers/plans/2026-09-03-shopify-headless-migration.md
+!docs/superpowers/plans/2026-09-09-shopify-wishlist.md
+!docs/superpowers/plans/2026-09-10-shopify-cart-discounts.md
 !docs/auth-page-transitions.md
 !docs/eslint-code-review-2026-08-24.md
 !docs/production-output-unhead.md
@@ -129,3 +140,17 @@ docs/*
 # Locally downloaded mock images (perf testing only)
 public/mock-images/
 
+# Account center documentation
+!docs/shopify-account*.md
+!docs/superpowers/plans/2026-09-10-shopify-account.md
+!docs/superpowers/specs/
+!docs/superpowers/specs/2026-09-10-shopify-account-design.md
+
+!docs/shopify-order-self-service.md
+
+!docs/shopify-merchant-requests.md
+
+# Ephemeral local Shopify preview configuration
+.env.account-dev
+shopify/newsletter/shopify.app.account-dev.toml
+!docs/shopify-account-development.md

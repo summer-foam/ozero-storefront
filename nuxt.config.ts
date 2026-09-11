@@ -42,6 +42,13 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
+    '/orders/**': { robots: false, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
+    '/ja/orders/**': { robots: false, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
+    '/api/shopify/orders/**': { robots: false, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
+    '/account/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/ja/account/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/shopify/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/ja/shopify/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
     '/collections': { redirect: { to: '/', statusCode: 301 } },
     '/collections/': { redirect: { to: '/', statusCode: 301 } },
     '/ja/collections': { redirect: { to: '/ja', statusCode: 301 } },
@@ -84,12 +91,32 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
+    guestOrderCaptchaProvider: 'none',
     apiBase: privateApiBase,
+    customerSessionSecret: '',
+    customerSessionDir: './.data/customer-sessions',
+    accountEmail: {
+      storageDir: './.data/account-email',
+      provider: 'resend',
+      from: '',
+      resendApiKey: '',
+      httpUrl: '',
+      httpToken: '',
+      smtpHost: '',
+      smtpPort: 587,
+      smtpSecure: false,
+      smtpUser: '',
+      smtpPassword: '',
+    },
+    accountOrdersDir: './.data/account-orders',
+    accountOrdersSecret: '',
+    accountOrdersManualFulfillmentVerified: false,
     shopify: shopifyRuntime,
     public: {
       siteUrl,
       apiBase: publicApiBase,
       useMock,
+      shopifyAppClientId: shopifyRuntime.adminClientId,
       defaultCurrency: shopifyRuntime.defaultCurrency,
       stripePublishableKey,
       paypalClientId
@@ -129,7 +156,8 @@ export default defineNuxtConfig({
     // Known collection routes stay statically visible to sitemap/link-checker;
     // the dynamic server source currently enumerates product detail URLs.
     urls: collectionSitemapUrls,
-    sources: ['/api/__sitemap__/urls'],
+    // A cold Shopify snapshot may need several cursor pages in each market.
+    sources: [['/api/__sitemap__/urls', { timeout: 60000 }]],
   },
   ogImage: {
     enabled: false

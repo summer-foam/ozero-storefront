@@ -11,16 +11,22 @@ describe('Shopify runtime configuration', () => {
       NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN: 'private-token',
       NUXT_SHOPIFY_STOREFRONT_API_VERSION: '2026-07',
       NUXT_SHOPIFY_DEFAULT_CURRENCY: 'usd',
+      NUXT_SHOPIFY_ADMIN_CLIENT_ID: 'admin-client',
+      NUXT_SHOPIFY_ADMIN_CLIENT_SECRET: 'admin-secret',
     })
 
     expect(config).toEqual({
       storeDomain: 'ozero.myshopify.com',
+      checkoutAllowedHosts: '',
       storefrontPrivateToken: 'private-token',
       storefrontApiVersion: '2026-07',
       defaultCurrency: 'USD',
       customerAccountClientId: '',
       customerAccountClientSecret: '',
       adminApiToken: '',
+      adminApiVersion: '2026-07',
+      adminClientId: 'admin-client',
+      adminClientSecret: 'admin-secret',
     })
   })
 

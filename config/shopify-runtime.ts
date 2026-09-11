@@ -1,11 +1,15 @@
 export interface ShopifyRuntimeConfig {
   storeDomain: string
+  checkoutAllowedHosts?: string
   storefrontPrivateToken: string
   storefrontApiVersion: string
   defaultCurrency: string
   customerAccountClientId: string
   customerAccountClientSecret: string
   adminApiToken: string
+  adminApiVersion?: string
+  adminClientId?: string
+  adminClientSecret?: string
 }
 
 export interface ShopifyEndpointConfig {
@@ -40,12 +44,16 @@ export function normalizeShopifyDomain(value: string): string {
 export function readShopifyRuntimeConfig(env: Record<string, unknown> = process.env): ShopifyRuntimeConfig {
   return {
     storeDomain: normalizeShopifyDomain(valueOf(env, 'NUXT_SHOPIFY_STORE_DOMAIN')),
+    checkoutAllowedHosts: valueOf(env, 'NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS'),
     storefrontPrivateToken: valueOf(env, 'NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN'),
     storefrontApiVersion: valueOf(env, 'NUXT_SHOPIFY_STOREFRONT_API_VERSION') || DEFAULT_STOREFRONT_API_VERSION,
     defaultCurrency: normalizeCurrency(valueOf(env, 'NUXT_SHOPIFY_DEFAULT_CURRENCY') || DEFAULT_CURRENCY),
     customerAccountClientId: valueOf(env, 'NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID'),
     customerAccountClientSecret: valueOf(env, 'NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_SECRET'),
     adminApiToken: valueOf(env, 'NUXT_SHOPIFY_ADMIN_API_TOKEN'),
+    adminApiVersion: valueOf(env, 'NUXT_SHOPIFY_ADMIN_API_VERSION') || '2026-07',
+    adminClientId: valueOf(env, 'NUXT_SHOPIFY_ADMIN_CLIENT_ID'),
+    adminClientSecret: valueOf(env, 'NUXT_SHOPIFY_ADMIN_CLIENT_SECRET'),
   }
 }
 
