@@ -1,4 +1,3 @@
-import { useRuntimeConfig } from '#app'
 import type { RawProduct } from '~~/services/adapters/product.adapter'
 import searchDiscoveryFixture from '~~/services/mocks/search-discovery.fixture.json'
 import { listMockProducts } from '~~/services/mock/product.mock'
@@ -53,30 +52,14 @@ function buildMockSearchResponse(body: SearchProductsRequest): RawSearchResponse
   }
 }
 
+// No runtime context or HTTP client is needed for preview fixtures.
 export function createSearchApi() {
-  const config = useRuntimeConfig()
-  const apiClient = config.public.useMock ? undefined : createApiClient()
-
   async function searchProducts(body: SearchProductsRequest) {
-    if (config.public.useMock) return buildMockSearchResponse(body)
-
-    return apiClient!('/Search/GetSearchDataSource', {
-      method: 'POST',
-      body,
-    })
+    return buildMockSearchResponse(body)
   }
 
   async function getSearchDiscovery() {
-    if (config.public.useMock) {
-      return {
-        ...searchDiscoveryFixture,
-        products: listMockProducts('searchDiscovery'),
-      }
-    }
-
-    return apiClient!('/Search/GetSearchProductDataSourceList', {
-      method: 'GET',
-    })
+    return { ...searchDiscoveryFixture, products: listMockProducts('searchDiscovery') }
   }
 
   return { searchProducts, getSearchDiscovery }

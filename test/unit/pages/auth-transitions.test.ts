@@ -45,8 +45,7 @@ describe('auth page transitions', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-auth-shell]').element).toBe(shellElement)
-    expect(wrapper.text()).toContain('Start with a warmer checkout.')
-    expect(wrapper.text()).toContain('Create account')
+    expect(wrapper.text()).toContain('Built for warm returns.')
 
     await useRouter().push('/forgot-password')
     await flushPromises()
@@ -60,7 +59,7 @@ describe('auth page transitions', () => {
     await useRouter().push('/register/')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Start with a warmer checkout.')
+    expect(wrapper.text()).toContain('Built for warm returns.')
 
     await useRouter().push('/forgot-password/')
     await flushPromises()

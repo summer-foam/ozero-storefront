@@ -83,27 +83,14 @@ export function applyMockCollectionQuery(
   }
 }
 
+// Local preview data only. Live collections come from Shopify.
 export async function getCategories(): Promise<RawCategory[]> {
-  const config = useRuntimeConfig()
-  // TODO: remove the mock short-circuit once the backend is verified live
-  // (set NUXT_PUBLIC_USE_MOCK=false to use the real endpoint).
-  if (config.public.useMock) return categoriesFixture as unknown as RawCategory[]
-  return createApiClient()('/Categroy/GetCategroys') as unknown as Promise<RawCategory[]>
+  return categoriesFixture as unknown as RawCategory[]
 }
 
 export async function getCategoryProducts(body: Record<string, unknown>): Promise<RawCollectionResponse> {
-  const config = useRuntimeConfig()
-  // TODO: remove the mock short-circuit once the backend is verified live
-  // (set NUXT_PUBLIC_USE_MOCK=false to use the real endpoint).
-  if (config.public.useMock) {
-    const completeFixture = {
-      ...collectionProductsFixture,
-      redisProductModels: listMockProducts('collection'),
-    } as RawCollectionResponse
-    return applyMockCollectionQuery(completeFixture, body as CollectionRequestBody)
-  }
-  return createApiClient()('/Categroy/GetCategroysProduct', {
-    method: 'POST',
-    body,
-  }) as unknown as Promise<RawCollectionResponse>
+  return applyMockCollectionQuery({
+    ...collectionProductsFixture,
+    redisProductModels: listMockProducts('collection'),
+  } as RawCollectionResponse, body as CollectionRequestBody)
 }

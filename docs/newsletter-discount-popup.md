@@ -190,7 +190,7 @@ PUT /api/coupons/exchangeCoupons?code={code}&email={email}
 
 ## 埋点
 
-推荐事件：
+现有事件（经统计同意门控后发送到店面 GTM）：
 
 | 事件 | 时机 |
 |---|---|
@@ -201,19 +201,17 @@ PUT /api/coupons/exchangeCoupons?code={code}&email={email}
 | `newsletter_popup_error` | 订阅接口失败 |
 | `newsletter_coupon_copy` | 用户复制固定兑换码 |
 
-推荐 payload：
+payload 白名单：
 
 ```ts
 {
   trigger: 'delay' | 'exit_intent' | 'manual',
   offerCode: 'WELCOME15',
   offerLabel: '15% off',
-  pagePath: route.fullPath,
-  visitorId
 }
 ```
 
-当前后端 `accessLog` 未确认 newsletter 事件对应的 `behavior` 编码。1.0 可先通过 `useAnalytics()` 发送到前端事件总线；后端确认码表后再映射到 `POST /api/accessLog/SaveAccessLog`。
+页面上下文由 analytics runtime 统一脱敏补充，不传原始路径、visitorId 或订阅邮箱。Tarbo `SaveAccessLog` 已移除。未同意统计时不缓存、不补报订阅行为；订阅邮件的同意与统计同意分别管理。配置默认关闭，接入和验收见[事件目录](analytics/event-catalog.md)与[GTM 配置](analytics/google-tag-manager.md)。`newsletter_popup_success` 可设为 GA4 关键事件，不作为 Ads 主要购买目标。
 
 ## UI / UX 要求
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyMockCollectionQuery } from '../../../services/api/category'
+import { applyMockCollectionQuery } from '../../../services/mock/category-api.mock'
 import type { RawCollectionResponse } from '../../../services/adapters/collection.adapter'
 
 const fixture: RawCollectionResponse = {

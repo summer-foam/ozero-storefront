@@ -1,5 +1,4 @@
 import { newsletterOffer } from '~~/config/newsletter-offer'
-import { useVisitorStore } from '~~/stores/visitor'
 import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
 
 const CLOSED_UNTIL_KEY = 'newsletter_popup_closed_until'
@@ -17,27 +16,11 @@ export function useNewsletterPopup() {
   const { track } = useAnalytics()
   let delayTimer: number | null = null
 
-  function getPagePath() {
-    return route.fullPath || route.path || '/'
-  }
-
-  function getVisitorId() {
-    try {
-      return useVisitorStore().id || undefined
-    }
-    catch {
-      return undefined
-    }
-  }
-
   function analyticsPayload(activeTrigger: NewsletterPopupTrigger | null): NewsletterAnalyticsPayload {
-    const visitorId = getVisitorId()
     return {
       trigger: activeTrigger,
       offerCode: newsletterOffer.code,
       offerLabel: newsletterOffer.label,
-      pagePath: getPagePath(),
-      ...(visitorId ? { visitorId } : {}),
     }
   }
 

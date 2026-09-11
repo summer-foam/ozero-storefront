@@ -1,3 +1,5 @@
+> 历史文档：本页描述迁移前的 Tarbo 接入。当前分支已移除 Tarbo runtime 和本地旧账户 API；当前运行边界见 [Tarbo runtime 清理](tarbo-runtime-cleanup.md)。
+
 # Vitest Tarbo API contract testing with MSW
 
 The Vitest suite uses `msw/node` to intercept real `$fetch` calls made by the

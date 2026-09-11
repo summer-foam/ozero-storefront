@@ -19,7 +19,7 @@ const runtimeConfig = vi.hoisted(() => ({
 
 mockNuxtImport('useRuntimeConfig', () => () => runtimeConfig)
 
-vi.mock('../../../services/api/review', () => ({
+vi.mock('../../../services/mock/review-api.mock', () => ({
   getProductReviews: reviewApiMocks.getProductReviews,
 }))
 

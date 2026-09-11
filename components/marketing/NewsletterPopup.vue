@@ -156,7 +156,6 @@ const emailError = ref('')
 const submitError = ref('')
 const submitted = ref(false)
 const { submitting, subscribe } = useNewsletterSubscription()
-const route = useRoute()
 const { track } = useAnalytics()
 
 const panelRef = ref<HTMLElement | null>(null)
@@ -177,7 +176,6 @@ function analyticsPayload(): NewsletterAnalyticsPayload {
     trigger: props.trigger,
     offerCode: newsletterOffer.code,
     offerLabel: newsletterOffer.label,
-    pagePath: route.fullPath || route.path || '/',
   }
 }
 

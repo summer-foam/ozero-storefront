@@ -66,6 +66,7 @@ describe('NewsletterPopup', () => {
 
     expect(wrapper.text()).toContain('Please enter your email address.')
     expect(componentMocks.subscribeNewsletter).not.toHaveBeenCalled()
+    expect(componentMocks.track).not.toHaveBeenCalled()
   })
 
   it('explains that submitting opts in to marketing emails', () => {
@@ -90,6 +91,7 @@ describe('NewsletterPopup', () => {
 
     expect(wrapper.text()).toContain('Please enter a valid email address.')
     expect(componentMocks.subscribeNewsletter).not.toHaveBeenCalled()
+    expect(componentMocks.track).not.toHaveBeenCalled()
   })
 
   it('disables the submit action while a valid subscription is pending', async () => {
@@ -102,12 +104,11 @@ describe('NewsletterPopup', () => {
     const submit = wrapper.find('button[type="submit"]')
     expect(submit.attributes('disabled')).toBeDefined()
     expect(componentMocks.subscribeNewsletter).toHaveBeenCalledWith('shopper@example.com')
-    expect(componentMocks.track).toHaveBeenCalledWith('newsletter_popup_submit', expect.objectContaining({
+    expect(componentMocks.track).toHaveBeenCalledExactlyOnceWith('newsletter_popup_submit', {
       offerCode: 'WELCOME15',
       offerLabel: '15% off',
       trigger: 'delay',
-      pagePath: '/collections/gloves',
-    }))
+    })
   })
 
   it('shows the fixed coupon code and emits subscribed after successful subscription', async () => {
@@ -121,12 +122,11 @@ describe('NewsletterPopup', () => {
     expect(wrapper.text()).toContain('Thanks for signing up. Use code WELCOME15 for 15% off your first order.')
     expect(wrapper.text()).toContain('WELCOME15')
     expect(wrapper.emitted('subscribed')).toEqual([[]])
-    expect(componentMocks.track).toHaveBeenCalledWith('newsletter_popup_success', expect.objectContaining({
+    expect(componentMocks.track).toHaveBeenCalledWith('newsletter_popup_success', {
       offerCode: 'WELCOME15',
       offerLabel: '15% off',
       trigger: 'delay',
-      pagePath: '/collections/gloves',
-    }))
+    })
   })
 
   it('copies the fixed coupon code and emits coupon-copy', async () => {
@@ -140,12 +140,11 @@ describe('NewsletterPopup', () => {
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('WELCOME15')
     expect(wrapper.emitted('coupon-copy')).toEqual([[]])
-    expect(componentMocks.track).toHaveBeenCalledWith('newsletter_coupon_copy', expect.objectContaining({
+    expect(componentMocks.track).toHaveBeenCalledWith('newsletter_coupon_copy', {
       offerCode: 'WELCOME15',
       offerLabel: '15% off',
       trigger: 'delay',
-      pagePath: '/collections/gloves',
-    }))
+    })
   })
 
   it('shows an error and does not show the code when subscription fails', async () => {
@@ -159,11 +158,11 @@ describe('NewsletterPopup', () => {
     expect(wrapper.text()).toContain('We could not sign you up right now. Please try again.')
     expect(wrapper.text()).not.toContain('WELCOME15')
     expect(wrapper.emitted('subscribed')).toBeUndefined()
-    expect(componentMocks.track).toHaveBeenCalledWith('newsletter_popup_error', expect.objectContaining({
+    expect(componentMocks.track).toHaveBeenCalledWith('newsletter_popup_error', {
       offerCode: 'WELCOME15',
       offerLabel: '15% off',
       trigger: 'delay',
-      pagePath: '/collections/gloves',
-    }))
+    })
+    expect(componentMocks.track.mock.calls.map(call => call[0])).toEqual(['newsletter_popup_submit', 'newsletter_popup_error'])
   })
 })

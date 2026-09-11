@@ -3,10 +3,7 @@
     :title="$t('account.nav.savedItems')"
     :description="$t('commerce.wishlist.description')"
   >
-    <template v-if="useMock">
-      <UAlert v-if="mockError" color="error" variant="soft" :title="$t('copy.savedItemsUnavailable_18u4s0q')" />
-      <AccountSavedItems v-if="mockSavedItems" :result="mockSavedItems" @remove="removeMockSavedItem" />
-    </template>
+    <EmptyState v-if="useMock" icon="i-lucide-heart" :title="$t('copy.noSavedItemsYet_ad8ts7')" :description="$t('commerce.wishlist.description')" />
     <template v-else>
     <div class="flex flex-wrap items-center justify-between gap-4">
       <p class="text-sm text-neutral-600">{{ $t(saved.store.authenticated ? 'commerce.wishlist.accountSaved' : 'commerce.wishlist.guestSaved') }}</p>
@@ -57,19 +54,6 @@
 <script setup lang="ts">
 const saved = useSavedProducts()
 const useMock = useRuntimeConfig().public.useMock
-const mockAccount = useMock ? useAccount() : null
-const mockError = ref(false)
-const { data: mockSavedItems, refresh: refreshMockSavedItems } = await useAsyncData('mock-account-saved-items', async () => {
-  if (!mockAccount) return null
-  if (!await mockAccount.ensureAccountSession()) return null
-  try { return await mockAccount.loadSavedItems({ pageIndex: 1, pageSize: 12 }) }
-  catch { mockError.value = true; return null }
-})
-async function removeMockSavedItem(targetId: string, type: number) {
-  mockError.value = false
-  try { await mockAccount?.toggleSavedItem(targetId, type); await refreshMockSavedItems() }
-  catch { mockError.value = true }
-}
 const localePath = useLocalePath()
 const visibleCount = ref(12)
 function showMore() { visibleCount.value += 12 }

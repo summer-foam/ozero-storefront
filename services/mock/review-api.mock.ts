@@ -7,14 +7,6 @@ export interface GetProductReviewsParams {
   pageSize: number
 }
 
-function shouldUseMock(): boolean {
-  try {
-    return !!useRuntimeConfig().public.useMock
-  } catch {
-    return true
-  }
-}
-
 function emptyReviewsResponse(): RawProductReviewsResponse {
   return {
     avgRatings: '0',
@@ -77,16 +69,5 @@ function mockReviewsResponse(params: GetProductReviewsParams): RawProductReviews
 }
 
 export async function getProductReviews(params: GetProductReviewsParams): Promise<RawProductReviewsResponse> {
-  if (shouldUseMock()) return mockReviewsResponse(params)
-
-  return createApiClient()('/Review/GetProductReview', {
-    method: 'POST',
-    body: {
-      productId: params.productId,
-      page: {
-        pageIndex: params.pageIndex,
-        pageSize: params.pageSize,
-      },
-    },
-  }) as unknown as Promise<RawProductReviewsResponse>
+  return mockReviewsResponse(params)
 }

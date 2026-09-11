@@ -1,12 +1,14 @@
 # OZERO 独立站前端
 
+搜索框热门词已接入 Shopify 商店字段 `custom.popular_search_terms`，后台维护有序英文词表，搜索抽屉和搜索页同步展示。配置入口、缓存及验证记录见 [Shopify 热门搜索词](docs/shopify-search-terms.md)。
+
 购物车支持 **Save for later** 保存到现有 Wishlist 后移出购物车，以及在弹窗内修改颜色／尺码、保留数量并同步 Shopify 价格。支持失败重试和英日文交互；说明与测试步骤见 [购物车收藏与修改规格](docs/shopify-cart-item-actions.md)。
 
 购物车现已接入 Shopify 优惠码应用与移除，并同步远端优惠状态、实际金额及结账前购物车更新。接入与金额口径见 [购物车优惠码](docs/shopify-cart-discounts.md)，验证记录见 [优惠码测试](docs/shopify-cart-discounts-testing.md)。
 
 OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 
-第一期目标是 **适配现有后端 API**，完成官网/商城前台核心购物体验：Home、PLP、PDP、Search、Cart、Checkout 衔接、支付结果页、Blog 展示、政策页面和用户账户体系。
+当前分支以 **Shopify Headless** 提供商品、购物车、结账和账户能力，评价使用 Judge.me，联系表单使用服务端邮件通道。Tarbo runtime 已移除；清理范围、预览模式与历史文档边界见 [Tarbo runtime 清理](docs/tarbo-runtime-cleanup.md)。
 
 第二期计划单独开发独立 Blog/内容后端。第一期前端已经通过 `provider / api / adapter / types` 分层预留替换空间，后续切换 Blog 数据源时尽量不影响页面和组件。
 
@@ -43,7 +45,7 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 | 第三方脚本 | `@nuxt/scripts` | GTM、GA4、Meta Pixel、支付脚本等 |
 | 无障碍 | `@nuxt/a11y` | 开发期 a11y 审计与提示 |
 | OG image | `nuxt-og-image` | 动态社交分享图能力（一期默认关闭） |
-| 测试 | `Vitest` + `@nuxt/test-utils` + `MSW` | 单元测试与 Tarbo HTTP 契约测试 |
+| 测试 | `Vitest` + `@nuxt/test-utils` + `MSW` | 单元测试与当前服务的 HTTP 契约测试 |
 | 开发语言 | `TypeScript` | 类型约束和可维护性 |
 | 包管理器 | `pnpm` | 统一依赖安装方式 |
 | HTTP 请求 | Nuxt `$fetch` | 不使用 axios |
@@ -88,7 +90,7 @@ Windows PowerShell：
 Copy-Item .env.development.example .env.development
 ```
 
-然后根据实际环境填写 API 地址。
+然后填写 Shopify 域名和服务端凭据，参考下方 Shopify Headless 配置。
 
 ### 4. 启动开发环境
 
@@ -134,6 +136,8 @@ pnpm preview
 
 ## 环境变量
 
+Shopify 结账的 `NUXT_SHOPIFY_BUYER_IP_HEADER` 配置方法见 [买家 IP 配置速查](docs/shopify-checkout-authentication.md#配置速查)，包含 Cloudflare/Tunnel、Nginx、生产环境生效方式及 503/403/409 排查。
+
 项目按环境拆分配置：
 
 ```text
@@ -147,32 +151,25 @@ pnpm preview
 开发环境参考 `.env.development.example`：
 
 ```bash
-NUXT_PUBLIC_API_BASE=https://api.tarbo.shop/api
-NUXT_API_BASE=https://api.tarbo.shop/api
 NUXT_PUBLIC_SITE_URL=http://localhost:3000
 NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true
 NUXT_PUBLIC_USE_MOCK=false
 ```
 
-开发环境默认连接 Tarbo 后端 `https://api.tarbo.shop/api`，并关闭通用 API mock；PDP 商品详情通过 `GET /api/product/GetProductDetailDataSource` 接入，规格、评价摘要、SKU 图片与视频模型由 adapter 统一映射，视频分页接口按需补充。详情接入说明见 [`docs/pdp-api-integration.md`](docs/pdp-api-integration.md)。
-PDP 首发购买区支持按 SKU 库存限制数量和 Add to Bag；Notify Me 暂缓，Save 保留现有占位入口，Size Guide 入口保留。
+开发和生产模板均设置 `NUXT_PUBLIC_USE_MOCK=false`，实时数据走 Shopify。`true` 仅启用本地商品、分类、搜索、购物车和评价预览数据；不会启用旧账户接口或 Tarbo 回退。登录/注册使用 Shopify 流程，预览购物车不能结账。
 
 生产环境参考 `.env.production.example`：
 
 ```bash
-NUXT_PUBLIC_API_BASE=
-NUXT_API_BASE=
 NUXT_PUBLIC_SITE_URL=https://www.ozero.com
 NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 ```
 
 | 变量 | 可见范围 | 说明 |
 |---|---|---|
-| `NUXT_PUBLIC_API_BASE` | 浏览器 + 服务端 | 公开 API Base URL |
-| `NUXT_API_BASE` | 仅服务端 | 服务端私有 API Base URL |
 | `NUXT_PUBLIC_SITE_URL` | 浏览器 + 服务端 | 站点域名，用于 SEO、canonical、schema |
 | `NUXT_DISABLE_REMOTE_FONT_PROVIDERS` | 构建时 | 是否禁用 Google Fonts / Google Icons metadata provider |
-| `NUXT_PUBLIC_USE_MOCK` | 浏览器 + 服务端 | 是否在 API 层返回本地 mock fixtures（默认 `true`，设为 `false` 接真实后端） |
+| `NUXT_PUBLIC_USE_MOCK` | 浏览器 + 服务端 | 是否使用本地预览 fixtures（未设置时 `true`，开发/生产模板均为 `false`，实时服务使用 Shopify） |
 
 命令和环境文件对应关系：
 
@@ -194,12 +191,10 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 
 Mock 数据层说明：
 
-- 后端接口尚未完全就绪时，`services/api` 层会根据 `NUXT_PUBLIC_USE_MOCK` 返回 `services/mocks/` 下的本地 fixtures（如 `home.fixture.json`、`best-sellers.fixture.json`）。搜索结果使用独立的 `search-results.fixture.json`，内含 15 条可分页的开发预览商品；搜索结果与推荐商品图片均复用 `public/generated/` 下的本地资源，并由单测校验推荐图片路径可解析；详见 [`docs/search.md`](docs/search.md)。
-- 账户体系需要测试真实 API wrapper 流程时，可设置 `NUXT_PUBLIC_API_BASE=/api/mock`，走 Nuxt 本地 mock route；测试账号为 `shopper@example.com` / `password-1`，见 [`docs/local-account-mock.md`](docs/local-account-mock.md)。
-- 默认 `NUXT_PUBLIC_USE_MOCK=true`，前端可独立开发；接通真实后端时设为 `false`。
-- 生产环境模板显式设置 `NUXT_PUBLIC_USE_MOCK=false`；部署时必须同时配置当前 OZERO 独立后端的 API Base，避免生产环境静默使用本地 fixture。
-- 该开关只影响数据来源，不改变页面 → composable → api → adapter → 类型的分层流向。
-- Vitest 使用 `msw/node` 在 Node 内拦截真实 `$fetch`，只验证 Tarbo HTTP 契约，不影响开发环境 fixtures 或 Nuxt 本地 mock route；详见 [`docs/msw-testing.md`](docs/msw-testing.md)。
+- `services/mock/*-api.mock.ts` 只读取本地 fixtures，没有 HTTP 请求分支；composable 根据 `NUXT_PUBLIC_USE_MOCK` 选择预览数据或 Shopify 服务。
+- 未设置开关时保留本地预览默认值 `true`；开发和生产模板显式设置 `false`，需要配置 Shopify 服务端凭据。
+- 预览模式不模拟账户、订单或付款。登录/注册统一使用 Shopify，预览购物车禁止结账；Wishlist 预览页显示空态。
+- 首页分类、品牌内容及导航的本地展示 fallback 保留；非 mock 模式的首页商品接口失败或为空时返回空列表，不展示本地示例商品，也不会回退到 Tarbo。
 
 ## Shopify Headless 迁移
 
@@ -207,7 +202,7 @@ Mock 数据层说明：
 
 结算采用 Shopify Hosted Checkout，Stripe 作为 Shopify 第三方支付服务商；页面可以显示市场本地币种，但结账统一使用 Shopify 店铺默认币种。中国大陆主体必须使用 Shopify 可用的第三方支付服务商，Stripe 是否可用以店铺后台实际列表为准。
 
-当前已完成 Shopify 目录和 Cart 接入；购物车通过 `POST /api/shopify/checkout` 获取经服务器域名校验的最新结账地址，直接跳转 Shopify。本站结算过渡页已删除，Customer Account 订单页展示真实财务状态和官方状态页链接。详见 [Shopify 结账与支付边界](docs/shopify-checkout-payment.md)。
+当前已完成 Shopify 目录和 Cart 接入；购物车通过 `POST /api/shopify/checkout` 绑定服务端验证的客户身份、传递买家 IP，并获取经服务器域名校验的最新结账地址。游客会清除旧买家身份，准备期间账号变化会停止跳转。反向代理部署需配置可信 IP 头，详见 [登录与结账衔接](docs/shopify-checkout-authentication.md)。本站结算过渡页已删除，Customer Account 订单页展示真实财务状态和官方状态页链接。详见 [Shopify 结账与支付边界](docs/shopify-checkout-payment.md)。
 
 Shopify 模式下，PDP 的 “You may also like” 由 Storefront API `productRecommendations` 提供，最多展示 4 件商品（mock 模式同样限制）；商品评价由 Judge.me 私有 API 提供并保持现有自定义 UI。配置、数据映射、缓存与故障降级见 [`docs/shopify-pdp-recommendations-reviews.md`](docs/shopify-pdp-recommendations-reviews.md)。
 
@@ -221,7 +216,7 @@ Shopify 私有 Storefront token 由 Nuxt 服务端通过 `Shopify-Storefront-Pri
 
 首页 Hero 通过 Shopify `home_banner` Metaobject 管理，支持排序、发布状态、CTA 和轮播交互；测试店已创建定义并按本地 mock 导入 3 条 Active 轮播记录。无可用 Banner 或内容接口失败时会隐藏 Hero，不影响其他首页区块。后台字段、已导入内容、权限、发布及排查步骤见 [`docs/shopify-home-banner.md`](docs/shopify-home-banner.md)。
 
-首页 “Shop by Category” 通过 Shopify `home_featured_collection` Metaobject 管理精选集合与顺序；测试店已创建定义，并配置 Winter Gloves、Sport & Training、Work、Accessories 四条 Active 记录。无配置、空记录或内容接口失败时先回退到原有 Shopify 全部集合列表，目录失败或为空时再回退本地 fixtures；Best Sellers 与 New Arrivals 也具备本地商品 fallback。配置、数据流和维护方式见 [`docs/shopify-home-featured-collections.md`](docs/shopify-home-featured-collections.md)。
+首页 “Shop by Category” 通过 Shopify `home_featured_collection` Metaobject 管理精选集合与顺序；测试店已创建定义，并配置 Winter Gloves、Sport & Training、Work、Accessories 四条 Active 记录。无配置、空记录或内容接口失败时先回退到原有 Shopify 全部集合列表，目录失败或为空时再回退本地分类 fixtures；非 mock 模式下 Best Sellers 与 New Arrivals 查询失败或为空时，对应商品列表保持为空，其他区块正常展示。配置、数据流和回归验证见 [`docs/shopify-home-featured-collections.md`](docs/shopify-home-featured-collections.md)。
 
 首页 Editorial Banner 与 Trust Bar 已迁移到 Shopify `home_editorial` / `home_trust_item` Metaobjects：支持英文品牌内容、Shopify 图片、CTA、Lucide 图标名、可选链接、排序和启用状态；两个定义已启用翻译能力，动态 i18n 内容留待后续录入。接口失败或有效内容为空时按模块回退迁移前的本地英文内容。字段、测试店记录、缓存和排查步骤见 [`docs/shopify-home-editorial-trust-bar.md`](docs/shopify-home-editorial-trust-bar.md)。
 
@@ -357,7 +352,7 @@ ozero-storefront/
 │  └─ providers/
 ├─ stores/
 ├─ test/
-│  ├─ msw/                # 全局严格 Tarbo 请求拦截与默认 handlers
+│  ├─ msw/                # 全局严格 HTTP 请求拦截（各测试注册 handlers）
 │  └─ unit/               # 单元测试与 API HTTP 契约测试
 ├─ types/
 └─ utils/
@@ -389,7 +384,7 @@ ozero-storefront/
 
 - `layout`：Header、Footer、导航、站点框架（账户入口已接通真实登录/账户中心，见 [`docs/account-system.md`](docs/account-system.md)）；桌面端与移动端顶栏均使用单个搜索图标按钮，统一打开全局右侧 `SearchModal` 搜索侧栏（桌面最大 560px、移动端全宽），见 [`docs/app-header-search.md`](docs/app-header-search.md)；桌面端地区选择器使用与其他操作按钮一致的单个地球图标，点击展开语言／币种下拉菜单；主导航使用等宽外轨三栏布局保持绝对居中，见 [`docs/app-header-navigation.md`](docs/app-header-navigation.md)
 - `auth`：登录、注册、找回/重置密码表单与账户入口壳层；注册页仅收集邮箱与密码；认证页使用独立 `auth` layout，不显示全站 Header/Footer；邮箱输入支持 Tab 域名补全，见 [`docs/account-system.md`](docs/account-system.md)
-- `account`：账户 Dashboard、订单列表/详情、Saved Items、地址簿、账户设置，统一通过 `useAccount` 读取稳定类型；会员订单详情使用 `/account/orders/{ShopifyOrderId}`，独立 `/orders/{orderNumber}` 为游客查询入口，游客查单 `/orders/track` 与 `/orders/{orderNumber}` 使用 Shopify 订单号 + 下单邮箱查询最近 60 天订单（只读，预留人机验证接口，无 Tarbo/mock 回退），见 [`docs/guest-order-lookup.md`](docs/guest-order-lookup.md)；Dashboard 用户卡片提供 Logout 入口；Address Book 使用新增/编辑地址弹窗与删除确认弹窗（真实删除端点待后端确认）；Settings 使用只读 Account Details + modal 编辑（邮箱改动等待后端验证码接口），见 [`docs/account-system.md`](docs/account-system.md)
+- `account`：通过 Shopify Customer Account 提供资料、地址、订单及账户设置，Wishlist 使用现有 Shopify 会话同步；游客订单通过订单号 + 下单邮箱只读查询，见 [游客查单](docs/guest-order-lookup.md)。旧 Tarbo 账户、密码表单和本地账户 mock 已移除。
 - `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱；关闭状态按需挂载灯箱，避免首屏重复轮播和全尺寸图片开销；Shopify 主图及灯箱使用 Nuxt Image breakpoint `sizes` 生成足够分辨率的代理图，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + `Sold Out`（暂时隐藏 Notify Me 文案），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404 + `Home / 分类 / 商品` 面包屑，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP Review Highlights：读取产品评论、规则化摘要、Fit 信号、23px #FFA300 评分星星、Nuxt UI USelect 筛选/排序和 Load more，见 [`docs/pdp-review-highlights.md`](docs/pdp-review-highlights.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
 - `cart`：侧滑 `CartDrawer` 保持 mini cart / 快速查看形态，独立 `/cart` 为 lululemon 式 My Bag 详情页，点击 Summary 的 `CHECKOUT` 后刷新 Shopify Cart 并直接进入 Shopify Hosted Checkout；商品行、订单汇总、对账提示与静态 Saved Items 提示见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)（购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤、小计价格与紧凑 Qty 间距见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)；CartLineItem 数量选择器使用 Nuxt UI `USelect`，见 [`docs/cart-quantity-uselect.md`](docs/cart-quantity-uselect.md)；首次进入整页骨架 + 后续局部骨架策略见 [`docs/cart-skeleton-loading.md`](docs/cart-skeleton-loading.md)）
 - `checkout`：本站 `/checkout` 页面和假 PayPal 入口已删除；购物车直接进入 Shopify Hosted Checkout。三个旧模拟交易 API 永久返回 410，旧结果页只提供中性引导；订单中心查询 Shopify 真实财务状态。详见 [支付边界](docs/shopify-checkout-payment.md) 与 [验收清单](docs/shopify-checkout-payment-testing.md)。
@@ -477,7 +472,7 @@ URL 约定：
 - 政策页：`/policies/{policy-type}`
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 Shopify Metaobjects；`data/support.ts` 保留原始示例）
 - 品牌页：`/about`
-- 联系页：`/contact`（表单提交走 `server/api/contact.post.ts`）
+- 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；发信、可信代理及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
 - 国际化前缀：日文在上述路径前加 `/ja`，韩文加 `/ko`；slug 本身保持不变。
 
 ### Newsletter 订阅折扣弹窗
@@ -521,31 +516,23 @@ app/pages/product/[slug].vue
   ↓
 useProductDetail()
   ↓
-services/api/product.ts
+services/api/shopify.ts → server/api/shopify/catalog.get.ts
   ↓
-mapProductDetail()
+mapShopifyProductDetail()
   ↓
 types/product.ts
 ```
 
 ### `services/api`
 
-职责：
-
-- 封装接口路径
-- 维护请求方法
-- 处理 query/body
-- 调用统一 `createApiClient`
-- 登录后自动通过 `createApiClient` 注入 `Authorization: Bearer <token>`
-- 识别后端 `HTTP 200 + {"message":"Login status invalid"}`，清理本地 token 并按 401 处理
-
-示例：
+封装同源 Nuxt 接口的路径、方法和参数。Shopify 私有 token 和客户会话由 `server/api/shopify` 与 `server/utils/shopify` 处理，浏览器使用 `$fetch` / `useRequestFetch` 调用同源路由。旧 `createApiClient` 和浏览器 Bearer token 认证已删除。
 
 ```ts
-export async function getProductDetail(params: Record<string, string | number>) {
-  return createApiClient()('/product/GetProductDetailDataSource', {
-    method: 'GET',
-    query: params,
+export async function subscribeNewsletter(email: string) {
+  return $fetch('/api/shopify/newsletter', {
+    method: 'POST',
+    retry: 0,
+    body: { email, consent: true },
   })
 }
 ```
@@ -559,20 +546,7 @@ export async function getProductDetail(params: Record<string, string | number>) 
 - 图片、价格、库存等格式统一
 - 隔离接口命名差异
 
-示例：
-
-```ts
-export function mapProductCard(raw: any): ProductCard {
-  return {
-    id: String(raw?.id ?? ''),
-    slug: String(raw?.keyName ?? raw?.slug ?? raw?.id ?? ''),
-    title: String(raw?.productName ?? raw?.title ?? ''),
-    image: String(raw?.coverImage ?? raw?.image ?? ''),
-    price: Number(raw?.sellingPrice ?? raw?.price ?? 0),
-    currency: String(raw?.currencyName ?? 'USD')
-  }
-}
-```
+Shopify 商品使用 `mapShopifyProductCard` / `mapShopifyProductDetail`。保留的历史字段适配器只服务本地 preview fixtures，不再连接旧后端。
 
 ### `types`
 
@@ -624,32 +598,31 @@ export function mapProductCard(raw: any): ProductCard {
 
 ## 测试策略
 
-详见 [`docs/testing-roadmap.md`](docs/testing-roadmap.md)；Tarbo 请求契约测试的约定与扩展方式见 [`docs/msw-testing.md`](docs/msw-testing.md)。
+测试运行方式见下文；历史测试路线图见 [`docs/testing-roadmap.md`](docs/testing-roadmap.md)。当前清理与验证记录见 [Tarbo runtime 清理](docs/tarbo-runtime-cleanup.md)。
 
 ### 当前已接入
 
 - **运行器：** Vitest，配置在 `vitest.config.ts`（通过 `@nuxt/test-utils` 的 `defineVitestConfig`）。
 - **默认环境：** `node`（纯函数、无 DOM，最快）。
 - **HTTP 拦截：** `msw/node` 由 `test/msw/setup.ts` 全局启动，并以 `onUnhandledRequest: 'error'` 阻止未注册请求访问网络。
-- **测试位置：** `test/unit/` 按源码路径镜像；共享请求 handlers 放在 `test/msw/`。
+- **测试位置：** `test/unit/` 按源码路径镜像；HTTP handlers 由各测试通过 `server.use(...)` 注册。
 - **命令：** `pnpm test`（单次）、`pnpm test:watch`（watch）。
 - **提交门禁：** Claude Code `PreToolUse` 钩子（`.claude/hooks/pre-commit-test.mjs`，在 gitignore 的 `.claude/settings.local.json` 中接线）会在 Claude 执行 `git commit` 前运行 `pnpm test`，失败则阻止提交。
 
 已覆盖纯转换层、购物车核心业务与高价值 composable：
 
-- **adapters：** product、cart、category、blog、home、search、auth、member、order —— 字段映射、兜底链、默认值、类型转换、数组降级。
+- **adapters：** product、cart、category、blog、home、search、Shopify 与 Customer Account —— 字段映射、兜底链、默认值、类型转换、数组降级。
 - **utils：** price、route、image、guards、schema（Product / Breadcrumb / FAQPage）、seo、search route、cart totals/free-shipping/quantity clamp、contact 表单校验/提交 payload 映射。
-- **cart business：** cart API mock layer、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
+- **cart business：** 本地 cart preview 服务、Pinia cart store、`useCart` totals/coupon flow、PDP add-to-cart payload、CartLineItem 规格/数量交互。
 - **product components：** `ProductCard` 核心分支与 `ProductGallery` 的灯箱延迟挂载、图片加载策略、拖拽/键盘打开行为。
-- **stores/composables：** `ui` 搜索侧栏开关、`auth` token/最近登录账户、`useEmailDomainCompletion`、`useCheckout` 登录用户预填、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据，以及 `useSearchDiscovery` 的按币种 10 分钟缓存/过期后台刷新/请求去重与 `useSearchResults` 的有界分页累积/局部重试。
-- **Tarbo HTTP 契约：** 使用真实 `$fetch` 验证 Auth、Newsletter、PDP Detail、PDP Video、Reviews 的 URL、Method、Header、Query/Body、响应映射，以及 HTTP / 网络 / 登录状态错误；服务存在 fixture 分支时强制 `useMock=false`。
+- **stores/composables：** `ui` 搜索侧栏开关、`useEmailDomainCompletion`、`useProductPurchase` 选择/价格/缺货态、`useCurrency` cookie 格式化、`useNewsletterPopup` 延迟与关闭持久化、`useProductDetailsNav` 联动滚动、`useAnnouncementBar` 轮播/关闭、`useCollection` URL query + 数据流、`useHomePage` 聚合数据，以及 `useSearchDiscovery` 的按币种 10 分钟缓存/过期后台刷新/请求去重与 `useSearchResults` 的有界分页累积/局部重试。
+- **HTTP 契约：** Shopify、Newsletter、游客订单和邮件等当前服务通过 MSW 验证请求与错误处理；不再注册 Tarbo 默认 handlers。
 
-### 如何新增 Tarbo API 契约测试
+### 如何新增 HTTP 契约测试
 
-1. 在 `test/msw/handlers.ts` 用精确 Method + URL 添加默认成功 handler，并校验后端依赖的 Header、Query 和 Body。
-2. 在 `test/unit/api/` 调用真实 service API；需要绕过 fixture 时将测试 runtime config 的 `useMock` 设为 `false`。
-3. 用 `server.use(...)` 在单个测试中覆盖 400/500、网络错误或特殊业务响应。每个测试后 handler 会自动恢复。
-4. 不添加 catch-all passthrough；未注册请求必须直接失败，防止测试越过固定 mock。
+1. 在对应测试中用 `server.use(...)` 注册精确 Method + URL 的 handler。
+2. 调用真实 service，校验请求参数、响应映射和失败行为。
+3. 每个测试结束后自动移除 handlers；禁止 catch-all passthrough，未注册请求必须失败。
 
 ### 如何新增组件 / composable 测试
 
@@ -829,7 +802,17 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 
 ### 广告推流和网站数据分析
 
-使用 Google Ads，配合 `@nuxt/scripts` 接入 GTM / GA4 等第三方脚本。
+第一阶段的 GA4 + Google Ads 店面代码已接入：Nuxt 通过 `@nuxt/scripts` 手动加载 GTM，Shopify Customer Privacy 控制同意状态；页面、列表、商品、确认后的购物车、结账跳转与 newsletter 经过统一脱敏和去重。Shopify 托管结账及 purchase 由 Google & YouTube 官方应用负责，Nuxt 不重复发送购买事件。
+
+**默认配置关闭真实上报。** 用户已提供 GTM/GA4 ID，本地开发环境已填写测试 GTM 配置，但隐私配置为空，暂不加载 GTM。生产电商还需要核对官方商品 ID 样本。账号连接、正式域名跨域归因、订单/Ads 验收与发布仍待完成，不能视为已经接通 Google。配置步骤见 [GTM/GA4/Ads](docs/analytics/google-tag-manager.md)、[隐私同意](docs/analytics/google-tag-manager-consent.md)，字段与业务口径见[事件目录](docs/analytics/event-catalog.md)，上线流程见[验收记录](docs/analytics/verification.md)和[运维说明](docs/analytics/operations.md)。
+
+完整范围与数据口径见[设计说明](docs/superpowers/specs/2026-09-11-headless-google-analytics-design.md)，文件清单、分阶段任务、后台配置与验收关卡见[实现计划](docs/superpowers/plans/2026-09-11-headless-google-analytics.md)。正式域名规划为 `www.ozero.com` 店面及 `checkout.ozero.com` 结账，绑定与生效情况需在实施时核验。
+
+本次代码范围、验证结果和剩余外部依赖见[实施记录](docs/analytics/implementation-report.md)。
+
+GTM 后台工作区配置已合并保存，尚未发布；备份、配置源文件和剩余联调项见[容器配置交接](docs/analytics/gtm/README.md)。
+
+Google Ads 配置按用户要求暂缓（2026-09-11），后续账户连接、AW ID、标签与转化验收见 [Google Ads 配置待办](docs/tasks/google-ads-setup.md)；当前继续处理 GA4 与 Shopify 隐私配置。
 
 
 账户中心现已接入站内资料、邮箱双验证码、地址、订单自助操作及 Shopify 后台嵌入审核。完整执行计划见 [`docs/superpowers/plans/2026-09-10-shopify-account.md`](docs/superpowers/plans/2026-09-10-shopify-account.md)，配置和上线验收见 [`docs/shopify-account.md`](docs/shopify-account.md)，邮件服务见 [`docs/shopify-account-email.md`](docs/shopify-account-email.md)，订单规则见 [`docs/shopify-order-self-service.md`](docs/shopify-order-self-service.md)。应用配置/真实店铺验收尚待部署配置后执行。
@@ -859,3 +842,5 @@ Shopify 账户中心版本 `ozero-account-20260910` 已上传并通过远端检�
 支付改造已在新的临时 HTTPS 联调地址启动，公网访问和旧支付接口停用检查通过；当前地址及新域名的 Shopify 登录回调配置见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md#支付改造临时联调启动2026-09-10)。
 
 结账域名校验兼容运行时带 `https://` 的店铺配置，避免合法 Shopify 结账被误拒绝为422；额外域名仍要求精确主机名。复现与回归记录见 [`docs/shopify-checkout-payment-testing.md`](docs/shopify-checkout-payment-testing.md#runtime-store-domain-regression-2026-09-10)。
+
+2026-09-11 Shopify 测试付款临时联调完成启动验证后，已按用户要求关闭商城服务和公网隧道，其他问题留到周一处理。此前独立构建、47项结账回归和公网结账准备检查通过；当前店铺为 `ozero-store.myshopify.com`。旧临时链接不再提供本次联调服务，运行、关闭与恢复配置记录见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md#shopify-测试付款联调2026-09-11)。

@@ -1,5 +1,5 @@
 import { computed, readonly, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
-import { getProductReviews } from '~~/services/api/review'
+import { getProductReviews } from '~~/services/mock/review-api.mock'
 import { getJudgeMeProductReviews } from '~~/services/api/judge-me'
 import { buildProductReviewHighlights, mapProductReviewsPage } from '~~/services/adapters/review.adapter'
 import type { ProductRating } from '~~/types/product'

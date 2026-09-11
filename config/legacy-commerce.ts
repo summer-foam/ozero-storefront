@@ -15,7 +15,3 @@ export function legacyCommerceRedirect(path: string): string | null {
   }
   return null
 }
-
-export function developmentMockAllowed(development: boolean, flag: unknown): boolean {
-  return development && (flag === true || flag === 'true')
-}

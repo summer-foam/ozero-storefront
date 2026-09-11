@@ -5,18 +5,13 @@ import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
 import { STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
-const publicApiBase = process.env.NUXT_PUBLIC_API_BASE || '/api/tarbo'
-const privateApiBase = process.env.NUXT_API_BASE || 'http://api.tarbo.shop/api'
 const shopifyRuntime = readShopifyRuntimeConfig(process.env)
 const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
   loc: `/collections/${collection.slug}`,
   changefreq: 'weekly' as const,
   priority: 0.7 as const,
 }))
-// Mock toggle: serve local fixtures from the API layer instead of hitting the
-// backend. Defaults to `true` so the storefront runs on review-friendly mock
-// data; set NUXT_PUBLIC_USE_MOCK=false to wire the real backend. TODO: flip the
-// default to false once all storefront endpoints are verified against live.
+// Preview fixtures are local only; useMock=false selects Shopify services.
 const useMock = parsePublicMockFlag(process.env.NUXT_PUBLIC_USE_MOCK)
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -84,6 +79,7 @@ export default defineNuxtConfig({
       '../stores',
       '../utils',
       '../services/api',
+      '../services/mock',
       '../services/adapters'
     ]
   },
@@ -100,7 +96,6 @@ export default defineNuxtConfig({
       httpUrl: '',
       httpToken: '',
     },
-    apiBase: privateApiBase,
     customerSessionSecret: '',
     customerSessionDir: './.data/customer-sessions',
     accountEmail: {
@@ -122,7 +117,6 @@ export default defineNuxtConfig({
     shopify: shopifyRuntime,
     public: {
       siteUrl,
-      apiBase: publicApiBase,
       useMock,
       analytics: {
         enabled: false,

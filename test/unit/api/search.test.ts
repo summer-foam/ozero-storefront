@@ -1,58 +1,10 @@
-// @vitest-environment nuxt
-
 import { stat } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-const apiMocks = vi.hoisted(() => ({
-  createApiClient: vi.fn(),
-  request: vi.fn(),
-}))
-vi.mock('../../../services/api/client', () => ({ createApiClient: apiMocks.createApiClient }))
-vi.mock('#app', async (importOriginal) => {
-  const original = await importOriginal<typeof import('#app')>()
-  return {
-    ...original,
-    useRuntimeConfig: () => globalThis.useRuntimeConfig?.() ?? original.useRuntimeConfig(),
-  }
-})
-
-describe('search API', () => {
-  beforeEach(() => {
-    vi.resetModules()
-    vi.clearAllMocks()
-    vi.stubGlobal('useRuntimeConfig', () => ({ public: { useMock: false } }))
-    apiMocks.createApiClient.mockReturnValue(apiMocks.request)
-  })
-
-  it('posts the exact product-search request without caller-controlled currency', async () => {
-    apiMocks.request.mockResolvedValue({ models: { productModels: [] } })
-    const { createSearchApi } = await import('../../../services/api/search')
-    const { searchProducts } = createSearchApi()
-
-    await searchProducts({ keyWord: 'winter', pageIndex: 2, pageSize: 12 })
-
-    expect(apiMocks.request).toHaveBeenCalledWith('/Search/GetSearchDataSource', {
-      method: 'POST',
-      body: { keyWord: 'winter', pageIndex: 2, pageSize: 12 },
-    })
-  })
-
-  it('gets discovery data without caller-controlled currency', async () => {
-    apiMocks.request.mockResolvedValue({ products: [], words: [] })
-    const { createSearchApi } = await import('../../../services/api/search')
-    const { getSearchDiscovery } = createSearchApi()
-
-    await getSearchDiscovery()
-
-    expect(apiMocks.request).toHaveBeenCalledWith('/Search/GetSearchProductDataSourceList', {
-      method: 'GET',
-    })
-  })
-
+describe('local search preview fixtures', () => {
   it('filters and paginates local products without calling the network in mock mode', async () => {
-    vi.stubGlobal('useRuntimeConfig', () => ({ public: { useMock: true } }))
-    const { createSearchApi } = await import('../../../services/api/search')
+    const { createSearchApi } = await import('../../../services/mock/search-api.mock')
     const { searchProducts, getSearchDiscovery } = createSearchApi()
 
     const result = await searchProducts({ keyWord: 'GLOVE', pageIndex: 1, pageSize: 2 })
@@ -62,12 +14,10 @@ describe('search API', () => {
     expect(result.models.totalCount).toBeGreaterThan(2)
     expect(result.models.pageCount).toBeGreaterThan(1)
     expect(discovery.words).toContain('winter gloves')
-    expect(apiMocks.request).not.toHaveBeenCalled()
   })
 
   it('publishes mock discovery product images that exist under public', async () => {
-    vi.stubGlobal('useRuntimeConfig', () => ({ public: { useMock: true } }))
-    const { createSearchApi } = await import('../../../services/api/search')
+    const { createSearchApi } = await import('../../../services/mock/search-api.mock')
     const { getSearchDiscovery } = createSearchApi()
 
     const discovery = await getSearchDiscovery()
@@ -82,23 +32,4 @@ describe('search API', () => {
     await Promise.all(imageChecks)
   })
 
-  it('captures runtime config and the API client before delayed requests run', async () => {
-    const runtimeConfig = vi.fn(() => ({ public: { useMock: false } }))
-    vi.stubGlobal('useRuntimeConfig', runtimeConfig)
-    apiMocks.request.mockResolvedValue({ products: [], words: [] })
-    const { createSearchApi } = await import('../../../services/api/search')
-
-    const { getSearchDiscovery } = createSearchApi()
-    expect(runtimeConfig).toHaveBeenCalledTimes(1)
-    expect(apiMocks.createApiClient).toHaveBeenCalledTimes(1)
-
-    vi.stubGlobal('useRuntimeConfig', () => {
-      throw new Error('runtime config accessed after setup')
-    })
-    await getSearchDiscovery()
-
-    expect(apiMocks.request).toHaveBeenCalledWith('/Search/GetSearchProductDataSourceList', {
-      method: 'GET',
-    })
-  })
 })

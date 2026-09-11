@@ -1,4 +1,4 @@
 import { setupServer } from 'msw/node'
-import { handlers } from './handlers'
 
-export const server = setupServer(...handlers)
+// Each HTTP test registers its own handlers; unexpected requests remain errors.
+export const server = setupServer()

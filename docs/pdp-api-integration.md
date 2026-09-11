@@ -1,3 +1,5 @@
+> 历史文档：本页描述迁移前的 Tarbo 接入。当前分支已移除 Tarbo runtime 和本地旧账户 API；当前运行边界见 [Tarbo runtime 清理](tarbo-runtime-cleanup.md)。
+
 # PDP API 接入
 
 PDP 入口保持 `app/pages/product/[slug].vue` 的现有调用方式不变：页面仍通过 `useProductDetail().fetchBySlug(slug)` 获取稳定的 `ProductDetail`，组件不直接读取 Tarbo 原始字段。

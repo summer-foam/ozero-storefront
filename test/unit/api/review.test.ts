@@ -1,7 +1,7 @@
 // @vitest-environment nuxt
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getProductReviews } from '../../../services/api/review'
+import { getProductReviews } from '../../../services/mock/review-api.mock'
 
 describe('review api mock layer', () => {
   beforeEach(() => {

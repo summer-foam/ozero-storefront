@@ -15,6 +15,4 @@ export interface NewsletterAnalyticsPayload extends Record<string, unknown> {
   trigger?: NewsletterPopupTrigger | null
   offerCode: string
   offerLabel: string
-  pagePath: string
-  visitorId?: string
 }

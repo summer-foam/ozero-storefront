@@ -1,8 +1,8 @@
 import type { CartDiscountCode, CartReconChange } from '~~/types/cart'
 import type { ProductCard } from '~~/types/product'
-import type { CouponValidationResult, ShippingEstimate } from '~~/services/api/cart'
-import { getBestSellers } from '~~/services/api/home'
-import { getShippingEstimate, reconcileCart, validateCoupon } from '~~/services/api/cart'
+import type { CouponValidationResult, ShippingEstimate } from '~~/services/mock/cart-api.mock'
+import { getBestSellers } from '~~/services/mock/home-api.mock'
+import { getShippingEstimate, reconcileCart, validateCoupon } from '~~/services/mock/cart-api.mock'
 import { mapProductCard } from '~~/services/adapters/product.adapter'
 import { getShopifyProducts } from '~~/services/api/shopify'
 import { getShopifyCheckout } from '~~/services/api/shopify-cart'
@@ -20,7 +20,6 @@ export function useCart() {
   const analytics = useAnalytics()
   const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { format, currency } = useCurrency()
-  const visitorId = useVisitorId()
   const notify = useNotify()
   const { t } = useI18n()
   const market = useStorefrontMarket()
@@ -154,7 +153,7 @@ export function useCart() {
       reconChanges.value = []
       return { changes: [], ok: !cartStore.syncError }
     }
-    const result = await reconcileCart(cartStore.items, visitorId.value)
+    const result = await reconcileCart()
     const currentSkuIds = new Set(cartStore.items.map(item => item.skuId))
     const relevantChanges = result.changes.filter(change => currentSkuIds.has(change.skuId))
     reconChanges.value = relevantChanges
