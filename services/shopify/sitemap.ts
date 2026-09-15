@@ -1,7 +1,7 @@
 import type { SitemapUrl } from '@nuxtjs/sitemap'
 import {
   DEFAULT_STOREFRONT_LOCALE,
-  ENABLED_STOREFRONT_MARKETS,
+  INDEXABLE_STOREFRONT_MARKETS,
   localizeStorefrontPath,
   type EnabledStorefrontMarket,
 } from '~~/config/storefront-markets'
@@ -56,7 +56,7 @@ async function fetchMarketProducts(client: StorefrontGraphqlClient, market: Enab
 }
 
 export async function fetchShopifyProductSitemap(client: StorefrontGraphqlClient): Promise<SitemapUrl[]> {
-  const markets = await Promise.all(ENABLED_STOREFRONT_MARKETS.map(async market => ({
+  const markets = await Promise.all(INDEXABLE_STOREFRONT_MARKETS.map(async market => ({
     market,
     products: await fetchMarketProducts(client, market),
   })))

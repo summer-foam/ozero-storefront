@@ -82,7 +82,7 @@ describe('useHomePage with Shopify', () => {
       .mockResolvedValueOnce({ products: [], pageInfo: {} })
       .mockResolvedValueOnce({ products: [], pageInfo: {} })
     shopifyMocks.getCollections.mockReset().mockResolvedValue({ collections: [], pageInfo: {} })
-    await clearNuxtData('home-page:en-US:USD')
+    await clearNuxtData()
   })
 
   it('exposes Shopify metaobject banners in real API mode', async () => {
@@ -94,7 +94,7 @@ describe('useHomePage with Shopify', () => {
 
   it('keeps the rest of the homepage available when banner loading fails', async () => {
     shopifyMocks.getHomeBanners.mockRejectedValue(new Error('Shopify content unavailable'))
-    await clearNuxtData('home-page:en-US:USD')
+    await clearNuxtData()
 
     const page = await useHomePage()
 
@@ -115,7 +115,7 @@ describe('useHomePage with Shopify', () => {
       collections: [{ id: 'fallback', handle: 'all', title: 'All products' }],
       pageInfo: {},
     })
-    await clearNuxtData('home-page:en-US:USD')
+    await clearNuxtData()
 
     const page = await useHomePage()
 
@@ -128,7 +128,7 @@ describe('useHomePage with Shopify', () => {
       collections: [{ id: 'fallback', handle: 'winter-gloves', title: 'Winter Gloves' }],
       pageInfo: {},
     })
-    await clearNuxtData('home-page:en-US:USD')
+    await clearNuxtData()
 
     const page = await useHomePage()
 
@@ -142,11 +142,11 @@ describe('useHomePage with Shopify', () => {
     expect(page.error.value).toBeUndefined()
   })
 
-  it('keeps products empty and preserves category fallback when Shopify catalog requests fail', async () => {
+  it('keeps products empty and keeps market categories empty when Shopify catalog requests fail', async () => {
     shopifyMocks.getFeaturedCollections.mockRejectedValue(new Error('Shopify content unavailable'))
     shopifyMocks.getProducts.mockReset().mockRejectedValue(new Error('Shopify catalog unavailable'))
     shopifyMocks.getCollections.mockRejectedValue(new Error('Shopify catalog unavailable'))
-    await clearNuxtData('home-page:en-US:USD')
+    await clearNuxtData()
 
     const page = await useHomePage()
 
@@ -154,29 +154,19 @@ describe('useHomePage with Shopify', () => {
     expect(page.bestSellers.value).toEqual([])
     expect(page.newArrivals.value).toEqual([])
     expect(page.heroSlides.value).toEqual([banner])
-    expect(page.categories.value.map(category => category.slug)).toEqual([
-      'winter-gloves',
-      'sport',
-      'accessories',
-      'work',
-    ])
+    expect(page.categories.value).toEqual([])
     expect(page.error.value).toBeUndefined()
   })
 
-  it('keeps products empty and preserves category fallback when Shopify catalog responses are empty', async () => {
-    await clearNuxtData('home-page:en-US:USD')
+  it('keeps products empty and keeps market categories empty when Shopify catalog responses are empty', async () => {
+    await clearNuxtData()
 
     const page = await useHomePage()
 
     expect(page.products.value).toEqual([])
     expect(page.bestSellers.value).toEqual([])
     expect(page.newArrivals.value).toEqual([])
-    expect(page.categories.value.map(category => category.slug)).toEqual([
-      'winter-gloves',
-      'sport',
-      'accessories',
-      'work',
-    ])
+    expect(page.categories.value).toEqual([])
   })
 
   it('preserves real Shopify products in both product sections', async () => {
@@ -228,7 +218,7 @@ describe('useHomePage with Shopify', () => {
 
   it('falls back to the existing English editorial and trust content when Shopify content is empty', async () => {
     shopifyMocks.getSupportingContent.mockResolvedValue({ editorial: null, trustItems: [] })
-    await clearNuxtData('home-page:en-US:USD')
+    await clearNuxtData()
 
     const page = await useHomePage()
 
@@ -242,7 +232,7 @@ describe('useHomePage with Shopify', () => {
 
   it('falls back to the existing English editorial and trust content when Shopify content fails', async () => {
     shopifyMocks.getSupportingContent.mockRejectedValue(new Error('Shopify content unavailable'))
-    await clearNuxtData('home-page:en-US:USD')
+    await clearNuxtData()
 
     const page = await useHomePage()
 

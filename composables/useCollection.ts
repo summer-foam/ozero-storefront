@@ -1,3 +1,4 @@
+import { marketSwitchPath } from '~~/utils/market-path'
 import type { Ref } from 'vue'
 import { findCategoryBySlug, mapCategory } from '~~/services/adapters/category.adapter'
 import { mapShopifyCollectionToCategory } from '~~/services/adapters/shopify-collection.adapter'
@@ -42,7 +43,16 @@ export async function useCollection(slug: Ref<string>) {
   const router = useRouter()
   const storefront = useStorefrontMarket()
 
-  const filters = computed(() => parseFilters(route.query))
+  const resettingMarket = ref(false)
+  let listGeneration = 0
+  watch(storefront.market, () => {
+    listGeneration++
+    const nextPath = marketSwitchPath(route.fullPath, storefront.locale.value)
+    if (nextPath === route.fullPath) return
+    resettingMarket.value = true
+    void router.replace(nextPath).finally(() => { resettingMarket.value = false })
+  }, { flush: 'sync' })
+  const filters = computed(() => parseFilters(resettingMarket.value ? {} : route.query))
   const filterKey = computed(() => JSON.stringify(filtersToQuery({ ...filters.value, page: 1 })))
   const useMock = Boolean(useRuntimeConfig().public.useMock)
   const shopifyContext = () => ({
@@ -166,9 +176,11 @@ export async function useCollection(slug: Ref<string>) {
   const pending = computed(() => metaPending.value || resultPending.value)
   const error = computed(() => metaError.value ?? resultError.value)
 
-  watch([slug, filterKey], () => {
+  watch([slug, filterKey, storefront.market], () => {
+    listGeneration++
     loadMoreError.value = null
-  })
+    loadingMore.value = false
+  }, { flush: 'sync' })
 
   function update(partial: Partial<CollectionFilters>) {
     const next: CollectionFilters = { ...filters.value, ...partial }
@@ -179,8 +191,9 @@ export async function useCollection(slug: Ref<string>) {
   async function loadMore() {
     if (!hasMore.value || loadingMore.value || !result.value) return
     const nextPage = filters.value.page + 1
+    const requestGeneration = listGeneration
     const requestKey = storefront.cacheKey('collection-products', slug.value, filterKey.value)
-    const isCurrent = () => requestKey === storefront.cacheKey('collection-products', slug.value, filterKey.value)
+    const isCurrent = () => requestGeneration === listGeneration && requestKey === storefront.cacheKey('collection-products', slug.value, filterKey.value)
     loadMoreError.value = null
     loadingMore.value = true
     try {
@@ -201,7 +214,7 @@ export async function useCollection(slug: Ref<string>) {
     } catch {
       if (isCurrent()) loadMoreError.value = "We couldn't load more products. Please try again."
     } finally {
-      loadingMore.value = false
+      if (isCurrent()) loadingMore.value = false
     }
   }
 

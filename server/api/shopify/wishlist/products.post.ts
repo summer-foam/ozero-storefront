@@ -3,7 +3,7 @@ import { CustomerAuthError } from '~~/server/utils/shopify/customer-auth'
 import { createConfiguredStorefrontGraphqlClient } from '~~/services/shopify/storefront.client'
 import { resolveWishlistProducts } from '~~/services/shopify/wishlist-products'
 import { validateWishlistIds, WishlistInputError } from '~~/utils/wishlist'
-import { parseShopifyCatalogRequest } from '~~/server/utils/shopify/catalog'
+import { parseShopifyCatalogRequest, ShopifyCatalogInputError } from '~~/server/utils/shopify/catalog'
 
 export default defineEventHandler(async (event) => {
   privateCustomerResponse(event)
@@ -18,6 +18,7 @@ export default defineEventHandler(async (event) => {
     const context = parseShopifyCatalogRequest({ operation: 'products', country: input.country, language: input.language })
     return await resolveWishlistProducts(productIds, createConfiguredStorefrontGraphqlClient(useRuntimeConfig().shopify), { country: context.country, language: context.language })
   } catch (error) {
+    if (error instanceof ShopifyCatalogInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid storefront context' })
     if (error instanceof WishlistInputError) throw createError({ statusCode: 400, statusMessage: error.message })
     customerRouteError(error)
   }

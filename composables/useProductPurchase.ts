@@ -59,6 +59,7 @@ export function useProductPurchase(
   product: MaybeRefOrGetter<ProductDetail | null | undefined>,
 ): ProductPurchase {
   const cartStore = useCartStore()
+  const market = useStorefrontMarket()
   const useMock = useRuntimeConfig().public.useMock
   const current = computed(() => toValue(product))
 
@@ -67,15 +68,18 @@ export function useProductPurchase(
   const quantity = ref(1)
   const isSubmitting = ref(false)
   const addError = ref('')
+  let selectionRevision = 0
 
   function reset() {
+    selectionRevision++
+    isSubmitting.value = false
     selectedColor.value = current.value?.colors[0]?.id ?? ''
     selectedSize.value = ''
     quantity.value = 1
     addError.value = ''
   }
   reset()
-  watch(() => current.value?.id, reset)
+  watch([current, () => market.countryCode.value], reset, { flush: 'sync' })
 
   const stockQuantity = computed(() => {
     const p = current.value
@@ -97,7 +101,7 @@ export function useProductPurchase(
   const priceLabel = computed(() => {
     const p = current.value
     if (!p) return ''
-    return formatPrice(resolvePrice(p, selectedColor.value, selectedSize.value), p.currency)
+    return formatPrice(resolvePrice(p, selectedColor.value, selectedSize.value), p.currency, { locale: market.language.value })
   })
 
   const skuLabel = computed(() => {
@@ -117,7 +121,7 @@ export function useProductPurchase(
     const original = resolveOriginalPrice(p, selectedColor.value, selectedSize.value)
     const selling = resolvePrice(p, selectedColor.value, selectedSize.value)
     if (original == null || !(original > selling)) return ''
-    return formatPrice(original, p.currency)
+    return formatPrice(original, p.currency, { locale: market.language.value })
   })
 
   const hasDiscount = computed(() => originalPriceLabel.value !== '')
@@ -191,7 +195,8 @@ export function useProductPurchase(
 
   // Notify Me is intentionally hidden for the mock-first launch, so a sold-out
   // selection must not leave a dead clickable CTA on the page.
-  const isActionable = computed(() => canAdd.value && !isSubmitting.value)
+  const isActionable = computed(() => canAdd.value && !isSubmitting.value
+    && !cartStore.marketBusy && !(cartStore.syncError && cartStore.cartId) && cartStore.marketReady !== false)
 
   const addLabel = computed(() => {
     if (isNotifyMode.value) return 'Sold Out'
@@ -203,6 +208,7 @@ export function useProductPurchase(
     const p = current.value
     if (!p || !isActionable.value) return
     isSubmitting.value = true
+    const revision = selectionRevision
     addError.value = ''
     const variant = findVariant(p.variants, selectedColor.value, selectedSize.value)
     const fallbackId = `${p.id}-${selectedColor.value}-${selectedSize.value}`
@@ -226,11 +232,11 @@ export function useProductPurchase(
         originalPrice: resolveOriginalPrice(p, selectedColor.value, selectedSize.value) ?? undefined,
         ...(stockQuantity.value != null ? { maxQuantity: stockQuantity.value } : {}),
       })
-      if (!result.success && current.value?.id === p.id) addError.value = 'commerce.product.addFailed'
+      if (!result.success && selectionRevision === revision) addError.value = 'commerce.product.addFailed'
     } catch {
-      if (current.value?.id === p.id) addError.value = 'commerce.product.addFailed'
+      if (selectionRevision === revision) addError.value = 'commerce.product.addFailed'
     } finally {
-      isSubmitting.value = false
+      if (selectionRevision === revision) isSubmitting.value = false
     }
   }
 

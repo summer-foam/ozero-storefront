@@ -28,6 +28,7 @@ export function useSearchDiscovery() {
 
   function load(force = false) {
     const key = marketKey.value
+    const context = useMock ? undefined : { country: storefront.countryCode.value, language: storefront.language.value }
     const cached = cache.value[key]
     const updatedAt = cacheUpdatedAt.value[key] ?? 0
     const isFresh = Boolean(cached) && Date.now() - updatedAt < DISCOVERY_CACHE_TTL_MS
@@ -43,10 +44,7 @@ export function useSearchDiscovery() {
       try {
         const loaded = useMock
           ? mapSearchDiscovery(await getSearchDiscovery())
-          : await getShopifySearchDiscovery({
-              country: storefront.countryCode.value,
-              language: storefront.language.value,
-            })
+          : await getShopifySearchDiscovery(context)
         cache.value = { ...cache.value, [key]: loaded }
         cacheUpdatedAt.value = { ...cacheUpdatedAt.value, [key]: Date.now() }
         return loaded

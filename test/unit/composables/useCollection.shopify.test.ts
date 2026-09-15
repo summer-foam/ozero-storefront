@@ -1,12 +1,21 @@
 // @vitest-environment nuxt
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, ref } from 'vue'
+import { computed, effectScope, nextTick, ref } from 'vue'
 import { useCollection } from '../../../composables/useCollection'
 import type { ShopifyCollectionResponse } from '../../../services/api/shopify'
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('~~/services/api/shopify', () => ({ getShopifyCollectionByHandle: mocks.get }))
 let scope = effectScope()
+let marketLocale = ref('en')
+mockNuxtImport('useStorefrontMarket', () => () => ({
+  locale: marketLocale,
+  market: computed(() => ({ locale: marketLocale.value })),
+  countryCode: computed(() => marketLocale.value === 'ko' ? 'KR' : 'US'),
+  language: computed(() => marketLocale.value === 'ko' ? 'ko-KR' : 'en-US'),
+  cacheKey: (...parts: string[]) => [...parts, marketLocale.value].join(':'),
+}))
 const spec = { maxPrice: 90, facets: [{ id: '5', name: 'Color', values: [{ id: '12', label: 'Sand', swatch: '#d2b48c', type: 1 }] }] }
 function response(offset = 0, first = 12, totalCount = 267): ShopifyCollectionResponse {
   const size = Math.min(first, totalCount - offset)
@@ -26,11 +35,32 @@ describe('Shopify collection filters and pagination', () => {
   beforeEach(async () => {
     useRuntimeConfig().public.useMock = false
     scope = effectScope()
+    marketLocale = ref('en')
     clearNuxtData()
     await useRouter().push('/collections/men')
     mocks.get.mockReset().mockImplementation(async (_handle, options) => response(Number(options.after ?? 0), options.first))
   })
   afterEach(() => { scope.stop(); vi.restoreAllMocks() })
+
+  it('clears inherited filters and page depth on a market change and discards old append results', async () => {
+    await useRouter().push({ path: '/collections/men', query: { spec_5: '12', availability: 'in-stock', page: '2' } })
+    const collection = await setup()
+    let release!: (value: ShopifyCollectionResponse) => void
+    mocks.get.mockImplementationOnce(() => new Promise<ShopifyCollectionResponse>(resolve => { release = resolve }))
+    const oldAppend = collection.loadMore()
+    marketLocale.value = 'ko'
+    await nextTick()
+    await expect.poll(() => useRouter().currentRoute.value.path).toBe('/ko/collections/men')
+    await expect.poll(() => collection.filters.value.page).toBe(1)
+    expect(collection.filters.value.specs).toEqual({})
+    expect(collection.filters.value.inStockOnly).toBeUndefined()
+    release(response(24, 12))
+    await oldAppend
+    await expect.poll(() => collection.pending.value).toBe(false)
+    expect(collection.products.value).toHaveLength(12)
+    expect(collection.filters.value.page).toBe(1)
+    expect(mocks.get).toHaveBeenCalledWith('men', expect.objectContaining({ first: 12 }), { country: 'KR', language: 'ko-KR' })
+  })
 
   it('exposes specifications and the collection total while loading only one product page', async () => {
     const collection = await setup()

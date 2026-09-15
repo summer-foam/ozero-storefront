@@ -18,13 +18,13 @@ describe('useCurrency', () => {
     expect('setCurrency' in currencyApi).toBe(false)
 
     locale.value = 'ja'
-    expect(currencyApi.currency.value).toBe('JPY')
+    expect(currencyApi.currency.value).toBe('USD')
   })
 
   it('formats with the market currency unless a per-call currency is supplied', () => {
     const { format } = useCurrency(ref('ja'))
 
-    expect(format(12)).toBe('￥12')
+    expect(format(12)).toBe('$12.00')
     expect(format(12, 'USD')).toBe('$12.00')
   })
 

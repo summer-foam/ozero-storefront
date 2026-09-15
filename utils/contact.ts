@@ -36,7 +36,7 @@ export function validateContactForm(input: Partial<Record<keyof ContactFormInput
   }
   const optional = ['phone', 'orderNumber', 'company', 'captchaToken'] as const
   for (const field of optional) if (input[field] !== undefined && typeof input[field] !== 'string') errors[field] = 'invalid'
-  if (input.locale !== undefined && (typeof input.locale !== 'string' || !['en', 'ja'].includes(input.locale))) errors.locale = 'invalid'
+  if (input.locale !== undefined && (typeof input.locale !== 'string' || !['en', 'ja', 'ko'].includes(input.locale))) errors.locale = 'invalid'
 
   for (const field of ['name', 'email', 'phone', 'subject', 'orderNumber', 'company', 'captchaToken'] as const) {
     const value = input[field]

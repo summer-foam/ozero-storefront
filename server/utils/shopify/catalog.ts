@@ -1,3 +1,4 @@
+import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
 
 export type ShopifyCatalogOperation = 'product' | 'products' | 'collection' | 'collections' | 'search'
@@ -87,24 +88,6 @@ function parseBoolean(value: unknown, field: string): boolean {
   throw new ShopifyCatalogInputError(`${field} must be true or false`)
 }
 
-function parseCountry(value: unknown): string | undefined {
-  const country = stringQueryValue(value).toUpperCase()
-  if (!country) return undefined
-  if (!/^[A-Z]{2}$/.test(country)) {
-    throw new ShopifyCatalogInputError('country must be a two-letter ISO code')
-  }
-  return country
-}
-
-function parseLanguage(value: unknown): string | undefined {
-  const language = stringQueryValue(value).replace('-', '_').toUpperCase()
-  if (!language) return undefined
-  if (!/^[A-Z]{2,3}(?:_[A-Z]{2})?$/.test(language)) {
-    throw new ShopifyCatalogInputError('language must be a Shopify language code')
-  }
-  return language
-}
-
 function parseOptionalText(value: unknown, field: string, maxLength: number): string | undefined {
   const text = stringQueryValue(value)
   const hasControlCharacter = [...text].some((character) => {
@@ -178,6 +161,10 @@ export function parseShopifyCatalogRequest(query: Record<string, unknown>): Shop
     throw new ShopifyCatalogInputError('query is required for search')
   }
 
+  let market
+  try { market = resolveStorefrontContext({ country: query.country, language: query.language }) }
+  catch { throw new ShopifyCatalogInputError('Invalid storefront context') }
+
   return {
     operation,
     ...(handle ? { handle } : {}),
@@ -188,8 +175,8 @@ export function parseShopifyCatalogRequest(query: Record<string, unknown>): Shop
     ...(sortKey ? { sortKey } : {}),
     ...(filters ? { filters } : {}),
     reverse: parseBoolean(query.reverse, 'reverse'),
-    ...(parseCountry(query.country) ? { country: parseCountry(query.country) } : {}),
-    ...(parseLanguage(query.language) ? { language: parseLanguage(query.language) } : {}),
+    country: market.countryCode,
+    language: market.shopifyLanguage,
   }
 }
 
@@ -262,7 +249,8 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
   const definitions = contextDefinitions(request)
   const variables = request.operation === 'product'
     ? {
-        ...(request.productId ? { productId: request.productId, ...(request.after ? { after: request.after } : {}) } : { handle: request.handle }),
+        ...(request.productId ? { productId: request.productId } : { handle: request.handle }),
+        ...(request.after ? { after: request.after } : {}),
         ...(request.country ? { country: request.country } : {}),
         ...(request.language ? { language: request.language } : {}),
       }
@@ -271,9 +259,9 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
   if (request.operation === 'product') {
     const selector = request.productId ? 'id: $productId' : 'handle: $handle'
     const selectorDefinition = request.productId ? '$productId: ID!' : '$handle: String!'
-    const fields = PRODUCT_FIELDS(250, Boolean(request.productId), Boolean(request.productId && request.after))
+    const fields = PRODUCT_FIELDS(250, true, Boolean(request.after))
     return {
-      query: `query Catalog(${selectorDefinition}${request.productId && request.after ? ', $after: String' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
+      query: `query Catalog(${selectorDefinition}${request.after ? ', $after: String' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
   product(${selector}) {${fields}
     media(first: 250) {
       nodes {

@@ -33,7 +33,8 @@ export function useContactForm(locale: () => string, send = sendContactMessage) 
         if (!type) throw new Error('Invalid image type')
         return { filename: image.file.name, type, content: await contactImageBase64(image.file) }
       }))
-      const fields = { ...form, locale: locale() === 'ja' ? 'ja' as const : 'en' as const }
+      const language = locale()
+      const fields: ContactFormInput = { ...form, locale: language === 'ja' || language === 'ko' ? language : 'en' }
       // Preserve the same id on an unchanged manual retry; the server also binds it to content.
       const fingerprint = JSON.stringify({ ...fields, images: uploads.images.value.map(image => image.id) })
       if (fingerprint !== lastFingerprint || !requestId) { requestId = crypto.randomUUID(); lastFingerprint = fingerprint }

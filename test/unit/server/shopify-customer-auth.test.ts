@@ -3,6 +3,15 @@ import { createHash } from 'node:crypto'
 import { safeReturnPath, createAuthTransaction, authorizationUrl, verifyAuthState, encryptSession, decryptSession, parseSignInInput } from '~~/server/utils/shopify/customer-auth'
 
 describe('Shopify customer authentication boundaries', () => {
+  it.each(['/ko', '/ko?source=email', '/ko/account/settings#email'])('keeps Korean OAuth language for %s', path => {
+    const tx = createAuthTransaction(path)
+    const url = new URL(authorizationUrl('https://shopify.com/oauth/authorize', 'client', 'https://shop.test/api/shopify/auth/callback', tx))
+    expect(tx.returnTo).toBe(path)
+    expect(url.searchParams.get('locale')).toBe('ko')
+  })
+  it.each(['/ko/login', '/ko/register', '/ko/forgot-password', '/ko/api/shopify/auth/login', '/ko/%6cogin', '/ko/../login'])('rejects Korean authentication loops: %s', path => {
+    expect(safeReturnPath(path)).toBe('/account/favorites')
+  })
   it('passes a validated email hint without changing the OAuth callback or security parameters', () => {
     const input = parseSignInInput({ email: ' Shopper+saved@example.com ', redirect: '/ja/account/favorites' })
     expect(input.email).toBe('Shopper+saved@example.com')

@@ -4,7 +4,8 @@ import {
   ShopifyGraphqlError,
   createConfiguredStorefrontGraphqlClient,
 } from '~~/services/shopify/storefront.client'
-import { fetchShopifyCart, ShopifyCartMutationError } from '~~/services/shopify/cart'
+import { ShopifyCartMutationError } from '~~/services/shopify/cart'
+import { runShopifyCartRequest, ShopifyCartContextError } from '~~/server/utils/shopify/cart-context'
 import {
   parseShopifyCartRequest,
   ShopifyCartInputError,
@@ -27,18 +28,21 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 }
 
 export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'cache-control', 'private, no-store')
   try {
     const request = parseShopifyCartRequest(await readBody(event))
     const client = createConfiguredStorefrontGraphqlClient(runtimeShopifyConfig())
-    setResponseHeader(event, 'cache-control', 'no-store')
-    return await fetchShopifyCart(request, client)
+    return await runShopifyCartRequest(request, client)
   }
   catch (error) {
     if (error instanceof ShopifyCartInputError) {
       throw createError({ statusCode: 400, statusMessage: error.message })
     }
     if (error instanceof ShopifyCartMutationError) {
-      throw createError({ statusCode: 422, statusMessage: error.message })
+      throw createError({ statusCode: 422, statusMessage: 'Shopify rejected the cart change.', data: { userErrors: error.userErrors, warnings: error.warnings } })
+    }
+    if (error instanceof ShopifyCartContextError) {
+      throw createError({ statusCode: 409, statusMessage: error.message, data: { code: 'CART_MARKET_CHANGED' } })
     }
     if (error instanceof ShopifyConfigurationError) {
       throw createError({ statusCode: 503, statusMessage: 'Shopify cart is not configured' })

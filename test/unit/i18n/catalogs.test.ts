@@ -19,6 +19,15 @@ function fixture(catalogs: Record<string, Record<string, unknown>>) {
 }
 
 describe('locale catalog checker', () => {
+  it('compares unique plural variables while still rejecting missing or extra variables', () => {
+    const root = fixture({
+      en: { common: { count: '{count} item for {name} | {count} items for {name}', bad: '{count} items' } },
+      ko: { common: { count: '{name}님의 상품 {count}개', bad: '{total}개' } },
+    })
+    expect(checkLocaleCatalogs({ root, locales: ['en', 'ko'], domains: ['common'] })).toEqual([
+      'ko/common.json: interpolation mismatch at common.bad (expected count; received total)',
+    ])
+  })
   it('accepts catalogs with identical non-empty leaf keys', () => {
     const root = fixture({
       en: { common: { retry: 'Retry', greeting: 'Hello {name}' } },
@@ -54,19 +63,21 @@ describe('locale catalog checker', () => {
     )
   })
 
-  it('flags suspicious untranslated Japanese copy while allowing approved product names', () => {
+  it('flags untranslated Japanese and Korean copy while allowing approved product names', () => {
     const root = fixture({
       en: { common: { retry: 'Retry', brand: 'OZERO' } },
       ja: { common: { retry: 'Retry', brand: 'OZERO' } },
+      ko: { common: { retry: 'Retry', brand: 'OZERO' } },
     })
 
     expect(checkLocaleCatalogs({
       root,
-      locales: ['en', 'ja'],
+      locales: ['en', 'ja', 'ko'],
       domains: ['common'],
       identicalAllowlist: ['common.brand'],
     })).toEqual([
       'ja/common.json: suspicious untranslated value at common.retry',
+      'ko/common.json: suspicious untranslated value at common.retry',
     ])
   })
 

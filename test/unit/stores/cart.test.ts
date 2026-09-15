@@ -22,7 +22,7 @@ function deferred() {
 }
 
 function remoteCart(items = [cartItem({ skuId: 'gid://shopify/ProductVariant/1' })]): ShopifyCartResponse {
-  return { cart: { id: 'gid://shopify/Cart/1', checkoutUrl: 'https://shop.test/checkout', items, currency: 'USD', subtotal: 20, total: 22, taxTotal: 2 } }
+  return { cart: { id: 'gid://shopify/Cart/1', checkoutUrl: 'https://shop.test/checkout', buyerCountryCode: 'US', items, currency: 'USD', subtotal: 20, total: 22, taxTotal: 2 } }
 }
 
 function cartItem(overrides: Partial<CartItem> = {}): CartItem {
@@ -227,7 +227,7 @@ describe('useCartStore', () => {
     expect(await first).toEqual({ success: true })
     expect(await second).toEqual({ success: true })
     await nextTick()
-    expect(store).toMatchObject({ cartId: 'gid://shopify/Cart/1', checkoutUrl: 'https://shop.test/checkout', total: 22, taxTotal: 2, isOpen: true })
+    expect(store).toMatchObject({ cartId: 'gid://shopify/Cart/1', checkoutUrl: 'https://shop.test/checkout', buyerCountryCode: 'US', total: 22, taxTotal: 2, isOpen: true })
     expect(JSON.parse(localStorage.getItem('ozero_cart_v1')!)).toMatchObject({ cartId: 'gid://shopify/Cart/1', items: [{ skuId: item.skuId }] })
   })
 
@@ -244,7 +244,7 @@ describe('useCartStore', () => {
     expect(request).toHaveBeenCalledTimes(1)
     response.resolve(remoteCart([firstItem]))
     await Promise.all([first, second])
-    expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'add', cartId: 'gid://shopify/Cart/1', variantId: secondItem.skuId, quantity: 1 } })
+    expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'add', cartId: 'gid://shopify/Cart/1', variantId: secondItem.skuId, quantity: 1, country: 'US', language: 'EN' } })
     expect(store.items).toHaveLength(2)
   })
 
@@ -274,7 +274,8 @@ describe('useCartStore', () => {
     expect(request).toHaveBeenCalledTimes(1)
     restore.resolve(remoteCart())
     expect(await pending).toEqual({ success: false })
-    expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'add', cartId: 'gid://shopify/Cart/1', variantId: 'gid://shopify/ProductVariant/2', quantity: 1 } })
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(await store.addItem(cartItem({ skuId: 'gid://shopify/ProductVariant/2' }))).toEqual({ success: false })
     expect(store.items[0]?.skuId).toBe('gid://shopify/ProductVariant/1')
     expect(store.total).toBe(22)
     expect(store.isOpen).toBe(false)
@@ -288,7 +289,7 @@ describe('useCartStore', () => {
     const second = store.addItem(cartItem({ skuId: 'gid://shopify/ProductVariant/1' }))
     expect(await first).toEqual({ success: false })
     expect(await second).toEqual({ success: true })
-    expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'create', variantId: 'gid://shopify/ProductVariant/1', quantity: 1, country: 'US' } })
+    expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'create', variantId: 'gid://shopify/ProductVariant/1', quantity: 1, country: 'US', language: 'EN' } })
     expect(store.items[0]?.skuId).toBe('gid://shopify/ProductVariant/1')
   })
 
@@ -297,13 +298,13 @@ describe('useCartStore', () => {
     market.countryCode.value = 'JP'
     const store = useCartStore()
     store.replaceFromShopify(remoteCart().cart!)
-    const current = remoteCart([cartItem({ price: 3200, currency: 'JPY', skuId: 'gid://shopify/ProductVariant/1' })])
-    current.cart!.currency = 'JPY'; current.cart!.total = 3200
+    const current = remoteCart([cartItem({ price: 32, currency: 'USD', skuId: 'gid://shopify/ProductVariant/1' })])
+    current.cart!.currency = 'USD'; current.cart!.total = 32; current.cart!.buyerCountryCode = 'JP'
     request.mockResolvedValueOnce(current)
     expect(await store.ensureCurrentMarket()).toBe(true)
-    expect(request).toHaveBeenCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'buyerIdentity', cartId: 'gid://shopify/Cart/1', buyerIdentity: { countryCode: 'JP' } } })
-    expect(store.items[0]).toMatchObject({ price: 3200, currency: 'JPY' })
-    expect(store.total).toBe(3200)
+    expect(request).toHaveBeenCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'buyerIdentity', cartId: 'gid://shopify/Cart/1', buyerIdentity: { countryCode: 'JP' }, country: 'JP', language: 'JA' } })
+    expect(store.items[0]).toMatchObject({ price: 32, currency: 'USD' })
+    expect(store.total).toBe(32)
   })
 
   it('fails market preparation without replacing the cart when Shopify does not confirm it', async () => {

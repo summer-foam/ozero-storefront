@@ -25,8 +25,8 @@ export function createMerchantRequestsController(getToken: TokenGetter, fetcher:
   async function authenticated<T>(path: string, decision?: MerchantOrderDecision): Promise<T> {
     const token = await getToken()
     if (!token) throw { statusCode: 401 }
-    return fetcher<T>(path, { method: decision ? 'POST' : 'GET', headers: { Authorization: `Bearer ${token}` },
-      ...(decision ? { body: decision } : {}), retry: 0, timeout: 25_000, credentials: 'omit', redirect: 'error' })
+    return await fetcher<T>(path, { method: decision ? 'POST' : 'GET', headers: { Authorization: `Bearer ${token}` },
+      ...(decision ? { body: decision } : {}), retry: 0, timeout: 25_000, credentials: 'omit', redirect: 'error' }) as T
   }
   async function load(append = false) {
     if (loading.value || busyId.value) return

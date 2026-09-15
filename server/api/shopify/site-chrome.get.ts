@@ -1,3 +1,5 @@
+import { localizeShopifyContentLinks } from '~~/services/adapters/shopify-menu.adapter'
+import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { mapShopifyAnnouncements } from '~~/services/adapters/shopify-announcement.adapter'
 import { mapShopifyFooterGroups, mapShopifyMenuLinks } from '~~/services/adapters/shopify-menu.adapter'
@@ -25,17 +27,18 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 }
 
 export default defineEventHandler(async (event) => {
+  const context = parseShopifyContentContext(getQuery(event))
   try {
     const config = runtimeShopifyConfig()
     const client = createConfiguredStorefrontGraphqlClient(config)
-    const content = await fetchShopifySiteChrome(client)
-    const internalHosts = [config.storeDomain, content.primaryDomainHost].filter(Boolean)
+    const content = await fetchShopifySiteChrome(client, context)
+    const internalHosts = [config.storeDomain, content.primaryDomainHost, new URL(String(useRuntimeConfig().public.siteUrl || 'https://localhost')).hostname].filter(Boolean)
 
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
     return {
-      announcements: mapShopifyAnnouncements(content.announcements),
-      headerLinks: mapShopifyMenuLinks(content.headerMenu?.items ?? [], internalHosts),
-      footerGroups: mapShopifyFooterGroups(content.footerMenu, internalHosts),
+      announcements: localizeShopifyContentLinks(mapShopifyAnnouncements(content.announcements), internalHosts, context.locale),
+      headerLinks: mapShopifyMenuLinks(content.headerMenu?.items ?? [], internalHosts, context.locale),
+      footerGroups: mapShopifyFooterGroups(content.footerMenu, internalHosts, context.locale),
     }
   }
   catch (error) {

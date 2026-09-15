@@ -5,7 +5,8 @@ const productId = 'gid://shopify/Product/1'
 describe('current exchange variant options', () => {
   it('binds locale to an enabled market and rejects excessive or non-product IDs', () => {
     expect(parseCustomerVariantOptionsInput({ productIds: [productId, productId], locale: 'ja' })).toEqual({ productIds: [productId], country: 'JP', language: 'JA' })
-    for (const value of [{ productIds: [productId], locale: 'ko' }, { productIds: ['gid://shopify/Customer/1'], locale: 'en' }, { productIds: Array(51).fill(productId), locale: 'en' }, { productIds: [productId], locale: 'en', country: 'JP' }]) expect(() => parseCustomerVariantOptionsInput(value)).toThrow()
+    expect(parseCustomerVariantOptionsInput({ productIds: [productId], locale: 'ko' })).toEqual({ productIds: [productId], country: 'KR', language: 'KO' })
+    for (const value of [{ productIds: [productId], locale: 'fr' }, { productIds: ['gid://shopify/Customer/1'], locale: 'en' }, { productIds: Array(51).fill(productId), locale: 'en' }, { productIds: [productId], locale: 'en', country: 'JP' }]) expect(() => parseCustomerVariantOptionsInput(value)).toThrow()
   })
   it('returns only stable variant fields and human-readable replacement labels', () => {
     expect(mapCustomerVariantOptions('Gloves', [{ id: 'gid://shopify/ProductVariant/1', title: 'Default Title', availableForSale: true }, { id: 'gid://shopify/ProductVariant/2', title: 'Medium / Black', availableForSale: false }])).toEqual([{ id: 'gid://shopify/ProductVariant/1', title: 'Gloves', available: true }, { id: 'gid://shopify/ProductVariant/2', title: 'Medium / Black', available: false }])

@@ -133,9 +133,9 @@ export function useCart() {
     await reconcile()
   }
 
-  watch(() => market.countryCode.value, async (country) => {
+  watch(() => market.countryCode.value, () => {
     marketRevision++
-    if (!useMock && cartStore.cartId && !cartStore.checkoutPending) await cartStore.ensureCurrentMarket(country)
+    recommendations.value = []
   }, { flush: 'sync' })
 
   watch(() => cartStore.items.length, (length) => {
@@ -148,8 +148,7 @@ export function useCart() {
 
   async function reconcile() {
     if (!useMock) {
-      if (cartStore.cartId) await cartStore.syncRemoteCart(cartStore.cartId)
-      if (cartStore.cartId && !cartStore.syncError) await cartStore.ensureCurrentMarket(market.countryCode.value)
+      if (cartStore.cartId) await cartStore.ensureCurrentMarket(market.countryCode.value)
       reconChanges.value = []
       return { changes: [], ok: !cartStore.syncError }
     }
@@ -186,14 +185,17 @@ export function useCart() {
   }
 
   async function loadRecommendations() {
+    const country = market.countryCode.value
+    const language = market.language.value
     recommendationsLoading.value = true
     try {
       const products = useMock
         ? (await getBestSellers()).map(mapProductCard)
         : (await getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, {
-            country: useStorefrontMarket().countryCode.value,
-            language: useStorefrontMarket().language.value,
+            country,
+            language,
           })).products
+      if (market.countryCode.value !== country || market.language.value !== language) return
       const cartProductIds = new Set(cartStore.items.map(item => item.productId))
       recommendations.value = products
         .filter(product => product.available && !cartProductIds.has(product.id))
@@ -208,9 +210,11 @@ export function useCart() {
     checkoutError.value = ''
     cartStore.checkoutPending = true
     const country = market.countryCode.value
+    const context = { country, language: market.language.value }
     const revision = marketRevision
     try {
       if (useMock) { checkoutError.value = t('commerce.hostedCheckout.previewUnavailable'); return false }
+      if (!market.checkoutEnabled.value) { checkoutError.value = t('commerce.market.checkoutUnavailable'); return false }
       if (!await cartStore.waitForCartWrites()) {
         checkoutError.value = t('commerce.hostedCheckout.cartChanged')
         if (cartStore.cartId) await cartStore.syncRemoteCart(cartStore.cartId)
@@ -218,8 +222,10 @@ export function useCart() {
       }
       if (!await cartStore.ensureCurrentMarket(country, true) || !cartStore.cartId || !await cartStore.waitForCartWrites()) throw new Error('Cart unavailable')
       const id = cartStore.cartId
-      const result = await getShopifyCheckout(id)
-      if (marketRevision !== revision || cartStore.cartId !== id || market.countryCode.value !== country || result.cart.id !== id || !result.cart.items.length) throw new Error('Cart changed')
+      const cartRevision = cartStore.invalidationRevision
+      const result = await getShopifyCheckout(id, context)
+      if (cartStore.invalidationRevision !== cartRevision || marketRevision !== revision || cartStore.cartId !== id || market.countryCode.value !== country || result.cart.id !== id || !result.cart.items.length) throw new Error('Cart changed')
+      if (result.cart.buyerCountryCode !== country || result.cart.currency !== 'USD' || result.cart.items.some(item => item.currency !== 'USD')) throw new Error('Cart context mismatch')
       // The server validates the exact shop host. Never use a persisted checkoutUrl.
       const target = new URL(result.checkoutUrl)
       if (target.protocol !== 'https:' || target.username || target.password || target.port) throw new Error('Invalid checkout')

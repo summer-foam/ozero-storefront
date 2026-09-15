@@ -23,6 +23,7 @@ export function useSavedProducts() {
       const result: WishlistProducts = { products: [], unavailableIds: [] }
       for (let index = 0; index < ids.length; index += 128) {
         const page = await getShopifyWishlistProducts(ids.slice(index, index + 128), context)
+        if (current !== generation) return
         result.products.push(...page.products)
         result.unavailableIds.push(...page.unavailableIds)
       }
@@ -31,7 +32,7 @@ export function useSavedProducts() {
     finally { if (current === generation) loading.value = false }
   }
   onMounted(() => { void reload() })
-  watch(() => [wishlist.store.ready, wishlist.store.user?.id, wishlist.store.savedIds.join(','), storefront.countryCode.value, storefront.language.value], reload)
+  watch(() => [wishlist.store.ready, wishlist.store.user?.id, wishlist.store.savedIds.join(','), storefront.countryCode.value, storefront.language.value], reload, { flush: 'sync' })
   onScopeDispose(() => { generation++ })
   return { ...wishlist, products, loading, loadError, reload }
 }

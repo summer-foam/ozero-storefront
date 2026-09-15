@@ -19,11 +19,13 @@ export function useStorefrontMarket(localeOverride?: LocaleRef) {
     market,
     locale: computed(() => market.value.locale),
     language: computed(() => market.value.language),
+    shopifyLanguage: computed(() => market.value.shopifyLanguage),
+    context: computed(() => ({ country: market.value.countryCode, language: market.value.shopifyLanguage })),
     countryCode: computed(() => market.value.countryCode),
     currency: computed(() => market.value.currency),
     checkoutEnabled: computed(() => market.value.checkoutEnabled),
     cacheKey(scope: string, ...parts: Array<string | number>) {
-      return [scope, market.value.language, market.value.currency, ...parts].join(':')
+      return [scope, market.value.countryCode, market.value.language, market.value.currency, ...parts].join(':')
     },
   }
 }

@@ -4,6 +4,13 @@ import {
   createStorefrontGraphqlClient,
 } from '~~/services/shopify/storefront.client'
 
+it('rejects a fallback Shopify context instead of caching it under the requested country', async () => {
+  const client = createStorefrontGraphqlClient({ endpoint: 'https://test.myshopify.com/api/2026-07/graphql.json', token: 'test', fetcher: async () => ({
+    data: { products: [] }, extensions: { context: { country: 'US', language: 'EN' } },
+  }) })
+  await expect(client.query('query Products { products { nodes { id } } }', { country: 'KR', language: 'KO' })).rejects.toThrow('unexpected storefront context')
+})
+
 describe('Shopify Storefront GraphQL client', () => {
   it('keeps buyer IP scoped to each request client', async () => {
     const fetcher = vi.fn().mockResolvedValue({ data: { shop: { name: 'OZERO' } } })

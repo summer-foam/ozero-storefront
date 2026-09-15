@@ -18,7 +18,7 @@ describe('Shopify content service', () => {
     expect(result).toEqual(nodes)
     expect(client.query).toHaveBeenCalledWith(
       expect.stringContaining('metaobjects(type: $type, first: $first)'),
-      { type: 'home_banner', first: 50 },
+      { type: 'home_banner', first: 50, country: 'US', language: 'EN' },
     )
     const query = client.query.mock.calls[0]?.[0] as string
     expect(query).toContain('heading: field(key: "heading")')
@@ -47,7 +47,7 @@ describe('Shopify content service', () => {
     expect(result).toEqual(nodes)
     expect(client.query).toHaveBeenCalledWith(
       expect.stringContaining('metaobjects(type: $type, first: $first)'),
-      { type: 'home_featured_collection', first: 20 },
+      { type: 'home_featured_collection', first: 20, country: 'US', language: 'EN' },
     )
     const query = client.query.mock.calls[0]?.[0] as string
     expect(query).toContain('collection: field(key: "collection")')
@@ -77,6 +77,7 @@ describe('Shopify content service', () => {
     expect(client.query).toHaveBeenCalledWith(
       expect.stringContaining('editorials: metaobjects'),
       {
+        country: 'US', language: 'EN',
         editorialType: 'home_editorial',
         editorialFirst: 5,
         trustItemType: 'home_trust_item',
@@ -123,6 +124,7 @@ describe('Shopify content service', () => {
     expect(client.query).toHaveBeenCalledWith(
       expect.stringContaining('headerMenu: menu(handle: $headerMenuHandle)'),
       {
+        country: 'US', language: 'EN',
         announcementType: 'announcement_bar',
         announcementFirst: 20,
         headerMenuHandle: 'main-menu',

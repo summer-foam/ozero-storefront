@@ -1,3 +1,11 @@
+import { resolveStorefrontContext } from '~~/config/storefront-markets'
+import type { ShopifyCatalogContext } from '~~/services/api/shopify'
+
+export function contentContext(context: ShopifyCatalogContext = {}) {
+  const market = resolveStorefrontContext(context)
+  return { country: market.countryCode, language: market.shopifyLanguage }
+}
+
 import type { StorefrontGraphqlClient } from './storefront.client'
 import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 
@@ -107,7 +115,7 @@ interface ShopifySiteChromePayload {
   footerMenu?: ShopifyMenu | null
 }
 
-const HOME_BANNERS_QUERY = `query HomeBanners($type: String!, $first: Int!) {
+const HOME_BANNERS_QUERY = `query HomeBanners($type: String!, $first: Int!, $country: CountryCode!, $language: LanguageCode!) @inContext(country: $country, language: $language) {
   metaobjects(type: $type, first: $first) {
     nodes {
       handle
@@ -128,7 +136,7 @@ const HOME_BANNERS_QUERY = `query HomeBanners($type: String!, $first: Int!) {
   }
 }`
 
-const HOME_FEATURED_COLLECTIONS_QUERY = `query HomeFeaturedCollections($type: String!, $first: Int!) {
+const HOME_FEATURED_COLLECTIONS_QUERY = `query HomeFeaturedCollections($type: String!, $first: Int!, $country: CountryCode!, $language: LanguageCode!) @inContext(country: $country, language: $language) {
   metaobjects(type: $type, first: $first) {
     nodes {
       handle
@@ -153,7 +161,9 @@ const HOME_SUPPORTING_CONTENT_QUERY = `query HomeSupportingContent(
   $editorialFirst: Int!
   $trustItemType: String!
   $trustItemFirst: Int!
-) {
+  $country: CountryCode!
+  $language: LanguageCode!
+) @inContext(country: $country, language: $language) {
   editorials: metaobjects(type: $editorialType, first: $editorialFirst) {
     nodes {
       handle
@@ -187,7 +197,9 @@ const SITE_CHROME_QUERY = `query SiteChrome(
   $announcementFirst: Int!
   $headerMenuHandle: String!
   $footerMenuHandle: String!
-) {
+  $country: CountryCode!
+  $language: LanguageCode!
+) @inContext(country: $country, language: $language) {
   shop { primaryDomain { host } }
   announcements: metaobjects(type: $announcementType, first: $announcementFirst) {
     nodes {
@@ -226,8 +238,10 @@ const SITE_CHROME_QUERY = `query SiteChrome(
 
 export async function fetchShopifyHomeBannerMetaobjects(
   client: StorefrontGraphqlClient,
+  context: ShopifyCatalogContext = {},
 ): Promise<ShopifyHomeBannerMetaobject[]> {
   const payload = await client.query<ShopifyHomeBannerPayload>(HOME_BANNERS_QUERY, {
+    ...contentContext(context),
     type: 'home_banner',
     first: 50,
   })
@@ -237,8 +251,10 @@ export async function fetchShopifyHomeBannerMetaobjects(
 
 export async function fetchShopifyHomeFeaturedCollectionMetaobjects(
   client: StorefrontGraphqlClient,
+  context: ShopifyCatalogContext = {},
 ): Promise<ShopifyHomeFeaturedCollectionMetaobject[]> {
   const payload = await client.query<ShopifyHomeFeaturedCollectionPayload>(HOME_FEATURED_COLLECTIONS_QUERY, {
+    ...contentContext(context),
     type: 'home_featured_collection',
     first: 20,
   })
@@ -248,11 +264,13 @@ export async function fetchShopifyHomeFeaturedCollectionMetaobjects(
 
 export async function fetchShopifyHomeSupportingContentMetaobjects(
   client: StorefrontGraphqlClient,
+  context: ShopifyCatalogContext = {},
 ): Promise<{
   editorials: ShopifyHomeEditorialMetaobject[]
   trustItems: ShopifyHomeTrustItemMetaobject[]
 }> {
   const payload = await client.query<ShopifyHomeSupportingContentPayload>(HOME_SUPPORTING_CONTENT_QUERY, {
+    ...contentContext(context),
     editorialType: 'home_editorial',
     editorialFirst: 5,
     trustItemType: 'home_trust_item',
@@ -265,13 +283,14 @@ export async function fetchShopifyHomeSupportingContentMetaobjects(
   }
 }
 
-export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient): Promise<{
+export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, context: ShopifyCatalogContext = {}): Promise<{
   primaryDomainHost: string
   announcements: ShopifyAnnouncementMetaobject[]
   headerMenu: ShopifyMenu | null
   footerMenu: ShopifyMenu | null
 }> {
   const payload = await client.query<ShopifySiteChromePayload>(SITE_CHROME_QUERY, {
+    ...contentContext(context),
     announcementType: 'announcement_bar',
     announcementFirst: 20,
     headerMenuHandle: 'main-menu',

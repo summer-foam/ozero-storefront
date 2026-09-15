@@ -2,6 +2,13 @@ import { createError } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { listProductSlugs } from '../../../services/mock/product.mock'
 
+// Exercise a future approved multi-market release; production release controls
+// themselves are verified separately in storefront-context.test.ts.
+vi.mock('../../../config/storefront-markets', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../config/storefront-markets')>()
+  return { ...actual, INDEXABLE_STOREFRONT_MARKETS: actual.ENABLED_STOREFRONT_MARKETS.filter(market => market.locale !== 'ko').map(market => ({ ...market, indexable: true })) }
+})
+
 vi.mock('nitropack/runtime', () => ({
   useRuntimeConfig: () => globalThis.useRuntimeConfig(),
   defineCachedFunction: (handler: unknown) => handler,

@@ -1,3 +1,5 @@
+import { localizeShopifyContentLinks } from '~~/services/adapters/shopify-menu.adapter'
+import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { mapShopifyHomeBanners } from '~~/services/adapters/shopify-home-banner.adapter'
 import { fetchShopifyHomeBannerMetaobjects } from '~~/services/shopify/content'
@@ -24,12 +26,15 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 }
 
 export default defineEventHandler(async (event) => {
+  const context = parseShopifyContentContext(getQuery(event))
   try {
-    const client = createConfiguredStorefrontGraphqlClient(runtimeShopifyConfig())
-    const banners = await fetchShopifyHomeBannerMetaobjects(client)
+    const config = runtimeShopifyConfig()
+    const internalHosts = [config.storeDomain, new URL(String(useRuntimeConfig().public.siteUrl || 'https://localhost')).hostname]
+    const client = createConfiguredStorefrontGraphqlClient(config)
+    const banners = await fetchShopifyHomeBannerMetaobjects(client, context)
 
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
-    return { slides: mapShopifyHomeBanners(banners) }
+    return localizeShopifyContentLinks({ slides: mapShopifyHomeBanners(banners) }, internalHosts, context.locale)
   }
   catch (error) {
     if (error instanceof ShopifyConfigurationError) {

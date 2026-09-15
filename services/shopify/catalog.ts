@@ -103,24 +103,33 @@ export async function fetchShopifyCatalog(
 
   if (request.operation === 'product') {
     const payload = await client.query<ShopifyCatalogProductPayload>(built.query, built.variables)
-    if (request.productId && payload.product) {
-      const product = payload.product
+    if (!payload.product) return { product: null }
+    const loadVariants = async (product: ShopifyProduct, context: ShopifyCatalogRequest) => {
       const variants = [...(product.variants?.nodes ?? [])]
       let next = product.variants?.pageInfo
       const cursors = new Set<string>()
-      // Cart editing must not silently omit variants beyond the first page.
       while (next?.hasNextPage) {
         if (!next.endCursor || cursors.has(next.endCursor) || cursors.size >= 8) throw new Error('Product options could not be fully loaded')
         cursors.add(next.endCursor)
-        const pageQuery = buildShopifyCatalogQuery({ ...request, after: next.endCursor })
+        const pageQuery = buildShopifyCatalogQuery({ ...context, after: next.endCursor })
         const page = await client.query<ShopifyCatalogProductPayload>(pageQuery.query, pageQuery.variables)
         if (!page.product || page.product.id !== product.id || !page.product.variants?.pageInfo) throw new Error('Product options changed during loading')
         variants.push(...(page.product.variants.nodes ?? []))
         next = page.product.variants.pageInfo
       }
-      product.variants = { nodes: variants }
+      return { ...product, variants: { nodes: variants } }
     }
-    return { product: payload.product ? mapShopifyProductDetail(payload.product) : null }
+    const product = await loadVariants(payload.product, request)
+    let source = product
+    if (request.language && request.language !== 'EN') {
+      // Translation is presentation only. The baseline MUST keep this market's country.
+      const sourceRequest = { ...request, language: 'EN', after: undefined }
+      const sourceQuery = buildShopifyCatalogQuery(sourceRequest)
+      const baseline = await client.query<ShopifyCatalogProductPayload>(sourceQuery.query, sourceQuery.variables)
+      if (!baseline.product || baseline.product.id !== product.id) throw new Error('Product option identity is unavailable')
+      source = await loadVariants(baseline.product, sourceRequest)
+    }
+    return { product: mapShopifyProductDetail(product, source) }
   }
 
   if (request.operation === 'collection') {

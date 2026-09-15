@@ -36,6 +36,14 @@ beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), 'ozero-email-')); ti
 afterEach(async () => { await rm(dir, { recursive: true, force: true }); vi.restoreAllMocks() })
 
 describe('durable customer email verification', () => {
+  it('preserves Korean for both verification and change notices across restart', async () => {
+    const start = await build().start(session, { newEmail: 'new@example.com', locale: 'ko' })
+    expect(sent[0]!.subject).toBe('OZERO 이메일 주소 변경 인증 코드')
+    expect(sent[0]!.text).toContain('현재 이메일')
+    expect(sent[1]!.text).toContain('새 이메일')
+    await build().verify(session, { requestId: start.requestId, ...codes() })
+    expect(sent.slice(2).map(mail => mail.subject)).toEqual(['OZERO 이메일 주소가 변경되었습니다', 'OZERO 이메일 주소가 변경되었습니다'])
+  })
   it('requires both codes, binds the customer ID and consumes the request once across restart', async () => {
     const start = await build().start(session, { newEmail: 'New@Example.com', locale: 'ja' })
     expect(sent.map(m => m.to)).toEqual(['old@example.com', 'new@example.com'])

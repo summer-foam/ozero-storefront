@@ -16,7 +16,7 @@ export function parseCustomerVariantOptionsInput(value: unknown) {
     || body.productIds.some(id => typeof id !== 'string' || !/^gid:\/\/shopify\/Product\/\d+$/.test(id))) throw new CustomerAuthError(400, 'Select up to 50 valid products.')
   const market = typeof body.locale === 'string' ? findEnabledStorefrontMarket(body.locale) : undefined
   if (!market) throw new CustomerAuthError(400, 'Invalid storefront locale.')
-  const context = parseShopifyCatalogRequest({ operation: 'products', country: market.countryCode, language: market.language.split('-')[0] })
+  const context = parseShopifyCatalogRequest({ operation: 'products', country: market.countryCode, language: market.shopifyLanguage })
   return { productIds: [...new Set(body.productIds as string[])], country: context.country, language: context.language }
 }
 

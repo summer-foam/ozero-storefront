@@ -188,7 +188,8 @@
       "results": "件",
       "showing": "表示中",
       "of": "/",
-      "loadMore": "さらに読み込む"
+      "loadMore": "さらに読み込む",
+      "seoDescription": "OZERO の{title}。機能性に優れた高品質のグローブをご覧ください。"
     },
     "checkout": {
       "checkout": "チェックアウト",
@@ -205,8 +206,8 @@
       "orderSummary": "注文概要",
       "shippingAddress": "配送先住所",
       "items": "商品",
-      "marketUnavailableTitle": "日本向けチェックアウトは現在準備中です",
-      "marketUnavailableDescription": "日本向けの商品と日本円価格はご覧いただけますが、現在チェックアウトは米国ストアでのみご利用いただけます。",
+      "marketUnavailableTitle": "この地域ではまだ決済をご利用いただけません",
+      "marketUnavailableDescription": "この地域の商品とUSD価格をご覧いただけますが、現在、決済は米国ストアのみでご利用いただけます。",
       "backToCart": "カートに戻る"
     },
     "search": {
@@ -246,6 +247,15 @@
       "previewUnavailable": "プレビュー商品では購入手続きができません。正式なストアをご利用ください。",
       "cartChanged": "カートの更新を完了できませんでした。更新された内容をご確認のうえ、購入手続きにお進みください。",
       "unavailable": "Shopifyの購入手続きを開けませんでした。カートをご確認のうえ、もう一度お試しください。"
+    },
+    "market": {
+      "syncing": "この地域向けにカートを更新しています…",
+      "syncFailed": "この地域向けにカートを更新できませんでした。お買い物や決済の前に再試行してください。",
+      "retry": "地域の更新を再試行",
+      "changed": "地域の変更によりカートの内容が変わりました。決済前に商品、数量、価格をご確認ください。",
+      "unavailable": "選択した地域ではこの商品をご購入いただけません。",
+      "checkoutUnavailable": "この地域ではまだ決済をご利用いただけません。",
+      "currencyMismatch": "カートの通貨がUSDであることを確認できませんでした。決済前にカートを更新してください。"
     }
   }
 }

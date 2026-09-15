@@ -47,7 +47,7 @@ describe('account mail delivery', () => {
   it('fails closed for an uninstalled SMTP adapter, unknown provider and unsafe HTTP configuration', () => {
     for (const config of [{ provider: 'smtp', smtpHost: 'mail.example.com' }, { provider: 'bad' }, { provider: 'http', httpUrl: 'http://mail.example.com/send', httpToken: 'secret' }]) expect(() => createAccountMailTransport({ from: 'account@example.com', ...config }, $fetch)).toThrow('not configured')
   })
-  it('escapes dynamic template contents in either language', () => {
-    for (const locale of ['en', 'ja'] as const) expect(verificationMail('old@example.com', '<script>', locale, 'old', 'request').html).not.toContain('<script>')
+  it('escapes dynamic template contents in all storefront languages', () => {
+    for (const locale of ['en', 'ja', 'ko'] as const) expect(verificationMail('old@example.com', '<script>', locale, 'old', 'request').html).not.toContain('<script>')
   })
 })

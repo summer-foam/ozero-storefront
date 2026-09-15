@@ -1,3 +1,4 @@
+import { contentContext } from './content'
 import { mapShopifyProductCard, type ShopifyProduct } from '~~/services/adapters/shopify-product.adapter'
 import type { StorefrontGraphqlClient } from './storefront.client'
 import type { WishlistProducts } from '~~/types/wishlist'
@@ -15,7 +16,7 @@ export const WISHLIST_PRODUCTS_QUERY = `query WishlistProducts($ids: [ID!]!, $co
 export async function resolveWishlistProducts(ids: string[], client: StorefrontGraphqlClient, context: { country?: string; language?: string } = {}): Promise<WishlistProducts> {
   const productIds = validateWishlistIds(ids)
   if (!productIds.length) return { products: [], unavailableIds: [] }
-  const result = await client.query<{ nodes: Array<ShopifyProduct | null> }>(WISHLIST_PRODUCTS_QUERY, { ids: productIds, ...context })
+  const result = await client.query<{ nodes: Array<ShopifyProduct | null> }>(WISHLIST_PRODUCTS_QUERY, { ids: productIds, ...contentContext(context) })
   if (!Array.isArray(result.nodes)) throw new Error('Products unavailable')
   const products = result.nodes.filter((item): item is ShopifyProduct => !!item?.id && !!item.handle).map(mapShopifyProductCard)
   const byId = new Map(products.map(product => [product.id, product]))

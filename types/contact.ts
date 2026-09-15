@@ -1,5 +1,5 @@
 export type ContactCategory = 'order-support' | 'product-advice' | 'returns-shipping' | 'general'
-export type ContactLocale = 'en' | 'ja'
+export type ContactLocale = 'en' | 'ja' | 'ko'
 
 export interface ContactCategoryOption {
   value: ContactCategory

@@ -44,25 +44,28 @@ import { buildBreadcrumbSchema } from '~~/utils/schema'
 
 const { categories, pending, error, refresh } = await useCollectionsIndex()
 const { siteUrl } = useRuntimeConfig().public
-const canonicalUrl = `${String(siteUrl).replace(/\/$/, '')}/collections/all`
-const breadcrumbItems = [
-  { label: 'Home', to: '/' },
-  { label: 'Collections' },
-]
+const localePath = useLocalePath()
+const { t } = useI18n()
+const baseUrl = String(siteUrl).replace(/\/$/, '')
+const canonicalUrl = computed(() => `${baseUrl}${localePath('/collections/all')}`)
+const breadcrumbItems = computed(() => [
+  { label: t('common.nav.home'), to: localePath('/') },
+  { label: t('commerce.collection.collections') },
+])
 
 useSeoMeta({
-  title: 'Shop All Collections',
-  description: 'Browse every OZERO glove collection for winter, sport, work and everyday use.',
+  title: () => t('commerce.collection.shopByCategory'),
+  description: () => t('commerce.collection.seoDescription', { title: t('commerce.collection.collections') }),
 })
 
-useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
   script: [{
     type: 'application/ld+json',
     innerHTML: JSON.stringify(buildBreadcrumbSchema([
-      { name: 'Home', url: `${String(siteUrl).replace(/\/$/, '')}/` },
-      { name: 'Collections', url: canonicalUrl },
+      { name: t('common.nav.home'), url: `${baseUrl}${localePath('/')}` },
+      { name: t('commerce.collection.collections'), url: canonicalUrl.value },
     ])),
   }],
-})
+}))
 </script>

@@ -12,7 +12,7 @@
           <!-- Server redirect endpoint, intentionally absent from the page router and sitemap. -->
           <!-- eslint-disable-next-line link-checker/valid-route, link-checker/valid-sitemap-link -->
           <a :href="localePath('/account/settings')" class="text-sm underline">{{ $t('commerce.wishlist.manageAccount') }}</a>
-          <form method="post" action="/api/shopify/auth/logout">
+          <form method="post" :action="`/api/shopify/auth/logout?locale=${locale}`">
             <button type="submit" class="text-sm underline">{{ $t('commerce.wishlist.signOut') }}</button>
           </form>
         </template>
@@ -52,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+const { locale } = useI18n()
 const saved = useSavedProducts()
 const useMock = useRuntimeConfig().public.useMock
 const localePath = useLocalePath()

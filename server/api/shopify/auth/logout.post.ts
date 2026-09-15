@@ -1,4 +1,6 @@
+import { defineEventHandler, getCookie, getQuery, sendRedirect } from 'h3'
 import { createCustomerClient, type CustomerServerSession } from '~~/services/shopify/customer'
+import { customerLocalePath } from '~~/server/utils/shopify/customer-auth'
 import { customerConfig, customerStorage, privateCustomerResponse, assertCustomerOrigin, clearCustomerCookie, CUSTOMER_COOKIE, TRANSACTION_COOKIE, withCustomerLock, customerRouteError } from '~~/server/utils/shopify/customer-session'
 
 export default defineEventHandler(async (event) => {
@@ -16,7 +18,7 @@ export default defineEventHandler(async (event) => {
     clearCustomerCookie(event, CUSTOMER_COOKIE)
     clearCustomerCookie(event, TRANSACTION_COOKIE)
     const config = customerConfig()
-    const destination = `${config.siteOrigin}/login?logged_out=1`
+    const destination = `${config.siteOrigin}${customerLocalePath('/login', getQuery(event).locale)}?logged_out=1`
     if (session) {
       try {
         const endpoints = await createCustomerClient(config).discovery()

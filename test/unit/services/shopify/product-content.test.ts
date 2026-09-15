@@ -13,6 +13,21 @@ const descriptionHtml = `<p>Warm &amp; comfortable gloves.</p>
 <h3>Fit &amp; Product</h3><ul><li><strong>SKU</strong>: OZ-2001</li></ul>`
 
 describe('Shopify PDP extended content', () => {
+  it('preserves paragraphs and untranslated list rows within partially recognized sections', () => {
+    const detail = mapShopifyProductDetail({ descriptionHtml: `<p>Intro</p>
+      <h2>Features</h2><p>세탁 시 <strong>주의</strong></p>
+      <ul><li><strong>Warmth:</strong> Thermal lining</li><li>기계 세탁 금지</li></ul>
+      <h2>Materials &amp; Care</h2><p><a href="/pages/faq">Care guide</a></p>
+      <h2>配送</h2><p>日本への配送情報</p><script>bad()</script>` })
+    expect(detail.features).toEqual([{ icon: 'i-lucide-circle-check', title: 'Warmth', description: 'Thermal lining' }])
+    expect(detail.descriptionHtml).toContain('<p>세탁 시 <strong>주의</strong></p>')
+    expect(detail.descriptionHtml).toContain('<li>기계 세탁 금지</li>')
+    expect(detail.descriptionHtml).toContain('<a href="/pages/faq">Care guide</a>')
+    expect(detail.descriptionHtml).toContain('<h2>配送</h2><p>日本への配送情報</p>')
+    expect(detail.descriptionHtml).not.toContain('Thermal lining')
+    expect(detail.descriptionHtml).not.toContain('bad()')
+  })
+
   it('restores imported features and specification groups without duplicating them in the description', () => {
     const detail = mapShopifyProductDetail({ descriptionHtml, description: 'Full flattened description including features and specs' })
     expect(detail.description).toBe('Warm & comfortable gloves.')

@@ -166,25 +166,27 @@ const title = computed(() =>
 )
 
 const { siteUrl } = useRuntimeConfig().public
+const localePath = useLocalePath()
+const { t } = useI18n()
 const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
-const collectionUrl = computed(() => `${baseUrl.value}/collections/${slug.value}`)
+const collectionUrl = computed(() => `${baseUrl.value}${localePath(`/collections/${slug.value}`)}`)
 const pageUrl = (page: number) => page > 1 ? `${collectionUrl.value}?page=${page}` : collectionUrl.value
 const canonicalUrl = computed(() => pageUrl(filters.value.page))
 
 const breadcrumbItems = computed(() => [
-  { label: 'Home', to: '/' },
+  { label: t('common.nav.home'), to: localePath('/') },
   { label: title.value },
 ])
 
 // title is left bare — @nuxtjs/seo's titleTemplate appends "| OZERO".
 useSeoMeta({
   title: () => title.value,
-  description: () => `Shop ${title.value} from OZERO — premium gloves built for performance.`,
+  description: () => t('commerce.collection.seoDescription', { title: title.value }),
 })
 
 useHead(() => {
   const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: 'Home', url: `${baseUrl.value}/` },
+    { name: t('common.nav.home'), url: `${baseUrl.value}${localePath('/')}` },
     { name: title.value, url: collectionUrl.value },
   ])
   const links: { rel: string; href: string }[] = [

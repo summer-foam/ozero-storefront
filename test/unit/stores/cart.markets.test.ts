@@ -1,0 +1,117 @@
+// @vitest-environment nuxt
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import { useCartStore } from '~~/stores/cart'
+import type { Cart } from '~~/types/cart'
+
+const { request, runtime, market } = vi.hoisted(() => ({
+  request: vi.fn(),
+  runtime: { public: { useMock: false, 'seo-utils': {} }, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } },
+  market: { countryCode: { value: 'US' } },
+}))
+mockNuxtImport('useRuntimeConfig', () => () => runtime)
+mockNuxtImport('useStorefrontMarket', () => () => market)
+vi.stubGlobal('$fetch', (url: string, options: unknown) => url === '/api/shopify/cart' ? request(url, options) : Promise.resolve({}))
+const line = { id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Glove', quantity: 1, price: 20, image: '', variant: '', currency: 'USD' }
+const cart = (country = 'US'): Cart => ({ id: 'gid://shopify/Cart/1', buyerCountryCode: country, currency: 'USD', items: [{ ...line }], total: 20 })
+let store: ReturnType<typeof useCartStore>
+beforeEach(() => {
+  localStorage.clear()
+  setActivePinia(createPinia())
+  request.mockReset()
+  market.countryCode = ref('US')
+  store = useCartStore()
+})
+afterEach(() => store.$dispose())
+
+describe('cart market synchronization', () => {
+  it('waits for deferred persisted-cart hydration before allowing a new write', async () => {
+    store.$dispose()
+    localStorage.setItem('ozero_cart_v1', JSON.stringify({ cartId: cart().id, items: [line] }))
+    setActivePinia(createPinia())
+    let resolve!: (result: { cart: Cart }) => void
+    request.mockReturnValueOnce(new Promise(done => { resolve = done }))
+    store = useCartStore()
+    await nextTick()
+    expect(store.marketBusy).toBe(true)
+    expect(await store.addItem(line)).toEqual({ success: false })
+    resolve({ cart: cart() })
+    await store.waitForCartWrites()
+    expect(store.marketReady).toBe(true)
+    expect(store.items).toEqual([line])
+  })
+  it('discards a delayed Korean result when rapid switches end back in the US', async () => {
+    store.replaceFromShopify(cart())
+    let resolve!: (result: { cart: Cart }) => void
+    request.mockReturnValueOnce(new Promise(done => { resolve = done })).mockResolvedValue({ cart: cart() })
+    market.countryCode.value = 'KR'
+    await nextTick()
+    market.countryCode.value = 'JP'
+    market.countryCode.value = 'US'
+    const completed = store.ensureCurrentMarket('US')
+    resolve({ cart: cart('KR') })
+    expect(await completed).toBe(true)
+    expect(store.buyerCountryCode).toBe('US')
+    expect(store.marketBusy).toBe(false)
+    expect(request.mock.calls.map(call => call[1].body.country)).toEqual(['KR', 'US'])
+  })
+  it('requires an actual buyer country even when all prices are USD', () => {
+    store.replaceFromShopify(cart('JP'))
+    expect(store.marketReady).toBe(false)
+    store.replaceFromShopify(cart('US'))
+    expect(store.marketReady).toBe(true)
+  })
+  it('blocks writes until a country change is confirmed and preserves warnings', async () => {
+    store.replaceFromShopify(cart())
+    let resolve!: (result: { cart: Cart }) => void
+    request.mockReturnValue(new Promise(done => { resolve = done }))
+    market.countryCode.value = 'KR'
+    await nextTick()
+    expect(store.marketBusy).toBe(true)
+    expect(await store.addShopifyItem(line)).toEqual({ success: false })
+    expect(request.mock.calls[0]?.[1].body).toMatchObject({ operation: 'buyerIdentity', country: 'KR', language: 'KO', buyerIdentity: { countryCode: 'KR' } })
+    resolve({ cart: { ...cart('KR'), warnings: [{ code: 'MERCHANDISE_OUT_OF_STOCK', message: '재고가 없습니다.' }] } })
+    await store.waitForCartWrites()
+    expect(store.marketReady).toBe(true)
+    expect(store.warnings).toHaveLength(1)
+  })
+  it('does not call a USD cart synchronized when Shopify confirms another country', async () => {
+    store.replaceFromShopify(cart())
+    request.mockResolvedValue({ cart: cart('JP') })
+    expect(await store.ensureCurrentMarket()).toBe(false)
+    expect(store.syncError).toBe(true)
+  })
+  it('invalidates a shared cart on another tab change and requires explicit resync', async () => {
+    store.replaceFromShopify(cart())
+    await nextTick()
+    localStorage.setItem('ozero_cart_v1', JSON.stringify({ cartId: cart().id, items: [line] }))
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ozero_cart_v1' }))
+    expect(store.marketReady).toBe(false)
+    expect(store.syncError).toBe(true)
+    expect(store.checkoutUrl).toBe('')
+    request.mockResolvedValue({ cart: cart() })
+    expect(await store.ensureCurrentMarket()).toBe(true)
+  })
+  it('recovers an expired persisted cart only after a read confirms it is missing', async () => {
+    store.replaceFromShopify(cart())
+    request.mockRejectedValueOnce(new Error('Cart expired')).mockResolvedValueOnce({ cart: null })
+    expect(await store.ensureCurrentMarket()).toBe(true)
+    expect(store.cartId).toBeNull()
+    expect(store.items).toEqual([])
+  })
+  it('rejects non-USD line costs without relabeling them', () => {
+    store.replaceFromShopify({ ...cart(), items: [{ ...line, currency: 'JPY' }] })
+    expect(store.marketReady).toBe(false)
+    expect(store.items[0]?.currency).toBe('JPY')
+  })
+  it('publishes a new revision even when a country update leaves item content identical', async () => {
+    store.replaceFromShopify(cart())
+    await nextTick()
+    const first = JSON.parse(localStorage.getItem('ozero_cart_v1')!).revision
+    store.replaceFromShopify(cart('KR'))
+    await nextTick()
+    expect(JSON.parse(localStorage.getItem('ozero_cart_v1')!).revision).not.toBe(first)
+  })
+})

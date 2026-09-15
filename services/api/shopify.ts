@@ -1,3 +1,4 @@
+import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 import type { ProductCard, ProductDetail } from '~~/types/product'
 import type { ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
@@ -63,8 +64,7 @@ export async function getShopifyProductByHandle(
     query: {
       operation: 'product',
       handle,
-      ...(context.country ? { country: context.country.toUpperCase() } : {}),
-      ...(context.language ? { language: toShopifyLanguageCode(context.language) } : {}),
+      ...contextQuery(context),
     },
   })
 }
@@ -94,11 +94,9 @@ export async function getShopifyProductRecommendations(
   return response.products
 }
 
-function contextQuery(context: ShopifyCatalogContext) {
-  return {
-    ...(context.country ? { country: context.country.toUpperCase() } : {}),
-    ...(context.language ? { language: toShopifyLanguageCode(context.language) } : {}),
-  }
+export function contextQuery(context: ShopifyCatalogContext) {
+  const market = resolveStorefrontContext(context)
+  return { country: market.countryCode, language: market.shopifyLanguage }
 }
 
 export async function getShopifyProducts(
@@ -176,7 +174,7 @@ export async function getShopifySearchDiscovery(
 ): Promise<SearchDiscovery> {
   const [result, terms] = await Promise.all([
     getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context),
-    $fetch<Pick<SearchDiscovery, 'words'>>('/api/shopify/search-terms', { method: 'GET' }),
+    $fetch<Pick<SearchDiscovery, 'words'>>('/api/shopify/search-terms', { method: 'GET', query: contextQuery(context) }),
   ])
   return { words: terms.words, products: result.products as ProductCard[] }
 }

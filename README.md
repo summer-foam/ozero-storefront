@@ -360,9 +360,9 @@ ozero-storefront/
 
 ## 国际化
 
-站点支持英文、日文、韩文，采用 `prefix_except_default`：英文 URL 不带前缀，日文和韩文分别使用 `/ja`、`/ko`。站内链接和程序化导航会保留当前语言；浏览器语言只在首次访问根路径时检测。
+站点按美国英语 `/`、韩国韩语 `/ko`、日本日语 `/ja` 提供三个固定市场入口，均使用 Shopify 返回的 USD。URL 决定市场，关闭浏览器语言与 Cookie 自动重定向；切市场同步商品、内容、购物车和结账语言。
 
-静态词典按 `common / commerce / account / content` 拆分。后端返回的商品和 Blog 内容保持原文。日/韩币种尚未通过后端定价与结算验证，切换语言时会保留当前币种，不做前端汇率换算。实现边界、目录规范、校验命令和后续翻译清单见 [`docs/i18n.md`](docs/i18n.md)。
+静态词典按 `common / commerce / account / content / copy` 拆分；动态内容通过 Shopify language 查询译文。韩日路由可预览，公开入口、结账与索引默认关闭，待商品译文和真实 Checkout 验收后在 `config/storefront-markets.ts` 开放并重新构建。实现和回退说明见 [i18n](docs/i18n.md)、[完整计划](docs/superpowers/plans/2026-09-14-shopify-i18n-markets.md)、[验收矩阵](docs/shopify-i18n-testing.md)、[内容上下文](docs/shopify-content-context.md)及[购物车一致性](docs/shopify-cart-market-consistency.md)。
 
 ## 架构约定
 
@@ -739,7 +739,7 @@ pnpm preview
 
 - 独立 Blog 后端
 - 日/韩长篇文案母语校对与动态内容多语言 API
-- 后端确认后的 JPY / KRW 多币种定价与结算
+- 未来经业务确认后扩展本地币种（首期 US / KR / JP 均为 USD）
 - Gift Guide
 - Product Finder / Quiz
 - A/B 测试

@@ -1,4 +1,5 @@
-import { verifyAuthState, type AuthTransaction } from '~~/server/utils/shopify/customer-auth'
+import { defineEventHandler, getCookie, getQuery, sendRedirect } from 'h3'
+import { verifyAuthState, customerLocalePath, customerReturnLocale, type AuthTransaction } from '~~/server/utils/shopify/customer-auth'
 import { createCustomerClient } from '~~/services/shopify/customer'
 import { isCustomerSessionRevoked } from '~~/server/utils/account-email/revocation'
 import { customerConfig, customerStorage, privateCustomerResponse, setCustomerCookie, clearCustomerCookie, TRANSACTION_COOKIE, CUSTOMER_COOKIE, withCustomerLock } from '~~/server/utils/shopify/customer-session'
@@ -29,7 +30,7 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, returnTo, 303)
   } catch {
     clearCustomerCookie(event, TRANSACTION_COOKIE)
-    const login = returnTo.startsWith('/ja/') ? '/ja/login' : '/login'
+    const login = customerLocalePath('/login', customerReturnLocale(returnTo))
     return sendRedirect(event, `${login}?error=signin&redirect=${encodeURIComponent(returnTo)}`, 303)
   }
 })

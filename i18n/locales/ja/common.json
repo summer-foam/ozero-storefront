@@ -31,10 +31,11 @@
       "settings": "設定",
       "sport": "スポーツ",
       "women": "レディース",
-      "work": "ワーク"
+      "work": "ワーク",
+      "home": "ホーム"
     },
     "market": {
-      "label": "言語と通貨",
+      "label": "地域と言語",
       "currencyUnavailableTitle": "通貨は変更されませんでした",
       "currencyUnavailableDescription": "{currency} 表示は現在準備中です。価格は {activeCurrency} のまま表示されます。"
     },

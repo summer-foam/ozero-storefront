@@ -11,7 +11,7 @@ export async function useSiteChrome() {
     () => storefront.cacheKey('site-chrome'),
     async () => {
       if (useMock) return fallback
-      const content = await getShopifySiteChrome().catch(() => null)
+      const content = await getShopifySiteChrome({ country: storefront.countryCode.value, language: storefront.language.value })
       return {
         announcements: content?.announcements.length ? content.announcements : fallback.announcements,
         headerLinks: content?.headerLinks.length ? content.headerLinks : fallback.headerLinks,

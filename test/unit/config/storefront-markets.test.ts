@@ -11,73 +11,23 @@ import {
 } from '../../../config/storefront-markets'
 
 describe('storefront markets', () => {
-  it('configures the five inherited Tarbo markets while publishing only US and Japan', () => {
+  it('supports only the three phase-one routes and uses USD', () => {
     expect(DEFAULT_STOREFRONT_LOCALE).toBe('en')
-    expect(STOREFRONT_MARKETS).toEqual([
-      {
-        locale: 'en',
-        language: 'en-US',
-        countryCode: 'US',
-        name: 'English',
-        nativeName: 'English',
-        currency: 'USD',
-        enabled: true,
-        checkoutEnabled: true,
-      },
-      {
-        locale: 'ja',
-        language: 'ja-JP',
-        countryCode: 'JP',
-        name: 'Japanese',
-        nativeName: '日本語',
-        currency: 'JPY',
-        enabled: true,
-        checkoutEnabled: false,
-      },
-      {
-        locale: 'en-GB',
-        language: 'en-GB',
-        countryCode: 'GB',
-        name: 'English (United Kingdom)',
-        nativeName: 'English (UK)',
-        currency: 'GBP',
-        enabled: false,
-        checkoutEnabled: false,
-      },
-      {
-        locale: 'es',
-        language: 'es-MX',
-        countryCode: 'MX',
-        name: 'Spanish',
-        nativeName: 'Español',
-        currency: 'MXN',
-        enabled: false,
-        checkoutEnabled: false,
-      },
-      {
-        locale: 'en-CA',
-        language: 'en-CA',
-        countryCode: 'CA',
-        name: 'English (Canada)',
-        nativeName: 'English (Canada)',
-        currency: 'CAD',
-        enabled: false,
-        checkoutEnabled: false,
-      },
+    expect(ENABLED_STOREFRONT_MARKETS.map(market => [market.countryCode, market.locale, market.currency])).toEqual([
+      ['US', 'en', 'USD'], ['JP', 'ja', 'USD'], ['KR', 'ko', 'USD'],
     ])
-
-    expect(ENABLED_STOREFRONT_MARKETS.map(market => market.locale)).toEqual(['en', 'ja'])
+    expect(STOREFRONT_MARKETS.filter(market => !market.enabled).every(market => !market.checkoutEnabled)).toBe(true)
   })
 
   it('falls back to the English market for unknown locale values', () => {
-    expect(getStorefrontMarket('ja').currency).toBe('JPY')
+    expect(getStorefrontMarket('ja').currency).toBe('USD')
     expect(getStorefrontMarket('unsupported').locale).toBe('en')
   })
 
   it('rejects unknown and configured-but-disabled locales at public boundaries', () => {
-    expect(findEnabledStorefrontMarket('ja')?.currency).toBe('JPY')
+    expect(findEnabledStorefrontMarket('ja')?.currency).toBe('USD')
     expect(findEnabledStorefrontMarket('en-GB')).toBeUndefined()
-    expect(findEnabledStorefrontMarket('ko')).toBeUndefined()
+    expect(findEnabledStorefrontMarket('ko')?.countryCode).toBe('KR')
   })
 
   it('exposes catalogs only for enabled locales', () => {
@@ -94,6 +44,7 @@ describe('storefront markets', () => {
         language: 'ja-JP',
         files: ['ja/common.json', 'ja/commerce.json', 'ja/account.json', 'ja/content.json', 'ja/copy.json'],
       },
+      { code: 'ko', name: '한국어', language: 'ko-KR', files: ['ko/common.json', 'ko/commerce.json', 'ko/account.json', 'ko/content.json', 'ko/copy.json'] },
     ])
   })
 

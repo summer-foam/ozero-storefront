@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
     const runtime = useRuntimeConfig()
     const config = runtime.shopify as ShopifyRuntimeConfig | undefined
     const client = createConfiguredStorefrontGraphqlClient(config ?? readShopifyRuntimeConfig(process.env))
-    const result = await loadShopifySupportContent(client, getQuery(event))
+    const result = await loadShopifySupportContent(client, getQuery(event), [String(config?.storeDomain ?? ''), new URL(String(runtime.public.siteUrl || 'https://localhost')).hostname])
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
     return result
   }

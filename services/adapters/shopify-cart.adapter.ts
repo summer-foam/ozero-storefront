@@ -39,6 +39,7 @@ interface ShopifyCartLine {
 }
 
 export interface ShopifyCartPayload {
+  buyerIdentity?: { countryCode?: string | null } | null
   id?: string | null
   checkoutUrl?: string | null
   totalQuantity?: number | null
@@ -121,6 +122,21 @@ export function mapShopifyCart(raw?: ShopifyCartPayload | null): Cart {
     }]
   })
   return {
+    buyerCountryCode: raw?.buyerIdentity?.countryCode || undefined,
+    // Required totals missing a currency retain an empty marker, so checkout
+    // cannot mistake an adapter display fallback for Shopify USD evidence.
+    costCurrencyCodes: [...new Set([
+      raw?.cost?.subtotalAmount?.currencyCode ?? '',
+      raw?.cost?.totalAmount?.currencyCode ?? '',
+      ...(raw?.cost?.totalTaxAmount ? [raw.cost.totalTaxAmount.currencyCode ?? ''] : []),
+      ...(raw?.discountApplications ?? []).map(entry => entry.totalAllocatedAmount?.currencyCode ?? ''),
+      ...(raw?.lines?.nodes ?? []).flatMap(line => [
+        line?.cost?.amountPerQuantity?.currencyCode ?? '',
+        line?.cost?.subtotalAmount?.currencyCode ?? '',
+        line?.cost?.totalAmount?.currencyCode ?? '',
+        ...(line?.cost?.compareAtAmountPerQuantity ? [line.cost.compareAtAmountPerQuantity.currencyCode ?? ''] : []),
+      ]),
+    ])],
     id: raw?.id ? String(raw.id) : undefined,
     checkoutUrl: raw?.checkoutUrl ? String(raw.checkoutUrl) : undefined,
     items: lines,

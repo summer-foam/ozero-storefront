@@ -12,13 +12,13 @@ describe('useStorefrontMarket', () => {
       locale: 'ja',
       language: 'ja-JP',
       countryCode: 'JP',
-      currency: 'JPY',
+      currency: 'USD',
       checkoutEnabled: false,
     })
-    expect(storefront.cacheKey('home')).toBe('home:ja-JP:JPY')
+    expect(storefront.cacheKey('home')).toBe('home:JP:ja-JP:USD')
 
     locale.value = 'en'
     expect(storefront.market.value.checkoutEnabled).toBe(true)
-    expect(storefront.cacheKey('home')).toBe('home:en-US:USD')
+    expect(storefront.cacheKey('home')).toBe('home:US:en-US:USD')
   })
 })

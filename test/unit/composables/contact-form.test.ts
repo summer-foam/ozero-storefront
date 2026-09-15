@@ -6,6 +6,18 @@ import type { ContactSubmission, ContactSubmitResponse } from '../../../types/co
 const valid = { name: 'Ada', email: 'ada@example.com', phone: '+1 555 0100', category: 'order-support', subject: 'My order', message: 'Please help me track my winter gloves.', orderNumber: '#1001', company: '' }
 
 describe('contact submission state', () => {
+  it('submits the current Korean locale', async () => {
+    const submitted: ContactSubmission[] = []
+    const scope = effectScope()
+    const contact = scope.run(() => useContactForm(() => 'ko', async body => {
+      submitted.push(body)
+      return { ok: true, message: 'Accepted' }
+    }))!
+    Object.assign(contact.form, valid)
+    await contact.submitContact()
+    expect(submitted[0]?.locale).toBe('ko')
+    scope.stop()
+  })
   it('includes image bytes in the request and preserves images after a failed send', async () => {
     const submitted: ContactSubmission[] = []
     const scope = effectScope()

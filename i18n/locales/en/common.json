@@ -31,10 +31,11 @@
       "settings": "Settings",
       "sport": "Sport",
       "women": "Women",
-      "work": "Work"
+      "work": "Work",
+      "home": "Home"
     },
     "market": {
-      "label": "Language and currency",
+      "label": "Region and language",
       "currencyUnavailableTitle": "Currency unchanged",
       "currencyUnavailableDescription": "{currency} pricing is not available yet. Prices remain in {activeCurrency}."
     },

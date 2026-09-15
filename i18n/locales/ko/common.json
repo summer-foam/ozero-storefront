@@ -31,10 +31,11 @@
       "settings": "설정",
       "sport": "스포츠",
       "women": "여성",
-      "work": "작업용"
+      "work": "작업용",
+      "home": "홈"
     },
     "market": {
-      "label": "언어 및 통화",
+      "label": "지역 및 언어",
       "currencyUnavailableTitle": "통화가 변경되지 않았습니다",
       "currencyUnavailableDescription": "{currency} 가격은 아직 지원되지 않습니다. 가격은 {activeCurrency}(으)로 표시됩니다."
     },
@@ -43,7 +44,7 @@
       "accessories": "액세서리",
       "company": "회사",
       "contact": "문의하기",
-      "copyright": "© {year} OZERO. All rights reserved.",
+      "copyright": "© {year} OZERO. 모든 권리 보유.",
       "faq": "자주 묻는 질문",
       "help": "도움말",
       "privacy": "개인정보 처리방침",
@@ -55,7 +56,9 @@
       "terms": "이용약관",
       "trackOrder": "주문 조회",
       "winterGloves": "겨울 장갑",
-      "workGloves": "작업용 장갑"
+      "workGloves": "작업용 장갑",
+      "cookieSettings": "쿠키 설정",
+      "cookieSettingsError": "쿠키 설정을 열 수 없습니다. 다시 시도해 주세요."
     },
     "seo": {
       "ogImageAlt": "OZERO — 모든 환경을 위한 설계"

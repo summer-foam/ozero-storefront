@@ -34,7 +34,16 @@ export function mapShopifySpecData(filters: ShopifyFilter[]): SpecData {
   const price = filters.find(filter => filter.id === 'filter.v.price')?.values?.[0]
   const range = price ? inputOf(price).price as { max?: number } | undefined : undefined
   return {
-    facets: FACETS.map(facet => ({ ...facet, values: facet.values.map(value => ({ ...value })) })),
+    facets: FACETS.map(facet => {
+      const filter = filters.find(filter => filter.id === `filter.v.option.${facet.name.toLowerCase()}`)
+      return { ...facet, values: facet.values.map(value => {
+        const translated = filter?.values?.find(entry => {
+          const option = inputOf(entry).variantOption as { name?: string; value?: string } | undefined
+          return option?.name === facet.name && option.value === value.label
+        })
+        return { ...value, label: translated?.label || value.label }
+      }) }
+    }),
     maxPrice: typeof range?.max === 'number' && Number.isFinite(range.max) ? Math.max(0, range.max) : 0,
   }
 }

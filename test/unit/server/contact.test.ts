@@ -28,6 +28,13 @@ const rejection = (run: () => unknown, code: string) => {
 }
 
 describe('contact server guards', () => {
+  it('accepts Korean requests and preserves the language and Korean text in support mail', () => {
+    const input = validateContactSubmission({ ...valid(), locale: 'ko', subject: '주문 배송 문의', message: '주문한 겨울 장갑의 배송 상태를 확인해 주세요.' })
+    const mail = buildContactMail(input, 'care@example.com')
+    expect(input.locale).toBe('ko')
+    expect(mail.text).toContain('Locale: ko')
+    expect(mail.html).toContain('주문 배송 문의')
+  })
   it('normalizes the submission and makes attachment filenames safe', () => {
     expect(validateContactSubmission(valid())).toMatchObject({
       email: 'shopper@example.com', attachments: [{ filename: 'photo.jpg', type: 'image/jpeg' }],

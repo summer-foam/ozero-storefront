@@ -113,6 +113,8 @@ export interface ProductCategoryRef {
 }
 
 export interface ProductDetail extends ProductCard {
+  /** Sanitized full content when the structured description format is unrecognized. */
+  descriptionHtml?: string
   category?: ProductCategoryRef
   description: string
   subtitle: string

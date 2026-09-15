@@ -40,7 +40,7 @@ describe('useSiteChrome', () => {
         links: [{ id: 'faq', label: 'FAQ', to: '/faq', external: false, children: [], accent: false }],
       }],
     })
-    await clearNuxtData('site-chrome:en-US:USD')
+    await clearNuxtData('site-chrome:US:en-US:USD')
   })
 
   it('exposes Shopify announcements and menus', async () => {
@@ -57,7 +57,7 @@ describe('useSiteChrome', () => {
       headerLinks: [{ id: 'new', label: 'New', to: '/collections/new', external: false, children: [], accent: false }],
       footerGroups: [],
     })
-    await clearNuxtData('site-chrome:en-US:USD')
+    await clearNuxtData('site-chrome:US:en-US:USD')
 
     const chrome = await useSiteChrome()
 
@@ -68,13 +68,13 @@ describe('useSiteChrome', () => {
 
   it('keeps the layout available when the Shopify request fails', async () => {
     siteChromeMocks.getShopifySiteChrome.mockRejectedValue(new Error('Shopify unavailable'))
-    await clearNuxtData('site-chrome:en-US:USD')
+    await clearNuxtData('site-chrome:US:en-US:USD')
 
     const chrome = await useSiteChrome()
 
     expect(chrome.announcements.value).not.toHaveLength(0)
     expect(chrome.headerLinks.value).not.toHaveLength(0)
     expect(chrome.footerGroups.value).not.toHaveLength(0)
-    expect(chrome.error.value).toBeUndefined()
+    expect(chrome.error.value?.message).toBe('Shopify unavailable')
   })
 })

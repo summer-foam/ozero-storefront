@@ -7,14 +7,19 @@ import { useSearchDiscovery } from '../../../composables/useSearchDiscovery'
 
 const searchMocks = vi.hoisted(() => ({
   createSearchApi: vi.fn(),
+  shopifyDiscovery: vi.fn(),
   getSearchDiscovery: vi.fn<() => Promise<unknown>>(),
 }))
+
+vi.mock('~~/services/api/shopify', () => ({ getShopifySearchDiscovery: searchMocks.shopifyDiscovery }))
 
 mockNuxtImport('createSearchApi', () => searchMocks.createSearchApi)
 
 let marketLocale: Ref<'en' | 'ja'>
 mockNuxtImport('useStorefrontMarket', () => () => ({
   market: computed(() => ({ locale: marketLocale.value })),
+  countryCode: computed(() => marketLocale.value === 'ja' ? 'JP' : 'US'),
+  language: computed(() => marketLocale.value === 'ja' ? 'ja-JP' : 'en-US'),
   cacheKey: (scope: string) => marketLocale.value === 'ja'
     ? `${scope}:ja-JP:JPY`
     : `${scope}:en-US:USD`,
@@ -43,6 +48,7 @@ function deferred<T>() {
 describe('useSearchDiscovery', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
+    useRuntimeConfig().public.useMock = true
     await clearNuxtState()
     marketLocale = ref('en')
     searchMocks.getSearchDiscovery.mockResolvedValue(discovery)
@@ -53,6 +59,20 @@ describe('useSearchDiscovery', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+  })
+
+  it('captures request context together with its cache key before the asynchronous request starts', async () => {
+    useRuntimeConfig().public.useMock = false
+    searchMocks.shopifyDiscovery.mockImplementation(async (context) => ({ words: [context.country], products: [] }))
+    const controller = useSearchDiscovery()
+    const first = controller.load()
+    marketLocale.value = 'ja'
+    await first
+    await nextTick()
+    await controller.load()
+    expect(searchMocks.shopifyDiscovery).toHaveBeenNthCalledWith(1, { country: 'US', language: 'en-US' })
+    expect(searchMocks.shopifyDiscovery).toHaveBeenNthCalledWith(2, { country: 'JP', language: 'ja-JP' })
+    expect(controller.data.value.words).toEqual(['JP'])
   })
 
   it('initializes the search API synchronously before delayed discovery loads', async () => {

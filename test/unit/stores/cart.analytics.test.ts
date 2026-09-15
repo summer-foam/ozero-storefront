@@ -15,7 +15,7 @@ mockNuxtImport('useStorefrontMarket', () => () => market)
 mockNuxtImport('useAnalytics', () => () => ({ track }))
 vi.stubGlobal('$fetch', (url: string, options: unknown) => url === '/api/shopify/cart' ? request(url, options) : Promise.resolve({}))
 const line: CartItem = { id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Gloves', quantity: 1, price: 20, image: '', variant: '', currency: 'USD' }
-const cart = (items: CartItem[] = [{ ...line }]): Cart => ({ id: 'gid://shopify/Cart/1', items, currency: 'USD' })
+const cart = (items: CartItem[] = [{ ...line }]): Cart => ({ id: 'gid://shopify/Cart/1', items, currency: 'USD', buyerCountryCode: 'US' })
 function deferred() {
   let resolve!: (value: { cart: Cart }) => void
   return { promise: new Promise<{ cart: Cart }>(done => { resolve = done }), resolve: (value: Cart) => resolve({ cart: value }) }
@@ -88,15 +88,18 @@ describe('cart mutation analytics', () => {
     expect(await store.addShopifyItem(line)).toEqual({ success: true })
     expect(store.syncError).toBe(false); expect(store.isOpen).toBe(true)
   })
-  it('does not infer a delta from persisted items when initial reconciliation failed', async () => {
+  it('blocks writes after failed restoration until the current cart is confirmed', async () => {
     localStorage.setItem('ozero_cart_v1', JSON.stringify({ cartId: cart().id, items: [line] }))
-    request.mockRejectedValueOnce(new Error('refresh failed')).mockResolvedValueOnce({ cart: cart([{ ...line, quantity: 3 }]) })
+    request.mockRejectedValueOnce(new Error('refresh failed')).mockRejectedValueOnce(new Error('read failed'))
     const store = useCartStore(); await store.waitForCartWrites()
-    expect(await store.addShopifyItem(line)).toEqual({ success: true })
+    expect(await store.addShopifyItem(line)).toEqual({ success: false })
+    expect(track).not.toHaveBeenCalled()
+    request.mockResolvedValueOnce({ cart: cart([{ ...line, quantity: 3 }]) })
+    expect(await store.ensureCurrentMarket()).toBe(true)
     expect(track).not.toHaveBeenCalled()
     request.mockResolvedValueOnce({ cart: cart([{ ...line, quantity: 4 }]) })
-    await store.addShopifyItem(line)
-    expect(track).toHaveBeenCalledExactlyOnceWith('add_to_cart', expect.objectContaining({ items: [expect.objectContaining({ quantity: 1 })] }))
+    expect(await store.addShopifyItem(line)).toEqual({ success: true })
+    expect(track).toHaveBeenCalledWith('add_to_cart', expect.objectContaining({ items: [expect.objectContaining({ quantity: 1 })] }))
   })
   it('does not attribute an unrelated cart returned by an add response', async () => {
     const store = useCartStore(); store.replaceFromShopify(cart())

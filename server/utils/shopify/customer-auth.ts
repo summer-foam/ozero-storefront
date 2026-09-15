@@ -8,14 +8,27 @@ export interface AuthTransaction {
   state: string; nonce: string; verifier: string; returnTo: string; expiresAt: number; issuedAt?: number
 }
 
+export function customerLocale(value: unknown): 'en' | 'ja' | 'ko' {
+  return value === 'ja' || value === 'ko' ? value : 'en'
+}
+
+export function customerReturnLocale(path: string): 'en' | 'ja' | 'ko' {
+  return customerLocale(/^\/(ja|ko)(?:[/?#]|$)/.exec(path)?.[1])
+}
+
+export function customerLocalePath(path: string, locale: unknown): string {
+  const language = customerLocale(locale)
+  return language === 'en' ? path : `/${language}${path}`
+}
+
 export function safeReturnPath(value: unknown): string {
   const fallback = '/account/favorites'
   if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || /[\\\s]/.test(value)) return fallback
   try {
     const decoded = decodeURIComponent(value)
-    if (decoded.startsWith('//') || /[\\\s]/.test(decoded) || /^\/(?:ja\/)?(?:api|login|register|forgot-password)(?:[/?#]|$)/i.test(decoded)) return fallback
+    if (decoded.startsWith('//') || /[\\\s]/.test(decoded)) return fallback
     const url = new URL(decoded, 'https://local.invalid')
-    if (url.origin !== 'https://local.invalid') return fallback
+    if (url.origin !== 'https://local.invalid' || /^\/(?:(?:ja|ko)\/)?(?:api|login|register|forgot-password)(?:\/|$)/i.test(url.pathname)) return fallback
     return value
   } catch { return fallback }
 }
@@ -39,7 +52,7 @@ export function authorizationUrl(endpoint: string, clientId: string, callback: s
     client_id: clientId, response_type: 'code', redirect_uri: callback,
     scope: 'openid email customer-account-api:full', state: tx.state, nonce: tx.nonce,
     code_challenge: createHash('sha256').update(tx.verifier).digest('base64url'), code_challenge_method: 'S256',
-    locale: tx.returnTo.startsWith('/ja/') ? 'ja' : 'en',
+    locale: customerReturnLocale(tx.returnTo),
   }).toString()
   if (email) url.searchParams.set('login_hint', email)
   return url.toString()

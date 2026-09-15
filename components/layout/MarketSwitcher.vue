@@ -7,6 +7,7 @@
     <UButton
       icon="i-lucide-globe"
       variant="ghost"
+      :disabled="switching || cart.checkoutPending"
       size="sm"
       :aria-label="t('common.market.label')"
       class="transition-colors duration-[450ms] ease-premium"
@@ -18,6 +19,7 @@
     <USelect
       :id="selectId"
       :model-value="locale"
+      :disabled="switching || cart.checkoutPending"
       :aria-label="t('common.market.label')"
       :items="marketOptions"
       :size="props.compact ? 'xs' : 'sm'"
@@ -29,28 +31,24 @@
 </template>
 
 <script setup lang="ts">
-import { ENABLED_STOREFRONT_MARKETS, findEnabledStorefrontMarket } from '~~/config/storefront-markets'
+import { ENABLED_STOREFRONT_MARKETS } from '~~/config/storefront-markets'
 
 const props = defineProps<{ compact?: boolean, transparent?: boolean }>()
 
-const { locale, setLocale, t } = useI18n()
+const { locale, t } = useI18n()
+const cart = useCartStore()
+const { switching, switchMarket } = useMarketSwitch()
 const selectId = useId()
-const marketOptions = ENABLED_STOREFRONT_MARKETS.map(market => ({
-  label: `${market.nativeName} · ${market.currency}`,
+const marketOptions = computed(() => ENABLED_STOREFRONT_MARKETS.filter(market => market.listed || market.locale === locale.value).map(market => ({
+  label: `${market.countryCode} · ${market.nativeName} · ${market.currency}`,
   value: market.locale,
-}))
+})))
 
-const menuItems = computed(() => marketOptions.map(option => ({
+const menuItems = computed(() => marketOptions.value.map(option => ({
   label: option.label,
   type: 'checkbox' as const,
   checked: option.value === locale.value,
   onSelect: () => switchMarket(option.value),
 })))
 
-async function switchMarket(targetLocale: unknown) {
-  if (typeof targetLocale !== 'string') return
-  const next = findEnabledStorefrontMarket(targetLocale)
-  if (!next || next.locale === locale.value) return
-  await setLocale(next.locale)
-}
 </script>

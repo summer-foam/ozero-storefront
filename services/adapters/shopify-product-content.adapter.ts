@@ -1,4 +1,4 @@
-import { parseFragment, type DefaultTreeAdapterMap } from 'parse5'
+import { parseFragment, serializeOuter, type DefaultTreeAdapterMap } from 'parse5'
 import type { ProductFeature, ProductSpec, ProductSpecGroup, ProductVideo } from '~~/types/product'
 
 type HtmlNode = DefaultTreeAdapterMap['node']
@@ -20,25 +20,33 @@ function blocks(node: HtmlNode): HtmlNode[] {
   return node.childNodes.flatMap(blocks)
 }
 
-function listRows(node: HtmlNode): ProductSpec[] {
-  if (!('tagName' in node) || !['ul', 'ol'].includes(node.tagName)) return []
-  return node.childNodes.flatMap((item) => {
-    if (!('tagName' in item) || item.tagName !== 'li') return []
+function listRows(node: HtmlNode): { rows: ProductSpec[]; remainder?: HtmlNode } {
+  if (!('tagName' in node) || !['ul', 'ol'].includes(node.tagName)) return { rows: [], remainder: node }
+  const remaining: typeof node.childNodes = []
+  const rows = node.childNodes.flatMap((item) => {
+    if (!('tagName' in item) || item.tagName !== 'li') {
+      remaining.push(item)
+      return []
+    }
     const text = plainText(item)
     const first = item.childNodes.find(child => plainText(child))
     const label = first && 'tagName' in first && ['strong', 'b'].includes(first.tagName)
       ? plainText(first).replace(/[:：]\s*$/, '')
       : text.split(/[:：]/, 1)[0] ?? ''
     const value = text.slice(label.length).replace(/^\s*[:：]\s*/, '').trim()
-    return label && value ? [{ label, value }] : []
+    if (label && value) return [{ label, value }]
+    remaining.push(item)
+    return []
   })
+  return { rows, ...(remaining.some(item => plainText(item)) ? { remainder: { ...node, childNodes: remaining } } : {}) }
 }
 
-/** Read the existing test-catalog import contract, not arbitrary marketing HTML.
- * Text extraction is shared by SSR and browser execution; no HTML reaches the UI.
+/** Extract recognized catalog rows and preserve the remaining marketing HTML.
+ * The product adapter sanitizes that remainder before it reaches the UI.
  */
 export function mapShopifyProductDescription(html?: string | null): {
   description?: string
+  unrecognizedHtml?: string
   features: ProductFeature[]
   specGroups: ProductSpecGroup[]
 } {
@@ -48,16 +56,34 @@ export function mapShopifyProductDescription(html?: string | null): {
   let section = ''
   let title = ''
   let firstSection = -1
+  const unrecognized: HtmlNode[] = []
+  let heading: HtmlNode | undefined
+  let headingPreserved = false
+  const preserve = (node: HtmlNode) => {
+    if (!headingPreserved && heading) unrecognized.push(heading)
+    headingPreserved = true
+    unrecognized.push(node)
+  }
 
   for (const [index, node] of nodes.entries()) {
     if ('tagName' in node && /^h[1-6]$/.test(node.tagName)) {
       title = plainText(node)
       section = title.toLowerCase()
+      heading = node
+      headingPreserved = false
       if (firstSection < 0 && (section === 'features' || SPEC_HEADINGS.has(section))) firstSection = index
+      if (firstSection >= 0 && section !== 'features' && !SPEC_HEADINGS.has(section)) {
+        unrecognized.push(node)
+        headingPreserved = true
+      }
       continue
     }
-    if (section !== 'features' && !SPEC_HEADINGS.has(section)) continue
-    const rows = listRows(node)
+    if (section !== 'features' && !SPEC_HEADINGS.has(section)) {
+      if (firstSection >= 0 && plainText(node)) unrecognized.push(node)
+      continue
+    }
+    const { rows, remainder } = listRows(node)
+    if (remainder && plainText(remainder)) preserve(remainder)
     if (section === 'features') {
       features.push(...rows.map(row => ({ icon: 'i-lucide-circle-check', title: row.label, description: row.value })))
     } else if (rows.length) {
@@ -68,6 +94,7 @@ export function mapShopifyProductDescription(html?: string | null): {
   }
 
   return {
+    ...(unrecognized.length ? { unrecognizedHtml: [...nodes.slice(0, firstSection), ...unrecognized].map(node => serializeOuter(node)).join('') } : {}),
     ...(firstSection >= 0 && (features.length || specGroups.length)
       ? { description: nodes.slice(0, firstSection).map(plainText).filter(Boolean).join(' ') }
       : {}),

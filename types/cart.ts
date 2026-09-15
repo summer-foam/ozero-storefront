@@ -29,9 +29,25 @@ export interface CartDiscount {
   amount: number
 }
 
+export interface CartWarning {
+  code: string
+  message: string
+  target?: string
+}
+
+export interface CartUserError {
+  code?: string
+  message: string
+  field?: string[]
+}
+
 export interface Cart {
   id?: string
   checkoutUrl?: string
+  buyerCountryCode?: string
+  warnings?: CartWarning[]
+  /** Currency evidence for every returned cart, line and discount cost. */
+  costCurrencyCodes?: string[]
   items: CartItem[]
   currency?: string
   subtotal?: number

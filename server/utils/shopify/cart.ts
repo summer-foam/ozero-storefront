@@ -1,3 +1,12 @@
+import { resolveStorefrontContext } from '~~/config/storefront-markets'
+
+export interface ShopifyCartContext {
+  country: string
+  language: string
+  /** Last observed country for ordinary writes; omit for an intentional market switch. */
+  expectedBuyerCountryCode?: string
+}
+
 export type ShopifyCartOperation =
   | 'get'
   | 'create'
@@ -16,6 +25,8 @@ export interface ShopifyCartRequest {
   quantity?: number
   discountCodes?: string[]
   country?: string
+  language?: string
+  expectedBuyerCountryCode?: string
   buyerIdentity?: {
     // Server-owned only: parseShopifyCartRequest deliberately drops caller tokens.
     customerAccessToken?: string | null
@@ -130,6 +141,22 @@ export function parseShopifyCartRequest(input: unknown): ShopifyCartRequest {
 
   const buyer = nestedObject(source.buyerIdentity)
   const address = nestedObject(source.address)
+  // Legacy identity calls may specify only buyerIdentity.countryCode. All other
+  // calls default only when context is absent, never for explicit invalid input.
+  let market: ReturnType<typeof resolveStorefrontContext>
+  try {
+    market = resolveStorefrontContext({
+      country: source.country === undefined
+        ? (operation === 'buyerIdentity' ? buyer.countryCode : undefined)
+        : source.country,
+      language: source.language,
+    })
+    if (buyer.countryCode != null && countryCode(buyer.countryCode, 'countryCode') !== market.countryCode) {
+      throw new Error('Buyer country does not match the requested market.')
+    }
+  } catch {
+    throw new ShopifyCartInputError('Invalid storefront country and language context.')
+  }
   const buyerIdentity = operation === 'buyerIdentity'
     ? {
         email: text(buyer.email, 'email'),
@@ -156,7 +183,11 @@ export function parseShopifyCartRequest(input: unknown): ShopifyCartRequest {
     variantId: gid(source.variantId, 'variantId'),
     lineId: cartResourceId(source.lineId, 'lineId'),
     quantity: quantity(source.quantity),
-    country: text(source.country, 'country'),
+    country: market.countryCode,
+    language: market.shopifyLanguage,
+    ...(source.expectedBuyerCountryCode !== undefined
+      ? { expectedBuyerCountryCode: countryCode(source.expectedBuyerCountryCode, 'expectedBuyerCountryCode', true) }
+      : {}),
     ...(buyerIdentity ? { buyerIdentity } : {}),
     ...(deliveryAddress ? { address: deliveryAddress } : {}),
     discountCodes: Array.isArray(source.discountCodes)
@@ -194,6 +225,7 @@ const CART_FIELDS = `
   id
   checkoutUrl
   totalQuantity
+  buyerIdentity { countryCode }
   discountCodes { code applicable }
   discountApplications {
     __typename
@@ -235,28 +267,32 @@ const CART_FIELDS = `
 `
 
 function mutation(name: string, args: string, variables: string): string {
-  return `mutation ShopifyCart(${variables}) {
+  return `mutation ShopifyCart(${variables}, $language: LanguageCode!) @inContext(language: $language) {
     ${name}(${args}) {
       cart { ${CART_FIELDS} }
       userErrors { field message code }
+      warnings { code message target }
     }
   }`
 }
 
 export function buildShopifyCartMutation(request: ShopifyCartRequest): ShopifyCartMutation {
+  const market = resolveStorefrontContext({ country: request.country ?? request.buyerIdentity?.countryCode, language: request.language })
+  const language = market.shopifyLanguage
   if (request.operation === 'get') {
     return {
-      query: `query ShopifyCart($cartId: ID!) { cart(id: $cartId) { ${CART_FIELDS} } }`,
-      variables: { cartId: request.cartId },
+      query: `query ShopifyCart($cartId: ID!, $language: LanguageCode!) @inContext(language: $language) { cart(id: $cartId) { ${CART_FIELDS} } }`,
+      variables: { cartId: request.cartId, language },
     }
   }
   if (request.operation === 'create') {
     return {
       query: mutation('cartCreate', 'input: $input', '$input: CartInput!'),
       variables: {
+        language,
         input: {
           lines: [{ merchandiseId: request.variantId, quantity: request.quantity }],
-          ...(request.country ? { buyerIdentity: { countryCode: request.country } } : {}),
+          buyerIdentity: { countryCode: market.countryCode },
         },
       },
     }
@@ -265,6 +301,7 @@ export function buildShopifyCartMutation(request: ShopifyCartRequest): ShopifyCa
     return {
       query: mutation('cartLinesAdd', 'cartId: $cartId, lines: $lines', '$cartId: ID!, $lines: [CartLineInput!]!'),
       variables: {
+        language,
         cartId: request.cartId,
         lines: [{ merchandiseId: request.variantId, quantity: request.quantity }],
       },
@@ -273,25 +310,26 @@ export function buildShopifyCartMutation(request: ShopifyCartRequest): ShopifyCa
   if (request.operation === 'update') {
     return {
       query: mutation('cartLinesUpdate', 'cartId: $cartId, lines: $lines', '$cartId: ID!, $lines: [CartLineUpdateInput!]!'),
-      variables: { cartId: request.cartId, lines: [{ id: request.lineId, quantity: request.quantity, ...(request.variantId ? { merchandiseId: request.variantId } : {}) }] },
+      variables: { language, cartId: request.cartId, lines: [{ id: request.lineId, quantity: request.quantity, ...(request.variantId ? { merchandiseId: request.variantId } : {}) }] },
     }
   }
   if (request.operation === 'remove') {
     return {
       query: mutation('cartLinesRemove', 'cartId: $cartId, lineIds: $lineIds', '$cartId: ID!, $lineIds: [ID!]!'),
-      variables: { cartId: request.cartId, lineIds: [request.lineId] },
+      variables: { language, cartId: request.cartId, lineIds: [request.lineId] },
     }
   }
   if (request.operation === 'buyerIdentity') {
     return {
       query: mutation('cartBuyerIdentityUpdate', 'cartId: $cartId, buyerIdentity: $buyerIdentity', '$cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!'),
-      variables: { cartId: request.cartId, buyerIdentity: request.buyerIdentity },
+      variables: { language, cartId: request.cartId, buyerIdentity: { ...request.buyerIdentity, countryCode: market.countryCode } },
     }
   }
   if (request.operation === 'deliveryAddress') {
     return {
       query: mutation('cartDeliveryAddressesAdd', 'cartId: $cartId, addresses: $addresses', '$cartId: ID!, $addresses: [CartSelectableAddressInput!]!'),
       variables: {
+        language,
         cartId: request.cartId,
         addresses: [{
           selected: true,
@@ -303,6 +341,6 @@ export function buildShopifyCartMutation(request: ShopifyCartRequest): ShopifyCa
   }
   return {
     query: mutation('cartDiscountCodesUpdate', 'cartId: $cartId, discountCodes: $discountCodes', '$cartId: ID!, $discountCodes: [String!]!'),
-    variables: { cartId: request.cartId, discountCodes: request.discountCodes ?? [] },
+    variables: { language, cartId: request.cartId, discountCodes: request.discountCodes ?? [] },
   }
 }

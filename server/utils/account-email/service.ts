@@ -8,7 +8,7 @@ import type { EmailStore } from './storage'
 interface BoundSession { user: { id: string; email: string }; sessionKey: string }
 interface Challenge {
   requestId: string; customerId: string; sessionHash: string; oldEmail: string; newEmail: string
-  oldHash: string; newHash: string; expiresAt: number; resendAt: number; attempts: number; locale: 'en' | 'ja'
+  oldHash: string; newHash: string; expiresAt: number; resendAt: number; attempts: number; locale: 'en' | 'ja' | 'ko'
   state: 'sending' | 'ready' | 'delivery_failed' | 'updating' | 'uncertain' | 'confirmed' | 'completed' | 'rejected'
   confirmedAt?: number; notification?: 'pending' | 'sent' | 'failed'
 }
@@ -64,7 +64,7 @@ export function createEmailChangeService(deps: Dependencies) {
       const newEmail = emailValue(body.newEmail)
       const oldEmail = emailValue(session.user.email)
       if (oldEmail === newEmail) throw new CustomerAuthError(400, 'Enter a different email address.')
-      if (body.locale !== undefined && body.locale !== 'en' && body.locale !== 'ja') throw new CustomerAuthError(400, 'Invalid language.')
+      if (body.locale !== undefined && body.locale !== 'en' && body.locale !== 'ja' && body.locale !== 'ko') throw new CustomerAuthError(400, 'Invalid language.')
       return deps.store.lock(recordKey(session.user.id), async () => {
         const record = await deps.store.read<CustomerEmailRecord>(recordKey(session.user.id)) || { sends: [] }
         const prior = record.challenge
@@ -86,7 +86,7 @@ export function createEmailChangeService(deps: Dependencies) {
           oldHash: hash(requestId, session.user.id, sessionHash, newEmail, 'old', oldCode),
           newHash: hash(requestId, session.user.id, sessionHash, newEmail, 'new', newCode),
           expiresAt: currentTime + 600_000, resendAt: currentTime + 60_000, attempts: 0,
-          locale: body.locale === 'ja' ? 'ja' : 'en', state: 'sending',
+          locale: body.locale === 'ja' || body.locale === 'ko' ? body.locale : 'en', state: 'sending',
         }
         record.challenge = challenge; record.sends.push(currentTime)
         await save(session.user.id, record)

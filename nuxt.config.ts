@@ -2,7 +2,7 @@ import { fontsConfig } from './config/nuxt-fonts'
 import { parsePublicMockFlag } from './config/runtime-flags'
 import { readShopifyRuntimeConfig } from './config/shopify-runtime'
 import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
-import { STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
+import { ENABLED_STOREFRONT_MARKETS, STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
 const shopifyRuntime = readShopifyRuntimeConfig(process.env)
@@ -35,17 +35,25 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
-    '/orders/**': { robots: false, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
-    '/ja/orders/**': { robots: false, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
+    ...Object.fromEntries(ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market =>
+      [`/${market.locale}`, `/${market.locale}/**`].map(path => [path, { robots: 'noindex, follow', headers: { 'X-Robots-Tag': 'noindex, follow' } }]),
+    )),
+    ...Object.fromEntries(ENABLED_STOREFRONT_MARKETS.flatMap(market => {
+      const prefix = market.locale === 'en' ? '' : `/${market.locale}`
+      return ['cart', 'account', 'shopify', 'checkout', 'orders', 'login', 'register', 'forgot-password'].flatMap(section =>
+        [`${prefix}/${section}`, `${prefix}/${section}/**`].map(path => [path, {
+          robots: 'noindex, nofollow',
+          headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' },
+        }]),
+      )
+    })),
     '/api/shopify/orders/**': { robots: false, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
-    '/account/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/ja/account/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/shopify/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/ja/shopify/**': { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
     '/collections': { redirect: { to: '/', statusCode: 301 } },
     '/collections/': { redirect: { to: '/', statusCode: 301 } },
     '/ja/collections': { redirect: { to: '/ja', statusCode: 301 } },
-    '/ja/collections/': { redirect: { to: '/ja', statusCode: 301 } }
+    '/ja/collections/': { redirect: { to: '/ja', statusCode: 301 } },
+    '/ko/collections': { redirect: { to: '/ko', statusCode: 301 } },
+    '/ko/collections/': { redirect: { to: '/ko', statusCode: 301 } }
   },
   nitro: {
     externals: {
@@ -154,18 +162,19 @@ export default defineNuxtConfig({
     langDir: 'locales',
     vueI18n: './i18n.config.ts',
     locales: STOREFRONT_I18N_LOCALES,
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'ozero_locale',
-      redirectOn: 'root',
-      alwaysRedirect: false,
-      fallbackLocale: 'en'
-    }
+    detectBrowserLanguage: false
   },
   image: {
     domains: ['images.unsplash.com', 'cdn.shopify.com'],
   },
   sitemap: {
+    exclude: [
+      ...ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market => [`/${market.locale}`, `/${market.locale}/**`]),
+      ...ENABLED_STOREFRONT_MARKETS.flatMap(market => {
+        const prefix = market.locale === 'en' ? '' : `/${market.locale}`
+        return ['cart', 'account', 'shopify', 'checkout', 'orders', 'login', 'register', 'forgot-password'].flatMap(section => [`${prefix}/${section}`, `${prefix}/${section}/**`])
+      }),
+    ],
     // Known collection routes stay statically visible to sitemap/link-checker;
     // the dynamic server source currently enumerates product detail URLs.
     urls: collectionSitemapUrls,

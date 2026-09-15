@@ -22,7 +22,8 @@ function flattenMessages(value, prefix = '', result = new Map()) {
 
 function interpolationNames(value) {
   if (typeof value !== 'string') return []
-  return [...value.matchAll(/\{([\w-]+)\}/g)].map(match => match[1]).sort()
+  // Languages can use different plural branches and repeat variables within them.
+  return [...new Set([...value.matchAll(/\{([\w-]+)\}/g)].map(match => match[1]))].sort()
 }
 
 export function checkLocaleCatalogs({ root, locales, domains, identicalAllowlist = [] }) {
@@ -72,7 +73,7 @@ export function checkLocaleCatalogs({ root, locales, domains, identicalAllowlist
         )
       }
       if (
-        locale === 'ja'
+        (locale === 'ja' || locale === 'ko')
         && typeof baseEntry.value === 'string'
         && entry.value.trim() === baseEntry.value.trim()
         && /[A-Za-z]{2,}/.test(entry.value)

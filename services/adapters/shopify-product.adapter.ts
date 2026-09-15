@@ -1,3 +1,4 @@
+import sanitizeHtml from 'sanitize-html'
 import type {
   ProductCard,
   ProductColor,
@@ -96,14 +97,14 @@ function selectedOptionValue(variant: ShopifyProductVariant, role: 'color' | 'si
   return String(variant.selectedOptions?.find(option => optionNameMatches(option.name, ...names))?.value ?? '')
 }
 
-function mapVariant(variant: ShopifyProductVariant, product: ShopifyProduct): ProductVariant {
+function mapVariant(variant: ShopifyProductVariant, product: ShopifyProduct, source = variant): ProductVariant {
   const price = moneyAmount(variant.price ?? productPrice(product))
   const compareAt = originalPrice(moneyAmount(variant.compareAtPrice), price)
   return {
     skuId: String(variant.id ?? ''),
     title: String(variant.title ?? ''),
-    colorId: selectedOptionValue(variant, 'color'),
-    sizeId: selectedOptionValue(variant, 'size'),
+    colorId: selectedOptionValue(source, 'color'),
+    sizeId: selectedOptionValue(source, 'size'),
     price,
     ...(compareAt != null ? { originalPrice: compareAt } : {}),
     available: Boolean(variant.availableForSale),
@@ -139,21 +140,40 @@ export function mapShopifyProductCard(product?: ShopifyProduct | null): ProductC
   }
 }
 
-export function mapShopifyProductDetail(product?: ShopifyProduct | null): ProductDetail {
+export function mapShopifyProductDetail(product?: ShopifyProduct | null, source: ShopifyProduct | null | undefined = product): ProductDetail {
   const images = [...new Set((product?.images?.nodes ?? [])
     .map(imageUrl)
     .filter(Boolean))]
   const fallbackImage = imageUrl(product?.featuredImage)
   if (!images.length && fallbackImage) images.push(fallbackImage)
 
-  const colors: ProductColor[] = optionValues(product, 'color').map(value => ({ id: value, name: value }))
-  const sizes: ProductSize[] = optionValues(product, 'size').map(value => ({ id: value, label: value }))
-  const variants = variantsOf(product).map(variant => mapVariant(variant, product ?? {}))
+  const sourceVariants = new Map(variantsOf(source).map(variant => [variant.id, variant]))
+  const localizedValue = (value: string, role: 'color' | 'size') => {
+    for (const variant of variantsOf(product)) {
+      const original = sourceVariants.get(variant.id)
+      if (!original || selectedOptionValue(original, role) !== value) continue
+      const names = role === 'color' ? ['color', 'colour', '颜色', '顏色'] : ['size', '尺寸', '尺码', '尺碼']
+      const index = original.selectedOptions?.findIndex(option => optionNameMatches(option.name, ...names)) ?? -1
+      return String(variant.selectedOptions?.[index]?.value ?? value)
+    }
+    return value
+  }
+  const colors: ProductColor[] = optionValues(source, 'color').map(value => ({ id: value, name: localizedValue(value, 'color') }))
+  const sizes: ProductSize[] = optionValues(source, 'size').map(value => ({ id: value, label: localizedValue(value, 'size') }))
+  const variants = variantsOf(product).map(variant => {
+    const original = sourceVariants.get(variant.id)
+    if (!original) throw new Error('Product option identity is unavailable')
+    return mapVariant(variant, product ?? {}, original)
+  })
   const content = mapShopifyProductDescription(product?.descriptionHtml)
+  const remainingHtml = content.unrecognizedHtml || (!content.features.length && !content.specGroups.length ? product?.descriptionHtml : '')
 
   return {
     ...mapShopifyProductCard(product),
     description: content.description ?? String(product?.description ?? ''),
+    ...(remainingHtml
+      ? { descriptionHtml: sanitizeHtml(remainingHtml, { allowedTags: sanitizeHtml.defaults.allowedTags, allowedAttributes: { a: ['href', 'title'], '*': ['id'], th: ['colspan', 'rowspan'], td: ['colspan', 'rowspan'] }, allowProtocolRelative: false }) }
+      : {}),
     subtitle: String(product?.seo?.description ?? ''),
     images,
     colors,

@@ -3,6 +3,7 @@
 
 # Dependencies
 node_modules/
+.pnpm-store/
 .pnp
 .pnp.*
 
@@ -43,6 +44,7 @@ coverage/
 .nyc_output/
 test-results/
 playwright-report/
+.playwright-cli/
 blob-report/
 cypress/screenshots/
 cypress/videos/
@@ -93,6 +95,7 @@ tmp_screenshot.py
 
 # Docs
 docs/*
+!docs/blog-visibility.md
 !docs/tarbo-runtime-cleanup.md
 !docs/search.md
 !docs/cart-skeleton-loading.md
@@ -103,6 +106,7 @@ docs/*
 !docs/shopify-checkout-payment.md
 !docs/shopify-checkout-authentication.md
 !docs/shopify-checkout-payment-testing.md
+!docs/shopify-checkout-kit-web.md
 !docs/shopify-cart-discounts.md
 !docs/shopify-cart-discounts-testing.md
 !docs/newsletter-discount-popup.md
@@ -161,3 +165,27 @@ shopify/newsletter/shopify.app.account-dev.toml
 # Analytics implementation and operating runbooks
 !docs/analytics/
 !docs/analytics/**
+
+# Size guide documentation and the owner-provided measurement chart
+!docs/size-guide.md
+!docs/assets/
+docs/assets/*
+!docs/assets/size-guide-source.jpg
+
+# Back-in-stock implementation and related PDP behavior
+!docs/back-in-stock.md
+!docs/pdp-sold-out-state.md
+!docs/pdp-todo.md
+!docs/load-more-button-width.md
+
+# Shopify member history and reviews
+!docs/shopify-member-extras.md
+!docs/superpowers/plans/2026-09-14-member-extras.md
+!docs/superpowers/specs/2026-09-14-member-extras-design.md
+
+# Storefront market and visibility implementation notes
+!docs/i18n.md
+!docs/shopify-i18n-testing.md
+!docs/shopify-content-context.md
+!docs/shopify-cart-market-consistency.md
+!docs/home-trust-visibility.md

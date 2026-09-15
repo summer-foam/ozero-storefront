@@ -26,6 +26,7 @@ export class ShopifyConfigurationError extends Error {
 interface ShopifyGraphqlPayload<T> {
   data?: T
   errors?: ShopifyGraphqlErrorEntry[]
+  extensions?: { context?: { country?: string; language?: string } }
 }
 
 interface ShopifyFetchOptions {
@@ -43,7 +44,7 @@ export interface StorefrontGraphqlClient {
   query<T>(query: string, variables?: Record<string, unknown>): Promise<T>
 }
 
-function assertGraphqlPayload<T>(payload: unknown): T {
+function assertGraphqlPayload<T>(payload: unknown, variables: Record<string, unknown>): T {
   if (!payload || typeof payload !== 'object') {
     throw new ShopifyGraphqlError([{ message: 'Shopify returned an invalid GraphQL response' }])
   }
@@ -55,6 +56,12 @@ function assertGraphqlPayload<T>(payload: unknown): T {
 
   if (!Object.prototype.hasOwnProperty.call(response, 'data')) {
     throw new ShopifyGraphqlError([{ message: 'Shopify returned no GraphQL data' }])
+  }
+  const applied = response.extensions?.context
+  if (applied && (['country', 'language'] as const).some(key =>
+    typeof variables[key] === 'string' && applied[key] !== undefined && applied[key] !== variables[key],
+  )) {
+    throw new ShopifyGraphqlError([{ message: 'Shopify applied an unexpected storefront context', extensions: { code: 'STOREFRONT_CONTEXT_MISMATCH' } }])
   }
 
   return response.data as T
@@ -105,7 +112,7 @@ export function createStorefrontGraphqlClient(options: StorefrontGraphqlClientOp
         body: { query, variables },
       })
 
-      return assertGraphqlPayload<T>(payload)
+      return assertGraphqlPayload<T>(payload, variables)
     },
   }
 }

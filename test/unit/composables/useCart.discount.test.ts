@@ -10,7 +10,7 @@ import type { Cart } from '../../../types/cart'
 const { request, navigate, notify, runtime, market } = vi.hoisted(() => ({
   request: vi.fn(), navigate: vi.fn(), notify: { success: vi.fn(), warning: vi.fn() },
   runtime: { public: { useMock: false, 'seo-utils': {} }, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } },
-  market: { countryCode: { value: 'US' } },
+  market: { countryCode: { value: 'US' }, language: { value: 'EN' }, checkoutEnabled: { value: true } },
 }))
 mockNuxtImport('useRuntimeConfig', () => () => runtime)
 mockNuxtImport('useStorefrontMarket', () => () => market)
@@ -20,7 +20,7 @@ mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
 vi.stubGlobal('$fetch', (url: string, options: unknown) => url === '/api/shopify/auth/session'
   ? Promise.resolve({ user: null, sessionKey: null }) : request(url, options))
 
-const base: Cart = { id: 'gid://shopify/Cart/1', checkoutUrl: 'https://store.myshopify.com/cart/c/fresh',
+const base: Cart = { buyerCountryCode: 'US', id: 'gid://shopify/Cart/1', checkoutUrl: 'https://store.myshopify.com/cart/c/fresh',
   items: [{ id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Gloves', quantity: 1, price: 40, originalPrice: 50, image: '', variant: '', currency: 'USD', lineSubtotal: 40, lineTotal: 40 }],
   currency: 'USD', subtotal: 40, itemsSubtotal: 40, total: 40, discountCodes: [], discounts: [], discountTotal: 0,
 }
@@ -43,7 +43,7 @@ describe('Shopify promo codes', () => {
     request.mockResolvedValueOnce({ cart: base }).mockResolvedValueOnce({ cart: discounted })
     flow.couponCode.value = ' SAVE '
     await flow.applyCoupon()
-    expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'discount', cartId: base.id, discountCodes: ['SAVE'] } })
+    expect(request).toHaveBeenLastCalledWith('/api/shopify/cart', { method: 'POST', body: { operation: 'discount', cartId: base.id, discountCodes: ['SAVE'], country: 'US', language: 'EN', expectedBuyerCountryCode: 'US' } })
     expect(flow.discountCodes.value).toEqual([{ code: 'SAVE', applicable: true }])
     expect(flow.grandTotal.value).toBe(36)
     expect(flow.discountTotal.value).toBe(4)
@@ -151,17 +151,17 @@ describe('Shopify promo codes', () => {
 
   it('reconciles the final market after checkout is aborted by a locale change', async () => {
     const { flow, store } = setup()
-    const japanese: Cart = { ...base, currency: 'JPY', total: 4000, itemsSubtotal: 4000,
-      items: [{ ...base.items[0]!, currency: 'JPY', price: 4000, lineSubtotal: 4000, lineTotal: 4000 }] }
+    const japanese: Cart = { ...base, buyerCountryCode: 'JP', currency: 'USD', total: 40, itemsSubtotal: 40,
+      items: [{ ...base.items[0]!, currency: 'USD', price: 40, lineSubtotal: 40, lineTotal: 40 }] }
     request.mockResolvedValueOnce({ cart: base }).mockImplementationOnce(async () => {
       market.countryCode.value = 'JP'
       await nextTick()
       return { cart: base, checkoutUrl: base.checkoutUrl }
-    }).mockResolvedValueOnce({ cart: base }).mockResolvedValueOnce({ cart: japanese })
+    }).mockResolvedValueOnce({ cart: japanese })
     expect(await flow.proceedToCheckout()).toBe(false)
     expect(navigate).not.toHaveBeenCalled()
-    expect(store.currency).toBe('JPY')
-    expect(flow.grandTotal.value).toBe(4000)
+    expect(store.currency).toBe('USD')
+    expect(flow.grandTotal.value).toBe(40)
     expect(request.mock.calls.at(-1)?.[1].body.buyerIdentity).toEqual({ countryCode: 'JP' })
   })
 })

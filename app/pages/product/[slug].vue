@@ -40,6 +40,8 @@
     <!-- <ProductFeatureRow :features="product.features" /> -->
 
     <ProductDetailsAccordion :features="product.features" />
+    <!-- Shopify HTML is sanitized in the product adapter. -->
+    <section v-if="product.descriptionHtml" class="container prose py-8" v-html="product.descriptionHtml" />
 
     <section v-if="product.specGroups.length" class="container py-16">
       <h2 class="mb-6 text-xl font-bold tracking-tight">{{ $t('commerce.product.specifications') }}</h2>
@@ -80,6 +82,7 @@
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
       <ProductPurchaseAction />
     </div>
+
   </div>
 </template>
 
@@ -88,6 +91,7 @@ import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
 import { ProductPurchaseKey, useProductPurchase } from '~~/composables/useProductPurchase'
 import { ProductDetailsNavKey, useProductDetailsNav } from '~~/composables/useProductDetailsNav'
 import { useProductReviews } from '~~/composables/useProductReviews'
+import { isIndexableStorefrontPath, type ProductAlternativesState, type StorefrontAlternative } from '~~/utils/storefront-seo'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
@@ -96,7 +100,7 @@ const wishlist = useWishlist()
 
 const { fetchBySlug, fetchRelated } = useProductDetail()
 
-const { data: product, status } = await useAsyncData(
+const { data: product, status, error: productError } = await useAsyncData(
   () => storefront.cacheKey('product', slug.value),
   () => fetchBySlug(slug.value),
   { watch: [slug, storefront.market] },
@@ -105,6 +109,9 @@ const { data: product, status } = await useAsyncData(
 // Resolved-but-empty → route through the global error.vue 404 branch.
 // createError thrown in setup triggers error.vue on both SSR and client-side
 // navigation to a bad slug in Nuxt 4.
+if (productError.value) {
+  throw createError({ statusCode: productError.value.statusCode || 502, statusMessage: 'Product temporarily unavailable' })
+}
 if (!product.value) {
   throw createError({ statusCode: 404, statusMessage: 'Product not found' })
 }
@@ -127,6 +134,24 @@ const reviewError = computed(() => productReviews.error.value)
 
 // Shared purchase controller: drives the mobile header price, the panel
 // selectors/desktop button, and the mobile sticky bar from one source of truth.
+watch([status, productError, product], () => {
+  if (status.value === 'pending') return
+  if (productError.value) showError({ statusCode: productError.value.statusCode || 502, statusMessage: 'Product temporarily unavailable' })
+  else if (status.value === 'success' && !product.value) showError({ statusCode: 404, statusMessage: 'Product not available in this region' })
+})
+
+const productAlternatives = useState<ProductAlternativesState | null>('storefront-product-alternatives', () => null)
+const { data: alternateLinks } = await useAsyncData(
+  () => storefront.cacheKey('product-alternatives', slug.value),
+  async () => {
+    const path = route.path
+    if (!isIndexableStorefrontPath(path) || useRuntimeConfig().public.useMock) return { path, alternatives: [] }
+    // SEO outages must omit alternatives, never turn a purchasable PDP into 404.
+    const alternatives = await $fetch<StorefrontAlternative[]>('/api/shopify/product-alternatives', { query: { path } }).catch(() => [])
+    return { path, alternatives }
+  },
+)
+watch(alternateLinks, value => { productAlternatives.value = value ?? null }, { immediate: true })
 const purchase = useProductPurchase(() => product.value)
 useAnalyticsProduct(product, slug, () => status.value === 'success')
 provide(ProductPurchaseKey, purchase)
@@ -137,14 +162,16 @@ const detailsNav = useProductDetailsNav()
 provide(ProductDetailsNavKey, detailsNav)
 
 const { siteUrl } = useRuntimeConfig().public
+const localePath = useLocalePath()
+const { t } = useI18n()
 const baseUrl = computed(() => String(siteUrl).replace(/\/$/, ''))
-const canonicalUrl = computed(() => `${baseUrl.value}/product/${slug.value}`)
+const canonicalUrl = computed(() => `${baseUrl.value}${localePath(`/product/${slug.value}`)}`)
 const productCategory = computed(() => product.value?.category)
 
 const breadcrumbItems = computed(() => [
-  { label: 'Home', to: '/' },
+  { label: t('common.nav.home'), to: localePath('/') },
   ...(productCategory.value
-    ? [{ label: productCategory.value.title, to: `/collections/${productCategory.value.slug}` }]
+    ? [{ label: productCategory.value.title, to: localePath(`/collections/${productCategory.value.slug}`) }]
     : []),
   { label: product.value?.title ?? '' },
 ])
@@ -177,9 +204,9 @@ useHead(() => {
     rating: product.value.rating,
   })
   const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: 'Home', url: `${baseUrl.value}/` },
+    { name: t('common.nav.home'), url: `${baseUrl.value}${localePath('/')}` },
     ...(productCategory.value
-      ? [{ name: productCategory.value.title, url: `${baseUrl.value}/collections/${productCategory.value.slug}` }]
+      ? [{ name: productCategory.value.title, url: `${baseUrl.value}${localePath(`/collections/${productCategory.value.slug}`)}` }]
       : []),
     { name: product.value.title, url: canonicalUrl.value },
   ])

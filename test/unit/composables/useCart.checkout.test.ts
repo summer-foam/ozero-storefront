@@ -8,7 +8,7 @@ import { useCartStore } from '../../../stores/cart'
 const { request, navigate, runtime, market, track } = vi.hoisted(() => ({
   request: vi.fn(), navigate: vi.fn(), track: vi.fn(),
   runtime: { public: { useMock: false, 'seo-utils': {} }, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } },
-  market: { countryCode: { value: 'US' }, language: { value: 'EN' } },
+  market: { countryCode: { value: 'US' }, language: { value: 'EN' }, checkoutEnabled: { value: true } },
 }))
 mockNuxtImport('useRuntimeConfig', () => () => runtime)
 mockNuxtImport('useStorefrontMarket', () => () => market)
@@ -19,13 +19,24 @@ vi.stubGlobal('$fetch', (url: string, options: unknown) => url === '/api/shopify
   ? Promise.resolve({ user: null, sessionKey: null })
   : ['/api/shopify/cart', '/api/shopify/checkout'].includes(url) ? request(url, options) : Promise.resolve({}))
 
-const remote = { id: 'gid://shopify/Cart/1', checkoutUrl: 'https://store.myshopify.com/cart/c/fresh', items: [{ id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Gloves', quantity: 1, price: 10, image: '', variant: '', currency: 'USD' }], currency: 'USD', subtotal: 10 }
+const remote = { buyerCountryCode: 'US', id: 'gid://shopify/Cart/1', checkoutUrl: 'https://store.myshopify.com/cart/c/fresh', items: [{ id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Gloves', quantity: 1, price: 10, image: '', variant: '', currency: 'USD' }], currency: 'USD', subtotal: 10 }
 
 beforeEach(() => {
   localStorage.clear(); setActivePinia(createPinia()); request.mockReset(); navigate.mockReset(); track.mockReset()
   runtime.public.useMock = false; market.countryCode.value = 'US'
 })
 describe('cart to hosted checkout', () => {
+  it('rejects a pending checkout after a same-ID cart invalidation from another tab', async () => {
+    const { flow } = setup()
+    let finish!: (value: unknown) => void
+    request.mockResolvedValueOnce({ cart: remote }).mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+    const pending = flow.proceedToCheckout()
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2))
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ozero_cart_v1' }))
+    finish({ cart: remote, checkoutUrl: remote.checkoutUrl })
+    expect(await pending).toBe(false)
+    expect(navigate).not.toHaveBeenCalled()
+  })
   it('does not start checkout while an item is being moved to the wishlist', async () => {
     const { store, flow } = setup()
     store.itemActionPending = true
@@ -43,7 +54,7 @@ describe('cart to hosted checkout', () => {
     const { store, flow } = setup()
     request.mockResolvedValueOnce({ cart: remote }).mockResolvedValueOnce({ cart: remote, checkoutUrl: remote.checkoutUrl })
     expect(await flow.proceedToCheckout()).toBe(true)
-    expect(request).toHaveBeenLastCalledWith('/api/shopify/checkout', { method: 'POST', body: { cartId: remote.id }, retry: 0, headers: { 'X-Ozero-Session': 'guest' } })
+    expect(request).toHaveBeenLastCalledWith('/api/shopify/checkout', { method: 'POST', body: { cartId: remote.id, country: 'US', language: 'EN' }, retry: 0, headers: { 'X-Ozero-Session': 'guest' } })
     expect(navigate).toHaveBeenCalledWith(remote.checkoutUrl, { external: true })
     expect(store.items).toHaveLength(1)
     expect(track).toHaveBeenCalledExactlyOnceWith('checkout_redirect', { currency: 'USD', items: [{ productId: remote.items[0]!.productId, variantId: remote.items[0]!.skuId, name: 'Gloves', price: 10, quantity: 1 }] })

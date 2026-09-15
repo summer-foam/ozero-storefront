@@ -32,7 +32,7 @@ export function sanitizePage(input: { url: string; title: string; referrer: stri
     const url = new URL(input.url)
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return blocked
     const decoded = decodeURIComponent(url.pathname)
-    const prefix = decoded.startsWith('/ja/') || decoded === '/ja' ? '/ja' : ''
+    const prefix = decoded.match(/^\/(?:ja|ko)(?=\/|$)/)?.[0] ?? ''
     const path = decoded.slice(prefix.length) || '/'
     if (PRIVATE_ROUTE.test(path) || !PUBLIC_ROUTE.test(path)) return { ...blocked, location: `${url.origin}/private` }
     const search = path === '/search' || path.startsWith('/search/')

@@ -12,7 +12,8 @@ vi.mock('h3', async original => ({ ...await original<typeof import('h3')>(), rea
 vi.mock('~~/server/utils/shopify/customer-session', async original => ({ ...await original<typeof import('~~/server/utils/shopify/customer-session')>(), getCustomerSession: session }))
 
 const cartId = 'gid://shopify/Cart/test?key=secret'
-const raw = { id: cartId, checkoutUrl: 'https://store.myshopify.com/cart/c/fresh', lines: { nodes: [{ id: 'gid://shopify/CartLine/1', quantity: 1, merchandise: { id: 'gid://shopify/ProductVariant/1', price: { amount: '10', currencyCode: 'USD' } } }] } }
+const money = { amount: '10', currencyCode: 'USD' }
+const raw = { id: cartId, buyerIdentity: { countryCode: 'US' }, cost: { subtotalAmount: money, totalAmount: money }, checkoutUrl: 'https://store.myshopify.com/cart/c/fresh', lines: { nodes: [{ id: 'gid://shopify/CartLine/1', quantity: 1, cost: { amountPerQuantity: money, subtotalAmount: money, totalAmount: money }, merchandise: { id: 'gid://shopify/ProductVariant/1', price: money } }] } }
 function event(binding: string | undefined = 'guest', extra: Record<string, string> = {}) {
   const headers = new Map()
   return createEvent({ headers: { origin: 'https://shop.test', ...(binding ? { 'x-ozero-session': binding } : {}), ...extra }, socket: { remoteAddress: '203.0.113.9' } } as unknown as Parameters<typeof createEvent>[0], {
@@ -39,7 +40,7 @@ describe('hosted checkout identity boundary', () => {
   })
   it('clears credentials when the verified caller is a guest', async () => {
     await checkout(event())
-    expect(JSON.parse(fetcher.mock.calls[0]![1].body).variables.buyerIdentity).toEqual({ customerAccessToken: null, email: null, phone: null })
+    expect(JSON.parse(fetcher.mock.calls[0]![1].body).variables.buyerIdentity).toEqual({ customerAccessToken: null, email: null, phone: null, countryCode: 'US' })
   })
   it.each([undefined, 'old-session', 'guest'])('rejects missing/stale binding %s before touching the cart', async binding => {
     session.mockResolvedValue({ accessToken: 'token', sessionKey: 'A' })

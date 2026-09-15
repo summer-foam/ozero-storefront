@@ -10,9 +10,14 @@ export default defineI18nConfig(() => ({
       short: { year: 'numeric', month: 'short', day: 'numeric' },
       long: { year: 'numeric', month: 'long', day: 'numeric' },
     },
+    ko: {
+      short: { year: 'numeric', month: 'short', day: 'numeric' },
+      long: { year: 'numeric', month: 'long', day: 'numeric' },
+    },
   },
   numberFormats: {
     en: { decimal: { style: 'decimal', maximumFractionDigits: 2 } },
     ja: { decimal: { style: 'decimal', maximumFractionDigits: 2 } },
+    ko: { decimal: { style: 'decimal', maximumFractionDigits: 2 } },
   },
 }))

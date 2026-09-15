@@ -11,7 +11,6 @@ import {
   getShopifyHomeFeaturedCollections,
   getShopifyHomeSupportingContent,
 } from '~~/services/api/shopify-content'
-import { getHomeCatalogFallback } from '~~/services/mock/home.mock'
 import { getHomeContentFallback } from '~~/services/mock/home-content.mock'
 
 /**
@@ -29,18 +28,17 @@ export async function useHomePage() {
         country: storefront.countryCode.value,
         language: storefront.language.value,
       }
-      const fallback = getHomeCatalogFallback()
-      const categories = getShopifyHomeFeaturedCollections()
+      const categories = getShopifyHomeFeaturedCollections(context)
         .catch(() => [] as Category[])
         .then(async (featuredCollections) => {
           if (featuredCollections.length) return featuredCollections
           const collectionList = await getShopifyCollections({ first: 12 }, context)
             .then(result => result.collections.map(mapShopifyCollectionToCategory))
             .catch(() => [] as Category[])
-          return collectionList.length ? collectionList : fallback.categories
+          return collectionList
         })
       const [hero, bestSellers, newArrivals, featuredCategories, supportingContent] = await Promise.all([
-        getShopifyHomeBanners().then(
+        getShopifyHomeBanners(context).then(
           slides => ({ slides, unavailable: false }),
           () => ({ slides: [] as HomeHero[], unavailable: true }),
         ),
@@ -51,7 +49,7 @@ export async function useHomePage() {
           .then(result => result.products)
           .catch(() => [] as ProductCard[]),
         categories,
-        getShopifyHomeSupportingContent().catch(() => null),
+        getShopifyHomeSupportingContent(context).catch(() => null),
       ])
       return {
         slides: hero.slides,

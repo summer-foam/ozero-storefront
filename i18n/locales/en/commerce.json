@@ -188,7 +188,8 @@
       "results": "results",
       "showing": "Showing",
       "of": "of",
-      "loadMore": "Load more"
+      "loadMore": "Load more",
+      "seoDescription": "Shop {title} from OZERO — premium gloves built for performance."
     },
     "checkout": {
       "checkout": "Checkout",
@@ -205,8 +206,8 @@
       "orderSummary": "Order summary",
       "shippingAddress": "Shipping address",
       "items": "Items",
-      "marketUnavailableTitle": "Checkout is not available in Japan yet",
-      "marketUnavailableDescription": "You can browse Japan-market products and prices in JPY, but checkout is temporarily limited to the United States storefront.",
+      "marketUnavailableTitle": "Checkout is not available for this region yet",
+      "marketUnavailableDescription": "You can browse this region’s products and USD prices, but checkout is currently limited to the United States storefront.",
       "backToCart": "Back to cart"
     },
     "search": {
@@ -246,6 +247,15 @@
       "previewUnavailable": "Checkout is unavailable for preview items. Please use the live store.",
       "cartChanged": "Your cart could not be fully updated. Review the refreshed cart before checking out.",
       "unavailable": "We could not open Shopify checkout. Please review your cart and try again."
+    },
+    "market": {
+      "syncing": "Updating your cart for this region…",
+      "syncFailed": "We could not update your cart for this region. Retry before shopping or checking out.",
+      "retry": "Retry region update",
+      "changed": "Your cart changed for this region. Review the items, quantities and prices before checkout.",
+      "unavailable": "This item is unavailable in the selected region.",
+      "checkoutUnavailable": "Checkout is not yet available for this region.",
+      "currencyMismatch": "Your cart currency could not be confirmed as USD. Refresh your cart before checkout."
     }
   }
 }

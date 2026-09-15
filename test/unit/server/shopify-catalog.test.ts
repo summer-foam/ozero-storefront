@@ -49,15 +49,15 @@ describe('Shopify catalog request boundary', () => {
       operation: 'products',
       first: '48',
       after: 'cursor-1',
-      country: 'ca',
-      language: 'zh-CN',
+      country: 'kr',
+      language: 'ko-KR',
       query: 'tag:summer',
     })).toEqual({
       operation: 'products',
       first: 48,
       after: 'cursor-1',
-      country: 'CA',
-      language: 'ZH_CN',
+      country: 'KR',
+      language: 'KO',
       query: 'tag:summer',
       reverse: false,
     })
@@ -103,6 +103,8 @@ describe('Shopify catalog request boundary', () => {
       first: 24,
       query: 'tag:summer',
       reverse: true,
+      country: 'US',
+      language: 'EN',
     })
     expect(built.query).toContain('products(first: $first, query: $query, reverse: $reverse)')
     expect(built.query).not.toContain('tag:summer')

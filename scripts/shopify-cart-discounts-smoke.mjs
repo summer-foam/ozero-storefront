@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict'
-import { buildShopifyCartMutation } from '../server/utils/shopify/cart.ts'
-import { mapShopifyCart } from '../services/adapters/shopify-cart.adapter.ts'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+
+// Requires the project's supported Node runtime and installed Nuxt dependencies.
+// Resolve Nuxt's existing jiti dependency under pnpm without adding a package;
+// native Node TypeScript loading does not resolve the application's ~~ alias.
+const require = createRequire(import.meta.url)
+const nuxtRequire = createRequire(require.resolve('nuxt/package.json'))
+const { createJiti } = nuxtRequire('jiti')
+const jiti = createJiti(import.meta.url, {
+  alias: { '~~': fileURLToPath(new URL('../', import.meta.url)) },
+  tryNative: false,
+})
+const { buildShopifyCartMutation } = await jiti.import('../server/utils/shopify/cart.ts')
+const { mapShopifyCart } = await jiti.import('../services/adapters/shopify-cart.adapter.ts')
 
 // Creates its own disposable cart, never reads browser cart tokens, and never
 // submits checkout or creates/modifies merchant discount rules.

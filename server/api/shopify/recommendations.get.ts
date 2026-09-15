@@ -1,3 +1,4 @@
+import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { fetchShopifyProductRecommendations } from '~~/services/shopify/recommendations'
 import {
@@ -24,6 +25,7 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
+  const context = parseShopifyContentContext(query)
   const productId = String(query.productId ?? '').trim()
   if (!productId) throw createError({ statusCode: 400, statusMessage: 'A Shopify product ID is required' })
 
@@ -31,8 +33,7 @@ export default defineEventHandler(async (event) => {
     const client = createConfiguredStorefrontGraphqlClient(runtimeShopifyConfig())
     const products = await fetchShopifyProductRecommendations({
       productId,
-      country: query.country ? String(query.country).toUpperCase() : undefined,
-      language: query.language ? String(query.language).toUpperCase() : undefined,
+      ...context,
     }, client)
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
     return { products }
