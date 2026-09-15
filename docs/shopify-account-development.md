@@ -11,7 +11,7 @@
 - 临时 Shopify 配置 `shopify/newsletter/shopify.app.account-dev.toml` 已生成并忽略提交。该文件只能用于 dev preview，禁止 app deploy/release 临时地址。
 - Cloudflare 官方 Windows cloudflared 2026.9.0 下载到 `.data/tools/cloudflared.exe`，SHA256 已与官方发布 asset digest 核对：`547057326266f0e1c7d50d102dbd22ff283d740c055bd61e94f10e2c606f89af`。
 
-当前状态：**已停止（2026-09-11）**。用户要求关闭临时联调，其他问题留到周一处理。最近使用的地址为 `https://removing-dom-sticky-talking.trycloudflare.com`，隧道已关闭，该地址不再提供本次联调服务；下文地址和进程信息仅为历史记录。当前店铺为 `ozero-store.myshopify.com`。重新启动 Quick Tunnel 通常会生成新地址，届时须更新 `.env.account-dev`、临时 TOML 和 Headless 回调设置。最新运行记录见本文末尾“Shopify 测试付款联调（2026-09-11）”。
+当前状态：**已启动（2026-09-14 17:37，Asia/Shanghai）**。临时地址为 `https://lowest-connect-frontier-integration.trycloudflare.com`，当前店铺为 `ozero-store.myshopify.com`。此前地址和进程信息仅为历史记录。Quick Tunnel 停止后临时地址将不可用，重开通常会生成新地址，届时须更新 `.env.account-dev`、临时 TOML 和 Headless 回调设置。最新运行记录见本文末尾“再次启动在线联调（2026-09-14）”。
 
 ## 当前未完成的依赖
 
@@ -193,3 +193,112 @@ Nuxt UI 下拉版本独立构建成功并已重启联调服务，英文、日文
 ### 联调已关闭（2026-09-11）
 
 按用户要求，核实命令行后关闭本次 Cloudflare 隧道 PID46364 和商城服务 PID19544。复核两个进程均已退出，`127.0.0.1:4173` 拒绝连接。保留构建、日志和配置供后续恢复使用。用户表示还有其他问题，留到周一处理；问题详情尚未提供，本次未继续排查或安排自动启动。
+
+## 恢复联调（2026-09-13）
+
+按用户要求恢复临时公网联调。沿用此前由用户确认的 Shopify 测试支付用途，本次未修改或重新核实远端支付模式。
+
+- 地址：<https://let-diff-determine-pie.trycloudflare.com>。
+- `.env.account-dev` 与临时 Shopify TOML 已更新为新域名；买家 IP 继续使用 `cf-connecting-ip`，服务绑定 `127.0.0.1:4173`。
+- 当前工作区独立构建成功：`.data/account-dev/builds/d7189654-74dd-4f6c-991f-66dd1fe32423`，`active-build.json` 已同步。
+- 启动时商城服务 PID5632、Cloudflare 隧道 PID11920。后续操作前重新核实进程身份；保持电脑联网且不休眠。
+- 公网11次 HTTP 检查通过：首页、英日购物车、登录页、匿名会话、匿名订单401、商品查询、诊断购物车创建、结账准备及清理。结账返回200、同一购物车、1个商品、`ozero-store.myshopify.com` 的 HTTPS 结账链接及 `private, no-store`。
+- 诊断购物车已清空，未提交订单或付款。本次验证为构建和公网联调检查，未重新运行9月11日的47项单元测试。
+
+会员登录需在当前店铺的 Shopify Headless 后台同步新域名白名单；本次未修改或验证远端白名单：
+
+| 设置 | 值 |
+|---|---|
+| Callback URI | `https://let-diff-determine-pie.trycloudflare.com/api/shopify/auth/callback` |
+| Logout URI | `https://let-diff-determine-pie.trycloudflare.com/login?logged_out=1` |
+| JavaScript Origin | `https://let-diff-determine-pie.trycloudflare.com` |
+
+日志与记录均在 `.data/account-dev/`：构建 `payment-build-20260913.log`；服务 `payment-server-20260913.out.log` / `.err.log`；隧道 `tunnel-20260913-100844.out.log` / `.err.log`；脱敏验收 `payment-smoke-20260913.json`。恢复方式仍为本文的独立构建启动流程，未发布正式 Shopify 应用版本。
+
+## 启动联调（2026-09-14）
+
+按用户要求重新启动。启动前核实上次服务和隧道已退出，本次建立新 Quick Tunnel，更新 `.env.account-dev` 与临时 Shopify TOML 的域名，并完成当前工作区独立构建。
+
+- 入口：<https://happened-erp-fleet-tune.trycloudflare.com>。
+- 独立构建：`.data/account-dev/builds/e7dfcb9d-76e4-46d0-8e8e-d69aa0d7dbf3`，`active-build.json` 已同步。
+- 启动时商城 PID38248、隧道 PID16852；后续操作前重新核实进程身份。服务绑定 `127.0.0.1:4173`，买家 IP 使用 `cf-connecting-ip`。
+- 公网11次 HTTP 检查通过，覆盖页面、匿名权限、商品与购物车、结账准备及清理。结账返回200、同一购物车、1个商品、`ozero-store.myshopify.com` HTTPS 链接及 `private, no-store`。诊断购物车已清空；未提交订单或付款。本次未重新运行单元测试。
+- 会员登录仍有已知配置问题：本地 `NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` 尾部含有“未命名模板”，本次只确认问题仍存在，未修改该值。还需同步下表的新域名回调白名单；本次未修改远端配置。
+
+| 设置 | 值 |
+|---|---|
+| Callback URI | `https://happened-erp-fleet-tune.trycloudflare.com/api/shopify/auth/callback` |
+| Logout URI | `https://happened-erp-fleet-tune.trycloudflare.com/login?logged_out=1` |
+| JavaScript Origin | `https://happened-erp-fleet-tune.trycloudflare.com` |
+
+日志与脱敏记录在 `.data/account-dev/`：`payment-build-20260914.log`、`payment-server-20260914.out.log` / `.err.log`、`tunnel-20260914.out.log` / `.err.log`、`payment-smoke-20260914.json`。保持电脑联网、不休眠，保留商城和隧道进程运行。
+
+### Checkout Kit Web 测试版（2026-09-14）
+
+用户授权在 `test/shopify-checkout-kit-web` 分支接入官方 SDK。已固定 `@shopify/checkout-kit@4.0.0-alpha.4`，在 `.env.account-dev` 开启 `NUXT_PUBLIC_CHECKOUT_KIT_ENABLED=true`。新版本已替换旧商城进程，隧道保持原域名。
+
+- 入口：<https://happened-erp-fleet-tune.trycloudflare.com/cart>。
+- 当前构建：`.data/account-dev/builds/6689d3e3-4146-4d9b-886e-1e5062906391`；启动时商城 PID27044、隧道 PID16852。旧商城 PID38248 及过渡版 PID71668 均经身份核实后停止。
+- 9 文件66项结账测试、标准构建、独立联调构建、修改文件 ESLint 和公网13项 HTTP 检查通过。感谢页响应头、Kit 开关和 SDK 静态资源已核实。
+- 全项目类型检查仍有未修改的 `useMerchantRequests.ts:28` 泛型错误。用户随后确认本次测试支付成功、结账窗口自动关闭并返回 Nuxt 感谢页；代理未直接读取该次订单或事件日志，其他浏览器及支付方式仍待实测。
+- 操作：Checkout → Open secure checkout → Shopify 测试付款。接收有效完成事件后关闭窗口并进入 Nuxt 感谢页；该页不宣称已经收款。取消和常规结账回退均可用。
+
+接入细节、日志、已知限制与回退方法见 [Checkout Kit Web 测试文档](./shopify-checkout-kit-web.md)。
+
+### Checkout Kit 默认分支业务版本（2026-09-14）
+
+按用户要求切回远端默认分支 `shopify-headless` 并将 Kit 接入实际购物车业务，默认启用、默认隐藏调试事件。取消后可重试，窗口打开期间也保留在当前页面继续结账的回退入口。
+
+- 入口沿用 <https://happened-erp-fleet-tune.trycloudflare.com/cart>。
+- 标准构建及独立联调构建成功，当前产物：`.data/account-dev/builds/7587bdc5-afcb-4d34-b994-f4d23c314885`。
+- 核实身份后停止旧商城 PID27044，新商城 PID46816；原隧道 PID16852 保留。服务仍绑定 `127.0.0.1:4173`。后续操作前重新核实进程身份。
+- 10 文件74项结账相关测试、修改文件 ESLint、公网13项 HTTP 检查通过。诊断购物车已清理，没有提交订单或付款。公开配置为 Kit 开启、debug 关闭；感谢页响应头和 SDK 资源哈希已核对。
+- 全项目类型检查仍仅报未修改的 `useMerchantRequests.ts:28` 泛型错误。Shop Pay、Google Pay 与无头关窗检测的已知验收限制保留在 [业务接入文档](./shopify-checkout-kit-web.md#默认分支业务接入2026-09-14)。
+- 日志位于 `.data/account-dev/checkout-kit-business-*.log`。本次更新了临时联调服务，未提交、推送代码或发布正式站点。
+
+### 单击 Checkout 联调版本（2026-09-14）
+
+用户要求去除测试面板并用 Playwright CLI 验证正常流程。最新版本已改为一次点击打开并自动载入结账；取消恢复原按钮、拦截弹窗自动回退。沿用当前公网地址和隧道，商城进程更新为 PID1952，产物为 `.data/account-dev/builds/4ef93476-6fb3-4365-837c-1c6150bc9c01`。
+
+11文件84项回归、标准与独立构建、ESLint、公网13项接口检查通过。用户提供前台密码后，CLI 已验证真实 Kit 元素、版本参数、启动事件及单个窗口；直接关窗恢复、再次结账、拒付后同窗口换卡成功、自动关闭返回感谢页及购物车清空均通过。完成一笔 USD35.49 测试结账，未取消或退款。桌面及移动宽度截图已保存，未将其算作移动真机或其他支付方式验收。详细流程与证据见 [单击结账修正](./shopify-checkout-kit-web.md#单击结账流程修正2026-09-14)。日志为 `.data/account-dev/checkout-kit-direct-*.log`，截图和 CLI 脚本在 `.data/checkout-kit-direct-cli/`。
+
+### 重启在线联调（2026-09-14）
+
+按用户要求重启商城。核实身份后停止 PID1952，启动新服务 PID48660；保留原隧道 PID16852，因此地址仍为 <https://happened-erp-fleet-tune.trycloudflare.com/cart>。沿用已验证的单击 Checkout Kit 产物 `4ef93476-6fb3-4365-837c-1c6150bc9c01`，未重新构建。
+
+重启后公网13项 HTTP 检查通过；Kit 开启、debug 关闭、SDK 资源哈希及英日感谢页隐私响应头均通过。诊断购物车已清理，未提交订单或付款。日志：`.data/account-dev/checkout-kit-restart-server.out.log` / `.err.log`、`checkout-kit-restart-smoke.log`、`checkout-kit-restart-headers.log`。后续操作前重新核实进程身份。
+
+2026-09-14 12:43（Asia/Shanghai）按用户要求再次重启：核实后用商城 PID6712 替换 PID48660，隧道 PID16852 和公网地址保持不变。沿用同一构建；公网13项检查、Kit资源与感谢页响应头再次通过，诊断购物车已清理。新服务日志为 `.data/account-dev/restart-20260914-124329.out.log` / `.err.log`。
+
+### 联调已关闭（2026-09-14）
+
+15:08（Asia/Shanghai）按用户要求，核实进程身份后关闭公网隧道 PID16852 和商城服务 PID6712。确认两个进程均已退出，`127.0.0.1:4173` 拒绝连接。临时链接不再提供本次联调服务；构建、配置与日志保留，便于后续恢复。
+
+### 再次启动在线联调（2026-09-14）
+
+用户回复 `begin` 后恢复公网联调。启动前确认没有原隧道或4173服务，创建新的 Quick Tunnel，同步本地 `.env.account-dev` 和临时 Shopify TOML，重新构建当前工作区。
+
+- 入口：<https://lowest-connect-frontier-integration.trycloudflare.com/cart>。
+- 独立构建通过，产物：`.data/account-dev/builds/414e1eb9-1258-41e7-9fd4-4195f3f41285`；`active-build.json` 已更新。
+- 商城 PID44812，隧道 PID18556。商城仅监听 `127.0.0.1:4173`。后续操作前须重新核实进程身份。
+- 公网13项 HTTP 检查通过：首页、英日购物车和感谢页、登录页、匿名会话、匿名订单401、商品查询、临时购物车创建、结账准备及清理。结账返回200和 `ozero-store.myshopify.com` HTTPS 链接；临时购物车已清空，未提交订单或付款。
+- Kit 开启、debug 关闭，感谢页隐私响应头和实际 SDK 资源哈希检查通过。本次为启动及接口验证，未重新运行单元测试或执行浏览器付款验收。
+- 会员登录配置问题仍存在：Customer Account Client ID 含“未命名模板”。需修正 Client ID 并同步下表的新域名白名单；本次未修改远端设置。
+
+| 设置 | 值 |
+|---|---|
+| Callback URI | `https://lowest-connect-frontier-integration.trycloudflare.com/api/shopify/auth/callback` |
+| Logout URI | `https://lowest-connect-frontier-integration.trycloudflare.com/login?logged_out=1` |
+| JavaScript Origin | `https://lowest-connect-frontier-integration.trycloudflare.com` |
+
+日志位于 `.data/account-dev/online-20260914-173432-*`，包括 `build.log`、`server.out.log` / `server.err.log`、`tunnel.out.log` / `tunnel.err.log`、`smoke.log` / `smoke.json` 和 `headers.log`；进程信息位于 `.data/account-dev/online-current.json`。保持电脑联网、不休眠，保留商城及隧道进程运行。
+
+### Customer Account Client ID 修正（2026-09-14）
+
+按用户要求修正 `.env.development` 中 `NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID`：仅删除 UUID 后误附的“未命名模板”，保留原 UUID；`.env.account-dev` 未覆盖该值。修正前公网登录接口生成的 `client_id` 确实包含该后缀。
+
+核实进程身份后用商城 PID52488 替换 PID44812，保留隧道 PID18556 和当前公网地址。该配置在运行时加载，本次沿用构建 `414e1eb9-1258-41e7-9fd4-4195f3f41285`，无需重新构建。
+
+修正后公网登录页及登录发起接口均返回200；授权 URL 的 Client ID 与修正后配置完全一致、回调指向当前域名，PKCE 为 S256，事务 Cookie 含 Secure/HttpOnly，响应为 no-store。仅用示例邮箱生成授权链接，没有访问该链接、发送验证码或完成会员登录。Shopify 后台新域名白名单仍待同步或验证，不能据此认定完整 OAuth 登录已通过。
+
+脱敏验证记录：`.data/account-dev/client-id-fix-check.json`。新服务日志路径及当前 PID 记录于 `.data/account-dev/online-current.json`。环境文件由 Git 忽略，不提交凭据。
