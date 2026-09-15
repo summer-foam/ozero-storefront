@@ -270,6 +270,38 @@
       "cartChanged": "Your cart could not be fully updated. Review the refreshed cart before checking out.",
       "unavailable": "We could not open Shopify checkout. Please review your cart and try again."
     },
+    "restock": {
+      "notifyMe": "Notify me",
+      "modalTitle": "Get a restock reminder",
+      "modalDescription": "Confirm the exact product option you want us to watch.",
+      "onceInNinetyDays": "We’ll email your account address once if this option returns within 90 days.",
+      "confirm": "Confirm reminder",
+      "confirmed": "Your reminder is active for 90 days. We’ll send one email if this option returns.",
+      "existingStatus": "This reminder already exists. Current status: {status}.",
+      "manage": "Manage reminders",
+      "cancel": "Cancel",
+      "done": "Done",
+      "error": "We could not complete this reminder request. Please try again.",
+      "loading": "Loading restock reminders…",
+      "retry": "Try again",
+      "accountNav": "Restock reminders",
+      "accountTitle": "Restock reminders",
+      "accountDescription": "Manage the product options you asked us to watch for 90 days.",
+      "cancelReminder": "Cancel reminder",
+      "expires": "Expires {date}",
+      "emptyTitle": "No restock reminders",
+      "emptyDescription": "When a sold-out option interests you, choose Notify me on its product page.",
+      "status": {
+        "waiting": "Watching",
+        "queued": "Notification queued",
+        "notified": "Notified",
+        "cancelled": "Cancelled",
+        "expired": "Expired",
+        "unavailable": "Unavailable",
+        "failed": "Needs attention",
+        "uncertain": "Checking delivery"
+      }
+    },
     "market": {
       "syncing": "Updating your cart for this region…",
       "syncFailed": "We could not update your cart for this region. Retry before shopping or checking out.",

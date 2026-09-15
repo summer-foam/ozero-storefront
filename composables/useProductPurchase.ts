@@ -39,10 +39,17 @@ export interface ProductPurchase {
    *  desktop panel button and the mobile sticky bar. */
   isActionable: boolean
   addLabel: string
+  /** Selects an exact Shopify variant from a return link. */
+  selectVariant: (variantId: string) => boolean
   addToBag: () => Promise<void>
   notifyMe: () => void
   /** Shared desktop/mobile handler; invalid or pending submissions do nothing. */
   submit: () => Promise<void>
+}
+
+export interface ProductPurchaseOptions {
+  restockEnabled?: MaybeRefOrGetter<boolean>
+  onRestock?: (variantId: string) => void | Promise<void>
 }
 
 /** Injection key for sharing the purchase controller from the PDP page down to
@@ -57,6 +64,7 @@ export const ProductPurchaseKey: InjectionKey<ProductPurchase> = Symbol('product
  */
 export function useProductPurchase(
   product: MaybeRefOrGetter<ProductDetail | null | undefined>,
+  options: ProductPurchaseOptions = {},
 ): ProductPurchase {
   const cartStore = useCartStore()
   const market = useStorefrontMarket()
@@ -188,14 +196,25 @@ export function useProductPurchase(
     && available.value,
   )
 
+  const selectedVariant = computed(() => findVariant(current.value?.variants ?? [], selectedColor.value, selectedSize.value))
+  const hasCompleteSelection = computed(() =>
+    (!needsColor.value || !!selectedColor.value) && (!needsSize.value || !!selectedSize.value),
+  )
+
   // Once sold out, the Add button enters the sold-out action mode.
   const isNotifyMode = computed(() =>
-    selectedColorSoldOut.value || (!!selectedSize.value && !available.value),
+    hasCompleteSelection.value && !!selectedVariant.value && !selectedVariant.value.available,
   )
 
   // Notify Me is intentionally hidden for the mock-first launch, so a sold-out
   // selection must not leave a dead clickable CTA on the page.
-  const isActionable = computed(() => canAdd.value && !isSubmitting.value
+  const canNotify = computed(() =>
+    !useMock
+    && Boolean(toValue(options.restockEnabled ?? false))
+    && isNotifyMode.value
+    && /^gid:\/\/shopify\/ProductVariant\/\d+$/.test(selectedVariant.value?.skuId ?? ''),
+  )
+  const isActionable = computed(() => (canAdd.value || canNotify.value) && !isSubmitting.value
     && !cartStore.marketBusy && !(cartStore.syncError && cartStore.cartId) && cartStore.marketReady !== false)
 
   const addLabel = computed(() => {
@@ -241,13 +260,27 @@ export function useProductPurchase(
   }
 
   function notifyMe() {
-    // TODO(phase2): open a back-in-stock notify modal / email capture form.
+    if (!canNotify.value || !selectedVariant.value) return
+    return options.onRestock?.(selectedVariant.value.skuId)
   }
 
   // One click handler for both purchase buttons. Sold-out selections are
   // disabled until a purchasable variant is selected.
   async function submit() {
+    if (isNotifyMode.value) {
+      await notifyMe()
+      return
+    }
     await addToBag()
+  }
+
+  function selectVariant(variantId: string): boolean {
+    if (useMock || !/^gid:\/\/shopify\/ProductVariant\/\d+$/.test(variantId)) return false
+    const variant = current.value?.variants.find(item => item.skuId === variantId)
+    if (!variant) return false
+    selectedColor.value = variant.colorId
+    selectedSize.value = variant.sizeId
+    return true
   }
 
   return reactive({
@@ -272,6 +305,7 @@ export function useProductPurchase(
     canAdd,
     isActionable,
     addLabel,
+    selectVariant,
     addToBag,
     notifyMe,
     submit,

@@ -12,6 +12,13 @@
     </div>
 
     <section class="container pb-12">
+      <RestockRequestError
+        v-if="restockAttempted && restock.error && !restock.modalOpen"
+        class="mb-5"
+        :error="restock.error"
+        :busy="restock.busy"
+        @retry="retryRestock"
+      />
       <!-- Mobile-only header: title / price / rating above the gallery -->
       <div class="mb-4 md:hidden">
         <h1 class="text-2xl font-bold leading-tight">{{ product.title }}</h1>
@@ -87,12 +94,24 @@
       <ProductPurchaseAction />
     </div>
 
+    <RestockModal
+      :open="restock.modalOpen"
+      :candidate="restock.candidate"
+      :busy="restock.busy"
+      :error="restock.error"
+      :confirmed="restock.confirmed"
+      :status="restock.subscriptionStatus"
+      @close="restock.close"
+      @confirm="restock.confirm"
+      @cancel="restock.cancelCurrent"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
 import { ProductPurchaseKey, useProductPurchase } from '~~/composables/useProductPurchase'
+import { readRestockReturnIntent } from '~~/composables/useRestock'
 import { ProductDetailsNavKey, useProductDetailsNav } from '~~/composables/useProductDetailsNav'
 import { useProductReviews } from '~~/composables/useProductReviews'
 import { isIndexableStorefrontPath, type ProductAlternativesState, type StorefrontAlternative } from '~~/utils/storefront-seo'
@@ -139,6 +158,18 @@ const reviewError = computed(() => productReviews.error.value)
 
 // Shared purchase controller: drives the mobile header price, the panel
 // selectors/desktop button, and the mobile sticky bar from one source of truth.
+const restock = useRestock()
+const restockAttempted = ref(false)
+function selectedVariantTitle(variantId: string) {
+  const current = product.value
+  const variant = current?.variants.find(item => item.skuId === variantId)
+  if (!current || !variant) return ''
+  return variant.title
+    || [
+      current.colors.find(color => color.id === variant.colorId)?.name,
+      current.sizes.find(size => size.id === variant.sizeId)?.label,
+    ].filter(Boolean).join(' / ')
+}
 watch([status, productError, product], () => {
   if (status.value === 'pending') return
   if (productError.value) showError({ statusCode: productError.value.statusCode || 502, statusMessage: 'Product temporarily unavailable' })
@@ -157,9 +188,38 @@ const { data: alternateLinks } = await useAsyncData(
   },
 )
 watch(alternateLinks, value => { productAlternatives.value = value ?? null }, { immediate: true })
-const purchase = useProductPurchase(() => product.value)
+async function requestRestock(variantId: string) {
+  if (!product.value) return
+  restockAttempted.value = true
+  await restock.request({
+    variantId,
+    title: product.value.title,
+    variantTitle: selectedVariantTitle(variantId),
+  }, `/product/${slug.value}`)
+}
+function retryRestock() {
+  const current = product.value?.variants.find(item =>
+    item.colorId === purchase.selectedColor && item.sizeId === purchase.selectedSize,
+  )
+  if (current && !current.available) void requestRestock(current.skuId)
+}
+const purchase = useProductPurchase(() => product.value, {
+  restockEnabled: () => restock.enabled,
+  onRestock: requestRestock,
+})
 useAnalyticsProduct(product, slug, () => status.value === 'success')
 provide(ProductPurchaseKey, purchase)
+
+onMounted(async () => {
+  await restock.initialize()
+  const variantId = typeof route.query.variant === 'string' ? route.query.variant : ''
+  if (!variantId || !purchase.selectVariant(variantId)) return
+  const restockIntent = readRestockReturnIntent(route.query)
+  if (!restockIntent) return
+  const variant = product.value?.variants.find(item => item.skuId === variantId)
+  await navigateTo({ path: route.path, query: { variant: variantId } }, { replace: true })
+  if (variant && !variant.available) await requestRestock(restockIntent)
+})
 
 // Links the purchase panel's Details rows to the lower Details accordion:
 // clicking a row opens the matching item and scrolls the section into view.

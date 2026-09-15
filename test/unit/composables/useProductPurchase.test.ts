@@ -124,6 +124,7 @@ describe('useProductPurchase', () => {
     const purchase = useProductPurchase(ref(productDetail()))
 
     purchase.selectedColor = 'red'
+    purchase.selectedSize = 's'
     purchase.submit()
 
     expect(purchase.unavailableColors).toContain('red')
@@ -164,6 +165,44 @@ describe('useProductPurchase', () => {
     expect(purchase.selectedColor).toBe('olive')
     expect(purchase.selectedSize).toBe('')
     expect(purchase.quantity).toBe(1)
+  })
+
+  it('requires an exact sold-out variant before enabling a configured reminder', async () => {
+    runtime.public.useMock = false
+    const notify = vi.fn()
+    const enabled = ref(true)
+    const purchase = useProductPurchase(ref(productDetail({
+      id: 'gid://shopify/Product/1',
+      variants: productDetail().variants.map((variant, index) => ({
+        ...variant,
+        skuId: `gid://shopify/ProductVariant/${index + 1}`,
+      })),
+    })), { restockEnabled: enabled, onRestock: notify })
+
+    purchase.selectedColor = 'red'
+    expect(purchase.isNotifyMode).toBe(false)
+    expect(purchase.isActionable).toBe(false)
+    purchase.selectedSize = 'm'
+    expect(purchase.isNotifyMode).toBe(true)
+    expect(purchase.isActionable).toBe(true)
+    await purchase.submit()
+    expect(notify).toHaveBeenCalledWith('gid://shopify/ProductVariant/4')
+  })
+
+  it('restores only a real matching Shopify variant from a query id', () => {
+    runtime.public.useMock = false
+    const purchase = useProductPurchase(ref(productDetail({
+      variants: [
+        { skuId: 'gid://shopify/ProductVariant/1', colorId: 'black', sizeId: 's', price: 20, available: true },
+        { skuId: 'gid://shopify/ProductVariant/2', colorId: 'red', sizeId: 'm', price: 20, available: false },
+      ],
+    })))
+
+    expect(purchase.selectVariant('gid://shopify/ProductVariant/2')).toBe(true)
+    expect(purchase.selectedColor).toBe('red')
+    expect(purchase.selectedSize).toBe('m')
+    expect(purchase.selectVariant('sku-black-s')).toBe(false)
+    expect(purchase.selectVariant('gid://shopify/ProductVariant/404')).toBe(false)
   })
 
   it('blocks repeat submissions while awaiting the cart and clears pending state', async () => {

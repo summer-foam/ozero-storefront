@@ -137,6 +137,38 @@
       "confirmReceipt": "수령 확인",
       "paymentFee": "결제 수수료"
     },
+    "restock": {
+      "notifyMe": "재입고 알림 받기",
+      "modalTitle": "재입고 알림 신청",
+      "modalDescription": "알림을 받을 정확한 상품 옵션을 확인해 주세요.",
+      "onceInNinetyDays": "90일 이내 재입고되면 계정 이메일로 한 번만 알려드립니다.",
+      "confirm": "알림 신청",
+      "confirmed": "90일 동안 재입고 알림이 활성화되었습니다. 재입고 시 이메일을 한 번 보내드립니다.",
+      "existingStatus": "이미 등록된 재입고 알림입니다. 현재 상태: {status}.",
+      "manage": "재입고 알림 관리",
+      "cancel": "취소",
+      "done": "완료",
+      "error": "재입고 알림 요청을 완료하지 못했습니다. 다시 시도해 주세요.",
+      "loading": "재입고 알림 불러오는 중…",
+      "retry": "다시 시도",
+      "accountNav": "재입고 알림",
+      "accountTitle": "재입고 알림",
+      "accountDescription": "90일 동안 확인할 상품 옵션을 관리하세요.",
+      "cancelReminder": "알림 취소",
+      "expires": "{date} 만료",
+      "emptyTitle": "재입고 알림이 없습니다",
+      "emptyDescription": "품절 옵션의 상품 페이지에서 재입고 알림을 선택하면 여기에 표시됩니다.",
+      "status": {
+        "waiting": "재입고 확인 중",
+        "queued": "알림 준비 중",
+        "notified": "알림 완료",
+        "cancelled": "취소됨",
+        "expired": "만료됨",
+        "unavailable": "이용 불가",
+        "failed": "확인 필요",
+        "uncertain": "전송 확인 중"
+      }
+    },
     "checkoutKit": {
       "title": "안전한 결제",
       "focus": "결제 창으로 돌아가기",

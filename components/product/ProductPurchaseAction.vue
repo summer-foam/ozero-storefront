@@ -15,7 +15,11 @@
       @click="purchase.submit()"
     >
       <UIcon v-if="purchase.isSubmitting" name="i-lucide-loader-circle" class="size-4 animate-spin" aria-hidden="true" />
-      {{ purchase.isSubmitting ? $t('commerce.product.adding') : purchase.addLabel }}
+      {{ purchase.isSubmitting
+        ? $t('commerce.product.adding')
+        : purchase.isNotifyMode && purchase.isActionable
+          ? $t('commerce.restock.notifyMe')
+          : purchase.addLabel }}
     </button>
   </div>
 </template>

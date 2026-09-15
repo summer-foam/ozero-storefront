@@ -93,6 +93,16 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
+    restock: {
+      enabled: false,
+      sendingEnabled: false,
+      singleProcess: false,
+      senderVerified: false,
+      reconcileSeconds: 7200,
+      from: '',
+      resendApiKey: '',
+      resendWebhookSecret: '',
+    },
     guestOrderCaptchaProvider: 'none',
     contactCaptchaProvider: 'none',
     contactClientIpHeader: '',

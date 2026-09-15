@@ -270,6 +270,38 @@
       "cartChanged": "カートの更新を完了できませんでした。更新された内容をご確認のうえ、購入手続きにお進みください。",
       "unavailable": "Shopifyの購入手続きを開けませんでした。カートをご確認のうえ、もう一度お試しください。"
     },
+    "restock": {
+      "notifyMe": "入荷通知を受け取る",
+      "modalTitle": "入荷通知を登録",
+      "modalDescription": "通知を希望する商品オプションをご確認ください。",
+      "onceInNinetyDays": "90日以内に再入荷した場合、アカウントのメールアドレスへ1回だけお知らせします。",
+      "confirm": "入荷通知を登録",
+      "confirmed": "90日間の入荷通知を登録しました。再入荷時に1回だけメールをお送りします。",
+      "existingStatus": "この入荷通知はすでに登録されています。現在の状況：{status}",
+      "manage": "入荷通知を管理",
+      "cancel": "キャンセル",
+      "done": "完了",
+      "error": "入荷通知の処理を完了できませんでした。もう一度お試しください。",
+      "loading": "入荷通知を読み込んでいます…",
+      "retry": "再試行",
+      "accountNav": "入荷通知",
+      "accountTitle": "入荷通知",
+      "accountDescription": "90日間の入荷通知を管理できます。",
+      "cancelReminder": "通知をキャンセル",
+      "expires": "有効期限：{date}",
+      "emptyTitle": "登録中の入荷通知はありません",
+      "emptyDescription": "売り切れの商品オプションで「入荷通知を受け取る」を選択すると、こちらに表示されます。",
+      "status": {
+        "waiting": "入荷待ち",
+        "queued": "通知準備中",
+        "notified": "通知済み",
+        "cancelled": "キャンセル済み",
+        "expired": "期限切れ",
+        "unavailable": "利用不可",
+        "failed": "要確認",
+        "uncertain": "配信確認中"
+      }
+    },
     "market": {
       "syncing": "この地域向けにカートを更新しています…",
       "syncFailed": "この地域向けにカートを更新できませんでした。お買い物や決済の前に再試行してください。",

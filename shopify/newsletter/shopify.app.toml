@@ -6,7 +6,7 @@ application_url = "https://www.ozero.com/shopify/account-requests"
 embedded = true
 
 [access_scopes]
-scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders"
+scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders,read_metaobjects,write_metaobjects"
 
 [auth]
 redirect_urls = ["https://www.ozero.com/shopify/account-requests"]
@@ -21,6 +21,9 @@ automatically_update_urls_on_dev = false
 topics = ["orders/updated", "orders/cancelled", "orders/paid", "refunds/create", "returns/approve", "returns/decline", "returns/close", "returns/update", "fulfillments/create", "fulfillments/update"]
 uri = "/api/shopify/webhooks/account-orders"
 
+[[webhooks.subscriptions]]
+topics = ["inventory_levels/update", "products/update", "products/delete", "customers/delete"]
+uri = "/api/shopify/webhooks/restock"
 
 [customer.metafields.app.nickname]
 name = "Nickname"
@@ -51,3 +54,53 @@ type = "json"
 access.admin = "merchant_read"
 access.storefront = "none"
 access.customer_account = "none"
+
+[metaobjects.app.restock_record]
+name = "Restock record"
+description = "Private durable state for member back-in-stock reminders."
+display_name_field = "record_id"
+access.admin = "merchant_read_write"
+access.storefront = "none"
+
+[metaobjects.app.restock_record.fields.record_id]
+name = "Record ID"
+type = "single_line_text_field"
+
+[metaobjects.app.restock_record.fields.kind]
+name = "Kind"
+type = "single_line_text_field"
+capabilities.admin_filterable = true
+
+[metaobjects.app.restock_record.fields.customer_id]
+name = "Customer ID"
+type = "single_line_text_field"
+capabilities.admin_filterable = true
+
+[metaobjects.app.restock_record.fields.variant_id]
+name = "Variant ID"
+type = "single_line_text_field"
+capabilities.admin_filterable = true
+
+[metaobjects.app.restock_record.fields.inventory_item_id]
+name = "Inventory item ID"
+type = "single_line_text_field"
+capabilities.admin_filterable = true
+
+[metaobjects.app.restock_record.fields.product_id]
+name = "Product ID"
+type = "single_line_text_field"
+capabilities.admin_filterable = true
+
+[metaobjects.app.restock_record.fields.status]
+name = "Status"
+type = "single_line_text_field"
+capabilities.admin_filterable = true
+
+[metaobjects.app.restock_record.fields.provider_id]
+name = "Provider ID"
+type = "single_line_text_field"
+capabilities.admin_filterable = true
+
+[metaobjects.app.restock_record.fields.payload]
+name = "Payload"
+type = "json"

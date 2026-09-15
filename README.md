@@ -856,3 +856,5 @@ Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，�
 取消后重新结账、失败后成功重试已补充 SDK 集成测试，相关4文件28项测试通过。用户随后确认两项真实浏览器测试均通过：取消后购物车保留且可重新结账；拒付后同窗口换卡成功，自动关闭并返回感谢页。步骤和结果见 [Kit Web 测试文档](docs/shopify-checkout-kit-web.md#取消与付款失败重试2026-09-14)。
 
 2026-09-14 后续使用 Playwright CLI 完成 Chrome 桌面及 Pixel 7 移动模拟实测：信用卡拒付、同窗口改卡成功、完成后购物车清空、商城按钮取消通过；Shop Pay 登录页返回通过，成功与拒付由用户后续自测；Google Pay 停滞且取消提示未退出。另记录无头环境直接关窗后状态未恢复和移动商品页溢出。完整矩阵、截图位置与限制见 [CLI 实测报告](docs/shopify-checkout-kit-web.md#playwright-cli-实测2026-09-14)。
+
+会员到货提醒已实现：仅登录会员按商品规格订阅，订阅与发送记录保存在 Shopify，Resend 发送独立到货邮件；webhook 合并约30秒触发、每两小时补查，支持取消、90天有效期及重复发送防护，不改变营销订阅状态。Shopify 配置版本 `ozero-restock-20260914` 已发布并确认 active。功能与发送默认关闭，启用仍需核验安装权限、完成 Resend 域名验证及单 Node 进程部署。配置、恢复与验收见 [docs/back-in-stock.md](docs/back-in-stock.md)。

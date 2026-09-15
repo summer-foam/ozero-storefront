@@ -29,6 +29,7 @@ const items = computed(() => [
   { to: '/account/favorites', label: t('account.portal.favorites'), icon: 'i-lucide-heart' },
   { to: '/account/history', label: t('account.history.title'), icon: 'i-lucide-history' },
   { to: '/account/reviews', label: t('account.reviews.title'), icon: 'i-lucide-message-square' },
+  { to: '/account/restock', label: t('commerce.restock.accountNav'), icon: 'i-lucide-bell-ring' },
 ])
 function isActive(path: string) {
   const current = route.path.replace(/^\/ja(?=\/|$)/, '')
