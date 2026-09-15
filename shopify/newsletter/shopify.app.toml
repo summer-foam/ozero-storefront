@@ -21,6 +21,7 @@ automatically_update_urls_on_dev = false
 topics = ["orders/updated", "orders/cancelled", "orders/paid", "refunds/create", "returns/approve", "returns/decline", "returns/close", "returns/update", "fulfillments/create", "fulfillments/update"]
 uri = "/api/shopify/webhooks/account-orders"
 
+
 [customer.metafields.app.nickname]
 name = "Nickname"
 type = "single_line_text_field"
@@ -42,3 +43,11 @@ access.admin = "merchant_read"
 access.storefront = "none"
 access.customer_account = "none"
 validations.choices = ["female", "male", "non_binary", "prefer_not_to_say"]
+
+[customer.metafields.app.browsing_history]
+name = "Browsing history"
+description = "The customer's 50 most recently viewed products and visit timestamps."
+type = "json"
+access.admin = "merchant_read"
+access.storefront = "none"
+access.customer_account = "none"

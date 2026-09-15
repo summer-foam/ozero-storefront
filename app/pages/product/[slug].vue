@@ -5,6 +5,10 @@
   <div v-else-if="product" class="pb-24 md:pb-0">
     <div class="container py-6">
       <Breadcrumb :items="breadcrumbItems" />
+      <p v-if="browsingHistory.failed.value" class="mt-3 text-sm text-neutral-600" role="status">
+        {{ $t('account.history.saveError') }}
+        <button type="button" class="ml-2 underline underline-offset-4" @click="browsingHistory.retry">{{ $t('account.extras.retry') }}</button>
+      </p>
     </div>
 
     <section class="container pb-12">
@@ -122,6 +126,7 @@ const { data: related } = await useAsyncData(
   { watch: [slug, storefront.market] },
 )
 const productReviews = useProductReviews(() => product.value?.id, { pageSize: 6 })
+const browsingHistory = useBrowsingHistoryTracking(() => status.value === 'success' ? product.value?.id : undefined)
 const reviewRating = computed(() => productReviews.rating.value ?? product.value?.rating)
 const reviewDistribution = computed(() => productReviews.distribution.value)
 const reviewItems = computed(() => productReviews.items.value)

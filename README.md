@@ -10,6 +10,8 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 
 当前分支以 **Shopify Headless** 提供商品、购物车、结账和账户能力，评价使用 Judge.me，联系表单使用服务端邮件通道。Tarbo runtime 已移除；清理范围、预览模式与历史文档边界见 [Tarbo runtime 清理](docs/tarbo-runtime-cleanup.md)。
 
+会员附属功能已补齐：`/account/history` 跨设备同步最近 50 件浏览商品，支持删除和清空；`/account/reviews` 查看本人 Judge.me 评价及状态，并从本人已付款订单提交评价，包含持久化防重复保护。“我的优惠券”不在本次范围。部署所需的客户字段定义、账本目录和验收记录见 [会员浏览记录与我的评价](docs/shopify-member-extras.md)。
+
 第二期计划单独开发独立 Blog/内容后端。第一期前端已经通过 `provider / api / adapter / types` 分层预留替换空间，后续切换 Blog 数据源时尽量不影响页面和组件。
 
 ## 目录
