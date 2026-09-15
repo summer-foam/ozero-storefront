@@ -1,3 +1,4 @@
+import { createError, defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import { readJudgeMeRuntimeConfig } from '~~/config/judge-me-runtime'
 import { mapJudgeMeReviewsPage } from '~~/services/adapters/judge-me-review.adapter'
 import { fetchJudgeMeProductReviews } from '~~/services/judge-me/reviews'
@@ -14,8 +15,11 @@ function nonNegativeInteger(value: unknown, fallback: number, maximum: number): 
   return Math.min(maximum, Math.max(0, Math.trunc(parsed)))
 }
 
-async function requestJudgeMe(url: string, options: { headers: Record<string, string> }): Promise<unknown> {
-  const response = await globalThis.fetch(url, options)
+class JudgeMeAuthenticationError extends Error {}
+
+async function requestJudgeMe(url: string): Promise<unknown> {
+  const response = await globalThis.fetch(url)
+  if (response.status === 401 || response.status === 403) throw new JudgeMeAuthenticationError()
   if (!response.ok) throw new Error(`Judge.me returned HTTP ${response.status}`)
   return response.json()
 }
@@ -42,7 +46,10 @@ export default defineEventHandler(async (event) => {
 
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
     return mapJudgeMeReviewsPage(result.page, result.counts)
-  } catch {
+  } catch (error) {
+    if (error instanceof JudgeMeAuthenticationError) {
+      throw createError({ statusCode: 503, statusMessage: 'Judge.me reviews are not configured correctly' })
+    }
     throw createError({ statusCode: 502, statusMessage: 'Judge.me reviews are temporarily unavailable' })
   }
 })

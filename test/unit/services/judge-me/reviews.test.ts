@@ -25,16 +25,13 @@ describe('Judge.me reviews service', () => {
       counts: { 5: 3, 4: 1, 3: 0, 2: 0, 1: 0 },
     })
     expect(fetcher).toHaveBeenNthCalledWith(1,
-      'https://api.judge.me/api/v1/products/-1?shop_domain=ozero.myshopify.com&external_id=123',
-      { headers: { 'X-Api-Token': 'private-token' } },
+      'https://api.judge.me/api/v1/products/-1?shop_domain=ozero.myshopify.com&api_token=private-token&external_id=123',
     )
     expect(fetcher).toHaveBeenNthCalledWith(2,
-      'https://api.judge.me/api/v1/reviews?shop_domain=ozero.myshopify.com&product_id=88&published=true&page=1&per_page=6',
-      { headers: { 'X-Api-Token': 'private-token' } },
+      'https://api.judge.me/api/v1/reviews?shop_domain=ozero.myshopify.com&api_token=private-token&product_id=88&published=true&page=1&per_page=6',
     )
     expect(fetcher).toHaveBeenNthCalledWith(3,
-      'https://api.judge.me/api/v1/reviews/count?shop_domain=ozero.myshopify.com&product_id=88&published=true&rating=5',
-      { headers: { 'X-Api-Token': 'private-token' } },
+      'https://api.judge.me/api/v1/reviews/count?shop_domain=ozero.myshopify.com&api_token=private-token&product_id=88&published=true&rating=5',
     )
   })
 

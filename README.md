@@ -206,6 +206,8 @@ Mock 数据层说明：
 
 Shopify 模式下，PDP 的 “You may also like” 由 Storefront API `productRecommendations` 提供，最多展示 4 件商品（mock 模式同样限制）；商品评价由 Judge.me 私有 API 提供并保持现有自定义 UI。配置、数据映射、缓存与故障降级见 [`docs/shopify-pdp-recommendations-reviews.md`](docs/shopify-pdp-recommendations-reviews.md)。
 
+Judge.me 请求在服务端使用 `shop_domain` 与 `api_token` 认证。通过 `NUXT_JUDGEME_SHOP_DOMAIN` 单独配置 Judge.me 后台登记的店铺域名，留空时回退到 Shopify 域名；Shopify 改名后需留意 Judge.me 仍登记旧域名的情况。评价加载失败时，503 表示缺少配置或上游认证/权限被拒绝，502 表示其它上游故障；排查步骤见 [评价加载失败排查](docs/shopify-pdp-recommendations-reviews.md#评价加载失败排查)。必须使用与店铺匹配的 Judge.me Private API Token。
+
 PDP 扩展内容已接入 Shopify：从现有商品描述 HTML 提取 Features 与规格分组，从商品媒体读取 Shopify 托管视频和 YouTube/Vimeo 视频，统一经 adapter 返回；无内容时隐藏对应区块。内容维护格式、视频素材要求及只读联调脚本见 [`docs/shopify-pdp-extended-content.md`](docs/shopify-pdp-extended-content.md)。
 
 PDP 图册灯箱按需挂载：打开与关闭沿用 Nuxt UI Modal 的淡入/缩放过渡，退出动画完成后才卸载；切换图片时保留 Embla 横向移动，并对选中图片施加 200ms 淡入淡出（尊重减少动态效果偏好）。图册图片尺寸与过渡维护说明见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)。

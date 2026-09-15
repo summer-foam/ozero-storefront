@@ -10,7 +10,7 @@ export interface JudgeMeProductReviewsRequest {
   pageSize: number
 }
 
-type JudgeMeFetcher = (url: string, options: { headers: Record<string, string> }) => Promise<unknown>
+type JudgeMeFetcher = (url: string) => Promise<unknown>
 
 interface JudgeMeProductLookupResponse {
   product?: { id?: string | number | null } | null
@@ -23,10 +23,6 @@ interface JudgeMeCountResponse {
 function externalProductId(value: string): string {
   const matched = value.match(/(?:^|\/)Product\/(\d+)$/)
   return matched?.[1] ?? value.trim()
-}
-
-function headers(apiToken: string) {
-  return { headers: { 'X-Api-Token': apiToken } }
 }
 
 function url(path: string, params: Record<string, string | number | boolean>) {
@@ -47,24 +43,26 @@ export async function fetchJudgeMeProductReviews(
   request: JudgeMeProductReviewsRequest,
   fetcher: JudgeMeFetcher,
 ): Promise<{ page: JudgeMeReviewsResponse, counts: JudgeMeRatingCounts }> {
-  const requestHeaders = headers(request.apiToken)
+  // Judge.me authenticates these private endpoints with query parameters.
+  // Keep the credential-bearing URLs on the server and out of error messages.
+  const auth = { shop_domain: request.shopDomain, api_token: request.apiToken }
   const product = await fetcher(url('/products/-1', {
-    shop_domain: request.shopDomain,
+    ...auth,
     external_id: externalProductId(request.productId),
-  }), requestHeaders) as JudgeMeProductLookupResponse
+  })) as JudgeMeProductLookupResponse
   const productId = String(product.product?.id ?? '').trim()
   const emptyCounts: JudgeMeRatingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
   if (!productId) return { page: emptyPage(request.pageSize), counts: emptyCounts }
 
-  const shared = { shop_domain: request.shopDomain, product_id: productId, published: true }
+  const shared = { ...auth, product_id: productId, published: true }
   const [page, ...counts] = await Promise.all([
     fetcher(url('/reviews', {
       ...shared,
       page: Math.max(0, request.pageIndex) + 1,
       per_page: Math.max(1, request.pageSize),
-    }), requestHeaders) as Promise<JudgeMeReviewsResponse>,
+    })) as Promise<JudgeMeReviewsResponse>,
     ...([5, 4, 3, 2, 1] as const).map(stars =>
-      fetcher(url('/reviews/count', { ...shared, rating: stars }), requestHeaders) as Promise<JudgeMeCountResponse>),
+      fetcher(url('/reviews/count', { ...shared, rating: stars })) as Promise<JudgeMeCountResponse>),
   ])
 
   return {
