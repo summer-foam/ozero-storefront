@@ -221,3 +221,56 @@ node $pwCli -s=checkout-mobile open https://happened-erp-fleet-tune.trycloudflar
 没有模拟支付响应、创建假的完成事件或通过 URL 参数制造成功页。此轮确认客户端真实测试结账、完成回调和返回体验；未读取 Shopify Admin 财务状态，不将感谢页视为服务端收款证明。测试订单保留，没有取消或退款。未重新验收 Shop Pay / Google Pay。
 
 证据均在 `.data/checkout-kit-direct-cli/`：`retry-open-result.log`、`close-active-result.log`、`decline-result.log`、`final-cart-result.log`；截图 `verified-kit-checkout.png`、`cart-checkout-active.png`、`card-declined.png`、`thank-you-desktop.png`、`thank-you-mobile-width.png`、`cart-after-close.png`、`cart-after-payment.png`。原始 CLI 输出可能含临时结账凭证，不直接分享或提交。
+
+## ozero.cc 结账窗口自动关闭排查（2026-09-15）
+
+用户报告新部署站点“弹出结账窗口之后然后回调失败”。使用 Playwright CLI 0.1.19 / Chrome 153.0.8010.37 的独立无头浏览器复现；部署为 `8af9fd2` 的 CI attempt 6。本次只检查，不修改应用代码、Shopify 设置或提交付款。
+
+### 复现与根因
+
+从 `/product/aerofit-lightweight-running-gloves` 选择 Black / One Size，加入 1 件 USD29.00 商品，点击 View bag，再点击一次 CHECKOUT。实际事件顺序：
+
+| 环节 | 实际结果 |
+|---|---|
+| 购物车校验与匿名会话接口 | HTTP 200 |
+| `POST /api/shopify/checkout` | HTTP 200 |
+| Kit 窗口 | 成功创建，导航到 `ozero-store.myshopify.com` |
+| `ec.error` | `code: storefront_password_required`，`content: This shop is password protected`，`severity: unrecoverable` |
+| 后续事件 | `ec.close`，窗口自动关闭 |
+| 商城状态 | 保留 1 件商品，CHECKOUT 恢复可点击，未进入感谢页 |
+
+独立打开 `https://ozero-store.myshopify.com`，实际进入 `/password`，页面显示 **Opening soon** 和 **Enter using password**，与 SDK 报错一致。失败发生在加载 Shopify 结账阶段，尚未发生付款完成事件；本次证据不能说明付款成功后的回调存在问题。
+
+### 处理方式
+
+- 保留测试期密码保护时，测试者应先在同一浏览器访问 Shopify 原始店铺，输入店铺访问密码，再回到 `ozero.cc/cart` 重试。不是 Shopify 管理员登录密码。本轮未获取或填写访问密码，因此未执行解锁后的对照测试。
+- 准备开放店铺时，在 Shopify **Online Store** 将访问模式从 **Private** 改为 **Public**；密码设置位于 **Online Store → Preferences → Store access**，旧版界面可能显示 Password protection。此操作会开放 Shopify 店铺，需由店主决定。[Shopify 官方说明](https://help.shopify.com/en/manual/online-store/themes/password-page)
+- 当前商城未向顾客展示具体密码保护原因，窗口关闭后恢复普通 CHECKOUT 按钮。可另行改进不可恢复 SDK 错误的提示；本轮没有修改该行为。
+
+### 证据与范围
+
+- 截图：`.data/checkout-ozero-20260915/shopify-password.png`、`cart-after-checkout.png`、`cart-cleaned.png`。
+- 浏览器还记录到 `https://checkout.ozero-store.myshopify.com/api/unstable/graphql.json` 的 `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`。这是单独的域名/TLS 异常；此次结账终止有明确的密码保护错误码，不将该网络错误认定为根因。
+- 初次诊断的 CLI 观察器使用了其执行沙箱不提供的 `URL` 全局对象，导致 CLI 守护进程断开；修正观察器后完成上述复现。这是诊断工具错误，不是商城运行错误。断开前的匿名测试购物车未保留凭据，无法核验清理；后续完成复现的测试购物车通过页面清空。
+- 没有修改、伪造或拦截 Shopify 支付响应，没有注入完成/关闭事件，没有输入信用卡、创建订单或发送邮件。本次不是移动真机或付款完成后的返回流程验收。
+
+## ozero.cc 测试付款复测（2026-09-15）
+
+用户关闭店铺密码保护后，明确确认 Shopify Payments 测试模式已开启，并授权提交一笔测试订单、检查付款后的返回流程。使用 Playwright CLI 0.1.19 / Chrome 153.0.8010.37 的独立桌面无头会话，从真实商品页加购并经商城 CHECKOUT 按钮进入结账；本轮未修改应用代码、服务器或 Shopify 设置。
+
+| 检查 | 实际结果 |
+|---|---|
+| 商品与金额 | AeroFit Lightweight Running Gloves，Black / One Size，1 件；商品 USD29.00，Standard shipping USD10.00，税 0，总额 USD39.00 |
+| 结账准备 | 购物车、匿名会话和结账接口 HTTP 200 |
+| 打开窗口 | 收到真实 `ec.start / incomplete`，显示收货与信用卡表单，未再出现 `storefront_password_required` |
+| 直接关闭后重试 | 关闭真实窗口后收到 `ec.close`；CHECKOUT 恢复可用，购物车保留 1 件；再次点击收到第二次 `ec.start` |
+| 测试付款 | 使用 Shopify 官方成功测试卡及明确标识的虚构测试资料，提交 1 次；收到真实 `ec.complete / completed` |
+| 订单标识 | `LZJIF8JYV`；Shopify order ID `6375027310727` |
+| 自动返回 | 窗口自行关闭，随后收到 `ec.close`；商城自动进入 `https://ozero.cc/checkout/complete`，感谢页显示对应订单标识 |
+| 购物车 | 重新进入 `/cart`，等待 Nuxt hydration 完成后显示 `My Bag (0 Items)` 与 `Your cart is empty` |
+
+结账页面未显示测试模式横幅；测试模式依据用户明确确认，付款使用官方测试卡，实际完成事件与页面状态均通过。未读取 Shopify Admin 的 test 标记或财务状态，不将客户端感谢页视为真实收款证明。本次没有模拟支付响应、注入完成事件或手动跳转感谢页；测试订单保留，未取消或退款。未覆盖本次拒付重试、移动真机、Shop Pay、Google Pay 或收据邮件投递。
+
+诊断脚本适配：地址输入实际为 `combobox`，首次 `textbox` 定位超时，修正后继续同一结账；支付提交后读取弹窗正文时窗口恰好自动关闭，导致取证命令报错。随后只读检查确认真实完成事件、感谢页及购物车清空，没有再次提交付款。这两次为自动化脚本问题，不是本轮商城结账失败。
+
+证据目录：`.data/checkout-ozero-retest-20260915/`。脱敏断言日志 `result-redacted.log`；截图 `checkout-open.png`、`before-test-payment.png`、`thank-you.png`、`cart-after-payment.png`。临时浏览器状态文件测试结束后删除，原始 CLI 输出可能包含临时结账 URL，不分享或提交。

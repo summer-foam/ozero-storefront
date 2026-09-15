@@ -2,7 +2,7 @@
 
 适用环境：**DigitalOcean NYC3 / Ubuntu 24.04 LTS / 2 vCPU、4 GB / 1Panel 2.3.0**。测试域名 `ozero.cc`，正式主域名 `ozero.com`；Cloudflare 管理 DNS、CDN 和防护，自动部署分支为 `shopify-headless`。
 
-**本文已按 1Panel 容器方式重写。网站和 HTTPS 交给 1Panel OpenResty，不再额外安装宿主机 Nginx，也不使用原来的 `ozero.service`。** 本次只交付文件与操作指南，没有连接服务器、修改面板或推送镜像。
+**网站和 HTTPS 交给 1Panel OpenResty，不额外安装宿主机 Nginx，也不使用原来的 `ozero.service`。** 2026-09-15 已通过 SSH 完成测试站部署与 HTTP/API 验收；实际变更、版本和业务验收边界见本文末尾的现场记录。
 
 ## 1. 最终结构
 
@@ -132,6 +132,8 @@ NUXT_CUSTOMER_SESSION_SECRET=稳定的随机密钥
 NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID=客户账户客户端ID
 NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_SECRET=客户账户客户端密钥
 ```
+
+`NUXT_SHOPIFY_STORE_DOMAIN` 是 Shopify 原始商店域名，当前项目为 `ozero-store.myshopify.com`，不能填 `ozero.cc` 或 `ozero.com`。测试发布时，服务器 `NUXT_PUBLIC_SITE_URL` 与 GitHub Environment 的 `SITE_URL` 必须同时为 `https://ozero.cc`；生产模板默认的 `https://ozero.com` 需要显式修改。
 
 在自己的终端用 `openssl rand -hex 32` 生成一次会话密钥，保存后不要随发布重新生成。其余 Admin、Judge.me、邮件、联系表单与 Customer Privacy 配置按模板注释填写。应用启动前会拒绝域名不一致、mock 模式或缺少核心凭据的配置。
 
@@ -275,6 +277,10 @@ proxy_set_header X-Forwarded-Proto $scheme;
 proxy_read_timeout 90s;
 proxy_cache off;
 ```
+
+**测试站响应头继承：** 若 `location /` 已含 `add_header X-Cache`、HSTS 等指令，上层 `server` 的 `add_header X-Robots-Tag` 可能不再继承。请在该 location 内也显式加入 `add_header X-Robots-Tag "noindex, nofollow, noarchive" always;`。`/_nuxt/builds/latest.json` 同样有自己的 `add_header Cache-Control`，测试站可在该 location 内追加 noindex。正式域名配置不应包含测试站的 noindex。
+
+公网 `/robots.txt` 也需检查：Cloudflare 的 **Managed robots.txt** 会在源站内容前追加自己的规则，其中可能包含 `Allow: /`，与测试站全站禁止规则并存。测试域名应关闭该功能，再确认公网返回预期规则；仅检查源站文件不足以证明边缘响应正确。[Cloudflare 官方说明](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/)
 
 不要为 `/api/*` 或账户、购物车、结账页面启用 Cache Everything；检查已有 Cloudflare 规则也未强制缓存这些响应。
 
@@ -450,6 +456,59 @@ pnpm build:dev
 Linux 构建同时修复了现有 `unhead/server` 跟踪路径：Nitro 现在接收解析后的真实文件路径，避免在 Linux 中把包子路径当成 `/app/unhead/server`。镜像内首页 SSR 已覆盖这项回归。
 
 **本地代码检查不代表服务器已部署。** 首次 CI 要验证镜像构建、GHCR 权限、Docker/Compose 与挂载权限；面板网络、证书、Cloudflare 和 Shopify 业务按本文现场验收。
+
+## 13. 服务器现场记录（2026-09-15）
+
+### 环境与发布目标
+
+- 独立 DigitalOcean 服务器：Ubuntu 24.04.5 / x86_64 / 4 GB 内存；Docker 29.8.0、Compose 5.5.1、Python 3.12.3。
+- 发布分支：`shopify-headless`；提交：`8af9fd29f8c2082e3dfa1d03f72f16fbbaf2f00f`。
+- 测试域名：`https://ozero.cc`；部署目录：`/srv/ozero`；1Panel 的 `openresty` 容器采用 host 网络。
+- CI：[运行 34947878659](https://github.com/summer-foam/ozero-storefront/actions/runs/34947878659)，attempt 6 全部成功，服务器发布步骤于北京时间 20:28:45 完成。
+- 当前版本：`8af9fd29f8c2082e3dfa1d03f72f16fbbaf2f00f-34947878659-6`。
+- 当前镜像：`ghcr.io/summer-foam/ozero-storefront@sha256:5017dda1a91c27cafbe39c3148dd88840af9b4e35deab1c7339ea31d46b6f667`。
+
+### 排查与修复
+
+此前三份失败发布目录已有镜像和环境快照，但没有运行中的 `ozero-storefront` 容器，也没有 `current.json`。复现镜像预检后确认：服务器 `NUXT_PUBLIC_SITE_URL=https://ozero.com` 与镜像测试域名不一致；`NUXT_SHOPIFY_STORE_DOMAIN` 误填为测试网站域名；会话密钥为空。
+
+已将站点改为 `https://ozero.cc`、Shopify 域名改为 `ozero-store.myshopify.com`，并在服务器生成一次 64 字符随机会话密钥。其他业务凭据保留。`storefront.env` 与 Compose 文件调整为 `ozero-deploy:ozero`、权限 `640`。
+
+变更前备份位于 `/srv/ozero/backups/20260915T121748Z-config/`，包含原环境文件、Compose、站点和反向代理配置；备份目录仅 root 可访问。旧失败发布快照保持不变。备份含敏感配置，不应下载到公开目录或提交仓库。
+
+OpenResty 已有 `/srv/ozero/shared/public:/ozero-static:ro` 挂载。本次在 `/opt/1panel/www/sites/ozero.cc/proxy/ozero-assets.conf` 加入共享哈希资源和 latest.json 路由，并在该测试站的代理 location 显式设置 noindex；去除了重复的代理头。配置经 `nginx -t` 校验后重载。
+
+工作区 `.ssh/` 已同时加入 `.gitignore` 和 `.dockerignore`。管理员 SSH 私钥的 Windows ACL 已收紧到文件所有者；主机指纹经用户在服务器控制台核实后保存到工作区 `.ssh/known_hosts`。
+
+### 已取得的验证证据
+
+| 检查 | 结果 |
+|---|---|
+| 本机部署脚本测试 | 4 项 Node + 9 项 Python 通过 |
+| 本机项目单元测试 | 240 文件、1410 项通过 |
+| 修正后真实镜像预检 | 配置校验与共享静态资源准备通过 |
+| Shopify Storefront 只读查询 | HTTP 200，返回 OZERO 店铺及真实可售商品 |
+| 源站 HTTPS | 使用 Cloudflare 官方 ECC Origin CA 根证书验证通过 |
+| 源站 robots | HTTP 200，`Disallow: /`，并含 `X-Robots-Tag: noindex` |
+| GitHub CI 完整发布 | 测试、`build:dev`、Linux 镜像构建、隔离启动/SSR、GHCR 推送和 SSH 发布全部成功 |
+| 公网 HTTP/API 验收 | 25 项检查通过，覆盖实际版本、商品、页面、资源、登录发起、购物车与结账准备 |
+| 页面 | 英/日首页、PLP、PDP、搜索、购物车、登录、About、Contact、FAQ、隐私页 HTTP 200；博客按现有关闭配置返回 404 |
+| SEO 与缓存 | 正常页面 canonical 使用 `ozero.cc`，页面含 noindex；会话、购物车、结账返回 no-store；latest.json 不缓存 |
+| 登录发起 | 返回 Shopify 授权地址，回调为 `https://ozero.cc/api/shopify/auth/callback`，事务 Cookie 含 Secure/HttpOnly；未访问授权地址或发送验证码 |
+| 临时购物车 | 创建、追加、恢复、数量更新、无效优惠码与移除通过；结账准备返回受信任的 `ozero-store.myshopify.com` 地址；测试商品已清空 |
+| 共享静态资源 | 新建单个不在当前 Nitro 清单中的临时公开文件，源站 HTTPS 可读取，检查后删除；不存在的资源返回 404 |
+| 构建指针 | 公网、OpenResty 源站、当前容器的 latest.json 内容一致 |
+| 公网 robots 复核 | 用户关闭 Cloudflare Managed robots.txt 后，精确返回 `User-agent: *` 与 `Disallow: /`，不再追加 Allow |
+| 容器最终状态 | healthy、0 次重启、UID/GID 10001、只读根目录，仅映射 `127.0.0.1:3000`，版本与 `current.json` 一致 |
+
+公网综合验收后另有 5 项最终检查通过：旧资源路径、构建指针一致性、robots、健康版本以及容器运行限制。首次成功发布尚无 `previous.json`；后续第二次成功发布才会产生可回滚的上一版。不要把此前失败发布目录当成已验证的回滚版本。
+
+### 正式业务前仍需验收
+
+- 联系表单收件地址和 provider 尚未配置，不能视为联系邮件已接通。
+- 完整会员登录/退出、真实邮件投递、支付及实际启用的 Shopify webhook，需要在测试域名逐项验收。部署健康检查不会提交订单或付款。
+- 本次完成的是 SSH、CI、容器和公网 HTTP/API 验收，没有进行浏览器渲染、移动真机或真实支付测试。
+- 本次保持真实统计上报、到货提醒与发送功能关闭。正式域名切换继续按第 11 节执行。
 
 ## 官方参考
 

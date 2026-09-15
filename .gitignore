@@ -61,6 +61,7 @@ cypress/videos/
 !.env.production.example
 
 # Local certificates and secrets
+.ssh/
 *.local
 *.pem
 *.key
