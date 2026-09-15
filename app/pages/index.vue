@@ -1,7 +1,7 @@
 <template>
   <div>
     <HeroSection :slides="heroSlides" />
-    <TrustBar :items="trustItems" />
+    <!-- Home trust information is temporarily hidden. See docs/home-trust-visibility.md. -->
     <ProductGridSkeleton v-if="pending" :title="$t('content.home.bestSellers')" />
     <BestSellersSection
       v-else
@@ -20,12 +20,13 @@
       :analytics-list="{ id: 'home_new_arrivals', name: 'Home new arrivals' }"
     />
     <CategoryTiles :items="categoryTiles" />
-    <BlogPreview :posts="blogPosts" />
+    <BlogPreview v-if="BLOG_ENABLED" :posts="blogPosts" />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { BlogPostSummary } from '~~/types/blog'
+import { BLOG_ENABLED } from '~~/config/blog'
 import { HOME_CATEGORY_IMAGES } from '~~/config/home-category-images'
 
 definePageMeta({ heroHeader: true })
@@ -38,7 +39,7 @@ useSeoMeta({
 // `pending` drives the Best Sellers / New Arrivals section skeletons below.
 // TODO: with the mock layer (NUXT_PUBLIC_USE_MOCK) data resolves instantly, so the
 // skeleton mainly serves the real-API path where the Home request is slower.
-const { heroSlides, bestSellers, newArrivals, categories, editorial, trustItems, pending } = await useHomePage()
+const { heroSlides, bestSellers, newArrivals, categories, editorial, pending } = await useHomePage()
 const route = useRoute()
 
 // Keep the header readable when Shopify has no published, usable home banner.

@@ -55,7 +55,7 @@
           color="neutral"
           variant="outline"
           size="lg"
-          class="min-w-40"
+          class="w-64 max-w-full justify-center"
           :loading="pending"
           :disabled="pending"
           @click="emit('loadMore')"

@@ -1,4 +1,5 @@
 import { fontsConfig } from './config/nuxt-fonts'
+import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
 import { readShopifyRuntimeConfig } from './config/shopify-runtime'
 import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
@@ -181,6 +182,7 @@ export default defineNuxtConfig({
   },
   sitemap: {
     exclude: [
+      ...BLOG_SITEMAP_EXCLUDES,
       ...ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market => [`/${market.locale}`, `/${market.locale}/**`]),
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => {
         const prefix = market.locale === 'en' ? '' : `/${market.locale}`

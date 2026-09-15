@@ -12,6 +12,7 @@
       variant="outline"
       color="neutral"
       size="lg"
+      class="w-64 max-w-full justify-center"
       :label="error ? 'TRY AGAIN' : 'VIEW MORE PRODUCTS'"
       @click="emit('load')"
     />

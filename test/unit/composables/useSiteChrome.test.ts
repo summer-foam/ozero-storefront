@@ -51,6 +51,21 @@ describe('useSiteChrome', () => {
     expect(chrome.footerGroups.value[0]?.title).toBe('Help')
   })
 
+  it('hides Shopify blog links before exposing menus to the layout', async () => {
+    const blog = { id: 'blog', label: 'Blog', to: '/ja/blogs/news', external: false, children: [], accent: false }
+    const shop = { id: 'shop', label: 'Shop', to: '/collections/all', external: false, children: [blog], accent: false }
+    siteChromeMocks.getShopifySiteChrome.mockResolvedValue({
+      announcements: [{ id: 'blog', text: 'Read more', subText: '', textColor: '', cta: { to: '/blog', external: false } }],
+      headerLinks: [blog, shop],
+      footerGroups: [{ id: 'blog', title: 'Blog', links: [blog] }],
+    })
+    const chrome = await useSiteChrome()
+
+    expect(chrome.announcements.value).toEqual([])
+    expect(chrome.headerLinks.value).toEqual([{ ...shop, children: [] }])
+    expect(chrome.footerGroups.value).toEqual([])
+  })
+
   it('falls back per section when Shopify returns empty content', async () => {
     siteChromeMocks.getShopifySiteChrome.mockResolvedValue({
       announcements: [],
@@ -75,6 +90,9 @@ describe('useSiteChrome', () => {
     expect(chrome.announcements.value).not.toHaveLength(0)
     expect(chrome.headerLinks.value).not.toHaveLength(0)
     expect(chrome.footerGroups.value).not.toHaveLength(0)
+    expect(chrome.headerLinks.value.some(item => item.to === '/blog')).toBe(false)
+    expect(chrome.footerGroups.value.flatMap(group => group.links).some(item => item.to === '/blog')).toBe(false)
+    expect(chrome.announcements.value.some(item => item.cta?.to === '/blog')).toBe(false)
     expect(chrome.error.value?.message).toBe('Shopify unavailable')
   })
 })
