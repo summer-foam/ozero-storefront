@@ -13,9 +13,10 @@ describe('Shopify storefront context', () => {
       expect(() => resolveStorefrontContext(input)).toThrow()
     }
   })
-  it('keeps unaudited translated markets out of checkout and indexing', () => {
+  it('opens the three supported markets while keeping translated SEO under review', () => {
+    expect(ENABLED_STOREFRONT_MARKETS.map(market => market.countryCode).sort()).toEqual(['JP', 'KR', 'US'])
     for (const market of ENABLED_STOREFRONT_MARKETS.filter(market => market.countryCode !== 'US')) {
-      expect(market).toMatchObject({ listed: false, indexable: false, checkoutEnabled: false })
+      expect(market).toMatchObject({ listed: true, indexable: false, checkoutEnabled: true })
     }
   })
   it('replaces language prefixes once and preserves URL suffixes', () => {

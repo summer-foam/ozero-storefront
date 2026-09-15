@@ -17,7 +17,7 @@ export function useCartItemActions() {
   const loading = ref(false)
   let loadGeneration = 0
   const busy = computed(() => cart.itemActionPending)
-  const blocked = computed(() => busy.value || cart.checkoutPending || cart.updating || cart.syncError)
+  const blocked = computed(() => busy.value || cart.checkoutPending || cart.updating || cart.marketBusy || cart.syncError || !cart.marketReady)
   const context = () => `${market.countryCode.value}/${market.language.value}`
   let editorContext = ''
 
@@ -88,8 +88,8 @@ export function useCartItemActions() {
 
   async function retryEditor() {
     if (busy.value || cart.checkoutPending || cart.updating) return
-    if (cart.syncError && cart.cartId) {
-      if (!await cart.syncRemoteCart(cart.cartId) || !await cart.ensureCurrentMarket()) return
+    if ((cart.syncError || !cart.marketReady) && cart.cartId) {
+      if (!await cart.ensureCurrentMarket()) return
     }
     const item = cart.items.find(line => line.id === editingItem.value?.id)
     if (!item) { closeEditor(); return }

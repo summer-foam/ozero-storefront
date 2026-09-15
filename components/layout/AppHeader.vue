@@ -80,6 +80,7 @@
           <MarketSwitcher
             compact
             :transparent="isTransparent"
+            @open="openMarketDialog"
           />
         </div>
 
@@ -120,6 +121,7 @@
             />
           </template>
           <UButton
+            ref="mobileMenuButton"
             class="transition-colors duration-[450ms] ease-premium"
             :class="isTransparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
             icon="i-lucide-menu"
@@ -137,6 +139,7 @@
          the lululemon mobile menu. -->
     <USlideover
       v-model:open="isMenuOpen"
+      @after:leave="openPendingMarketDialog"
       :title="t('common.header.menu')"
       :close="{ icon: 'i-lucide-x', class: 'top-3 end-3 !text-neutral-900 hover:!text-neutral-900' }"
       :ui="{
@@ -194,11 +197,12 @@
           </nav>
 
           <div class="mt-10 flex items-center gap-2 text-sm text-neutral-700">
-            <MarketSwitcher />
+            <MarketSwitcher @open="openMarketFromMenu" />
           </div>
         </template>
       </template>
     </USlideover>
+    <MarketSelectionModal v-model:open="isMarketOpen" :return-focus="marketReturnFocus" />
   </header>
 </template>
 
@@ -259,6 +263,28 @@ const isHeroPage = computed(() => route.meta.heroHeader === true)
 const isTransparent = computed(() => isHeroPage.value && y.value < 56)
 
 const isMenuOpen = ref(false)
+const isMarketOpen = ref(false)
+const marketPending = ref(false)
+const mobileMenuButton = ref<{ $el: HTMLElement } | null>(null)
+const marketReturnFocus = shallowRef<HTMLElement | null>(null)
+
+function openMarketDialog(event: MouseEvent) {
+  marketReturnFocus.value = event.currentTarget as HTMLElement
+  isMarketOpen.value = true
+}
+
+function openMarketFromMenu() {
+  marketReturnFocus.value = mobileMenuButton.value?.$el ?? null
+  marketPending.value = true
+  closeMenu()
+}
+
+function openPendingMarketDialog() {
+  if (!marketPending.value) return
+  marketPending.value = false
+  isMarketOpen.value = true
+}
+
 function openMenu() {
   isMenuOpen.value = true
 }

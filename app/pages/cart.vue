@@ -25,12 +25,7 @@
         :description="cart.checkoutError.value"
       />
 
-      <div v-if="cart.cartStore.syncError" class="mt-5" role="alert">
-        <p class="mb-2 text-sm text-red-600">{{ $t('commerce.cart.syncFailed') }}</p>
-        <UButton :loading="cart.cartStore.updating" :disabled="cart.cartStore.updating || cart.checkoutLoading.value" color="neutral" @click="cart.refreshCart">
-          {{ $t('commerce.cart.retrySync') }}
-        </UButton>
-      </div>
+      <StorefrontMarketNotice class="mt-5" @retry="cart.refreshCart" />
 
       <EmptyState
         v-if="!cart.cartStore.items.length"

@@ -27,7 +27,7 @@ const product: ProductDetail = {
 }
 function setup() {
   const cart = useCartStore()
-  cart.replaceFromShopify({ id: 'gid://shopify/Cart/1', items: [{ ...item }] })
+  cart.replaceFromShopify({ id: 'gid://shopify/Cart/1', buyerCountryCode: 'US', currency: 'USD', items: [{ ...item }] })
   const wishlist = useWishlistStore()
   return { cart, wishlist, actions: useCartItemActions() }
 }
@@ -37,6 +37,15 @@ beforeEach(() => {
   fetchProduct.mockResolvedValue(product)
 })
 describe('cart item actions', () => {
+  it('requires a fresh cart before editing or moving an unverified line to the wishlist', async () => {
+    const { cart, actions } = setup()
+    cart.buyerCountryCode = ''
+    expect(cart.syncError).toBe(false)
+    await actions.openEditor(item.id)
+    expect(actions.editingItem.value).toBeNull()
+    expect(await actions.saveForLater(item.id)).toBe(false)
+    expect(api.getShopifyCustomerSession).not.toHaveBeenCalled()
+  })
   it('persists a guest save before removing the selected line', async () => {
     const { cart, wishlist, actions } = setup()
     const remove = vi.spyOn(cart, 'removeLine').mockImplementation(async () => {

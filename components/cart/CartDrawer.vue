@@ -1,6 +1,7 @@
 <template>
   <USlideover v-model:open="drawerOpen" :title="$t('common.actions.cart')" :ui="{ content: 'max-w-md' }">
     <template #body>
+      <StorefrontMarketNotice class="mb-4" @retry="cartStore.ensureCurrentMarket()" />
       <EmptyState
         v-if="!cartStore.items.length"
         icon="i-lucide-shopping-cart"

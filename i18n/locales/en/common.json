@@ -35,9 +35,27 @@
       "home": "Home"
     },
     "market": {
-      "label": "Region and language",
+      "label": "Country",
       "currencyUnavailableTitle": "Currency unchanged",
-      "currencyUnavailableDescription": "{currency} pricing is not available yet. Prices remain in {activeCurrency}."
+      "currencyUnavailableDescription": "{currency} pricing is not available yet. Prices remain in {activeCurrency}.",
+      "triggerLabel": "Change location, current country: {country}",
+      "title": "Choose your location",
+      "description": "Select your country to explore OZERO in your local language.",
+      "country": "Country",
+      "changeLocation": "Change location",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "note": "Product availability and delivery options may vary by location.",
+      "navigationFailed": "Your location could not be changed. Please try again.",
+      "cartSyncFailed": "Your location has changed, but your cart could not be updated. Retry the cart update before checking out.",
+      "retryCart": "Retry cart update",
+      "invalid": "This location is unavailable. Please choose another country.",
+      "busy": "A change is already in progress. Please wait.",
+      "countries": {
+        "US": "United States",
+        "JP": "Japan",
+        "KR": "South Korea"
+      }
     },
     "footer": {
       "about": "About",

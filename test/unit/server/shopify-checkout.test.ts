@@ -38,7 +38,7 @@ describe('server hosted checkout preparation', () => {
   it('does not fall back when Shopify is unavailable', async () => {
     await expect(prepareHostedCheckout(rawCart.id, { storeDomain: 'store.myshopify.com' }, { query: vi.fn().mockRejectedValue(new Error('offline')) })).rejects.toThrow()
   })
-  it.each([{ country: 'KR', language: 'KO' }, { country: 'JP', language: 'JA' }, { country: 'US', language: 'JA' }])('rejects disabled or inconsistent checkout context %j before mutation', async context => {
+  it.each([{ country: 'GB', language: 'EN' }, { country: 'CA', language: 'EN' }, { country: 'US', language: 'JA' }])('rejects unsupported or inconsistent checkout context %j before mutation', async context => {
     const query = vi.fn()
     await expect(prepareHostedCheckout(rawCart.id, { storeDomain: 'store.myshopify.com' }, { query }, null, context)).rejects.toThrow()
     expect(query).not.toHaveBeenCalled()

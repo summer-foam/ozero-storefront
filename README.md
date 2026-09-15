@@ -892,3 +892,7 @@ Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，�
 2026-09-14 17:37（Asia/Shanghai）在线联调已再次启动：<https://lowest-connect-frontier-integration.trycloudflare.com/cart>。当前工作区独立构建、公网13项 HTTP 检查、Kit 配置及资源验证通过，临时购物车已清理；未提交订单或付款。会员登录仍需修正 Client ID 并同步新域名回调。进程、日志和配置见[本次启动记录](docs/shopify-account-development.md#再次启动在线联调2026-09-14)。
 
 2026-09-14 Customer Account Client ID 已删除误附的“未命名模板”，原地址商城已重启生效；公网登录发起接口确认使用修正后的 ID。Shopify 新域名回调白名单及完整登录仍待验证，见[修正记录](docs/shopify-account-development.md#customer-account-client-id-修正2026-09-14)。
+
+2026-09-15 国家切换改为保留 OZERO 视觉的确认弹窗，美国、日本、韩国全部开放选择和结账；修复购物车焦点恢复误报，增加跨窗口同步保护。线上 SSL 请求已定位到 Shopify 隐私横幅域名配置，仍需生产环境变量更新及部署。交互、配置和验证记录见 [国家切换与购物车恢复](docs/country-switcher.md)。
+
+购物车后台刷新已改为静默：刷新状态、错误及重试仅显示在购物车页面或主动打开的购物袋抽屉内，首页不再出现购物车刷新横幅。详见 [国家切换与购物车恢复](docs/country-switcher.md#quiet-background-refresh--follow-up)。

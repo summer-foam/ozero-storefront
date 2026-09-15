@@ -13,7 +13,7 @@ describe('useStorefrontMarket', () => {
       language: 'ja-JP',
       countryCode: 'JP',
       currency: 'USD',
-      checkoutEnabled: false,
+      checkoutEnabled: true,
     })
     expect(storefront.cacheKey('home')).toBe('home:JP:ja-JP:USD')
 

@@ -70,3 +70,7 @@ HTTP 检查使用本地构建产物与实际 Shopify 数据，测试商品 handl
 本地 `.env.development` 的 canonical origin 为 `http://localhost:3000`；检查确认各路径前缀正确。生产构建必须使用生产站点 URL。开发服务器冷编译期间曾有请求超时，最终 HTTP 验收使用构建产物，未将超时结果记为通过。
 
 以上结果不替代人工译文、视觉布局、真实地址、支付与生产发布验收。当前锁只覆盖单个 Node 进程，扩容前需共享协调。
+
+## 2026-09-15 国家开放更新
+
+用户已批准美国、日本、韩国全部开放选择和结账；配置已同步启用 listed 和 checkoutEnabled，韩日 indexable 仍为 false。三市场 Shopify 上下文与 USD 于 14:16 UTC 再次验证通过。确认弹窗、购物车恢复和本次实际验证结果见 [国家切换记录](country-switcher.md)。上文 2026-09-14 验收表保留为历史记录。

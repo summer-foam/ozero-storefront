@@ -365,9 +365,10 @@
       }
     },
     "market": {
-      "syncing": "Updating your cart for this region…",
-      "syncFailed": "We could not update your cart for this region. Retry before shopping or checking out.",
-      "retry": "Retry region update",
+      "syncing": "Refreshing your cart…",
+      "syncFailed": "We could not refresh your cart. Please try again before continuing.",
+      "needsConfirmation": "Your cart needs to be checked after a change in another window. Refresh it before continuing.",
+      "retry": "Refresh cart",
       "changed": "Your cart changed for this region. Review the items, quantities and prices before checkout.",
       "unavailable": "This item is unavailable in the selected region.",
       "checkoutUnavailable": "Checkout is not yet available for this region.",

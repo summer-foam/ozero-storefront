@@ -40,9 +40,9 @@ export const STOREFRONT_MARKETS = [
     nativeName: '日本語',
     currency: 'USD',
     enabled: true,
-    listed: false,
+    listed: true,
     indexable: false,
-    checkoutEnabled: false,
+    checkoutEnabled: true,
   },
   {
     locale: 'ko',
@@ -53,9 +53,9 @@ export const STOREFRONT_MARKETS = [
     nativeName: '한국어',
     currency: 'USD',
     enabled: true,
-    listed: false,
+    listed: true,
     indexable: false,
-    checkoutEnabled: false,
+    checkoutEnabled: true,
   },
   {
     locale: 'en-GB',

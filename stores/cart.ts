@@ -76,7 +76,7 @@ export const useCartStore = defineStore('cart', () => {
     || (buyerCountryCode.value === market.countryCode.value && currency.value === 'USD'
       && items.value.every(item => item.currency === 'USD') && costCurrencyCodes.value.every(code => code === 'USD'))))
   const marketBusy = computed(() => marketSwitchPending.value || marketSyncPending.value)
-  let syncOperation: { country: string; promise: Promise<boolean> } | undefined
+  let syncOperation: { country: string; intent: number; promise: Promise<boolean> } | undefined
   let generation = 0
   let intentGeneration = 0
   let hydrated = false
@@ -165,14 +165,18 @@ export const useCartStore = defineStore('cart', () => {
       discountTotal.value = 0
       shippingDiscountTotal.value = 0
       confirmedItems = null
-      syncError.value = Boolean(cartId.value)
+      // Another tab invalidates our evidence, but no request has failed.
+      // Do not automatically write its country back: background tabs with
+      // different countries would continuously invalidate one another.
+      syncError.value = false
     }
     const onFocus = () => {
       // Another tab may have changed Shopify while this document was hidden.
-      if (cartId.value && !runtime.public.useMock && !checkoutPending.value) {
+      if (cartId.value && !runtime.public.useMock && !checkoutPending.value && !marketBusy.value) {
         invalidationRevision.value++
         buyerCountryCode.value = ''
-        syncError.value = true
+        checkoutUrl.value = ''
+        void ensureCurrentMarket()
       }
     }
     if (typeof window !== 'undefined') {
@@ -203,7 +207,7 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function addItem(item: CartItem): Promise<CartAddResult> {
-    if (checkoutPending.value || itemActionPending.value || marketBusy.value || (syncError.value && cartId.value)) return Promise.resolve({ success: false })
+    if (checkoutPending.value || itemActionPending.value || marketBusy.value || (cartId.value && (syncError.value || !marketReady.value))) return Promise.resolve({ success: false })
     if (!runtime.public.useMock && item.skuId.startsWith('gid://')) {
       return addShopifyItem(item)
     }
@@ -436,7 +440,7 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function addShopifyItem(item: CartItem): Promise<CartAddResult> {
-    if (checkoutPending.value || itemActionPending.value || marketBusy.value || (syncError.value && cartId.value)) return Promise.resolve({ success: false })
+    if (checkoutPending.value || itemActionPending.value || marketBusy.value || (cartId.value && (syncError.value || !marketReady.value))) return Promise.resolve({ success: false })
     hydrate()
     // Capture Nuxt context and input before the queued async work starts.
     const country = market.countryCode.value
@@ -477,7 +481,7 @@ export const useCartStore = defineStore('cart', () => {
 
   function ensureCurrentMarket(countryCode = market.countryCode.value, forCheckout = false): Promise<boolean> {
     if (checkoutPending.value && !forCheckout) return Promise.resolve(false)
-    if (syncOperation?.country === countryCode) return syncOperation.promise
+    if (syncOperation?.country === countryCode && syncOperation.intent === intentGeneration) return syncOperation.promise
     hydrate(false)
     if (runtime.public.useMock) return Promise.resolve(true)
     const intent = intentGeneration
@@ -514,7 +518,7 @@ export const useCartStore = defineStore('cart', () => {
     }).finally(() => {
       if (syncOperation?.promise === operation) { syncOperation = undefined; marketSyncPending.value = false }
     })
-    syncOperation = { country: countryCode, promise: operation }
+    syncOperation = { country: countryCode, intent, promise: operation }
     return operation
   }
 

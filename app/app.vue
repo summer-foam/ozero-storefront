@@ -3,7 +3,6 @@
        Toaster defaults (position + duration) are set here once for the whole app. -->
   <UApp :locale="uiLocale" :toaster="{ position: 'top-right', duration: 4000 }">
     <NuxtRouteAnnouncer />
-    <StorefrontMarketNotice v-if="!isMerchantPage" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

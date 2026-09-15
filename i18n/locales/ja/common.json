@@ -35,9 +35,27 @@
       "home": "ホーム"
     },
     "market": {
-      "label": "地域と言語",
+      "label": "国",
       "currencyUnavailableTitle": "通貨は変更されませんでした",
-      "currencyUnavailableDescription": "{currency} 表示は現在準備中です。価格は {activeCurrency} のまま表示されます。"
+      "currencyUnavailableDescription": "{currency} 表示は現在準備中です。価格は {activeCurrency} のまま表示されます。",
+      "triggerLabel": "お届け先を変更、現在の国：{country}",
+      "title": "お届け先を選択",
+      "description": "国を選択して、現地の言語でOZEROをご覧ください。",
+      "country": "国",
+      "changeLocation": "お届け先を変更",
+      "confirm": "確定",
+      "cancel": "キャンセル",
+      "note": "商品の取り扱いや配送方法は、お届け先によって異なる場合があります。",
+      "navigationFailed": "お届け先を変更できませんでした。もう一度お試しください。",
+      "cartSyncFailed": "お届け先は変更されましたが、カートを更新できませんでした。購入手続きの前にカートの更新を再試行してください。",
+      "retryCart": "カートの更新を再試行",
+      "invalid": "このお届け先は利用できません。別の国を選択してください。",
+      "busy": "変更処理中です。しばらくお待ちください。",
+      "countries": {
+        "US": "アメリカ合衆国",
+        "JP": "日本",
+        "KR": "韓国"
+      }
     },
     "footer": {
       "about": "OZEROについて",

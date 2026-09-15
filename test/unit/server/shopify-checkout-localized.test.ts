@@ -1,12 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { prepareHostedCheckout } from '../../../server/utils/shopify/checkout'
 
-// Simulate a reviewed release flag without enabling JP/KR in production config.
-vi.mock('~~/config/storefront-markets', async original => {
-  const actual = await original<typeof import('~~/config/storefront-markets')>()
-  return { ...actual, resolveStorefrontContext: (input: Parameters<typeof actual.resolveStorefrontContext>[0]) => ({ ...actual.resolveStorefrontContext(input), checkoutEnabled: true }) }
-})
-
 describe('approved localized checkout', () => {
   it.each([['KR', 'KO'], ['JP', 'JA']])('uses fresh %s/%s checkout data after buyer synchronization', async (country, language) => {
     const money = { amount: '20', currencyCode: 'USD' }
