@@ -112,10 +112,13 @@ export default defineNuxtPlugin<{ analytics: AnalyticsRuntime }>({
       runtime.setContext({ ...runtime.getState().context, pageLocation: '', navigationId: pages.id, listViewId })
     })
     async function finish() {
+      if (disposed) return
       const navigation = pages.id
       await nextTick()
+      // Nuxt readiness callbacks can outlive unmount or the test DOM environment.
+      if (disposed || typeof requestAnimationFrame !== 'function') return
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
-      if (disposed || !pages.complete(navigation)) return
+      if (disposed || typeof window === 'undefined' || typeof document === 'undefined' || !pages.complete(navigation)) return
       setContext()
     }
     const removePage = nuxtApp.hook('page:finish', finish)

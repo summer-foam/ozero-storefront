@@ -616,6 +616,8 @@ Shopify 商品使用 `mapShopifyProductCard` / `mapShopifyProductDetail`。保�
 
 测试运行方式见下文；历史测试路线图见 [`docs/testing-roadmap.md`](docs/testing-roadmap.md)。当前清理与验证记录见 [Tarbo runtime 清理](docs/tarbo-runtime-cleanup.md)。
 
+Analytics 页面完成回调已加入测试环境清理期间的生命周期保护，避免 `requestAnimationFrame` 或 DOM 消失后产生未处理异常；故障原因与回归验证见 [Analytics 测试清理竞态修复](docs/analytics/test-lifecycle-fix.md)。
+
 ### 当前已接入
 
 - **运行器：** Vitest，配置在 `vitest.config.ts`（通过 `@nuxt/test-utils` 的 `defineVitestConfig`）。
