@@ -124,6 +124,8 @@ export default defineNuxtConfig({
     accountOrdersManualFulfillmentVerified: false,
     shopify: shopifyRuntime,
     public: {
+      checkoutKitEnabled: true,
+      checkoutKitDebug: false,
       siteUrl,
       useMock,
       analytics: {

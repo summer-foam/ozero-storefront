@@ -205,7 +205,7 @@ export function useCart() {
     }
   }
 
-  async function proceedToCheckout() {
+  async function proceedToCheckout(present?: (url: string, cartId: string) => void | Promise<void>) {
     if (cartStore.checkoutPending || cartStore.itemActionPending) return false
     checkoutError.value = ''
     cartStore.checkoutPending = true
@@ -234,7 +234,8 @@ export function useCart() {
         const payload = buildCartAnalyticsPayload(result.cart.items)
         if (payload) analytics.track('checkout_redirect', payload)
       } catch { /* Tracking is optional; the validated checkout must still open. */ }
-      await navigateTo(result.checkoutUrl, { external: true })
+      if (present) await present(result.checkoutUrl, id)
+      else await navigateTo(result.checkoutUrl, { external: true })
       return true
     } catch {
       checkoutError.value = t('commerce.hostedCheckout.unavailable')

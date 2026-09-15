@@ -141,6 +141,18 @@
               :sync-error="cart.cartStore.syncError"
               @checkout="checkout"
             />
+
+            <div v-if="kit.enabled && checkoutInProgress" class="space-y-2 text-sm text-neutral-600" aria-live="polite">
+              <p>{{ $t('commerce.checkoutKit.states.active') }}</p>
+              <div class="flex flex-wrap gap-x-4 gap-y-2">
+                <button type="button" class="underline underline-offset-4" @click="kit.focus">{{ $t('commerce.checkoutKit.focus') }}</button>
+                <button type="button" class="underline underline-offset-4" @click="kit.cancel">{{ $t('commerce.checkoutKit.cancel') }}</button>
+              </div>
+            </div>
+            <div v-if="kit.enabled && checkoutNeedsHelp" class="space-y-2 text-sm" role="alert">
+              <p class="text-neutral-600">{{ $t('commerce.checkoutKit.states.unconfirmed') }}</p>
+              <button type="button" class="underline underline-offset-4" @click="kit.standard">{{ $t('commerce.checkoutKit.standard') }}</button>
+            </div>
           </div>
         </div>
       </template>
@@ -172,6 +184,9 @@ import type { ProductCard } from '~~/types/product'
 import { isShopifyProductId } from '~~/utils/wishlist'
 
 const cart = useCart()
+const kit = useCheckoutKit(cart)
+const checkoutInProgress = computed(() => cart.checkoutLoading.value && ['preparing', 'opening', 'active', 'unconfirmed', 'error'].includes(kit.state.value.status))
+const checkoutNeedsHelp = computed(() => ['unconfirmed', 'error'].includes(kit.state.value.status))
 const actions = useCartItemActions()
 const useMock = Boolean(useRuntimeConfig().public.useMock)
 const notify = useNotify()
@@ -202,7 +217,8 @@ function addRecommendation(product: ProductCard) {
 
 async function checkout() {
   if (actions.editingItem.value) return
-  await cart.proceedToCheckout()
+  if (kit.enabled) await kit.start()
+  else await cart.proceedToCheckout()
 }
 
 async function loadShippingWithState() {

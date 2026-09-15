@@ -1,5 +1,27 @@
 {
   "commerce": {
+    "checkoutKit": {
+      "title": "Secure checkout",
+      "focus": "Return to checkout window",
+      "cancel": "Close checkout",
+      "standard": "Continue checkout in this tab",
+      "diagnostics": "Checkout Kit test events",
+      "thanks": "Thank you — checkout completed",
+      "noReceipt": "Check your order status",
+      "paymentNote": "Shopify confirms your payment and sends your receipt. Check your order status for the latest payment details.",
+      "viewOrder": "View Shopify order status",
+      "lookup": "Find your order",
+      "states": {
+        "idle": "Ready",
+        "preparing": "Preparing your secure checkout…",
+        "opening": "Checkout is opening in a new window. Keep this page open.",
+        "active": "Complete your purchase in the checkout window. You'll return here automatically.",
+        "unconfirmed": "Checkout is taking longer than expected. Return to the checkout window, or continue in this tab. If you already submitted payment, check your order before trying again.",
+        "error": "We could not confirm checkout completion. Return to the checkout window to retry, or continue in this tab. If you already submitted payment, check your order before trying again.",
+        "closed": "The checkout window was closed. No payment confirmation was received. If you submitted payment, check your order before trying again.",
+        "completed": "Checkout completed. Returning to your order acknowledgement…"
+      }
+    },
     "guestLookup": {
       "description": "Enter your order number and checkout email to view orders placed in the last 60 days.",
       "email": "Checkout email",

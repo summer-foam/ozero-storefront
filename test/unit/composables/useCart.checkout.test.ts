@@ -69,6 +69,31 @@ describe('cart to hosted checkout', () => {
     expect(flow.checkoutLoading.value).toBe(false)
     expect(track).not.toHaveBeenCalled()
   })
+  it('hands the freshly validated checkout to a presenter and locks cart writes until it closes', async () => {
+    const { store, flow } = setup()
+    request.mockResolvedValueOnce({ cart: remote }).mockResolvedValueOnce({ cart: remote, checkoutUrl: remote.checkoutUrl })
+    let close!: () => void
+    const presented: string[] = []
+    const pending = flow.proceedToCheckout((url: string, id: string) => {
+      presented.push(url, id)
+      return new Promise<void>(resolve => { close = resolve })
+    })
+    await vi.waitFor(() => expect(presented).toEqual([remote.checkoutUrl, remote.id]))
+    expect(store.checkoutPending).toBe(true)
+    expect(await flow.proceedToCheckout()).toBe(false)
+    expect(navigate).not.toHaveBeenCalled()
+    close()
+    expect(await pending).toBe(true)
+    expect(store.checkoutPending).toBe(false)
+    expect(store.items).toHaveLength(1)
+  })
+  it('never invokes a presenter when fresh checkout preparation fails', async () => {
+    const { flow } = setup()
+    request.mockResolvedValueOnce({ cart: remote }).mockRejectedValueOnce(new Error('network'))
+    const present = vi.fn()
+    expect(await flow.proceedToCheckout(present)).toBe(false)
+    expect(present).not.toHaveBeenCalled()
+  })
   it('suppresses a second checkout while the first is pending', async () => {
     const { flow } = setup()
     let finish!: (value: unknown) => void

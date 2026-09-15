@@ -844,3 +844,11 @@ Shopify 账户中心版本 `ozero-account-20260910` 已上传并通过远端检�
 结账域名校验兼容运行时带 `https://` 的店铺配置，避免合法 Shopify 结账被误拒绝为422；额外域名仍要求精确主机名。复现与回归记录见 [`docs/shopify-checkout-payment-testing.md`](docs/shopify-checkout-payment-testing.md#runtime-store-domain-regression-2026-09-10)。
 
 2026-09-11 Shopify 测试付款临时联调完成启动验证后，已按用户要求关闭商城服务和公网隧道，其他问题留到周一处理。此前独立构建、47项结账回归和公网结账准备检查通过；当前店铺为 `ozero-store.myshopify.com`。旧临时链接不再提供本次联调服务，运行、关闭与恢复配置记录见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md#shopify-测试付款联调2026-09-11)。
+
+Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，固定使用官方 `4.0.0-alpha.4`。点击一次 Checkout 即打开结账窗口，校验后自动载入 Shopify，完成后关闭并返回 Nuxt 感谢页；已删除中间的测试面板和第二次打开按钮。直接关窗后恢复原 Checkout 按钮，弹窗被拦截则自动回退到当前页面结账。感谢页调试事件默认隐藏，可用 `NUXT_PUBLIC_CHECKOUT_KIT_DEBUG=true` 临时开启；设置 `NUXT_PUBLIC_CHECKOUT_KIT_ENABLED=false` 并重新构建、重启可回退为常规结账。感谢页表示客户端结账完成，付款状态以 Shopify 为准。配置、验证与兼容性限制见 [Kit Web 业务接入文档](docs/shopify-checkout-kit-web.md)。
+
+2026-09-14 单击结账版本已通过 Playwright CLI 真实页面验证：SDK 版本与启动事件确认、直接关窗恢复、重新结账、拒付后同窗口换卡成功、自动关闭返回感谢页和购物车清空。桌面及移动宽度截图已保存；移动真机及其他支付方式兼容性仍待验收。证据见 [单击 Kit 实测](docs/shopify-checkout-kit-web.md#解锁店铺后的-kit-实测结果)。
+
+取消后重新结账、失败后成功重试已补充 SDK 集成测试，相关4文件28项测试通过。用户随后确认两项真实浏览器测试均通过：取消后购物车保留且可重新结账；拒付后同窗口换卡成功，自动关闭并返回感谢页。步骤和结果见 [Kit Web 测试文档](docs/shopify-checkout-kit-web.md#取消与付款失败重试2026-09-14)。
+
+2026-09-14 后续使用 Playwright CLI 完成 Chrome 桌面及 Pixel 7 移动模拟实测：信用卡拒付、同窗口改卡成功、完成后购物车清空、商城按钮取消通过；Shop Pay 登录页返回通过，成功与拒付由用户后续自测；Google Pay 停滞且取消提示未退出。另记录无头环境直接关窗后状态未恢复和移动商品页溢出。完整矩阵、截图位置与限制见 [CLI 实测报告](docs/shopify-checkout-kit-web.md#playwright-cli-实测2026-09-14)。
