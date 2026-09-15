@@ -63,10 +63,32 @@ Shopify 技能自带 validator 固定 `2026-04` schema，无法识别 `2026-07` 
 
 用户随后明确要求“改为所有客户可用，仍限每人一次”。已更新现有 WELCOME15 的 `context.all = ALL` 和 `appliesOncePerCustomer = true`，未重复创建。Admin mutation 无 userErrors，独立重新查询确认 `DiscountBuyerSelectionAll`、ACTIVE、整单 15%、每位客户限用一次、无结束日期。此处验证了后台规则保存，尚未重新执行修改后的 Hosted Checkout 浏览器验收。
 
+## 2026-09-15：恢复订阅首单限制
+
+按用户要求，将现有 WELCOME15 恢复为仅 `OZERO Newsletter - first order` 分组可用，分组条件保持 `number_of_orders = 0 AND customer_tags CONTAINS 'ozero-newsletter-welcome-v1'`。此前「所有客户可用」的记录仅代表 2026-09-10 的历史配置。
+
+Admin mutation 返回 `userErrors: []`，随后独立回读确认 `DiscountCustomerSegments` 仅包含原分组 `gid://shopify/Segment/515145859207`；ACTIVE、整单 15%、每客户一次、无最低金额、无到期日、不叠加均保留。此次未重新进行 Hosted Checkout 浏览器验收，历史匿名购物车折扣成功记录不代表当前规则下的结账资格。
+
+## 测试优惠码 OZEROTEST15（2026-09-15）
+
+已在 `gv1j1n-cf.myshopify.com` 创建测试码 `OZEROTEST15`，资源 ID 为 `gid://shopify/DiscountCodeNode/1233600577671`。
+
+| 设置 | 值 |
+| --- | --- |
+| 优惠 | 全商品 15%，无最低金额 |
+| 客户范围 | 所有客户，无需 Newsletter 订阅 |
+| 使用次数 | 全店总计 10 次，同一客户可重复使用 |
+| 有效期 | 2026-09-15 03:23:33 UTC 起，无固定到期日 |
+| 叠加 | 不与商品、订单或运费折扣叠加 |
+
+创建 mutation 返回 `userErrors: []`；独立 Admin 查询确认 ACTIVE、`DiscountBuyerSelectionAll`、`AllDiscountItems`、`percentage: 0.15`、`usageLimit: 10`、`appliesOncePerCustomer: false`、`endsAt: null`，查询时使用次数为 0。此处验证后台规则保存，尚未用新码进行真实购物车 / Hosted Checkout 浏览器验收。
+
+运行现有 smoke 脚本时，将 `CART_SMOKE_DISCOUNT_CODE` 设置为 `OZEROTEST15`；脚本未指定时仍默认 `WELCOME15`，其订阅首单限制不适合匿名客户的通用折扣测试。
+
 ## 页面手动验收步骤
 
 1. 开启非 Mock 开发服务，添加真实商品并进入购物车。
-2. 应用 WELCOME15，核对请求、已有码、折扣和 Shopify 总额。
+2. 应用 OZEROTEST15，核对请求、已有码、折扣和 Shopify 总额；验收订阅首单资格时再使用 WELCOME15。
 3. 输入无效码，确认已有成功码及失败反馈均可见。
 4. 改数量并刷新，确认状态和总额重新同步。
 5. 移除指定码，确认其他码不被意外删除；无运费报价时显示结账时计算。

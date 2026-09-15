@@ -21,6 +21,14 @@ Newsletter 弹窗通过 `useNewsletterSubscription → services/api/newsletter �
 - 欢迎邮件 HTML 已准备。店铺管理员已确认安装 Flow 和 Messaging，并随后确认 Flow 已启用；具体工作流触发条件、邮件内容和实际投递尚待核验。
 - 管理员要求使用其正在运行且已登录的 Chrome。当前会话缺少 Chrome 插件所需的连接工具，尚未读取该浏览器中的工作流配置；此前独立自动化浏览器的人机验证状态不代表管理员当前 Chrome 的登录状态。
 
+## WELCOME15 规则恢复（2026-09-15）
+
+已按要求将现有 `WELCOME15` 从所有客户可用恢复为仅 `OZERO Newsletter - first order` 分组可用。分组条件保持 `number_of_orders = 0 AND customer_tags CONTAINS 'ozero-newsletter-welcome-v1'`，结账使用订阅时的邮箱。
+
+通过 Shopify CLI / Admin GraphQL 2026-07 更新现有优惠码的 `context.customerSegments`，mutation 返回 `userErrors: []`；随后独立重新查询，确认客户范围为 `DiscountCustomerSegments`，且仅包含分组 `gid://shopify/Segment/515145859207`。ACTIVE、整单 15%、每客户一次、无最低金额、无固定到期日及不叠加规则均保留。
+
+这里恢复的是原有「欢迎标签 + 首单」规则，分组没有额外检查当前营销订阅状态。验证范围为后台配置保存与独立回读；未执行真实 Hosted Checkout 资格验收或提交订单。
+
 ## 服务端凭证
 
 凭证全部放在 Nuxt 私有 `runtimeConfig.shopify`，不可放到 `NUXT_PUBLIC_*`。本地使用 gitignored `.env.development`；生产部署必须另行设置以下环境变量。

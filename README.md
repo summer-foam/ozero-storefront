@@ -491,6 +491,10 @@ URL 约定：
 
 Newsletter 订阅折扣弹窗全局挂载在 `app/app.vue` 的 `UApp` 内，通过 Nuxt 服务端接入 Shopify 邮件营销订阅：提交后直接订阅，成功写入后添加欢迎邮件触发标签。固定优惠为 `WELCOME15` / `15% off`，配置集中在 `config/newsletter-offer.ts`，`autoExchange: false`。欢迎邮件由 Shopify Flow + Messaging 发送，需安装应用并启用流程；服务端凭证、模板、已创建的优惠码及验证状态见 [`docs/shopify-newsletter.md`](docs/shopify-newsletter.md)。
 
+2026-09-15 已在 Shopify 后台将 `WELCOME15` 恢复为仅 Newsletter 首单分组可用（欢迎标签 + 尚无订单），15% 优惠、每客户一次，结账使用订阅邮箱；后台规则已独立回读确认，真实结账资格验收尚未重跑。详情见 [`docs/shopify-newsletter.md`](docs/shopify-newsletter.md#welcome15-规则恢复2026-09-15)。
+
+通用折扣测试可使用 `OZEROTEST15`：全商品 15%、所有客户可用、无到期日、总计限用 10 次、同一客户可重复使用、不叠加其他折扣。后台创建及规则回读已通过，使用说明见 [`docs/shopify-cart-discounts-testing.md`](docs/shopify-cart-discounts-testing.md#测试优惠码-ozerotest152026-09-15)。
+
 行为说明见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)。重点验证命令：
 
 ```bash
