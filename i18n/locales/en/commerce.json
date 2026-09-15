@@ -1,5 +1,53 @@
 {
   "commerce": {
+    "sizing": {
+      "loading": "Loading size chart…",
+      "loadError": "We couldn’t load the size chart. Please try again.",
+      "empty": "The size chart is currently unavailable. Please contact us for sizing help.",
+      "retry": "Try again",
+      "faq": "FAQ",
+      "breadcrumb": "What size am I?",
+      "title": "Size Guide",
+      "chart": "Size Chart",
+      "howToMeasure": "How to Measure",
+      "eyebrow": "OZERO · Fit & sizing",
+      "home": "Home",
+      "intro": "Find your fit. Compare your height and weight with our size recommendations for children, women and men.",
+      "modalIntro": "Use your height and weight to find your OZERO size.",
+      "seoDescription": "Find your OZERO glove size with height and weight charts for children, women and men, measurement tips, and metric or imperial units.",
+      "categories": {
+        "children": "Children",
+        "women": "Women",
+        "men": "Men"
+      },
+      "categoriesLabel": "Choose a size category",
+      "units": "Measurement units",
+      "metric": "Metric · cm / kg",
+      "imperial": "Imperial · in / lb",
+      "height": "Height",
+      "weight": "Weight",
+      "recommended": "OZERO size",
+      "tableCaption": "{category} — height, weight and recommended OZERO size",
+      "navigation": "Size guide sections",
+      "onThisPage": "In this guide",
+      "allProducts": "One size guide for all OZERO gloves.",
+      "rangeNote": "A “+” means that measurement or above. Compare both height and weight within your category.",
+      "roundingNote": "Imperial measurements are approximate, rounded to one decimal place.",
+      "fitNote": "Between sizes, or your height and weight point to different rows? Contact us for help choosing your fit. Some recommended ranges overlap.",
+      "needHelp": "Need help finding your size?",
+      "contact": "Contact us",
+      "helpBody": "Share your height, weight and the product you have in mind. Our team can help you choose your size.",
+      "fullGuide": "View the complete Size Guide",
+      "close": "Close size chart",
+      "measure": {
+        "heightTitle": "Measure your height",
+        "heightBody": "Stand barefoot against a wall, with your feet together and looking straight ahead. Measure from the floor to the top of your head.",
+        "weightTitle": "Check your weight",
+        "weightBody": "Use a scale on a level floor. Weigh yourself without shoes and in light clothing.",
+        "compareTitle": "Compare your measurements",
+        "compareBody": "Choose Children, Women or Men, then compare your height and weight with the same row. Use the OZERO size shown when selecting your product."
+      }
+    },
     "checkoutKit": {
       "title": "Secure checkout",
       "focus": "Return to checkout window",

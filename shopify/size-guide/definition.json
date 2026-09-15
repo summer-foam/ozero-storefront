@@ -1,0 +1,98 @@
+{
+  "name": "OZERO Size Guide Row",
+  "type": "ozero_size_guide_row",
+  "description": "Global sizing recommendations for all OZERO products. Initial data: owner-provided size chart dated 2026-09-14. One entry per category and size; blank upper bound means +.",
+  "displayNameKey": "label",
+  "access": {
+    "storefront": "PUBLIC_READ"
+  },
+  "capabilities": {
+    "publishable": {
+      "enabled": true
+    }
+  },
+  "fieldDefinitions": [
+    {
+      "key": "label",
+      "name": "Entry name",
+      "type": "single_line_text_field",
+      "required": true
+    },
+    {
+      "key": "category",
+      "name": "Category",
+      "type": "single_line_text_field",
+      "required": true,
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"children\",\"women\",\"men\"]"
+        }
+      ]
+    },
+    {
+      "key": "size",
+      "name": "Recommended size",
+      "type": "number_integer",
+      "required": true,
+      "validations": [
+        {
+          "name": "min",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "key": "height_min_cm",
+      "name": "Minimum height (cm)",
+      "type": "number_decimal",
+      "required": true,
+      "description": "Measured body size in metric units.",
+      "validations": [
+        {
+          "name": "min",
+          "value": "0.1"
+        }
+      ]
+    },
+    {
+      "key": "height_max_cm",
+      "name": "Maximum height (cm)",
+      "type": "number_decimal",
+      "required": false,
+      "description": "Leave empty for an open-ended range (+).",
+      "validations": [
+        {
+          "name": "min",
+          "value": "0.1"
+        }
+      ]
+    },
+    {
+      "key": "weight_min_kg",
+      "name": "Minimum weight (kg)",
+      "type": "number_decimal",
+      "required": true,
+      "description": "Measured body size in metric units.",
+      "validations": [
+        {
+          "name": "min",
+          "value": "0.1"
+        }
+      ]
+    },
+    {
+      "key": "weight_max_kg",
+      "name": "Maximum weight (kg)",
+      "type": "number_decimal",
+      "required": false,
+      "description": "Leave empty for an open-ended range (+).",
+      "validations": [
+        {
+          "name": "min",
+          "value": "0.1"
+        }
+      ]
+    }
+  ]
+}

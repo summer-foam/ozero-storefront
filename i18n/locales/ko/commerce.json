@@ -1,5 +1,53 @@
 {
   "commerce": {
+    "sizing": {
+      "loading": "사이즈표를 불러오는 중…",
+      "loadError": "사이즈표를 불러오지 못했습니다. 다시 시도해 주세요.",
+      "empty": "현재 사이즈표를 이용할 수 없습니다. 사이즈는 고객센터에 문의해 주세요.",
+      "retry": "다시 시도",
+      "faq": "자주 묻는 질문",
+      "breadcrumb": "나에게 맞는 사이즈는?",
+      "title": "사이즈 가이드",
+      "chart": "사이즈 표",
+      "howToMeasure": "측정 방법",
+      "eyebrow": "OZERO · 사이즈와 핏",
+      "home": "홈",
+      "intro": "키와 체중을 비교해 맞는 사이즈를 찾아보세요. 아동, 여성, 남성 권장 사이즈를 안내합니다.",
+      "modalIntro": "키와 체중으로 OZERO 사이즈를 확인하세요.",
+      "seoDescription": "아동, 여성, 남성의 키와 체중별 사이즈 표 및 측정 방법으로 OZERO 장갑 사이즈를 확인하세요. 미터법과 야드·파운드법을 지원합니다.",
+      "categories": {
+        "children": "아동",
+        "women": "여성",
+        "men": "남성"
+      },
+      "categoriesLabel": "사이즈 카테고리 선택",
+      "units": "측정 단위",
+      "metric": "미터법 · cm / kg",
+      "imperial": "야드·파운드법 · in / lb",
+      "height": "키",
+      "weight": "체중",
+      "recommended": "OZERO 사이즈",
+      "tableCaption": "{category} — 키, 체중 및 OZERO 권장 사이즈",
+      "navigation": "사이즈 가이드 항목",
+      "onThisPage": "가이드 내용",
+      "allProducts": "모든 OZERO 장갑에 적용되는 사이즈 가이드입니다.",
+      "rangeNote": "“+”는 해당 수치 이상을 뜻합니다. 카테고리에서 키와 체중을 모두 비교하세요.",
+      "roundingNote": "인치와 파운드 수치는 소수점 첫째 자리로 반올림한 근사치입니다.",
+      "fitNote": "사이즈 경계에 있거나 키와 체중이 서로 다른 행에 해당하면 문의해 주세요. 일부 권장 범위는 겹칩니다.",
+      "needHelp": "사이즈 선택에 도움이 필요하세요?",
+      "contact": "문의하기",
+      "helpBody": "키, 체중과 관심 있는 상품을 알려주세요. 적합한 사이즈를 선택할 수 있도록 도와드리겠습니다.",
+      "fullGuide": "전체 사이즈 가이드 보기",
+      "close": "사이즈 표 닫기",
+      "measure": {
+        "heightTitle": "키 측정하기",
+        "heightBody": "맨발로 발을 모으고 벽에 기대어 정면을 바라보세요. 바닥에서 머리 꼭대기까지 측정하세요.",
+        "weightTitle": "체중 확인하기",
+        "weightBody": "평평한 바닥에 체중계를 놓으세요. 신발을 벗고 가벼운 옷차림으로 측정하세요.",
+        "compareTitle": "측정값 비교하기",
+        "compareBody": "아동, 여성 또는 남성을 선택한 뒤 같은 행에서 키와 체중을 비교하세요. 상품 선택 시 해당 행의 OZERO 사이즈를 확인하세요."
+      }
+    },
     "cart": {
       "myBag": "쇼핑백",
       "empty": "장바구니가 비어 있습니다",

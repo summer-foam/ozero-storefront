@@ -30,7 +30,7 @@
         <span>{{ $t('commerce.product.soldOutOnline') }}</span>
       </div>
 
-      <SizeSelector v-if="product.sizes.length" v-model="purchase.selectedSize" :sizes="product.sizes" :unavailable="purchase.unavailableSizes" @open-size-guide="onOpenSizeGuide" />
+      <SizeSelector v-if="product.sizes.length" v-model="purchase.selectedSize" :sizes="product.sizes" :unavailable="purchase.unavailableSizes" />
       <div>
         <p class="mb-2 text-xs uppercase tracking-[0.1em] text-neutral-500">{{ $t('commerce.product.quantity') }}</p>
         <QuantityStepper v-model="purchase.quantity" :max="purchase.maxQuantity" />
@@ -53,7 +53,4 @@ defineEmits<{ save: []; 'retry-save': [] }>()
 
 const purchase = inject(ProductPurchaseKey)!
 
-function onOpenSizeGuide() {
-  // TODO(phase2): hook up size guide modal
-}
 </script>

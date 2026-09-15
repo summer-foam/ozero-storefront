@@ -1,0 +1,623 @@
+[
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "children-14"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Children / 14"
+        },
+        {
+          "key": "category",
+          "value": "children"
+        },
+        {
+          "key": "size",
+          "value": "14"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "100"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "120"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "18"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "25"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "children-15"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Children / 15"
+        },
+        {
+          "key": "category",
+          "value": "children"
+        },
+        {
+          "key": "size",
+          "value": "15"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "120"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "135"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "25"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "32"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "children-16"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Children / 16"
+        },
+        {
+          "key": "category",
+          "value": "children"
+        },
+        {
+          "key": "size",
+          "value": "16"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "135"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "150"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "32"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "40"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "children-17"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Children / 17"
+        },
+        {
+          "key": "category",
+          "value": "children"
+        },
+        {
+          "key": "size",
+          "value": "17"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "150"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "165"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "40"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "50"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "women-18"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Women / 18"
+        },
+        {
+          "key": "category",
+          "value": "women"
+        },
+        {
+          "key": "size",
+          "value": "18"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "150"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "158"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "40"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "48"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "women-19"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Women / 19"
+        },
+        {
+          "key": "category",
+          "value": "women"
+        },
+        {
+          "key": "size",
+          "value": "19"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "158"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "165"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "48"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "55"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "women-20"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Women / 20"
+        },
+        {
+          "key": "category",
+          "value": "women"
+        },
+        {
+          "key": "size",
+          "value": "20"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "165"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "170"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "55"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "62"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "women-21"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Women / 21"
+        },
+        {
+          "key": "category",
+          "value": "women"
+        },
+        {
+          "key": "size",
+          "value": "21"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "170"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "175"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "62"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "70"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "women-22"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Women / 22"
+        },
+        {
+          "key": "category",
+          "value": "women"
+        },
+        {
+          "key": "size",
+          "value": "22"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "175"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "70"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "men-22"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Men / 22"
+        },
+        {
+          "key": "category",
+          "value": "men"
+        },
+        {
+          "key": "size",
+          "value": "22"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "165"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "175"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "55"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "68"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "men-23"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Men / 23"
+        },
+        {
+          "key": "category",
+          "value": "men"
+        },
+        {
+          "key": "size",
+          "value": "23"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "175"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "180"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "68"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "75"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "men-24"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Men / 24"
+        },
+        {
+          "key": "category",
+          "value": "men"
+        },
+        {
+          "key": "size",
+          "value": "24"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "180"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "185"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "75"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "85"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "men-25"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Men / 25"
+        },
+        {
+          "key": "category",
+          "value": "men"
+        },
+        {
+          "key": "size",
+          "value": "25"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "185"
+        },
+        {
+          "key": "height_max_cm",
+          "value": "190"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "85"
+        },
+        {
+          "key": "weight_max_kg",
+          "value": "95"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "men-26"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Men / 26"
+        },
+        {
+          "key": "category",
+          "value": "men"
+        },
+        {
+          "key": "size",
+          "value": "26"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "190"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "95"
+        }
+      ]
+    }
+  },
+  {
+    "handle": {
+      "type": "ozero_size_guide_row",
+      "handle": "men-27"
+    },
+    "metaobject": {
+      "capabilities": {
+        "publishable": {
+          "status": "ACTIVE"
+        }
+      },
+      "fields": [
+        {
+          "key": "label",
+          "value": "Men / 27"
+        },
+        {
+          "key": "category",
+          "value": "men"
+        },
+        {
+          "key": "size",
+          "value": "27"
+        },
+        {
+          "key": "height_min_cm",
+          "value": "190"
+        },
+        {
+          "key": "weight_min_kg",
+          "value": "100"
+        }
+      ]
+    }
+  }
+]

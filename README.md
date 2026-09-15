@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+商品页 **Size Chart** 弹窗和独立 **[Size Guide](docs/size-guide.md)** 页面（`/size-guide`，面包屑为 Home → FAQ → What size am I?）共用 Shopify Metaobject `ozero_size_guide_row` 中的儿童／女款／男款身高体重尺码表（初始数据来自 OZERO 提供的原图），支持公制与英制切换、移动端布局和本地化文案。数据来源、维护位置与验证方式见文档。
+
 搜索框热门词已接入 Shopify 商店字段 `custom.popular_search_terms`，后台维护有序英文词表，搜索抽屉和搜索页同步展示。配置入口、缓存及验证记录见 [Shopify 热门搜索词](docs/shopify-search-terms.md)。
 
 购物车支持 **Save for later** 保存到现有 Wishlist 后移出购物车，以及在弹窗内修改颜色／尺码、保留数量并同步 Shopify 价格。支持失败重试和英日文交互；说明与测试步骤见 [购物车收藏与修改规格](docs/shopify-cart-item-actions.md)。

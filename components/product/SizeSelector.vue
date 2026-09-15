@@ -2,7 +2,7 @@
   <div>
     <div class="mb-2 flex items-center justify-between">
       <p class="text-xs uppercase tracking-[0.1em] text-neutral-500">{{ $t('commerce.product.size') }}</p>
-      <button v-if="!hideSizeGuide" type="button" class="text-xs text-neutral-500 underline transition-colors hover:text-neutral-900" @click="$emit('open-size-guide')">{{ $t('commerce.product.sizeGuide') }}</button>
+      <SizeChart v-if="!hideSizeGuide" />
     </div>
     <div class="flex flex-wrap gap-2">
       <button
@@ -37,7 +37,7 @@ const props = withDefaults(
   defineProps<{ sizes: ProductSize[]; modelValue: string; unavailable?: string[]; hideSizeGuide?: boolean }>(),
   { unavailable: () => [] },
 )
-defineEmits<{ 'update:modelValue': [value: string]; 'open-size-guide': [] }>()
+defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const isUnavailable = (id: string) => props.unavailable.includes(id)
 </script>
