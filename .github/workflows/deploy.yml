@@ -42,7 +42,7 @@ jobs:
           pnpm build:dev
       - name: 构建同平台的生产镜像
         run: |
-          case "$SITE_URL" in https://ozero.cc|https://ozero.com) ;; *) echo 'Unsupported SITE_URL'; exit 1 ;; esac
+          case "$SITE_URL" in https://ozero.cc) ;; *) echo 'Unsupported SITE_URL'; exit 1 ;; esac
           docker build --platform linux/amd64 --build-arg NODE_VERSION="$(cat .node-version)" \
             --build-arg SITE_URL="$SITE_URL" --build-arg RELEASE_ID="$RELEASE_ID" \
             --tag "$IMAGE_REPOSITORY:$RELEASE_ID" .
