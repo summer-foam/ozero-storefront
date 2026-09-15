@@ -256,4 +256,57 @@ describe('Shopify privacy controller', () => {
     expect(context.loadScript).not.toHaveBeenCalled()
     expect(controller.getPermissions()).toEqual({ ready: false, analytics: false, marketing: false, saleOfData: false })
   })
+
+  it.each([
+    'checkout.ozero-store.myshopify.com',
+    'https://checkout.ozero.com',
+    'checkout.ozero.com/api',
+    'checkout.ozero.com:443',
+    'checkout.ozero.com@other.example',
+  ])('does not send consent to an invalid checkout hostname: %s', async (checkoutRootDomain) => {
+    const context = harness()
+    const controller = createShopifyPrivacyController({ ...config, checkoutRootDomain }, {
+      browser: context.browser,
+      loadScript: context.loadScript,
+    })
+
+    await expect(controller.initialize()).rejects.toThrow('NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN')
+
+    expect(context.loadScript).not.toHaveBeenCalled()
+    expect(context.privacyBanner.loadBanner).not.toHaveBeenCalled()
+    expect(controller.getPermissions()).toEqual({ ready: false, analytics: false, marketing: false, saleOfData: false })
+    await expect(controller.showPreferences()).rejects.toThrow('not configured')
+  })
+
+  it('uses the configured myshopify hostname unchanged for both consent initialization and preferences', async () => {
+    const context = harness()
+    const options = { ...config, checkoutRootDomain: 'ozero-store.myshopify.com', storefrontRootDomain: 'ozero.cc' }
+    const controller = createShopifyPrivacyController(options, {
+      browser: context.browser,
+      loadScript: context.loadScript,
+    })
+
+    await controller.initialize()
+    await controller.showPreferences()
+
+    expect(context.privacyBanner.loadBanner).toHaveBeenCalledWith(options)
+    expect(context.privacyBanner.showPreferences).toHaveBeenCalledWith(options)
+    expect(controller.getPermissions().ready).toBe(true)
+  })
+
+  it('rejects malformed storefront domains without including configuration values in diagnostics', async () => {
+    const context = harness()
+    const controller = createShopifyPrivacyController({ ...config, storefrontRootDomain: 'https://ozero.cc' }, {
+      browser: context.browser,
+      loadScript: context.loadScript,
+    })
+
+    const failure = controller.initialize()
+
+    await expect(failure).rejects.toThrow('NUXT_PUBLIC_SHOPIFY_PRIVACY_STOREFRONT_ROOT_DOMAIN')
+    await expect(failure).rejects.not.toThrow(config.storefrontAccessToken)
+    await expect(failure).rejects.not.toThrow('https://ozero.cc')
+    expect(context.privacyBanner.loadBanner).not.toHaveBeenCalled()
+    expect(controller.getPermissions()).toEqual({ ready: false, analytics: false, marketing: false, saleOfData: false })
+  })
 })

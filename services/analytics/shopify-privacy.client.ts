@@ -59,6 +59,13 @@ export interface ShopifyPrivacyDependencies {
   getLocale?: () => string | undefined
 }
 
+export class ShopifyPrivacyConfigurationError extends Error {
+  constructor(variable: 'CHECKOUT' | 'STOREFRONT') {
+    super(`Shopify privacy is not configured: NUXT_PUBLIC_SHOPIFY_PRIVACY_${variable}_ROOT_DOMAIN must be a hostname without a scheme, path, or port. Use the actual Shopify checkout host; never prefix a *.myshopify.com shop with checkout. Use the storefront's own root domain for STOREFRONT_ROOT_DOMAIN.`)
+    this.name = 'ShopifyPrivacyConfigurationError'
+  }
+}
+
 type ShopifyWindow = Window & {
   Shopify?: { customerPrivacy?: ShopifyCustomerPrivacyApi }
   privacyBanner?: ShopifyPrivacyBannerApi
@@ -126,6 +133,15 @@ function canInitialize(config: ShopifyPrivacyConfig): boolean {
   const values = [config.storefrontAccessToken, config.checkoutRootDomain, config.storefrontRootDomain]
   return values.every(value => typeof value === 'string' && value.trim().length > 0)
     && !/^shp(?:at|ca|pa|ss)_/i.test(config.storefrontAccessToken)
+}
+
+function isPrivacyHostname(value: string): boolean {
+  if (value.length > 253 || !value.includes('.')) return false
+  if (!value.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) return false
+  // Shopify serves the shop hostname, not an invented checkout.<shop>.myshopify.com.
+  // The privacy SDK uses this value verbatim as its Storefront API request host.
+  return !/(?:^|\.)myshopify\.com$/i.test(value)
+    || /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(value)
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
@@ -196,6 +212,8 @@ export function createShopifyPrivacyController(
   async function initialize() {
     if (disposed) throw new Error('Shopify privacy controller is disposed')
     if (!enabled || initialized) return
+    if (!isPrivacyHostname(config.checkoutRootDomain)) throw new ShopifyPrivacyConfigurationError('CHECKOUT')
+    if (!isPrivacyHostname(config.storefrontRootDomain)) throw new ShopifyPrivacyConfigurationError('STOREFRONT')
     if (initialization) return initialization
 
     const attempt = ++generation

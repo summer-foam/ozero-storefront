@@ -1,5 +1,6 @@
 import {
   createShopifyPrivacyController,
+  ShopifyPrivacyConfigurationError,
 } from '~~/services/analytics/shopify-privacy.client'
 
 interface PrivacyRuntimeConfig {
@@ -27,7 +28,8 @@ export default defineNuxtPlugin({
     nuxtApp.vueApp.onUnmount(() => controller.dispose())
 
     onNuxtReady(() => {
-      void controller.initialize().catch(() => {
+      void controller.initialize().catch((error) => {
+        if (error instanceof ShopifyPrivacyConfigurationError) console.warn(error.message)
         // Consent stays unknown and shopping remains usable. The footer action can retry.
       })
     })
