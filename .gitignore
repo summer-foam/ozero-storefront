@@ -189,3 +189,6 @@ docs/assets/*
 !docs/shopify-content-context.md
 !docs/shopify-cart-market-consistency.md
 !docs/home-trust-visibility.md
+
+# Cart shipping implementation and operating guide
+!docs/cart-shipping.md

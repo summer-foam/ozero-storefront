@@ -135,6 +135,10 @@ export default defineNuxtConfig({
     accountOrdersManualFulfillmentVerified: false,
     shopify: shopifyRuntime,
     public: {
+      shippingMode: 'fixed',
+      shippingFixedFeeCents: 1000,
+      shippingIncludeCarrierRates: false,
+      shippingFreePolicy: '',
       checkoutKitEnabled: true,
       checkoutKitDebug: false,
       siteUrl,

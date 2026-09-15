@@ -54,7 +54,7 @@
                 <UIcon name="i-lucide-truck" class="size-5 text-neutral-950" />
                 <span class="font-semibold text-neutral-950">{{ $t('copy.shipItems_lrnj47') }}</span>
                 <span class="h-5 w-px bg-neutral-300" />
-                <span class="text-neutral-950">{{ $t(cart.shippingFee.value === 0 ? 'commerce.cart.freeShipping' : 'commerce.cart.shippingAtCheckout') }}</span>
+                <span class="text-neutral-950">{{ shippingMessage }}</span>
               </div>
 
               <!-- <div class="flex items-center gap-3 border-b border-neutral-200 bg-neutral-200 px-3 py-4 text-sm font-semibold text-neutral-950">
@@ -110,7 +110,7 @@
 
           <div class="space-y-5 lg:sticky lg:top-24">
             <SkeletonBlock
-              v-if="shippingLoading"
+              v-if="useMock && shippingLoading"
               class="h-24 w-full rounded"
             />
             <CartFreeShipBar
@@ -118,6 +118,16 @@
               :amount-to-free-ship="cart.amountToFreeShip.value"
               :progress="cart.freeShipProgress.value"
               :currency="displayCurrency"
+              :country-code="useMock ? undefined : cart.shippingFlow.progress.value?.countryCode"
+            />
+
+            <CartShippingEstimator
+              v-if="!useMock && cart.shippingFlow.policy.value.mode === 'dynamic'"
+              v-model:address="cart.shippingFlow.address.value"
+              :estimate="cart.shippingFlow.estimate.value"
+              :loading="cart.shippingFlow.estimating.value"
+              :disabled="cart.checkoutLoading.value || cart.cartStore.updating || actions.busy.value || !cart.checkoutReady.value"
+              @estimate="cart.shippingFlow.estimateShipping"
             />
 
             <CartCouponForm
@@ -134,7 +144,10 @@
               :subtotal="cart.cartStore.subtotal"
               :discount="cart.discountTotal.value"
               :shipping="cart.shippingFee.value"
-              :total="cart.grandTotal.value"
+              :total="cart.displayTotal.value"
+              :shipping-estimate="useMock ? undefined : cart.shippingFlow.estimate.value"
+              :merchandise-only="cart.merchandiseOnly.value"
+              :can-checkout="cart.checkoutReady.value"
               :currency="displayCurrency"
               :loading="cart.checkoutLoading.value"
               :updating="cart.cartStore.updating || actions.busy.value"
@@ -189,6 +202,16 @@ const checkoutInProgress = computed(() => cart.checkoutLoading.value && ['prepar
 const checkoutNeedsHelp = computed(() => ['unconfirmed', 'error'].includes(kit.state.value.status))
 const actions = useCartItemActions()
 const useMock = Boolean(useRuntimeConfig().public.useMock)
+const { t } = useI18n()
+const shippingMessage = computed(() => {
+  if (useMock) return t(cart.shippingFee.value === 0 ? 'commerce.cart.freeShipping' : 'commerce.cart.shippingAtCheckout')
+  const estimate = cart.shippingFlow.estimate.value
+  return estimate.status === 'ready' && estimate.amountCents != null
+    ? t(estimate.isFrom ? 'commerce.cart.shippingEstimate.estimatedFrom' : 'commerce.cart.shippingEstimate.estimated', {
+        amount: cart.format(estimate.amountCents / 100, estimate.currency),
+      })
+    : t('commerce.cart.shippingAtCheckout')
+})
 const notify = useNotify()
 const localePath = useLocalePath()
 const initializing = ref(true)

@@ -24,7 +24,7 @@
         </div>
         <div class="flex items-center justify-between py-3">
           <dt class="flex items-center gap-1 text-neutral-950">
-            {{ $t('commerce.checkout.shipping') }}
+            {{ $t(shippingHeadingKey) }}
             <UIcon name="i-lucide-info" class="size-3.5 text-neutral-500" aria-hidden="true" />
           </dt>
           <dd class="font-medium text-neutral-950">{{ shippingLabel }}</dd>
@@ -39,7 +39,7 @@
       </dl>
 
       <div class="flex items-center justify-between border-t border-neutral-200 py-4">
-        <span class="font-semibold text-neutral-950">{{ $t('commerce.cart.estimatedTotal') }}</span>
+        <span class="font-semibold text-neutral-950">{{ $t(totalHeadingKey) }}</span>
         <span class="text-base font-semibold text-neutral-950">
           {{ total == null ? '\u2014' : `${currency} ${format(total, currency)}` }}
         </span>
@@ -70,15 +70,21 @@
 </template>
 
 <script setup lang="ts">
+import type { ShippingEstimate } from '~~/types/shipping'
+
 const { format } = useCurrency()
 const { t } = useI18n()
+const instance = getCurrentInstance()
 
 const props = defineProps<{
   subtotal: number
   discount: number
   shipping: number | null
+  shippingEstimate?: ShippingEstimate
   total: number | null
   currency: string
+  merchandiseOnly?: boolean
+  canCheckout?: boolean
   loading?: boolean
   updating?: boolean
   syncError?: boolean
@@ -89,10 +95,28 @@ const emit = defineEmits<{
 }>()
 
 const shippingLabel = computed(() => {
+  if (props.shippingEstimate) {
+    if (props.shippingEstimate.status !== 'ready' || props.shippingEstimate.amountCents == null) return t('commerce.cart.shippingAtCheckout')
+    return props.shippingEstimate.amountCents > 0
+      ? format(props.shippingEstimate.amountCents / 100, props.shippingEstimate.currency)
+      : t('commerce.cart.shippingFree')
+  }
   if (props.shipping == null) return t('commerce.cart.shippingAtCheckout')
   return props.shipping > 0
     ? format(props.shipping, props.currency)
     : t('commerce.cart.shippingFree')
 })
-const checkoutDisabled = computed(() => props.loading || props.updating || props.syncError || props.total == null)
+const shippingHeadingKey = computed(() => props.shippingEstimate?.status === 'ready'
+  ? (props.shippingEstimate.isFrom ? 'commerce.cart.shippingEstimate.from' : 'commerce.cart.shippingEstimate.label')
+  : 'commerce.checkout.shipping')
+const totalHeadingKey = computed(() => props.merchandiseOnly
+  ? 'commerce.cart.shippingEstimate.subtotalAfterDiscounts'
+  : props.shippingEstimate
+    ? 'commerce.cart.shippingEstimate.estimatedTotalExcludingTax'
+    : 'commerce.cart.estimatedTotal')
+const hasCheckoutReadiness = computed(() => {
+  const vnodeProps = instance?.vnode.props
+  return Boolean(vnodeProps && ('canCheckout' in vnodeProps || 'can-checkout' in vnodeProps))
+})
+const checkoutDisabled = computed(() => props.loading || props.updating || props.syncError || !(hasCheckoutReadiness.value ? props.canCheckout : props.total != null))
 </script>

@@ -34,7 +34,9 @@ describe('CartSummary', () => {
     expect(wrapper.text()).not.toContain('PayPal')
     expect(wrapper.text()).not.toContain('Stripe Express')
 
-    await wrapper.findAll('button').find(button => button.text().includes('CHECKOUT'))?.trigger('click')
+    const checkout = wrapper.get('button')
+    expect(checkout.attributes('disabled')).toBeUndefined()
+    await checkout.trigger('click')
 
     expect(wrapper.emitted('checkout')).toEqual([[]])
     expect(wrapper.emitted('express')).toBeUndefined()
@@ -47,6 +49,47 @@ describe('CartSummary', () => {
 
     const free = mountSummary({ shipping: 0 })
     expect(free.text()).toContain('FREE')
+  })
+
+  it('renders a quoted from-price and identifies a merchandise-only total', () => {
+    const wrapper = mountSummary({
+      subtotal: 60,
+      discount: 8,
+      shippingEstimate: {
+        status: 'ready', source: 'shopify', amountCents: 1299, currency: 'USD', isFrom: true, groups: [],
+      },
+      merchandiseOnly: true,
+      total: 52,
+    })
+
+    expect(wrapper.text()).toContain('Subtotal$60.00')
+    expect(wrapper.text()).toContain('Discount-$8.00')
+    expect(wrapper.text()).toContain('Subtotal after discounts')
+    expect(wrapper.text()).toContain('Shipping from')
+    expect(wrapper.text()).toContain('$12.99')
+    expect(wrapper.text()).toContain('USD $52.00')
+    expect(wrapper.text()).toContain('confirmed at checkout')
+  })
+
+  it('does not show a stale legacy shipping amount when an estimate is unknown', () => {
+    const wrapper = mountSummary({
+      shipping: 10,
+      shippingEstimate: {
+        status: 'needs-address', source: null, amountCents: null, currency: 'USD', isFrom: false, groups: [],
+      },
+    })
+    expect(wrapper.text()).toContain('Calculated at checkout')
+    expect(wrapper.text()).not.toContain('$10.00')
+  })
+
+  it('uses explicit checkout readiness independently of the displayed total', async () => {
+    const ready = mountSummary({ total: null, canCheckout: true })
+    expect(ready.get('button').attributes('disabled')).toBeUndefined()
+    await ready.get('button').trigger('click')
+    expect(ready.emitted('checkout')).toEqual([[]])
+
+    const blocked = mountSummary({ total: 128, canCheckout: false })
+    expect(blocked.get('button').attributes('disabled')).toBeDefined()
   })
 
   it.each([

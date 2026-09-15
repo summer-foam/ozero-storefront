@@ -9,6 +9,9 @@ import {
   updateShopifyCartDiscounts,
 } from '~~/services/api/shopify-cart'
 import { clampCartQuantity } from '~~/utils/cart'
+import { readShippingPolicy } from '~~/config/shipping-policy'
+import { getShippingQuote } from '~~/services/api/shipping'
+import type { ShippingAddress, ShippingQuoteResponse } from '~~/types/shipping'
 import { cartErrorWarnings } from '~~/utils/cart-market'
 import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import { buildCartMutationEvents, type CartMutationIntent } from '~~/services/analytics/cart-events'
@@ -329,6 +332,43 @@ export const useCartStore = defineStore('cart', () => {
     return !syncError.value
   }
 
+  async function requestShippingEstimate(address: ShippingAddress): Promise<ShippingQuoteResponse | null> {
+    if (runtime.public.useMock || readShippingPolicy(runtime.public).mode !== 'dynamic'
+      || checkoutPending.value || itemActionPending.value || updating.value || marketBusy.value
+      || syncError.value || !marketReady.value || !cartId.value || !items.value.length) return null
+    const id = cartId.value
+    const version = generation
+    const context = requestContext(undefined, true)
+    if (address.countryCode !== context.country) return null
+    const snapshot = () => JSON.stringify([items.value, discountCodes.value, discountTotal.value, remoteSubtotal.value])
+    const before = snapshot()
+    return enqueue(async () => {
+      const current = () => generation === version && cartId.value === id && market.countryCode.value === context.country
+      if (!current()) return null
+      try {
+        const result = await getShippingQuote({ cartId: id, ...context, address: { ...address } })
+        // A later queued mutation owns the optimistic UI; never replace it with this quote's cart.
+        if (!current() || snapshot() !== before || pendingWrites.value > 1) return null
+        if (!result.cart && result.estimate.reason === 'disabled') return null
+        if (!result.cart || result.cart.id !== id || result.cart.buyerCountryCode !== context.country
+          || result.cart.currency !== 'USD' || !result.cart.costCurrencyCodes?.length
+          || result.cart.costCurrencyCodes.some(code => code !== 'USD')
+          || result.cart.items.some(item => item.currency !== 'USD')) {
+          syncError.value = true
+          return null
+        }
+        replaceFromShopify(result.cart)
+        syncError.value = !marketReady.value
+        return syncError.value ? null : result
+      } catch (error) {
+        // Quotation is optional. A real context conflict still requires cart reconciliation.
+        const failure = error as { status?: number; statusCode?: number; data?: { statusCode?: number } }
+        if (current() && [failure.status, failure.statusCode, failure.data?.statusCode].includes(409)) syncError.value = true
+        return null
+      }
+    })
+  }
+
   function clear() {
     generation++
     intentGeneration++
@@ -535,6 +575,7 @@ export const useCartStore = defineStore('cart', () => {
     checkoutPending,
     itemActionPending,
     waitForCartWrites,
+    requestShippingEstimate,
     count,
     subtotal,
     hydrate,

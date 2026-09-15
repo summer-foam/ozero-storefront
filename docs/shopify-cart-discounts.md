@@ -32,7 +32,7 @@
 | `Cart.discounts` | `discountApplications` 的实际分摊额，区分 code/automatic/custom 和 items/shipping |
 | `Cart.discountTotal` | 作用于商品的实际分摊额合计；不再与商品行分摊重复相加 |
 | `Cart.shippingDiscountTotal` | 作用于运费的分摊额，单独保存 |
-| `Cart.total` | Shopify `cost.totalAmount`，作为页面预计总额 |
+| `Cart.total` | Shopify `cost.totalAmount`，保留原始权威金额供结账校验及既有调用方使用 |
 
 Store 的 `subtotal` 使用 `itemsSubtotal`，无远端小计时回退到商品售价汇总。抽屉和完整购物车口径一致。
 
@@ -41,6 +41,8 @@ Store 的 `subtotal` 使用 `itemsSubtotal`，无远端小计时回退到商品�
 不使用“小计减总额”倒推折扣，不将运费优惠从商品金额再减一次，不在前端重新计算 Shopify 百分比。缺失总额保持未知，明确返回的零元有效。显示币种取 Shopify 实际返回值；JP 请求不意味着商店必然返回 JPY。
 
 运费尚未报价时显示“结账时计算”。仅凭免邮优惠码适用不能确认当前实际运费为零。预计总额、税费与优惠在 Shopify 结账再次确认。
+
+购物车现增加独立 `displayTotal`：从商品小计减实际商品优惠，再加预计运费，明确不含税；运费未知时仅显示优惠后商品金额。不会在 `Cart.total` 上直接累加固定运费，也不会覆盖 `useCart().grandTotal` 或向 Shopify 提交本地估算。配置及动态报价见 [购物车运费](cart-shipping.md)。
 
 ## 同步和结账
 

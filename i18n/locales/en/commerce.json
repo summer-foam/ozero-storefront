@@ -207,6 +207,20 @@
       "syncFailed": "We could not confirm your latest cart changes. Refresh your cart before checkout.",
       "retrySync": "Refresh cart",
       "estimatedNote": "Estimated total. Shipping, taxes and discounts are confirmed at checkout.",
+      "shippingEstimate": {
+        "estimatorTitle": "Estimate shipping", "estimatorDescription": "Enter the delivery address you plan to use at checkout.",
+        "country": "Country or region", "countryNote": "To change the destination, use the site country selector.",
+        "address1": "Street address", "address2": "Apartment, suite, etc. (optional)", "city": "City", "province": "State or province code", "zip": "ZIP or postal code",
+        "estimateAction": "Check delivery options", "loading": "Checking delivery options…",
+        "noOptions": "No delivery options are available for this address. You can review your address at checkout.",
+        "failed": "We couldn’t estimate shipping right now. Shipping will be confirmed at checkout.",
+        "estimated": "Estimated shipping: {amount}", "estimatedFrom": "Estimated shipping from {amount}", "deliveryGroup": "Shipment {number}",
+        "label": "Estimated shipping", "from": "Shipping from", "subtotalAfterDiscounts": "Subtotal after discounts", "estimatedTotalExcludingTax": "Estimated total excluding tax"
+      },
+      "freeShippingProgress": {
+        "remaining": "Add {amount} to reach the standard shipping threshold", "remainingScoped": "Add {amount} to reach the standard shipping threshold for {country}",
+        "unlocked": "Standard shipping amount threshold reached", "unlockedScoped": "Standard shipping amount threshold reached for {country}"
+      },
       "myBag": "My Bag",
       "empty": "Your cart is empty",
       "promoCode": "Promo code",

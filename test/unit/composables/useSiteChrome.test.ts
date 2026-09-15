@@ -76,7 +76,7 @@ describe('useSiteChrome', () => {
 
     const chrome = await useSiteChrome()
 
-    expect(chrome.announcements.value.map(item => item.text)).toContain('Free shipping on orders over USD 100+')
+    expect(chrome.announcements.value.map(item => item.id)).toEqual(['returns'])
     expect(chrome.headerLinks.value.map(item => item.label)).toEqual(['New'])
     expect(chrome.footerGroups.value.map(group => group.title)).toEqual(['Shop', 'Help', 'Company'])
   })
@@ -87,7 +87,7 @@ describe('useSiteChrome', () => {
 
     const chrome = await useSiteChrome()
 
-    expect(chrome.announcements.value).not.toHaveLength(0)
+    expect(chrome.announcements.value.map(item => item.id)).toEqual(['returns'])
     expect(chrome.headerLinks.value).not.toHaveLength(0)
     expect(chrome.footerGroups.value).not.toHaveLength(0)
     expect(chrome.headerLinks.value.some(item => item.to === '/blog')).toBe(false)

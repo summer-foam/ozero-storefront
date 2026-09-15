@@ -7,6 +7,8 @@ import { mapProductCard } from '~~/services/adapters/product.adapter'
 import { getShopifyProducts } from '~~/services/api/shopify'
 import { getShopifyCheckout } from '~~/services/api/shopify-cart'
 import { buildCartAnalyticsPayload } from '~~/services/analytics/cart-events'
+import { useCartShipping } from '~~/composables/useCartShipping'
+import { shippingDisplayTotal } from '~~/utils/shipping'
 import {
   calculateAmountToFreeShip,
   calculateCartDiscountTotal,
@@ -23,6 +25,7 @@ export function useCart() {
   const notify = useNotify()
   const { t } = useI18n()
   const market = useStorefrontMarket()
+  const shippingFlow = useCartShipping(cartStore)
   const checkoutLoading = computed(() => cartStore.checkoutPending)
   const checkoutError = ref('')
   let marketRevision = 0
@@ -55,11 +58,14 @@ export function useCart() {
   const couponDiscount = computed(() => useMock ? appliedCoupon.value?.discountAmount ?? 0
     : cartStore.discounts.filter(discount => discount.source === 'code' && discount.target === 'items').reduce((sum, discount) => sum + discount.amount, 0))
   const discountTotal = computed(() => useMock ? calculateCartDiscountTotal(cartStore.items, couponDiscount.value) : cartStore.discountTotal)
-  const freeShipThreshold = computed(() => shipping.value?.threshold ?? 0)
-  const amountToFreeShip = computed(() => calculateAmountToFreeShip(cartStore.subtotal, freeShipThreshold.value))
-  const freeShipProgress = computed(() => calculateFreeShipProgress(cartStore.subtotal, freeShipThreshold.value))
+  const freeShipThreshold = computed(() => useMock ? shipping.value?.threshold ?? 0
+    : shippingFlow.progress.value ? (shippingFlow.policy.value.freeShipping?.thresholdCents ?? 0) / 100 : 0)
+  const amountToFreeShip = computed(() => useMock ? calculateAmountToFreeShip(cartStore.subtotal, freeShipThreshold.value)
+    : (shippingFlow.progress.value?.remainingCents ?? 0) / 100)
+  const freeShipProgress = computed(() => useMock ? calculateFreeShipProgress(cartStore.subtotal, freeShipThreshold.value)
+    : shippingFlow.progress.value?.progress ?? 0)
   const shippingFee = computed(() => {
-    if (!useMock) return null
+    if (!useMock) return shippingFlow.estimate.value.amountCents == null ? null : shippingFlow.estimate.value.amountCents / 100
     if (appliedCoupon.value?.discountType === 'free_shipping') return 0
     return calculateShippingFee(cartStore.subtotal, shipping.value)
   })
@@ -68,6 +74,17 @@ export function useCart() {
     discount: discountTotal.value,
     shipping: shippingFee.value ?? 0,
   }) : cartStore.total)
+  // Display-only, pretax estimate. Keep grandTotal and the store's Shopify totals
+  // intact for hosted checkout and existing consumers of authoritative amounts.
+  const displayTotal = computed(() => {
+    if (useMock) return grandTotal.value
+    if (cartStore.total == null || !cartStore.marketReady || cartStore.syncError || cartStore.updating) return null
+    return shippingDisplayTotal(cartStore.subtotal, discountTotal.value, shippingFlow.estimate.value.amountCents)
+  })
+  const merchandiseOnly = computed(() => !useMock && shippingFlow.estimate.value.amountCents == null)
+  const checkoutReady = computed(() => useMock ? grandTotal.value != null
+    : cartStore.total != null && Number.isFinite(cartStore.total) && cartStore.total >= 0
+      && cartStore.marketReady && !cartStore.syncError && market.checkoutEnabled.value)
 
   async function applyCoupon() {
     if (couponLoading.value || cartStore.checkoutPending) return
@@ -259,6 +276,7 @@ export function useCart() {
     applyCoupon,
     removeCoupon,
     shipping,
+    shippingFlow,
     loadShipping,
     freeShipThreshold,
     amountToFreeShip,
@@ -267,6 +285,9 @@ export function useCart() {
     discountTotal,
     shippingFee,
     grandTotal,
+    displayTotal,
+    merchandiseOnly,
+    checkoutReady,
     reconChanges,
     reconcile,
     recommendations,

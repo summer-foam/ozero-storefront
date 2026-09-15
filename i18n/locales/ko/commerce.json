@@ -100,7 +100,21 @@
       "updating": "장바구니를 업데이트하는 중…",
       "syncFailed": "장바구니의 최신 변경사항을 확인하지 못했습니다. 결제 전에 새로고침해 주세요.",
       "retrySync": "장바구니 새로고침",
-      "estimatedNote": "예상 합계입니다. 배송비, 세금과 할인은 결제 시 확정됩니다."
+      "estimatedNote": "예상 합계입니다. 배송비, 세금과 할인은 결제 시 확정됩니다.",
+      "shippingEstimate": {
+        "estimatorTitle": "배송비 예상하기", "estimatorDescription": "결제 시 사용할 배송지 주소를 입력해 주세요.",
+        "country": "국가 또는 지역", "countryNote": "배송지를 변경하려면 사이트 국가 선택기를 이용해 주세요.",
+        "address1": "도로명 주소", "address2": "상세 주소 (선택)", "city": "도시", "province": "주 또는 도 코드", "zip": "우편번호",
+        "estimateAction": "배송 옵션 확인", "loading": "배송 옵션을 확인하는 중…",
+        "noOptions": "이 주소에 이용 가능한 배송 옵션이 없습니다. 결제 시 주소를 다시 확인할 수 있습니다.",
+        "failed": "현재 배송비를 예상할 수 없습니다. 배송비는 결제 시 확정됩니다.",
+        "estimated": "예상 배송비: {amount}", "estimatedFrom": "예상 배송비: {amount}부터", "deliveryGroup": "배송 {number}",
+        "label": "예상 배송비", "from": "최저 배송비", "subtotalAfterDiscounts": "할인 후 소계", "estimatedTotalExcludingTax": "세금 제외 예상 합계"
+      },
+      "freeShippingProgress": {
+        "remaining": "{amount} 추가 시 일반 배송 금액 기준 도달", "remainingScoped": "{amount} 추가 시 {country} 일반 배송 금액 기준 도달",
+        "unlocked": "일반 배송 금액 기준에 도달했습니다", "unlockedScoped": "{country} 일반 배송 금액 기준에 도달했습니다"
+      }
     },
     "product": {
       "adding": "장바구니에 추가 중…",

@@ -12,6 +12,8 @@ Blog 暂时关闭：隐藏全站博客入口、首页文章区和 PDP 故事区�
 
 购物车现已接入 Shopify 优惠码应用与移除，并同步远端优惠状态、实际金额及结账前购物车更新。接入与金额口径见 [购物车优惠码](docs/shopify-cart-discounts.md)，验证记录见 [优惠码测试](docs/shopify-cart-discounts-testing.md)。
 
+购物车支持固定运费与可选的 Shopify 动态地址报价，通过 `NUXT_PUBLIC_SHIPPING_MODE=fixed|dynamic` 切换，默认固定预计 **US$10／单**，动态入口和免邮进度默认关闭。2026-09-15 已将 Shopify 现有配送区域统一为标准配送 USD 10，仅关闭免邮公告并移除其前端默认文案，其他公告保留。配置、金额口径及验证记录见 [购物车运费与免邮进度](docs/cart-shipping.md)。
+
 OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 
 当前分支以 **Shopify Headless** 提供商品、购物车、结账和账户能力，评价使用 Judge.me，联系表单使用服务端邮件通道。Tarbo runtime 已移除；清理范围、预览模式与历史文档边界见 [Tarbo runtime 清理](docs/tarbo-runtime-cleanup.md)。

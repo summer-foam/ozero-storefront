@@ -47,7 +47,8 @@ describe('Shopify promo codes', () => {
     expect(flow.discountCodes.value).toEqual([{ code: 'SAVE', applicable: true }])
     expect(flow.grandTotal.value).toBe(36)
     expect(flow.discountTotal.value).toBe(4)
-    expect(flow.shippingFee.value).toBeNull()
+    expect(flow.shippingFee.value).toBe(10)
+    expect(flow.displayTotal.value).toBe(46)
     expect(notify.success).toHaveBeenCalledTimes(1)
   })
 

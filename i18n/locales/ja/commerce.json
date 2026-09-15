@@ -207,6 +207,20 @@
       "syncFailed": "カートの最新の変更を確認できませんでした。チェックアウト前にカートを更新してください。",
       "retrySync": "カートを更新",
       "estimatedNote": "合計金額は目安です。送料、税金、割引はチェックアウト時に確定します。",
+      "shippingEstimate": {
+        "estimatorTitle": "送料を見積もる", "estimatorDescription": "チェックアウトで使用する配送先住所を入力してください。",
+        "country": "国または地域", "countryNote": "配送先を変更するには、サイトの国セレクターをご利用ください。",
+        "address1": "住所", "address2": "建物名・部屋番号（任意）", "city": "市区町村", "province": "都道府県・州コード", "zip": "郵便番号",
+        "estimateAction": "配送オプションを確認", "loading": "配送オプションを確認しています…",
+        "noOptions": "この住所で利用できる配送オプションがありません。チェックアウト時に住所をご確認いただけます。",
+        "failed": "現在、送料を見積もることができません。送料はチェックアウト時に確定します。",
+        "estimated": "推定送料：{amount}", "estimatedFrom": "推定送料：{amount}から", "deliveryGroup": "配送 {number}",
+        "label": "推定送料", "from": "送料（最低）", "subtotalAfterDiscounts": "割引後の小計", "estimatedTotalExcludingTax": "税抜き推定合計"
+      },
+      "freeShippingProgress": {
+        "remaining": "あと{amount}で通常配送の金額基準に到達", "remainingScoped": "あと{amount}で{country}の通常配送の金額基準に到達",
+        "unlocked": "通常配送の金額基準に到達しました", "unlockedScoped": "{country}の通常配送の金額基準に到達しました"
+      },
       "myBag": "ショッピングバッグ",
       "empty": "カートは空です",
       "promoCode": "プロモコード",

@@ -1,4 +1,5 @@
 import { buildStorefrontApiUrl } from '~~/config/shopify-runtime'
+import { readShopifyResponse } from './shipping-transport'
 
 export interface ShopifyGraphqlErrorEntry {
   message: string
@@ -30,6 +31,7 @@ interface ShopifyGraphqlPayload<T> {
 }
 
 interface ShopifyFetchOptions {
+  timeoutMs?: number
   method: 'POST'
   headers: Record<string, string>
   body: {
@@ -41,7 +43,7 @@ interface ShopifyFetchOptions {
 type ShopifyFetcher = (url: string, options: ShopifyFetchOptions) => Promise<unknown>
 
 export interface StorefrontGraphqlClient {
-  query<T>(query: string, variables?: Record<string, unknown>): Promise<T>
+  query<T>(query: string, variables?: Record<string, unknown>, options?: { timeoutMs?: number }): Promise<T>
 }
 
 function assertGraphqlPayload<T>(payload: unknown, variables: Record<string, unknown>): T {
@@ -68,18 +70,23 @@ function assertGraphqlPayload<T>(payload: unknown, variables: Record<string, unk
 }
 
 async function defaultShopifyFetcher(url: string, options: ShopifyFetchOptions): Promise<unknown> {
-  const response = await globalThis.fetch(url, {
-    method: options.method,
-    headers: options.headers,
-    body: JSON.stringify(options.body),
-  })
-  const payload = await response.json()
-  if (!response.ok) {
-    throw new ShopifyGraphqlError([{
-      message: `Shopify Storefront API returned HTTP ${response.status}`,
-    }])
-  }
-  return payload
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 25_000)
+  try {
+    const response = await globalThis.fetch(url, {
+      method: options.method,
+      headers: options.headers,
+      body: JSON.stringify(options.body),
+      signal: controller.signal,
+    })
+    const payload = options.body.query.includes('@defer') ? await readShopifyResponse(response, { timeoutMs: options.timeoutMs }) : await response.json()
+    if (!response.ok) {
+      throw new ShopifyGraphqlError([{
+        message: `Shopify Storefront API returned HTTP ${response.status}`,
+      }])
+    }
+    return payload
+  } finally { clearTimeout(timer) }
 }
 
 export interface StorefrontGraphqlClientOptions {
@@ -100,11 +107,12 @@ export function createStorefrontGraphqlClient(options: StorefrontGraphqlClientOp
   const fetcher = options.fetcher ?? defaultShopifyFetcher
 
   return {
-    async query<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+    async query<T>(query: string, variables: Record<string, unknown> = {}, requestOptions?: { timeoutMs?: number }): Promise<T> {
       const payload = await fetcher(options.endpoint, {
         method: 'POST',
+        ...(requestOptions?.timeoutMs ? { timeoutMs: requestOptions.timeoutMs } : {}),
         headers: {
-          accept: 'application/json',
+          accept: query.includes('@defer') ? 'multipart/mixed; deferSpec=20220824, application/json' : 'application/json',
           'content-type': 'application/json',
           'Shopify-Storefront-Private-Token': options.token,
           ...(options.buyerIp ? { 'Shopify-Storefront-Buyer-IP': options.buyerIp } : {}),

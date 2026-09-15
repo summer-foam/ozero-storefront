@@ -2,7 +2,6 @@ import type { SiteChromeContent } from '~~/types/navigation'
 
 const fallback: SiteChromeContent = {
   announcements: [
-    { id: 'shipping', text: 'Free shipping on orders over USD 100+', subText: '', textColor: '', cta: { to: '/collections/sale', external: false } },
     { id: 'social', text: 'Post on socials, unlock exclusive discounts', subText: '', textColor: '', cta: { to: '/blog', external: false } },
     { id: 'returns', text: 'Free 30-day returns, no questions asked', subText: '', textColor: '', cta: null },
   ],
