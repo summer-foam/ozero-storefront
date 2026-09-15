@@ -21,6 +21,6 @@ export function parseAnalyticsConfig(input: Record<string, unknown> = {}): Analy
 
 export function isAnalyticsAllowed(config: AnalyticsConfig, hostname: string, isMock: boolean): boolean {
   if (!config.enabled || config.environment === 'off' || !/^GTM-[A-Z0-9]+$/.test(config.gtmId) || !config.allowedHosts.includes(hostname)) return false
-  if (config.environment === 'production') return hostname === 'www.ozero.com' && !isMock && !config.debug
+  if (config.environment === 'production') return ['ozero.com', 'www.ozero.com'].includes(hostname) && !isMock && !config.debug
   return !['www.ozero.com', 'ozero.com', 'checkout.ozero.com'].includes(hostname)
 }

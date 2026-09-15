@@ -192,3 +192,7 @@ docs/assets/*
 
 # Cart shipping implementation and operating guide
 !docs/cart-shipping.md
+
+# DigitalOcean 自动部署中文指南与实施计划
+!docs/digitalocean-deployment.md
+!docs/superpowers/plans/2026-09-15-digitalocean-deployment.md

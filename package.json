@@ -2,6 +2,7 @@
   "name": "ozero-storefront",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@11.13.0",
   "scripts": {
     "build": "nuxt build --dotenv .env.production",
     "build:dev": "nuxt build --dotenv .env.development",
@@ -16,6 +17,7 @@
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:deploy": "node --test scripts/deploy/release.test.mjs && python -m unittest discover -s scripts/deploy -p *_test.py",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {

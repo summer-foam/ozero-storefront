@@ -104,10 +104,11 @@ describe('collection page', () => {
     const wrapper = await mountPage()
     const headFactory = pageMocks.useHead.mock.calls.at(-1)?.[0] as () => { link: Array<{ rel: string; href: string }> }
     const head = headFactory()
+    const origin = String(useRuntimeConfig().public.siteUrl).replace(/\/$/, '')
 
-    expect(head.link).toContainEqual({ rel: 'canonical', href: 'https://www.ozero.com/collections/winter?page=2' })
-    expect(head.link).toContainEqual({ rel: 'prev', href: 'https://www.ozero.com/collections/winter' })
-    expect(head.link).toContainEqual({ rel: 'next', href: 'https://www.ozero.com/collections/winter?page=3' })
+    expect(head.link).toContainEqual({ rel: 'canonical', href: `${origin}/collections/winter?page=2` })
+    expect(head.link).toContainEqual({ rel: 'prev', href: `${origin}/collections/winter` })
+    expect(head.link).toContainEqual({ rel: 'next', href: `${origin}/collections/winter?page=3` })
     wrapper.unmount()
   })
 

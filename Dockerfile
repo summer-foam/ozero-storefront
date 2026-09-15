@@ -1,0 +1,35 @@
+# 构建和运行使用同一 Linux 发行版，避免原生依赖不兼容。
+ARG NODE_VERSION=24.18.0
+FROM node:${NODE_VERSION}-bookworm-slim AS builder
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install --global pnpm@11.13.0
+COPY . .
+ARG SITE_URL=https://ozero.cc
+ARG RELEASE_ID
+ENV NUXT_PUBLIC_SITE_URL=${SITE_URL} \
+    NUXT_PUBLIC_USE_MOCK=false \
+    NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true \
+    NITRO_PRESET=node-server
+RUN pnpm install --frozen-lockfile \
+    && cp .env.production.example .env.production \
+    && pnpm build
+RUN RELEASE_ID=${RELEASE_ID} SITE_URL=${SITE_URL} node --input-type=module -e \
+    'import {writeFileSync} from "node:fs"; if(!/^[a-f0-9]{40}-\d+-\d+$/.test(process.env.RELEASE_ID || "")) throw Error("Invalid release id"); if(!["https://ozero.cc","https://ozero.com"].includes(process.env.SITE_URL)) throw Error("Invalid site URL"); writeFileSync("release.json", JSON.stringify({id:process.env.RELEASE_ID,siteUrl:process.env.SITE_URL,nodeMajor:24,platform:process.platform,arch:process.arch}));'
+
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+WORKDIR /app
+RUN groupadd --gid 10001 ozero && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin ozero \
+    && mkdir /app/.data && chown 10001:10001 /app/.data
+COPY --from=builder /app/.output ./.output
+COPY --from=builder /app/release.json ./release.json
+COPY scripts/deploy/release.mjs scripts/deploy/start.mjs scripts/deploy/prepare.mjs scripts/deploy/healthcheck.mjs ./deploy/
+ARG RELEASE_ID
+ARG SITE_URL
+LABEL com.ozero.release=${RELEASE_ID} com.ozero.site-url=${SITE_URL} \
+    org.opencontainers.image.source=https://github.com/summer-foam/ozero-storefront
+ENV NODE_ENV=production
+USER 10001:10001
+EXPOSE 3000
+CMD ["node", "/app/deploy/start.mjs"]

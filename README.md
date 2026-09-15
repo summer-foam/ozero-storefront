@@ -687,7 +687,15 @@ PR 检查建议：
 
 ## 部署说明
 
-部署前确认 `.env.production` 已填写生产环境变量：
+当前采用 **DigitalOcean NYC3 / Ubuntu 24.04 / 1Panel 2.3.0 + Cloudflare + GitHub Actions**：推送 `shopify-headless` 后，CI 构建 Linux Docker 镜像并推送 GHCR，服务器按不可变镜像摘要更新单个 Nuxt 容器；网站与 HTTPS 由 1Panel OpenResty 管理。测试域名 `ozero.cc`，正式主域名 `ozero.com`，数据独立持久化，失败时恢复旧镜像和环境快照。面板设置、仓库凭据、GitHub Secrets、备份及域名切换见 [1Panel 2.3.0 容器部署中文指南](docs/digitalocean-deployment.md)。服务器由用户按指南初始化；工作流文件本身不代表已完成上线。
+
+`pnpm test:deploy` 使用 Node 和 Python 验证配置、发布与回滚逻辑。CI / 镜像的 Node 版本以 `.node-version` 为准，pnpm 版本由 `package.json` 的 `packageManager` 固定；VPS 宿主机只需要 Python 3 和 Docker Compose，不安装 Node。
+
+### 本机生产构建预览
+
+下面命令用于本机预览；1Panel 容器运行配置按上方指南填写服务器的 `shared/storefront.env`。
+
+预览前确认 `.env.production` 已填写环境变量：
 
 ```bash
 cp .env.production.example .env.production

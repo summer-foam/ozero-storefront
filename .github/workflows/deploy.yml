@@ -1,0 +1,101 @@
+name: Deploy OZERO to 1Panel
+
+on:
+  push:
+    branches: [shopify-headless]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ozero-droplet
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/shopify-headless'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: droplet
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://ozero.cc' }}
+      RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      IMAGE_REPOSITORY: ghcr.io/summer-foam/ozero-storefront
+      NUXT_DISABLE_REMOTE_FONT_PROVIDERS: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: 安装依赖与质量检查
+        run: |
+          cp .env.development.example .env.development
+          pnpm install --frozen-lockfile
+          pnpm test:deploy
+          pnpm test
+          pnpm build:dev
+      - name: 构建同平台的生产镜像
+        run: |
+          case "$SITE_URL" in https://ozero.cc|https://ozero.com) ;; *) echo 'Unsupported SITE_URL'; exit 1 ;; esac
+          docker build --platform linux/amd64 --build-arg NODE_VERSION="$(cat .node-version)" \
+            --build-arg SITE_URL="$SITE_URL" --build-arg RELEASE_ID="$RELEASE_ID" \
+            --tag "$IMAGE_REPOSITORY:$RELEASE_ID" .
+      - name: 在隔离网络内验证镜像启动和 SSR
+        run: |
+          fixture="$RUNNER_TEMP/ozero-smoke.env"
+          printf 'NUXT_PUBLIC_SITE_URL=%s\nNUXT_PUBLIC_USE_MOCK=false\nNUXT_SHOPIFY_STORE_DOMAIN=fixture.myshopify.com\nNUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN=fixture-only\nNUXT_CUSTOMER_SESSION_SECRET=fixture-only-00000000000000000000000000000000\nNUXT_RESTOCK_ENABLED=false\n' "$SITE_URL" > "$fixture"
+          chmod 644 "$fixture"
+          container="ozero-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name "$container" --network none --read-only \
+            --tmpfs /tmp:uid=10001,gid=10001,size=32m \
+            --tmpfs /app/.data:uid=10001,gid=10001,size=16m \
+            --mount "type=bind,src=$fixture,dst=/app/runtime.env,readonly" \
+            "$IMAGE_REPOSITORY:$RELEASE_ID"
+          for attempt in $(seq 1 30); do
+            if docker exec "$container" node /app/deploy/healthcheck.mjs; then
+              docker exec "$container" node --input-type=module -e 'const response = await fetch("http://127.0.0.1:3000/", {signal: AbortSignal.timeout(60000)}); if(response.status !== 200 || !response.headers.get("content-type")?.includes("text/html") || !(await response.text()).includes("<html")) process.exit(1);'
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$container"
+          exit 1
+      - name: 推送镜像并记录不可变摘要
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE_REPOSITORY:$RELEASE_ID"
+          image_ref="$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE_REPOSITORY:$RELEASE_ID")"
+          [[ "$image_ref" =~ ^ghcr.io/summer-foam/ozero-storefront@sha256:[a-f0-9]{64}$ ]]
+          printf 'IMAGE_REF=%s\n' "$image_ref" >> "$GITHUB_ENV"
+      - name: 上传版本信息并更新 1Panel 容器
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo 'Set DEPLOY_HOST to the origin IPv4 or SSH hostname'; exit 1; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]] && (( DEPLOY_PORT >= 1 && DEPLOY_PORT <= 65535 ))
+          test -n "$DEPLOY_SSH_KEY" && test -n "$DEPLOY_KNOWN_HOSTS"
+          install -d -m 700 "$HOME/.ssh"
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/ozero_deploy"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          trap 'rm -f "$HOME/.ssh/ozero_deploy"' EXIT
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs'
+          writeFileSync('release.json', JSON.stringify({id: process.env.RELEASE_ID, siteUrl: process.env.SITE_URL, image: process.env.IMAGE_REF}) + '\n')
+          NODE
+          ssh_options=(-i "$HOME/.ssh/ozero_deploy" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3)
+          ssh "${ssh_options[@]}" -p "$DEPLOY_PORT" "ozero-deploy@$DEPLOY_HOST" "umask 027; mkdir /srv/ozero/releases/$RELEASE_ID"
+          scp "${ssh_options[@]}" -P "$DEPLOY_PORT" release.json scripts/deploy/release.py "ozero-deploy@$DEPLOY_HOST:/srv/ozero/releases/$RELEASE_ID/"
+          ssh "${ssh_options[@]}" -p "$DEPLOY_PORT" "ozero-deploy@$DEPLOY_HOST" "python3 /srv/ozero/releases/$RELEASE_ID/release.py $RELEASE_ID"

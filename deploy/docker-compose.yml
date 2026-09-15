@@ -1,0 +1,46 @@
+name: ozero
+
+services:
+  storefront:
+    image: ${OZERO_IMAGE:?请先由CI生成镜像版本配置}
+    container_name: ozero-storefront
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=2048
+    volumes:
+      - type: bind
+        source: ${OZERO_RELEASE_DIR:?缺少版本目录}/runtime.env
+        target: /app/runtime.env
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/ozero/shared/.data
+        target: /app/.data
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m,uid=10001,gid=10001
+    mem_limit: 2560m
+    cpus: 2
+    pids_limit: 128
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD, node, /app/deploy/healthcheck.mjs]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

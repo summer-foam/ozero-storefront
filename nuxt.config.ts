@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { fontsConfig } from './config/nuxt-fonts'
 import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
@@ -5,7 +6,7 @@ import { readShopifyRuntimeConfig } from './config/shopify-runtime'
 import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
 import { ENABLED_STOREFRONT_MARKETS, STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 
-const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.ozero.com'
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://ozero.com'
 const shopifyRuntime = readShopifyRuntimeConfig(process.env)
 const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
   loc: `/collections/${collection.slug}`,
@@ -60,7 +61,8 @@ export default defineNuxtConfig({
     externals: {
       // The renderer imports this lazy subpath at request time. Explicitly trace
       // it so the node-server output includes dist/server.mjs and its imports.
-      traceInclude: ['unhead/server']
+      // Nitro expects a file path here, not a package subpath (Linux builds fail).
+      traceInclude: [createRequire(import.meta.url).resolve('unhead/server')]
     }
   },
   modules: [
@@ -162,7 +164,9 @@ export default defineNuxtConfig({
   },
   site: {
     name: 'OZERO',
-    url: siteUrl
+    url: siteUrl,
+    // 测试域名和本地环境不参与索引；域名切换时须重新构建。
+    indexable: siteUrl === 'https://ozero.com'
   },
   schemaOrg: {
     identity: {
