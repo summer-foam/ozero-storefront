@@ -1,5 +1,6 @@
 # Brainstorming mockups
 .superpowers/
+.worktrees/
 
 # Dependencies
 node_modules/
