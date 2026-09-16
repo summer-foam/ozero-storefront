@@ -82,6 +82,8 @@ Desktop.ini
 .fleet/
 
 # Temporary files
+# Original local font downloads; deploy the generated WOFF2 assets instead.
+/MiSans Global _ALL/
 tmp/
 temp/
 *.tmp
@@ -205,3 +207,4 @@ docs/assets/*
 
 # Footer layout and subscription behavior
 !docs/footer-design.md
+!docs/fonts.md

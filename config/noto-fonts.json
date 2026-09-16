@@ -1,0 +1,16 @@
+{
+  "ja": {
+    "family": "Noto Sans JP",
+    "stylesheet": "/fonts/noto/ja/font.5d464f53806c.css",
+    "files": 123,
+    "characters": 16502,
+    "bytes": 5288336
+  },
+  "ko": {
+    "family": "Noto Sans KR",
+    "stylesheet": "/fonts/noto/ko/font.bc1031903616.css",
+    "files": 152,
+    "characters": 22944,
+    "bytes": 5209624
+  }
+}

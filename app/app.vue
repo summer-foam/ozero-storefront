@@ -19,6 +19,7 @@
 
 <script setup lang="ts">
 import { en, ja, ko } from '@nuxt/ui/locale'
+import notoFonts from '~~/config/noto-fonts.json'
 import { INDEXABLE_STOREFRONT_MARKETS } from '~~/config/storefront-markets'
 import { filterStorefrontAlternatives, isIndexableStorefrontPath, type ProductAlternativesState } from '~~/utils/storefront-seo'
 // Site-wide social/SEO defaults. Individual pages override `title` and
@@ -31,6 +32,7 @@ const isMerchantPage = computed(() => /^\/(?:(?:ja|ko)\/)?shopify(?:\/|$)/.test(
 const { siteUrl } = useRuntimeConfig().public
 const { t, locale } = useI18n()
 const uiLocale = computed(() => locale?.value === 'ko' ? ko : locale?.value === 'ja' ? ja : en)
+const localeFont = computed(() => locale.value === 'ja' || locale.value === 'ko' ? notoFonts[locale.value] : null)
 const localePath = useLocalePath()
 const localeHead = useLocaleHead({ seo: { canonicalQueries: ['page'] } })
 const productAlternatives = useState<ProductAlternativesState | null>('storefront-product-alternatives', () => null)
@@ -85,6 +87,7 @@ useSchemaOrg([
 useHead(() => ({
   htmlAttrs: localeHead.value.htmlAttrs,
   link: [
+    ...(localeFont.value ? [{ key: 'locale-font', rel: 'stylesheet', href: localeFont.value.stylesheet }] : []),
     ...filterStorefrontAlternatives(localeHead.value.link ?? [], currentRoute.path, productAlternatives.value, siteUrl),
     {
       rel: 'icon',

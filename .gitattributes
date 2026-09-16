@@ -1,0 +1,6 @@
+# Preserve hashed font assets and source snapshots across Windows/Linux checkouts.
+scripts/fonts/** text eol=lf
+config/noto-fonts.json text eol=lf
+public/fonts/noto/**/*.css text eol=lf
+public/fonts/noto/**/*.woff2 binary
+public/fonts/noto/*.txt text eol=lf

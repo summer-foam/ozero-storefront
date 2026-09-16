@@ -38,6 +38,16 @@
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The matching font-face stylesheet is selected in app.vue, including SSR.
+   MiSans keeps Latin text consistent; Noto supplies locale-specific CJK glyphs. */
+html:lang(ja) {
+  --font-sans: 'MiSans', 'Noto Sans JP', 'MiSans Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html:lang(ko) {
+  --font-sans: 'MiSans', 'Noto Sans KR', 'MiSans Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
 @source "../../../components/**/*.vue";
 @source "../../pages/**/*.vue";
 @source "../../layouts/**/*.vue";

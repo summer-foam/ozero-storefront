@@ -243,14 +243,15 @@ Shopify 私有 Storefront token 由 Nuxt 服务端通过 `Shopify-Storefront-Pri
 - `NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true`：强制禁用远程 Google 字体/图标 provider。
 - `NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false`：强制启用默认远程 provider。
 
-### 全局字体 MiSans（自托管）
+### 全局字体 MiSans + Noto 日韩字体（自托管）
 
-全站默认 sans 字体为 **MiSans**，采用自托管方式，不依赖远程字体 provider。
+全站拉丁文字使用 **MiSans**；日语页面补充 **Noto Sans JP**，韩语页面补充 **Noto Sans KR**。字体均自托管，不依赖运行时远程字体 provider。
 
 字体来源：
 
 - MiSans 为小米开放字体，可免费商用，从小米官网获取：<https://hyperos.mi.com/font>。
-- 本项目为英文优先的海外站，只需 **Latin 子集**，无需引入完整 CJK 字库（完整字库每字重达数 MB，会严重拖慢首屏）。
+- MiSans 使用 **Latin 子集**；Noto 日韩字体保留 **100–900 可变字重**，按当前界面常用字和 `unicode-range` 分片，浏览器按需加载。
+- 日韩字体的来源、生成脚本、验证方式及 **DigitalOcean + Cloudflare 托管加速步骤**见 [字体文档](docs/fonts.md)。
 
 涉及文件：
 
@@ -259,6 +260,9 @@ Shopify 私有 Storefront token 由 Nuxt 服务端通过 `Shopify-Storefront-Pri
 - `scripts/font-fallback-metrics.py`：计算回退字体度量(`size-adjust` 等)的脚本，用于降低字体切换时的 CLS。
 - `app/assets/css/main.css`：MiSans `@font-face` + 度量对齐的 `MiSans Fallback` 回退 `@font-face` + `@theme { --font-sans }`。
 - `nuxt.config.ts`：`app.head` 中对 `MiSans-Latin.woff2` 的 `preload`。
+- `scripts/fonts/`：固定版本的 Noto 下载、切片、校验脚本和字符范围快照。
+- `public/fonts/noto/`：带内容哈希的日韩 WOFF2、CSS 与 OFL 授权文件。
+- `config/noto-fonts.json`、`app/app.vue`：按语言引入字体 CSS；英文页面不加载日韩字体。
 
 裁剪命令（下载 `MiSans VF.ttf` 后执行）：
 

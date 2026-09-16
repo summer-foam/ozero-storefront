@@ -37,6 +37,9 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
+    // Every file in these directories has a content hash; retain old versions.
+    '/fonts/noto/ja/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    '/fonts/noto/ko/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     ...Object.fromEntries(ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market =>
       [`/${market.locale}`, `/${market.locale}/**`].map(path => [path, { robots: 'noindex, follow', headers: { 'X-Robots-Tag': 'noindex, follow' } }]),
     )),
