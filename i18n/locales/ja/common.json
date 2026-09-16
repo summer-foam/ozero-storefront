@@ -58,6 +58,19 @@
       }
     },
     "footer": {
+      "navigation": "フッターナビゲーション",
+      "newsletter": {
+        "title": "次の一歩に、OZEROを。",
+        "description": "新商品や日々のヒント、OZEROの最新情報をメールでお届けします。",
+        "email": "メールアドレス",
+        "submit": "登録する",
+        "submitting": "登録中…",
+        "consent": "登録すると、OZEROからのマーケティングメールの受信に同意したものとみなされます。いつでも配信を停止できます。詳しくはこちら：",
+        "requiredEmail": "メールアドレスを入力してください。",
+        "invalidEmail": "有効なメールアドレスを入力してください。",
+        "error": "登録できませんでした。もう一度お試しください。",
+        "success": "ご登録ありがとうございます。登録が完了しました。"
+      },
       "about": "OZEROについて",
       "accessories": "アクセサリー",
       "company": "会社情報",

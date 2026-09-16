@@ -9,7 +9,7 @@
     <main id="main-content" tabindex="-1" class="flex-1 outline-none">
       <slot />
     </main>
-    <AppFooter :groups="footerGroups" />
+    <AppFooter :groups="footerGroups" @subscribed="markSubscribed" />
     <SearchModal />
     <CartDrawer />
     <NewsletterPopup
@@ -21,6 +21,6 @@
 </template>
 
 <script setup lang="ts">
-const { isOpen, close } = useNewsletterPopup()
+const { isOpen, close, markSubscribed } = useNewsletterPopup()
 const { announcements, headerLinks, footerGroups } = await useSiteChrome()
 </script>

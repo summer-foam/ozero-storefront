@@ -58,6 +58,19 @@
       }
     },
     "footer": {
+      "navigation": "Footer navigation",
+      "newsletter": {
+        "title": "Stay ready for what's next.",
+        "description": "New gear, everyday inspiration, and the latest from OZERO. Sign up to stay in the loop.",
+        "email": "Email address",
+        "submit": "Sign Up",
+        "submitting": "Signing up…",
+        "consent": "By signing up, you agree to receive marketing emails from OZERO. You can unsubscribe at any time. Read our",
+        "requiredEmail": "Please enter your email address.",
+        "invalidEmail": "Please enter a valid email address.",
+        "error": "We could not sign you up right now. Please try again.",
+        "success": "Thanks for signing up. You're on the list."
+      },
       "about": "About",
       "accessories": "Accessories",
       "company": "Company",
