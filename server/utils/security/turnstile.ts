@@ -3,6 +3,18 @@ import { Buffer } from 'node:buffer'
 export const TURNSTILE_SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 const TURNSTILE_TIMEOUT_MS = 10_000
 const TURNSTILE_MAX_TOKEN_LENGTH = 2_048
+const USER_RESPONSE_ERROR_CODES = new Set([
+  'missing-input-response',
+  'invalid-input-response',
+  'timeout-or-duplicate',
+])
+const PROVIDER_ERROR_CODES = new Set([
+  'missing-input-secret',
+  'invalid-input-secret',
+  'bad-request',
+  'internal-error',
+  'sitekey-secret-mismatch',
+])
 
 export type TurnstileAction = 'contact' | 'guest_order_lookup' | 'newsletter' | 'login'
 
@@ -41,7 +53,7 @@ export async function verifyTurnstile(
   dependencies: TurnstileDependencies = {},
 ): Promise<void> {
   const provider = verification.provider.trim()
-  if (!provider || provider === 'none') return
+  if (provider === 'none') return
   if (provider !== 'turnstile') unavailable()
 
   const secret = verification.secret
@@ -75,8 +87,14 @@ export async function verifyTurnstile(
   }
 
   if (!result || typeof result !== 'object' || typeof (result as { success?: unknown }).success !== 'boolean') unavailable()
-  const challenge = result as { success: boolean, action?: unknown, hostname?: unknown }
-  if (!challenge.success) forbidden()
+  const challenge = result as { success: boolean, action?: unknown, hostname?: unknown, 'error-codes'?: unknown }
+  if (!challenge.success) {
+    const codes = challenge['error-codes']
+    if (!Array.isArray(codes) || codes.length === 0 || !codes.every(code => typeof code === 'string' && code)) unavailable()
+    if (!codes.every(code => USER_RESPONSE_ERROR_CODES.has(code) || PROVIDER_ERROR_CODES.has(code))) unavailable()
+    if (codes.every(code => USER_RESPONSE_ERROR_CODES.has(code))) forbidden()
+    unavailable()
+  }
   if (typeof challenge.action !== 'string' || typeof challenge.hostname !== 'string') unavailable()
   if (challenge.action !== verification.action || !hostnames.has(challenge.hostname)) forbidden()
 }

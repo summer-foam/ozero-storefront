@@ -120,6 +120,15 @@ describe('email-first Shopify login route', () => {
     expect(discovery).not.toHaveBeenCalled()
   })
 
+  it('fails closed before discovery when the CAPTCHA provider is blank', async () => {
+    runtime.loginCaptchaProvider = ''
+    await expect(login(event({ email: 'blank-provider@example.com' }).event)).rejects.toMatchObject({
+      statusCode: 503,
+      statusMessage: 'Your account is temporarily unavailable. Please retry.',
+    })
+    expect(discovery).not.toHaveBeenCalled()
+  })
+
   it('rejects a missing login challenge before discovery', async () => {
     runtime.loginCaptchaProvider = 'turnstile'
     runtime.turnstileInvisibleSecret = 'invisible-login-secret'

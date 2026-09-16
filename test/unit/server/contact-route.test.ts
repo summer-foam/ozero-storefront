@@ -149,6 +149,30 @@ describe('contact HTTP endpoint', () => {
     expect(sends).toBe(0)
   })
 
+  it('fails closed before sending when the CAPTCHA provider is blank', async () => {
+    mocks.config.contactCaptchaProvider = ''
+    const response = await post(body)
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ data: { code: 'unavailable' } })
+    expect(sends).toBe(0)
+  })
+
+  it('does not expose private Siteverify error codes', async () => {
+    mocks.config.contactCaptchaProvider = 'turnstile'
+    mocks.config.turnstileManagedSecret = 'managed-contact-secret'
+    mockServer.use(http.post(TURNSTILE_SITEVERIFY_URL, () => HttpResponse.json({
+      success: false,
+      'error-codes': ['invalid-input-secret'],
+    })))
+    const response = await post({ ...body, captchaToken: 'contact-token' })
+    expect(response.status).toBe(503)
+    const text = await response.text()
+    expect(text).not.toContain('invalid-input-secret')
+    expect(text).not.toContain('managed-contact-secret')
+    expect(text).not.toContain('contact-token')
+    expect(sends).toBe(0)
+  })
+
   it('maps an oversized Turnstile token to the sanitized contact verification response', async () => {
     mocks.config.contactCaptchaProvider = 'turnstile'
     mocks.config.turnstileManagedSecret = 'managed-contact-secret'

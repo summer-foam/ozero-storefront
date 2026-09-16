@@ -45,10 +45,10 @@ async function expectStatus(promise: Promise<void>, statusCode: 403 | 503) {
 }
 
 describe('Turnstile Siteverify', () => {
-  it('leaves the provider-none development path unchanged without contacting Siteverify', async () => {
+  it.each(['none', '  none  '])('leaves only the normalized %j provider disabled without contacting Siteverify', async provider => {
     const deps = dependencies({ success: true })
 
-    await expect(verifyTurnstile(request({ provider: 'none', token: undefined, secret: '', hostnames: '' }), deps)).resolves.toBeUndefined()
+    await expect(verifyTurnstile(request({ provider, token: undefined, secret: '', hostnames: '' }), deps)).resolves.toBeUndefined()
     expect(deps.fetch).not.toHaveBeenCalled()
     expect(deps.timeoutSignal).not.toHaveBeenCalled()
   })
@@ -93,6 +93,9 @@ describe('Turnstile Siteverify', () => {
   })
 
   it.each([
+    { provider: '', secret, hostnames: 'shop.example.com' },
+    { provider: '   ', secret, hostnames: 'shop.example.com' },
+    { provider: 'NONE', secret, hostnames: 'shop.example.com' },
     { provider: 'custom', secret, hostnames: 'shop.example.com' },
     { provider: 'turnstile', secret: '', hostnames: 'shop.example.com' },
     { provider: 'turnstile', secret, hostnames: '' },
@@ -147,8 +150,45 @@ describe('Turnstile Siteverify', () => {
   })
 
   it.each([
-    ['invalid token', { success: false, 'error-codes': ['invalid-input-response'] }],
-    ['expired or duplicate token', { success: false, 'error-codes': ['timeout-or-duplicate'] }],
+    'missing-input-response',
+    'invalid-input-response',
+    'timeout-or-duplicate',
+  ])('maps the user response code %s to forbidden', async code => {
+    await expectStatus(verifyTurnstile(request(), dependencies({ success: false, 'error-codes': [code] })), 403)
+  })
+
+  it.each([
+    'missing-input-secret',
+    'invalid-input-secret',
+    'bad-request',
+    'internal-error',
+    'sitekey-secret-mismatch',
+  ])('maps the private provider code %s to unavailable without exposing it', async code => {
+    let failure: unknown
+    try {
+      await verifyTurnstile(request(), dependencies({ success: false, 'error-codes': [code] }))
+    }
+    catch (error) {
+      failure = error
+    }
+    expect(failure).toMatchObject({ name: 'TurnstileError', statusCode: 503, message: 'Turnstile verification failed' })
+    expect(String(failure)).not.toContain(code)
+  })
+
+  it.each([
+    ['missing', { success: false }],
+    ['null', { success: false, 'error-codes': null }],
+    ['non-array', { success: false, 'error-codes': 'invalid-input-response' }],
+    ['non-string member', { success: false, 'error-codes': [42] }],
+    ['empty array', { success: false, 'error-codes': [] }],
+    ['empty member', { success: false, 'error-codes': [''] }],
+    ['unknown member', { success: false, 'error-codes': ['future-provider-code'] }],
+    ['mixed user and provider codes', { success: false, 'error-codes': ['invalid-input-response', 'internal-error'] }],
+  ])('maps %s error-codes to unavailable', async (_name, result) => {
+    await expectStatus(verifyTurnstile(request(), dependencies(result)), 503)
+  })
+
+  it.each([
     ['action mismatch', { success: true, action: 'login', hostname: 'shop.example.com' }],
     ['hostname mismatch', { success: true, action: 'contact', hostname: 'evil.example.com' }],
   ])('maps %s to a forbidden response', async (_name, result) => {

@@ -214,6 +214,14 @@ describe('Shopify newsletter HTTP endpoint', () => {
     expect(events).toEqual([])
   })
 
+  it('fails closed before Shopify when the CAPTCHA provider is blank', async () => {
+    runtime.newsletterCaptchaProvider = ''
+    const response = await post({ email: 'blank-provider@example.com', consent: true })
+    expect(response.status).toBe(503)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(events).toEqual([])
+  })
+
   it('rejects a missing newsletter challenge before Shopify', async () => {
     runtime.newsletterCaptchaProvider = 'turnstile'
     runtime.turnstileInvisibleSecret = 'invisible-newsletter-secret'

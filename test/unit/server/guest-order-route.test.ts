@@ -150,6 +150,11 @@ describe('guest lookup HTTP endpoint', () => {
     expect((await post(url, { ...body, captchaToken: 'fake' })).status).toBe(503)
     expect(mocks.request).not.toHaveBeenCalled()
   })
+  it('fails closed before Shopify when the CAPTCHA provider is blank', async () => {
+    mocks.config.guestOrderCaptchaProvider = ''
+    expect((await post(url)).status).toBe(503)
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
   it('maps an oversized Turnstile token to the uniform forbidden response before Shopify', async () => {
     mocks.config.guestOrderCaptchaProvider = 'turnstile'
     mocks.config.turnstileManagedSecret = 'managed-guest-secret'
