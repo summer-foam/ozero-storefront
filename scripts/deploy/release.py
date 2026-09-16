@@ -12,6 +12,7 @@ import urllib.request
 
 RELEASE_ID = re.compile(r'[a-f0-9]{40}-\d+-\d+\Z')
 IMAGE = re.compile(r'ghcr\.io/summer-foam/ozero-storefront@sha256:[a-f0-9]{64}\Z')
+ALLOWED_SITE_URLS = frozenset(('https://ozero.cc', 'https://ozero.com'))
 
 
 def atomic_write(path, contents):
@@ -34,7 +35,7 @@ def read_metadata(root, identifier):
     metadata = json.loads((directory / 'release.json').read_text(encoding='utf-8'))
     if metadata.get('id') != identifier:
         raise ValueError('Release id mismatch')
-    if metadata.get('siteUrl') not in ('https://ozero.cc', 'https://ozero.com'):
+    if metadata.get('siteUrl') not in ALLOWED_SITE_URLS:
         raise ValueError('Unsupported site URL')
     if not IMAGE.fullmatch(metadata.get('image', '')):
         raise ValueError('An immutable GHCR image digest is required')

@@ -151,6 +151,35 @@ class ReleaseTests(unittest.TestCase):
             self.activate(SECOND)
         self.assertEqual(self.docker.events, [])
 
+    def test_release_metadata_accepts_only_exact_deployment_origins(self):
+        path = self.root / 'releases' / FIRST / 'release.json'
+        metadata = json.loads(path.read_text(encoding='utf-8'))
+        for site_url in ('https://ozero.cc', 'https://ozero.com'):
+            path.write_text(json.dumps({**metadata, 'siteUrl': site_url}), encoding='utf-8')
+            self.assertEqual(release.read_metadata(self.root, FIRST)[1]['siteUrl'], site_url)
+
+        for site_url in (
+            None,
+            '',
+            'https://www.ozero.cc',
+            'https://www.ozero.com',
+            'http://ozero.cc',
+            'http://ozero.com',
+            'https://ozero.cc/',
+            'https://ozero.com/path',
+            'https://ozero.com?preview=1',
+            'https://ozero.com#preview',
+            'https://user:password@ozero.com',
+        ):
+            candidate = {**metadata}
+            if site_url is None:
+                candidate.pop('siteUrl')
+            else:
+                candidate['siteUrl'] = site_url
+            path.write_text(json.dumps(candidate), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'site URL'):
+                release.read_metadata(self.root, FIRST)
+
     def test_rejects_unmanaged_existing_container(self):
         self.docker.unmanaged = True
         with self.assertRaisesRegex(RuntimeError, 'Unmanaged'):

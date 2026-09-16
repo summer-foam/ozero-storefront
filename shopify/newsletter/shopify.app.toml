@@ -2,14 +2,14 @@
 # Set application_url and redirect_urls to the deployed HTTPS storefront before app deploy.
 client_id = "04c0625f05fb96449ffc880ed3f38e56"
 name = "OZERO"
-application_url = "https://www.ozero.com/shopify/account-requests"
+application_url = "https://ozero.com/shopify/account-requests"
 embedded = true
 
 [access_scopes]
 scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders,read_metaobjects,write_metaobjects"
 
 [auth]
-redirect_urls = ["https://www.ozero.com/shopify/account-requests"]
+redirect_urls = ["https://ozero.com/shopify/account-requests"]
 
 [webhooks]
 api_version = "2026-07"

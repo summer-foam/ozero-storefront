@@ -6,7 +6,12 @@ import { readShopifyRuntimeConfig } from './config/shopify-runtime'
 import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
 import { ENABLED_STOREFRONT_MARKETS, STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 
+const productionSiteUrls = ['https://ozero.cc', 'https://ozero.com'] as const
+const isProduction = process.env.NODE_ENV === 'production'
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://ozero.com'
+if (isProduction && !productionSiteUrls.some(allowedSiteUrl => allowedSiteUrl === siteUrl)) {
+  throw new Error('NUXT_PUBLIC_SITE_URL must be exactly https://ozero.cc or https://ozero.com in production')
+}
 const shopifyRuntime = readShopifyRuntimeConfig(process.env)
 const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
   loc: `/collections/${collection.slug}`,
@@ -19,7 +24,7 @@ const useMock = parsePublicMockFlag(process.env.NUXT_PUBLIC_USE_MOCK)
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-06-15',
-  devtools: { enabled: true },
+  devtools: { enabled: !isProduction },
   app: {
     head: {
       link: [
