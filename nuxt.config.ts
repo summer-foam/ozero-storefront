@@ -106,6 +106,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     security: {
       rateLimitKey: '',
+      trustedClientIpHeader: '',
     },
     restock: {
       enabled: false,

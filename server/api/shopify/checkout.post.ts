@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, getHeader, readBody, setResponseHeader } from 'h3'
+import { createError, defineEventHandler, getHeader, setResponseHeader } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
 import { prepareHostedCheckout } from '~~/server/utils/shopify/checkout'
 import { parseShopifyCartRequest, ShopifyCartInputError } from '~~/server/utils/shopify/cart'
@@ -9,46 +9,83 @@ import { withShopifyCartLock } from '~~/server/utils/shopify/cart-lock'
 import { ShopifyCartMutationError } from '~~/services/shopify/cart'
 import { CustomerAuthError } from '~~/server/utils/shopify/customer-auth'
 import { shopifyBuyerIp } from '~~/server/utils/shopify/buyer-ip'
+import { guardPublicMutation } from '~~/server/utils/security/route-guards'
+import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
+import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
+import type { ShopifyCartRequest } from '~~/server/utils/shopify/cart'
+
+const FIFTEEN_MINUTES = 15 * 60_000
+let limiter: SecurityRateLimiter | undefined
+
+function checkoutLimiter(rateLimitKey: string): SecurityRateLimiter {
+  if (!rateLimitKey.trim()) return createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
+  return limiter ??= createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
+}
+
+function sessionBinding(value: string | undefined): string {
+  if (value === 'guest' || (typeof value === 'string' && /^[A-Za-z0-9_-]{32}$/.test(value))) return value
+  throw createError({ statusCode: 409, statusMessage: 'Your account changed. Please retry checkout.' })
+}
 
 export default defineEventHandler(async event => {
-  setResponseHeader(event, 'Cache-Control', 'private, no-store')
   setResponseHeader(event, 'Referrer-Policy', 'no-referrer')
   setResponseHeader(event, 'Vary', 'Cookie')
-  try {
-    const body = await readBody(event)
-    const request = parseShopifyCartRequest({ operation: 'get', cartId: body?.cartId, country: body?.country, language: body?.language })
-    if (!request.cartId) throw new ShopifyCartInputError('cartId is required.')
-    const runtime = useRuntimeConfig()
-    const config = runtime.shopify
-    if (getHeader(event, 'origin') !== new URL(runtime.public.siteUrl).origin) {
-      throw new CustomerAuthError(403, 'Invalid checkout origin.')
+  const runtime = useRuntimeConfig()
+  const security = runtime.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
+  let request: ShopifyCartRequest | undefined
+  let expectedBinding = ''
+  return guardPublicMutation(event, {
+    allowedOrigin: String(runtime.public.siteUrl ?? ''),
+    maxBytes: 8_192,
+    trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
+    limiter: checkoutLimiter(String(security?.rateLimitKey ?? '')),
+    ipLimits: clientIp => [{ scope: 'commerce:checkout:ip:20:15m', identifier: clientIp, limit: 20, windowMs: FIFTEEN_MINUTES }],
+    businessLimits: (body) => {
+      try {
+        const source = body && typeof body === 'object' ? body as Record<string, unknown> : {}
+        request = parseShopifyCartRequest({ operation: 'get', cartId: source.cartId, country: source.country, language: source.language })
+        if (!request.cartId) throw new ShopifyCartInputError('cartId is required.')
+      } catch (error) {
+        if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid Shopify cart.' })
+        throw error
+      }
+      expectedBinding = sessionBinding(getHeader(event, 'x-ozero-session'))
+      return [
+        { scope: 'commerce:checkout:cart:8:15m', identifier: request.cartId, limit: 8, windowMs: FIFTEEN_MINUTES },
+        { scope: 'commerce:checkout:session:8:15m', identifier: expectedBinding, limit: 8, windowMs: FIFTEEN_MINUTES },
+      ]
+    },
+  }, async () => {
+    setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    try {
+      const config = runtime.shopify
+      const cartId = request!.cartId!
+      // Shared with every cart request; process-local, not a multi-instance lock.
+      return await withShopifyCartLock(cartId, async () => {
+        // Re-read AFTER waiting: a queued request may have been logged out.
+        const session = await getCustomerSession(event)
+        const binding = session?.sessionKey ?? 'guest'
+        if (expectedBinding !== binding) {
+          throw new CustomerAuthError(409, 'Your account changed. Please retry checkout.')
+        }
+        const buyerIp = shopifyBuyerIp(event, config.buyerIpHeader)
+        const result = await prepareHostedCheckout(cartId, config,
+          createConfiguredStorefrontGraphqlClient(config, undefined, buyerIp), session?.accessToken ?? null,
+          { country: request!.country!, language: request!.language! })
+        // Logout/callback can revoke this cookie while Shopify is responding.
+        const current = await getCustomerSession(event)
+        if ((current?.sessionKey ?? 'guest') !== binding) {
+          throw new CustomerAuthError(409, 'Your account changed. Please retry checkout.')
+        }
+        return result
+      })
+    } catch (error) {
+      if (error instanceof CustomerAuthError) throw createError({ statusCode: error.statusCode, statusMessage: error.statusCode === 409 ? 'Your account changed. Please retry checkout.' : 'Unable to verify your checkout session. Please retry.' })
+      if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid Shopify cart.' })
+      if (error instanceof ShopifyConfigurationError) throw createError({ statusCode: 503, statusMessage: 'Shopify checkout is not configured.' })
+      if (error instanceof ShopifyCheckoutError) throw createError({ statusCode: 422, statusMessage: 'Shopify checkout is unavailable. Please review your cart.' })
+      if (error instanceof ShopifyCartMutationError) throw createError({ statusCode: 422, statusMessage: 'Shopify rejected the cart change.', data: { userErrors: error.userErrors, warnings: error.warnings } })
+      throw createError({ statusCode: 502, statusMessage: 'Shopify checkout is temporarily unavailable. Please retry.' })
     }
-    const cartId = request.cartId
-    // Shared with every cart request; process-local, not a multi-instance lock.
-    return await withShopifyCartLock(cartId, async () => {
-      // Re-read AFTER waiting: a queued request may have been logged out.
-      const session = await getCustomerSession(event)
-      const binding = session?.sessionKey ?? 'guest'
-      if (getHeader(event, 'x-ozero-session') !== binding) {
-        throw new CustomerAuthError(409, 'Your account changed. Please retry checkout.')
-      }
-      const buyerIp = shopifyBuyerIp(event, config.buyerIpHeader)
-      const result = await prepareHostedCheckout(cartId, config,
-        createConfiguredStorefrontGraphqlClient(config, undefined, buyerIp), session?.accessToken ?? null,
-        { country: request.country!, language: request.language! })
-      // Logout/callback can revoke this cookie while Shopify is responding.
-      const current = await getCustomerSession(event)
-      if ((current?.sessionKey ?? 'guest') !== binding) {
-        throw new CustomerAuthError(409, 'Your account changed. Please retry checkout.')
-      }
-      return result
-    })
-  } catch (error) {
-    if (error instanceof CustomerAuthError) throw createError({ statusCode: error.statusCode, statusMessage: error.statusCode === 409 ? 'Your account changed. Please retry checkout.' : 'Unable to verify your checkout session. Please retry.' })
-    if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid Shopify cart.' })
-    if (error instanceof ShopifyConfigurationError) throw createError({ statusCode: 503, statusMessage: 'Shopify checkout is not configured.' })
-    if (error instanceof ShopifyCheckoutError) throw createError({ statusCode: 422, statusMessage: 'Shopify checkout is unavailable. Please review your cart.' })
-    if (error instanceof ShopifyCartMutationError) throw createError({ statusCode: 422, statusMessage: 'Shopify rejected the cart change.', data: { userErrors: error.userErrors, warnings: error.warnings } })
-    throw createError({ statusCode: 502, statusMessage: 'Shopify checkout is temporarily unavailable. Please retry.' })
-  }
+  })
 })
