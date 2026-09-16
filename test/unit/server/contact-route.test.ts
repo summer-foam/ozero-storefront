@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   config: {
     public: { siteUrl: 'https://www.ozero.com' }, contactCaptchaProvider: 'none' as string,
     security: { rateLimitKey: 'test-only-private-hmac-key', trustedClientIpHeader: 'cf-connecting-ip' },
+    contactClientIpHeader: '',
     contactEmail: { provider: 'resend', from: 'OZERO <contact@example.com>', to: 'care@example.com', resendApiKey: 'contact-secret', httpUrl: '', httpToken: '', plunkApiUrl: '', plunkApiKey: '' },
     accountEmail: { provider: '', from: '', resendApiKey: '', httpUrl: '', httpToken: '', plunkApiUrl: '', plunkApiKey: '' },
   },
@@ -64,6 +65,7 @@ describe('contact HTTP endpoint', () => {
     mocks.config.contactCaptchaProvider = 'none'
     mocks.config.security.rateLimitKey = 'test-only-private-hmac-key'
     mocks.config.security.trustedClientIpHeader = 'cf-connecting-ip'
+    mocks.config.contactClientIpHeader = ''
     Object.assign(mocks.config.contactEmail, { provider: 'resend', from: 'OZERO <contact@example.com>', to: 'care@example.com', resendApiKey: 'contact-secret' })
     mockServer.use(http.post('https://api.resend.com/emails', async ({ request }) => {
       sends++
@@ -187,6 +189,52 @@ describe('contact HTTP endpoint', () => {
     const denied = await post('{', { 'cf-connecting-ip': '192.0.2.66' }, true)
     expect(denied.status).toBe(429)
     expect(denied.headers.get('retry-after')).toBe('900')
+    expect(sends).toBe(0)
+  })
+
+  it('falls back to the legacy Contact client-IP header when the shared header is blank', async () => {
+    mocks.config.security.trustedClientIpHeader = '   '
+    mocks.config.contactClientIpHeader = 'cf-connecting-ip'
+
+    for (let count = 0; count < 6; count += 1) {
+      const response = await post('{', { 'cf-connecting-ip': `192.0.2.${70 + count}` }, true)
+      expect(response.status).toBe(400)
+    }
+    expect(sends).toBe(0)
+  })
+
+  it('uses the shared client-IP header instead of the legacy Contact header when both are configured', async () => {
+    mocks.config.security.trustedClientIpHeader = 'cf-connecting-ip'
+    mocks.config.contactClientIpHeader = 'x-real-ip'
+
+    for (let count = 0; count < 5; count += 1) {
+      expect((await post('{', {
+        'cf-connecting-ip': '192.0.2.80',
+        'x-real-ip': `198.51.100.${80 + count}`,
+      }, true)).status).toBe(400)
+    }
+    const denied = await post('{', {
+      'cf-connecting-ip': '192.0.2.80',
+      'x-real-ip': '198.51.100.85',
+    }, true)
+    expect(denied.status).toBe(429)
+    expect(denied.headers.get('retry-after')).toBe('900')
+    expect(sends).toBe(0)
+  })
+
+  it.each([
+    ['x-forwarded-for', 'cf-connecting-ip'],
+    ['', 'x-forwarded-for'],
+  ])('fails closed when the selected shared/legacy client-IP header is invalid: %s / %s', async (shared, legacy) => {
+    mocks.config.security.trustedClientIpHeader = shared
+    mocks.config.contactClientIpHeader = legacy
+
+    const response = await post(body, {
+      'cf-connecting-ip': '192.0.2.90',
+      'x-forwarded-for': '198.51.100.90',
+    })
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ data: { code: 'unavailable' } })
     expect(sends).toBe(0)
   })
 

@@ -496,7 +496,7 @@ URL 约定：
 - 政策页：`/policies/{policy-type}`
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 Shopify Metaobjects；`data/support.ts` 保留原始示例）
 - 品牌页：`/about`
-- 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；支持自建 Plunk、Resend 或私有 HTTPS bridge。发信、可信代理及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
+- 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；支持自建 Plunk、Resend 或私有 HTTPS bridge。发信、共享可信客户端 IP 配置及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
 - 国际化前缀：日文在上述路径前加 `/ja`，韩文加 `/ko`；slug 本身保持不变。
 
 ### Newsletter 订阅折扣弹窗

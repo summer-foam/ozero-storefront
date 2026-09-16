@@ -12,7 +12,11 @@ async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 
   const module = await import('../../../nuxt.config')
   return module.default as {
     devtools: { enabled: boolean }
-    runtimeConfig: { public: { siteUrl: string } }
+    runtimeConfig: {
+      security: { trustedClientIpHeader: string }
+      contactClientIpHeader: string
+      public: { siteUrl: string }
+    }
     site: { url: string, indexable: boolean }
   }
 }
@@ -63,5 +67,12 @@ describe('production deployment origin configuration', () => {
     expect(config.runtimeConfig.public.siteUrl).toBe('https://ozero.com')
     expect(config.site).toMatchObject({ url: 'https://ozero.com', indexable: true })
     expect(config.devtools.enabled).toBe(true)
+  })
+
+  it('keeps the shared and one-release Contact fallback headers as separate private runtime fields', async () => {
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.security.trustedClientIpHeader).toBe('')
+    expect(config.runtimeConfig.contactClientIpHeader).toBe('')
   })
 })

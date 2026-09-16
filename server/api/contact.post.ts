@@ -58,12 +58,16 @@ export default defineEventHandler(async event => {
   const config = useRuntimeConfig(event) as unknown as {
     public: { siteUrl?: string }
     security?: { rateLimitKey?: string, trustedClientIpHeader?: string }
+    contactClientIpHeader?: string
     contactCaptchaProvider?: string
     contactEmail?: ContactMailConfig
     accountEmail?: Parameters<typeof resolveContactMailConfig>[1]
   }
   const rateLimitKey = String(config.security?.rateLimitKey ?? '')
-  const trustedHeader = String(config.security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader
+  const sharedTrustedHeader = String(config.security?.trustedClientIpHeader ?? '')
+  const trustedHeader = (sharedTrustedHeader.trim()
+    ? sharedTrustedHeader
+    : String(config.contactClientIpHeader ?? '').trim().toLowerCase()) as TrustedClientIpHeader
   let input: ContactSubmission | undefined
   try {
     return await guardPublicMutation(event, {

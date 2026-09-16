@@ -318,7 +318,7 @@ rm -- "/srv/ozero/shared/public/_nuxt/$STATIC_PROBE"
 
 1Panel 或系统防火墙之外，还要考虑 Docker 的端口转发规则；本文直接把 3000 绑定回环地址，避免依赖 UFW 是否拦截 Docker 转发。[1Panel 防火墙说明](https://1panel.cn/docs/v2/user_manual/hosts/firewall/)
 
-`NUXT_SHOPIFY_BUYER_IP_HEADER` 和 `NUXT_CONTACT_CLIENT_IP_HEADER` 初期保持空值。只有确认 OpenResty 正确配置 Cloudflare 可信网段、覆盖真实客户端 IP 头且源站入口受限后，才设置为实际可信头名称。
+`NUXT_SHOPIFY_BUYER_IP_HEADER` 和 `NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER` 初期保持空值。只有确认 OpenResty 正确配置 Cloudflare 可信网段、覆盖真实客户端 IP 头且源站入口受限后，才设置为实际可信头名称。
 
 在对应 Shopify Headless / Customer Account 设置中登记：
 
