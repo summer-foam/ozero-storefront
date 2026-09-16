@@ -1,10 +1,12 @@
 # 构建和运行使用同一 Linux 发行版，避免原生依赖不兼容。
-ARG NODE_VERSION=24.18.0
+ARG NODE_VERSION=24.21.0
 FROM node:${NODE_VERSION}-bookworm-slim AS builder
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && npm install --global pnpm@11.13.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm fetch --frozen-lockfile
 COPY . .
 ARG SITE_URL=https://ozero.cc
 ARG RELEASE_ID
@@ -12,11 +14,11 @@ ENV NUXT_PUBLIC_SITE_URL=${SITE_URL} \
     NUXT_PUBLIC_USE_MOCK=false \
     NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true \
     NITRO_PRESET=node-server
-RUN pnpm install --frozen-lockfile \
+RUN pnpm install --frozen-lockfile --offline \
     && cp .env.production.example .env.production \
     && pnpm build
 RUN RELEASE_ID=${RELEASE_ID} SITE_URL=${SITE_URL} node --input-type=module -e \
-    'import {writeFileSync} from "node:fs"; if(!/^[a-f0-9]{40}-\d+-\d+$/.test(process.env.RELEASE_ID || "")) throw Error("Invalid release id"); if(!["https://ozero.cc","https://ozero.com"].includes(process.env.SITE_URL)) throw Error("Invalid site URL"); writeFileSync("release.json", JSON.stringify({id:process.env.RELEASE_ID,siteUrl:process.env.SITE_URL,nodeMajor:24,platform:process.platform,arch:process.arch}));'
+    'import {writeFileSync} from "node:fs"; if(!/^[a-f0-9]{40}-\d+-\d+$/.test(process.env.RELEASE_ID || "")) throw Error("Invalid release id"); if(!["https://ozero.cc","https://ozero.com"].includes(process.env.SITE_URL)) throw Error("Invalid site URL"); writeFileSync("release.json", JSON.stringify({id:process.env.RELEASE_ID,siteUrl:process.env.SITE_URL,nodeMajor:Number(process.versions.node.split(".")[0]),platform:process.platform,arch:process.arch}));'
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 WORKDIR /app

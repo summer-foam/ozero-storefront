@@ -130,7 +130,10 @@ def activate(root, identifier, rollback=False, runtime=None):
         older_state = older_file.read_bytes() if older_file.exists() else None
         previous = json.loads(old_state) if old_state else None
         if previous and previous['id'] == identifier:
-            raise ValueError('Release is already current')
+            if previous != metadata:
+                raise ValueError('Current release metadata has changed')
+            runtime.verify(identifier)
+            return identifier
         if previous:
             old_directory, old_metadata = read_metadata(root, previous['id'])
             if old_metadata != previous:
@@ -141,9 +144,7 @@ def activate(root, identifier, rollback=False, runtime=None):
         if rollback:
             if not snapshot.is_file():
                 raise ValueError('Rollback environment snapshot is missing')
-        else:
-            if snapshot.exists():
-                raise ValueError('Release already prepared; use a new id or --rollback')
+        elif not snapshot.exists():
             atomic_write(snapshot, (root / 'shared' / 'storefront.env').read_bytes())
         contents = selector(directory, metadata)
         atomic_write(directory / 'compose.env', contents)

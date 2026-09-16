@@ -103,6 +103,23 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual((self.root / 'releases' / FIRST / 'runtime.env').read_text(), 'first secret snapshot')
         self.assertFalse((self.root / '.deploy-lock').exists())
 
+    def test_failed_upgrade_can_retry_the_same_release_with_its_saved_snapshot(self):
+        self.activate(FIRST)
+        (self.root / 'shared' / 'storefront.env').write_text('retry snapshot', encoding='utf-8')
+        self.docker.bad.add(SECOND)
+        with self.assertRaisesRegex(RuntimeError, 'previous release restored'):
+            self.activate(SECOND)
+        self.docker.bad.remove(SECOND)
+        self.activate(SECOND)
+        self.assertEqual(self.state()['id'], SECOND)
+        self.assertEqual((self.root / 'releases' / SECOND / 'runtime.env').read_text(), 'retry snapshot')
+
+    def test_repeating_the_current_release_only_verifies_health(self):
+        self.activate(FIRST)
+        self.docker.events.clear()
+        self.activate(FIRST)
+        self.assertEqual(self.docker.events, [('verify', FIRST)])
+
     def test_failed_first_release_removes_failed_container_and_selector(self):
         self.docker.bad.add(FIRST)
         with self.assertRaisesRegex(RuntimeError, 'no previous'):

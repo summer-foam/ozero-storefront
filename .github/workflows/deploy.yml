@@ -7,23 +7,22 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: ozero-droplet
   cancel-in-progress: false
 
+env:
+  IMAGE_REPOSITORY: ghcr.io/summer-foam/ozero-storefront
+
 jobs:
-  deploy:
+  quality:
+    name: Quality checks
     if: github.ref == 'refs/heads/shopify-headless'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    environment: droplet
-    env:
-      SITE_URL: ${{ vars.SITE_URL || 'https://ozero.cc' }}
-      RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-      IMAGE_REPOSITORY: ghcr.io/summer-foam/ozero-storefront
-      NUXT_DISABLE_REMOTE_FONT_PROVIDERS: 'true'
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -33,20 +32,96 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - name: 安装依赖与质量检查
+      - name: Install dependencies
         run: |
           cp .env.development.example .env.development
-          pnpm install --frozen-lockfile
-          pnpm test:deploy
-          pnpm test
-          pnpm build:dev
-      - name: 构建同平台的生产镜像
+          pnpm install --frozen-lockfile --reporter=append-only
+      - name: Test deployment scripts
+        run: pnpm test:deploy
+      - name: Run unit tests
+        run: pnpm test --reporter=minimal --silent=passed-only --maxWorkers=4
+
+  build_image:
+    name: Build production image
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: droplet
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_ref: ${{ steps.image.outputs.image_ref }}
+      release_id: ${{ steps.release.outputs.release_id }}
+      site_url: ${{ steps.release.outputs.site_url }}
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://ozero.cc' }}
+      NUXT_DISABLE_REMOTE_FONT_PROVIDERS: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Prepare immutable release
+        id: release
         run: |
           case "$SITE_URL" in https://ozero.cc) ;; *) echo 'Unsupported SITE_URL'; exit 1 ;; esac
-          docker build --platform linux/amd64 --build-arg NODE_VERSION="$(cat .node-version)" \
-            --build-arg SITE_URL="$SITE_URL" --build-arg RELEASE_ID="$RELEASE_ID" \
-            --tag "$IMAGE_REPOSITORY:$RELEASE_ID" .
-      - name: 在隔离网络内验证镜像启动和 SSR
+          node_version="$(tr -d '\r\n' < .node-version)"
+          [[ "$node_version" =~ ^24\.[0-9]+\.[0-9]+$ ]] || { echo 'Expected an exact Node 24 LTS version'; exit 1; }
+          release_id="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          printf 'node_version=%s\nrelease_id=%s\nsite_url=%s\n' "$node_version" "$release_id" "$SITE_URL" >> "$GITHUB_OUTPUT"
+      - name: Log in to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+      - name: Build and push production image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE_REPOSITORY }}:${{ steps.release.outputs.release_id }}
+          build-args: |
+            NODE_VERSION=${{ steps.release.outputs.node_version }}
+            SITE_URL=${{ steps.release.outputs.site_url }}
+            RELEASE_ID=${{ steps.release.outputs.release_id }}
+          cache-from: type=gha,scope=ozero-storefront
+          cache-to: type=gha,mode=max,scope=ozero-storefront
+      - name: Record immutable image digest
+        id: image
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Build did not return a valid image digest'; exit 1; }
+          printf 'image_ref=%s@%s\n' "$IMAGE_REPOSITORY" "$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
+
+  smoke_image:
+    name: Verify image startup and SSR
+    needs: build_image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE_REF: ${{ needs.build_image.outputs.image_ref }}
+      SITE_URL: ${{ needs.build_image.outputs.site_url }}
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull immutable image
+        run: docker pull "$IMAGE_REF"
+      - name: Verify container health and SSR
         run: |
           fixture="$RUNNER_TEMP/ozero-smoke.env"
           printf 'NUXT_PUBLIC_SITE_URL=%s\nNUXT_PUBLIC_USE_MOCK=false\nNUXT_SHOPIFY_STORE_DOMAIN=fixture.myshopify.com\nNUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN=fixture-only\nNUXT_CUSTOMER_SESSION_SECRET=fixture-only-00000000000000000000000000000000\nNUXT_RESTOCK_ENABLED=false\n' "$SITE_URL" > "$fixture"
@@ -57,26 +132,36 @@ jobs:
             --tmpfs /tmp:uid=10001,gid=10001,size=32m \
             --tmpfs /app/.data:uid=10001,gid=10001,size=16m \
             --mount "type=bind,src=$fixture,dst=/app/runtime.env,readonly" \
-            "$IMAGE_REPOSITORY:$RELEASE_ID"
+            "$IMAGE_REF"
           for attempt in $(seq 1 30); do
-            if docker exec "$container" node /app/deploy/healthcheck.mjs; then
-              docker exec "$container" node --input-type=module -e 'const response = await fetch("http://127.0.0.1:3000/", {signal: AbortSignal.timeout(60000)}); if(response.status !== 200 || !response.headers.get("content-type")?.includes("text/html") || !(await response.text()).includes("<html")) process.exit(1);'
-              exit 0
+            if docker exec "$container" node /app/deploy/healthcheck.mjs >/dev/null 2>&1; then
+              if docker exec "$container" node --input-type=module -e 'const response = await fetch("http://127.0.0.1:3000/", {signal: AbortSignal.timeout(60000)}); if(response.status !== 200 || !response.headers.get("content-type")?.includes("text/html") || !(await response.text()).includes("<html")) process.exit(1);'; then
+                exit 0
+              fi
+              break
             fi
             sleep 1
           done
           docker logs "$container"
           exit 1
-      - name: 推送镜像并记录不可变摘要
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push "$IMAGE_REPOSITORY:$RELEASE_ID"
-          image_ref="$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE_REPOSITORY:$RELEASE_ID")"
-          [[ "$image_ref" =~ ^ghcr.io/summer-foam/ozero-storefront@sha256:[a-f0-9]{64}$ ]]
-          printf 'IMAGE_REF=%s\n' "$image_ref" >> "$GITHUB_ENV"
-      - name: 上传版本信息并更新 1Panel 容器
+
+  deploy:
+    name: Deploy immutable image
+    needs: [build_image, smoke_image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: droplet
+    permissions:
+      contents: read
+    env:
+      IMAGE_REF: ${{ needs.build_image.outputs.image_ref }}
+      RELEASE_ID: ${{ needs.build_image.outputs.release_id }}
+      SITE_URL: ${{ needs.build_image.outputs.site_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Upload release and update 1Panel container
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
@@ -85,6 +170,8 @@ jobs:
         run: |
           [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo 'Set DEPLOY_HOST to the origin IPv4 or SSH hostname'; exit 1; }
           [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]] && (( DEPLOY_PORT >= 1 && DEPLOY_PORT <= 65535 ))
+          [[ "$IMAGE_REF" =~ ^ghcr.io/summer-foam/ozero-storefront@sha256:[a-f0-9]{64}$ ]]
+          [[ "$RELEASE_ID" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]]
           test -n "$DEPLOY_SSH_KEY" && test -n "$DEPLOY_KNOWN_HOSTS"
           install -d -m 700 "$HOME/.ssh"
           umask 077
@@ -96,6 +183,6 @@ jobs:
           writeFileSync('release.json', JSON.stringify({id: process.env.RELEASE_ID, siteUrl: process.env.SITE_URL, image: process.env.IMAGE_REF}) + '\n')
           NODE
           ssh_options=(-i "$HOME/.ssh/ozero_deploy" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3)
-          ssh "${ssh_options[@]}" -p "$DEPLOY_PORT" "ozero-deploy@$DEPLOY_HOST" "umask 027; mkdir /srv/ozero/releases/$RELEASE_ID"
+          ssh "${ssh_options[@]}" -p "$DEPLOY_PORT" "ozero-deploy@$DEPLOY_HOST" "umask 027; mkdir -p /srv/ozero/releases/$RELEASE_ID"
           scp "${ssh_options[@]}" -P "$DEPLOY_PORT" release.json scripts/deploy/release.py "ozero-deploy@$DEPLOY_HOST:/srv/ozero/releases/$RELEASE_ID/"
           ssh "${ssh_options[@]}" -p "$DEPLOY_PORT" "ozero-deploy@$DEPLOY_HOST" "python3 /srv/ozero/releases/$RELEASE_ID/release.py $RELEASE_ID"
