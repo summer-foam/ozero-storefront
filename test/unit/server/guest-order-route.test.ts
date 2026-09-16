@@ -5,30 +5,57 @@ import { server as mockServer } from '../../msw/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  config: { public: { siteUrl: 'https://www.ozero.com' }, guestOrderCaptchaProvider: 'none', shopify: { storeDomain: 'test.myshopify.com', adminApiToken: 'server-secret' } },
+  config: {
+    public: { siteUrl: 'https://www.ozero.com' },
+    security: { rateLimitKey: 'test-only-private-hmac-key', trustedClientIpHeader: 'cf-connecting-ip' },
+    guestOrderCaptchaProvider: 'none',
+    shopify: { storeDomain: 'test.myshopify.com', adminApiToken: 'server-secret' },
+  },
   request: vi.fn(),
 }))
 vi.mock('nitropack/runtime', () => ({ useRuntimeConfig: () => mocks.config }))
 vi.mock('../../../server/utils/shopify/admin', () => ({ createShopifyAdminClient: () => ({ request: mocks.request }) }))
-import handler from '../../../server/api/shopify/orders/track.post'
+let handler: Awaited<typeof import('../../../server/api/shopify/orders/track.post')>['default']
 
 describe('guest lookup HTTP endpoint', () => {
   let server: Server
   let url: string
+  let ipSequence = 0
   const globalErrorHandler = vi.fn()
-  beforeEach(async () => {
-    mocks.config.guestOrderCaptchaProvider = 'none'
-    mocks.request.mockReset().mockResolvedValue({ orders: { nodes: [], pageInfo: { hasNextPage: false } } })
-    globalErrorHandler.mockReset()
-    const app = createApp({ onError: globalErrorHandler }); app.use('/api/shopify/orders/track', handler)
+  async function start(routeHandler = handler) {
+    const app = createApp({ onError: globalErrorHandler }); app.use('/api/shopify/orders/track', routeHandler)
     server = createServer(toNodeListener(app))
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
     url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/shopify/orders/track`
     mockServer.use(http.post(url, () => passthrough()))
+  }
+  async function stop() {
+    server.closeAllConnections()
+    await new Promise<void>(resolve => server.close(() => resolve()))
+  }
+  beforeEach(async () => {
+    vi.resetModules()
+    handler = (await import('../../../server/api/shopify/orders/track.post')).default
+    mocks.config.guestOrderCaptchaProvider = 'none'
+    mocks.config.security.rateLimitKey = 'test-only-private-hmac-key'
+    mocks.config.security.trustedClientIpHeader = 'cf-connecting-ip'
+    mocks.request.mockReset().mockResolvedValue({ orders: { nodes: [], pageInfo: { hasNextPage: false } } })
+    globalErrorHandler.mockReset()
+    await start()
   })
-  afterEach(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) })
+  afterEach(stop)
   const body = { orderNumber: '1001', email: 'route@example.com' }
-  const post = (url: string, input: unknown = body, headers = {}) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://www.ozero.com', ...headers }, body: JSON.stringify(input) })
+  const post = (target: string, input: unknown = body, headers: Record<string, string> = {}, raw = false) => {
+    ipSequence += 1
+    return fetch(target, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json', origin: 'https://www.ozero.com', 'sec-fetch-site': 'same-origin',
+        'cf-connecting-ip': `198.51.100.${ipSequence}`, ...headers,
+      },
+      body: raw ? String(input) : JSON.stringify(input),
+    })
+  }
 
   it('returns a private uniform failure and does not leak the submitted email', async () => {
     const response = await post(url)
@@ -45,6 +72,55 @@ describe('guest lookup HTTP endpoint', () => {
     expect((await post(url, { orderNumber: '1001' })).status).toBe(400)
     expect(mocks.request).not.toHaveBeenCalled()
   })
+  it('rejects missing Origin, cross-site metadata, and non-JSON before reading Shopify', async () => {
+    const missingOrigin = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin', 'cf-connecting-ip': '198.51.100.210' },
+      body: JSON.stringify(body),
+    })
+    expect(missingOrigin.status).toBe(403)
+    expect((await post(url, body, { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+    expect((await post(url, body, { 'content-type': 'text/plain' })).status).toBe(415)
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
+  it('enforces the 4,096-byte limit using actual UTF-8 bytes before Shopify', async () => {
+    const serialized = JSON.stringify({ ...body, padding: '雪'.repeat(1_360) })
+    expect(serialized.length).toBeLessThan(4_096)
+    expect(Buffer.byteLength(serialized)).toBeGreaterThan(4_096)
+    expect((await post(url, serialized, {}, true)).status).toBe(413)
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
+  it('checks the envelope before missing-key failure and then fails closed for a valid envelope', async () => {
+    mocks.config.security.rateLimitKey = ''
+    const invalid = await post(url, body, { 'content-type': 'text/plain' })
+    expect(invalid.status).toBe(415)
+    expect(invalid.headers.get('cache-control')).toContain('no-store')
+    const valid = await post(url)
+    expect(valid.status).toBe(503)
+    expect(valid.headers.get('cache-control')).toContain('no-store')
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
+  it('limits guest lookups to 10 attempts per IP with an accurate Retry-After', async () => {
+    for (let count = 0; count < 10; count += 1) {
+      expect((await post(url, '{}', { 'cf-connecting-ip': '192.0.2.10' }, true)).status).toBe(400)
+    }
+    const denied = await post(url, '{}', { 'cf-connecting-ip': '192.0.2.10' }, true)
+    expect(denied.status).toBe(429)
+    expect(denied.headers.get('retry-after')).toBe('900')
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
+  it('shares the five-attempt business limit across normalized email spellings before CAPTCHA or Shopify', async () => {
+    mocks.config.guestOrderCaptchaProvider = 'turnstile'
+    for (let count = 0; count < 5; count += 1) {
+      const email = count % 2 ? ' Route@Example.com ' : 'route@example.com'
+      expect((await post(url, { ...body, email }, { 'cf-connecting-ip': `203.0.113.${count + 80}` })).status).toBe(503)
+    }
+    const denied = await post(url, { ...body, email: ' ROUTE@example.COM ' }, { 'cf-connecting-ip': '203.0.113.90' })
+    expect(denied.status).toBe(429)
+    expect(denied.headers.get('retry-after')).toBe('900')
+    expect((await post(url, { ...body, email: 'other@example.com' }, { 'cf-connecting-ip': '203.0.113.91' })).status).toBe(503)
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
   it('fails closed when CAPTCHA is configured without an installed verifier', async () => {
     mocks.config.guestOrderCaptchaProvider = 'turnstile'
     expect((await post(url, { ...body, captchaToken: 'fake' })).status).toBe(503)
@@ -57,5 +133,24 @@ describe('guest lookup HTTP endpoint', () => {
     const text = await response.text()
     expect(text).not.toContain('server-secret')
     expect(text).not.toContain(body.email)
+  })
+  it('enforces the 120-per-minute global limit across distinct trusted IPs before Shopify', async () => {
+    await stop()
+    vi.resetModules()
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0)
+    try {
+      const freshHandler = (await import('../../../server/api/shopify/orders/track.post')).default
+      await start(freshHandler)
+      for (let count = 0; count < 120; count += 1) {
+        const address = `2001:db8::${count + 1}`
+        expect((await post(url, '{}', { 'cf-connecting-ip': address }, true)).status).toBe(400)
+      }
+      const denied = await post(url, '{}', { 'cf-connecting-ip': '2001:db8::ffff' }, true)
+      expect(denied.status).toBe(429)
+      expect(denied.headers.get('retry-after')).toBe('60')
+      expect(mocks.request).not.toHaveBeenCalled()
+    } finally {
+      now.mockRestore()
+    }
   })
 })
