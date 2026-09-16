@@ -98,6 +98,10 @@ tmp_screenshot.py
 
 # Docs
 docs/*
+!docs/github-actions.md
+!docs/cloudflare-agent-setup.md
+!docs/cart-recommendations-mobile.md
+!docs/cart-focus-sync.md
 !docs/blog-visibility.md
 !docs/tarbo-runtime-cleanup.md
 !docs/search.md

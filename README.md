@@ -14,6 +14,10 @@ Blog 暂时关闭：隐藏全站博客入口、首页文章区和 PDP 故事区�
 
 购物车支持固定运费与可选的 Shopify 动态地址报价，通过 `NUXT_PUBLIC_SHIPPING_MODE=fixed|dynamic` 切换，默认固定预计 **US$10／单**，动态入口和免邮进度默认关闭。2026-09-15 已将 Shopify 现有配送区域统一为标准配送 USD 10，仅关闭免邮公告并移除其前端默认文案，其他公告保留。配置、金额口径及验证记录见 [购物车运费与免邮进度](docs/cart-shipping.md)。
 
+购物车窗口焦点同步采用五分钟新鲜度阈值：短暂切换窗口不会请求，过期后在后台静默读取；同步期间保留当前内容和结账能力，失败也不显示全局错误。实现边界和回归测试见 [购物车窗口焦点静默同步](docs/cart-focus-sync.md)。
+
+Cart 页在移动端将 Summary、优惠码和 Checkout 提前到推荐商品之前；优惠码采用可折叠的行内输入，推荐商品使用可横向滑动并露出下一张的卡片轨道。桌面端保持双栏与四列推荐网格。实现与浏览器验证见 [Cart 移动端结账与推荐商品布局](docs/cart-recommendations-mobile.md)。
+
 OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 
 当前分支以 **Shopify Headless** 提供商品、购物车、结账和账户能力，评价使用 Judge.me，联系表单使用服务端邮件通道。Tarbo runtime 已移除；清理范围、预览模式与历史文档边界见 [Tarbo runtime 清理](docs/tarbo-runtime-cleanup.md)。
@@ -693,13 +697,13 @@ PR 检查建议：
 
 ## 部署说明
 
-当前采用 **DigitalOcean NYC3 / Ubuntu 24.04 / 1Panel 2.3.0 + Cloudflare + GitHub Actions**：推送 `shopify-headless` 后，CI 构建 Linux Docker 镜像并推送 GHCR，服务器按不可变镜像摘要更新单个 Nuxt 容器；网站与 HTTPS 由 1Panel OpenResty 管理。测试域名 `ozero.cc`，正式主域名 `ozero.com`，数据独立持久化，失败时恢复旧镜像和环境快照。面板设置、仓库凭据、GitHub Secrets、备份及域名切换见 [1Panel 2.3.0 容器部署中文指南](docs/digitalocean-deployment.md)。
+当前采用 **DigitalOcean NYC3 / Ubuntu 24.04 / 1Panel 2.3.0 + Cloudflare + GitHub Actions**：推送 `shopify-headless` 后，CI 按质量检查、镜像构建、隔离 smoke、服务器部署四个 job 串行执行；失败 job 可单独重跑，服务器始终按已验证的不可变镜像摘要更新单个 Nuxt 容器。工作流结构、缓存与重跑方式见 [GitHub Actions 质量检查与部署](docs/github-actions.md)；面板设置、仓库凭据、GitHub Secrets、备份及域名切换见 [1Panel 2.3.0 容器部署中文指南](docs/digitalocean-deployment.md)。测试域名为 `ozero.cc`，正式主域名为 `ozero.com`。
 
 **2026-09-15 测试站已部署：** [https://ozero.cc](https://ozero.cc)。[GitHub Actions 运行 34947878659](https://github.com/summer-foam/ozero-storefront/actions/runs/34947878659) 的 attempt 6 全部成功，部署提交 `8af9fd2`；容器健康、无重启。公网页面、商品 API、静态资源、登录发起、临时购物车及结账地址准备验收通过，测试购物车已清空；页面 noindex 与公网 robots 禁抓取规则已验证。完整会员登录、邮件、真实支付及浏览器交互仍需业务验收，联系表单邮件配置尚未补齐。本次服务器配置修复、备份、精确版本与检查记录见[部署指南第 13 节](docs/digitalocean-deployment.md#13-服务器现场记录2026-09-15)。
 
 **2026-09-15 结账复测通过：** 初次窗口自动关闭已定位为 Shopify 店铺密码保护。用户关闭保护、确认开启支付测试模式并授权测试订单后，Playwright CLI 验证打开结账、直接关窗后重试、官方测试卡付款、真实 `ec.complete / completed`、窗口自动关闭、返回感谢页及购物车清空均通过。测试订单标识 `LZJIF8JYV`，总额 USD39.00；未验收真实扣款或 Shopify Admin 财务状态。证据见 [ozero.cc 测试付款复测](docs/shopify-checkout-kit-web.md#ozerocc-测试付款复测2026-09-15)。
 
-`pnpm test:deploy` 使用 Node 和 Python 验证配置、发布与回滚逻辑。CI / 镜像的 Node 版本以 `.node-version` 为准，pnpm 版本由 `package.json` 的 `packageManager` 固定；VPS 宿主机只需要 Python 3 和 Docker Compose，不安装 Node。
+`pnpm test:deploy` 使用 Node 和 Python 验证配置、发布与回滚逻辑。CI / 镜像统一使用 `.node-version` 中的 Node 24.21.0 LTS，pnpm 版本由 `package.json` 的 `packageManager` 固定；VPS 宿主机只需要 Python 3 和 Docker Compose，不安装 Node。
 
 ### 本机生产构建预览
 
@@ -796,6 +800,10 @@ About、FAQ 和配送、退换货、隐私、服务条款四个政策页已接�
 PDP Shopify 加购已加入提交锁、相同请求去重、串行加购和桌面/移动端失败反馈；未知库存使用单次请求保护上限。已修正 Cart `?key` / CartLine `?cart` 完整 ID 校验，并通过真实接口创建、再次加购、恢复、更新和删除测试。具体行为、测试结果与已知边界见 [`docs/pdp-cart-reliability.md`](docs/pdp-cart-reliability.md)。
 
 Shopify 登录与收藏已接入：PDP 收藏按钮独立于商品特性显示，游客可在本机保存商品，登录后自动合并到 Shopify 客户收藏。顾客先在本站输入邮箱，点击 Continue 后携带 `login_hint` 跳转 Shopify 验证，完成后自动返回本站，由服务端建立会话并同步收藏。登录和注册使用 Shopify 邮箱验证，忘记密码旧入口回到登录；订单、地址、资料和售后均在 Nuxt 账户中心完成。服务器上线前需要配置 Headless Customer Account 凭据、HTTPS 回调/退出地址、会话密钥和持久化目录，以及客户收藏字段和 Admin 权限。完整配置及验收步骤见 [`docs/shopify-wishlist.md`](docs/shopify-wishlist.md)。
+
+### Cloudflare 开发工具
+
+本机 Codex 已安装 Cloudflare 官方技能并注册五个 MCP 服务，重启 Codex 后加载。安装位置、OAuth 授权和验证方法见 [Cloudflare agent setup](docs/cloudflare-agent-setup.md)。
 
 ### 为什么不用 axios？
 
