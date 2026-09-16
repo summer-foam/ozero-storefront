@@ -1,8 +1,12 @@
 # OZERO 独立站前端
 
+商品详情页已接入 Vuori 风格的桌面双列图库、手机横滑/全屏预览、吸附购买、详情折叠、推荐快加购和评价筛选；颜色选项已恢复原纯色圆点实现，保留原尺码向导与购物袋抽屉。免费摄影演示用 `?pdpPreview=coastal` 开启，范围、素材授权和验收记录见 [PDP 复刻说明](docs/pdp-vuori-replica.md)。
+
+Codex 已接入 Agent Toolkit for AWS，使用 `BML-Ozero` profile 和项目区域 `ap-southeast-2`。安装、续期、验证及故障处理见 [Agent Toolkit for AWS 配置](docs/agent-toolkit-for-aws.md)。
+
 首页主视觉下方的信任信息栏已暂时隐藏，恢复方式见 [首页信任信息显隐](docs/home-trust-visibility.md)。
 
-商品页 **Size Chart** 弹窗和独立 **[Size Guide](docs/size-guide.md)** 页面（`/size-guide`，面包屑为 Home → FAQ → What size am I?）共用 Shopify Metaobject `ozero_size_guide_row` 中的儿童／女款／男款身高体重尺码表（初始数据来自 OZERO 提供的原图），支持公制与英制切换、移动端布局和本地化文案。数据来源、维护位置与验证方式见文档。
+商品页 **Size Chart** 弹窗和独立 **[Size Guide](docs/size-guide.md)** 页面（`/size-guide`，面包屑为 Home → FAQ → What size am I?）共用 Shopify Metaobject `ozero_size_guide_row` 中的儿童／女款／男款身高体重尺码表（初始数据来自 OZERO 提供的原图），支持公制与英制切换、移动端布局和本地化文案。关闭按钮已修复为桌面／手机右上角定位，并增加浏览器位置与关闭交互回归脚本。数据来源、维护位置与验证方式见文档。
 
 Blog 暂时关闭：隐藏全站博客入口、首页文章区和 PDP 故事区块，博客列表及文章地址返回 404。恢复开关与验证方式见 [Blog 暂时隐藏](docs/blog-visibility.md)。
 
@@ -492,7 +496,7 @@ URL 约定：
 - 政策页：`/policies/{policy-type}`
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 Shopify Metaobjects；`data/support.ts` 保留原始示例）
 - 品牌页：`/about`
-- 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；发信、可信代理及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
+- 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；支持自建 Plunk、Resend 或私有 HTTPS bridge。发信、可信代理及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
 - 国际化前缀：日文在上述路径前加 `/ja`，韩文加 `/ko`；slug 本身保持不变。
 
 ### Newsletter 订阅折扣弹窗
@@ -873,7 +877,7 @@ Shopify 账户中心版本 `ozero-account-20260910` 已上传并通过远端检�
 
 2026-09-10 临时联调构建已更新至 Shopify 游客查单版本，沿用当前 HTTPS 地址；公网只读查询与隐私响应头复测通过，记录见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md)。
 
-邮箱更改会预先拦截 Resend 测试发件域名，避免只发送一侧验证码；必须验证自有发送域名才能完成双邮箱验证。配置与限制见 [`docs/shopify-account-email.md`](docs/shopify-account-email.md)。
+邮箱更改通过统一私有邮件传输层发送，支持自建 Plunk；仍会预先拦截 Resend 测试发件域名，避免只发送一侧验证码。必须验证自有发送域名才能完成双邮箱验证。配置与限制见 [`docs/shopify-account-email.md`](docs/shopify-account-email.md)。
 
 邮箱更改真实联调按用户决定暂缓，等待已购买域名转让完成后恢复；待办记录见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md)。
 
@@ -899,7 +903,9 @@ Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，�
 
 2026-09-14 后续使用 Playwright CLI 完成 Chrome 桌面及 Pixel 7 移动模拟实测：信用卡拒付、同窗口改卡成功、完成后购物车清空、商城按钮取消通过；Shop Pay 登录页返回通过，成功与拒付由用户后续自测；Google Pay 停滞且取消提示未退出。另记录无头环境直接关窗后状态未恢复和移动商品页溢出。完整矩阵、截图位置与限制见 [CLI 实测报告](docs/shopify-checkout-kit-web.md#playwright-cli-实测2026-09-14)。
 
-会员到货提醒已实现：仅登录会员按商品规格订阅，订阅与发送记录保存在 Shopify，Resend 发送独立到货邮件；webhook 合并约30秒触发、每两小时补查，支持取消、90天有效期及重复发送防护，不改变营销订阅状态。Shopify 配置版本 `ozero-restock-20260914` 已发布并确认 active。功能与发送默认关闭，启用仍需核验安装权限、完成 Resend 域名验证及单 Node 进程部署。配置、恢复与验收见 [docs/back-in-stock.md](docs/back-in-stock.md)。
+会员到货提醒已实现：仅登录会员按商品规格订阅，订阅与发送记录保存在 Shopify，可通过自建 Plunk + SES 发送并接收认证回调；webhook 合并约30秒触发、每两小时补查，支持取消、90天有效期及重复发送防护，不改变营销订阅状态。Shopify 配置版本 `ozero-restock-20260914` 已发布并确认 active。功能与发送默认关闭，启用仍需发布本轮镜像、核验 Plunk workflows 及单 Node 进程部署。配置、恢复与验收见 [docs/back-in-stock.md](docs/back-in-stock.md)。
+
+自建邮件平台已部署到 `mail.ozero.cc` / `mail-api.ozero.cc`，使用悉尼区 Amazon SES、SNS 事件回流、Cloudflare 代理和每日校验备份；已向用户授权的 SES 验证邮箱发送一封事务测试邮件，收到 `email.delivery` 且用户确认实际收件。SES 当前仍在沙箱，店铺线上镜像也尚未从 Resend 切换；运行状态、迁移门禁和回滚见 [docs/plunk-ses-deployment.md](docs/plunk-ses-deployment.md)。
 
 2026-09-14 17:37（Asia/Shanghai）在线联调已再次启动：<https://lowest-connect-frontier-integration.trycloudflare.com/cart>。当前工作区独立构建、公网13项 HTTP 检查、Kit 配置及资源验证通过，临时购物车已清理；未提交订单或付款。会员登录仍需修正 Client ID 并同步新域名回调。进程、日志和配置见[本次启动记录](docs/shopify-account-development.md#再次启动在线联调2026-09-14)。
 

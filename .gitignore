@@ -98,6 +98,7 @@ tmp_screenshot.py
 
 # Docs
 docs/*
+!docs/agent-toolkit-for-aws.md
 !docs/github-actions.md
 !docs/cloudflare-agent-setup.md
 !docs/cart-recommendations-mobile.md
@@ -204,6 +205,11 @@ docs/assets/*
 !docs/digitalocean-deployment.md
 !docs/superpowers/plans/2026-09-15-digitalocean-deployment.md
 
+# Plunk + Amazon SES deployment design, plan, and operations guide
+!docs/plunk-ses-deployment.md
+!docs/superpowers/specs/2026-09-16-plunk-ses-deployment-design.md
+!docs/superpowers/plans/2026-09-16-plunk-ses-deployment.md
+
 # Country selection implementation and browser evidence
 !docs/country-switcher.md
 !docs/assets/country-switcher/
@@ -212,3 +218,7 @@ docs/assets/*
 # Footer layout and subscription behavior
 !docs/footer-design.md
 !docs/fonts.md
+
+# PDP replica specification, sources, and verification
+!docs/pdp-vuori-replica.md
+!docs/pdp-reviews-implementation.md
