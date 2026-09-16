@@ -6,6 +6,7 @@ import { NewsletterInputError, parseNewsletterInput, subscribeShopifyNewsletter 
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
+import { TurnstileError, verifyTurnstile } from '~~/server/utils/security/turnstile'
 
 const FIFTEEN_MINUTES = 15 * 60_000
 let limiter: SecurityRateLimiter | undefined
@@ -56,7 +57,24 @@ export default defineEventHandler(async (event) => {
         limit: 10,
         windowMs: FIFTEEN_MINUTES,
       }],
-    }, async ({ body }) => {
+    }, async ({ body, clientIp }) => {
+      const captchaToken = body && typeof body === 'object' && !Array.isArray(body)
+        ? (body as Record<string, unknown>).captchaToken
+        : undefined
+      try {
+        await verifyTurnstile({
+          provider: String(runtime.newsletterCaptchaProvider ?? 'none'),
+          token: captchaToken,
+          secret: String(runtime.turnstileInvisibleSecret ?? ''),
+          hostnames: String(runtime.turnstileHostnames ?? ''),
+          action: 'newsletter',
+          remoteIp: clientIp,
+        })
+      }
+      catch (error) {
+        if (error instanceof TurnstileError) throw createError({ statusCode: error.statusCode })
+        throw error
+      }
       const config = runtime.shopify as ShopifyRuntimeConfig
       const signature = JSON.stringify([config.storeDomain, config.adminApiVersion, config.adminApiToken, config.adminClientId, config.adminClientSecret])
       if (!cachedClient || signature !== cachedConfig) {

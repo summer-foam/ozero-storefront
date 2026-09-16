@@ -124,6 +124,11 @@ export default defineNuxtConfig({
     },
     guestOrderCaptchaProvider: 'none',
     contactCaptchaProvider: 'none',
+    newsletterCaptchaProvider: 'none',
+    loginCaptchaProvider: 'none',
+    turnstileManagedSecret: '',
+    turnstileInvisibleSecret: '',
+    turnstileHostnames: '',
     contactClientIpHeader: '',
     contactEmail: {
       provider: '',
@@ -157,6 +162,8 @@ export default defineNuxtConfig({
     accountOrdersManualFulfillmentVerified: false,
     shopify: shopifyRuntime,
     public: {
+      turnstileManagedSiteKey: '',
+      turnstileInvisibleSiteKey: '',
       shippingMode: 'fixed',
       shippingFixedFeeCents: 1000,
       shippingIncludeCarrierRates: false,

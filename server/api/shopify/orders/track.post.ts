@@ -2,11 +2,11 @@ import { defineEventHandler, getResponseHeader, isError, send, setResponseHeader
 import { useRuntimeConfig } from 'nitropack/runtime'
 import { createShopifyAdminClient, type ShopifyAdminClient } from '~~/server/utils/shopify/admin'
 import { GuestOrderError, lookupGuestOrder, parseGuestOrderInput } from '~~/server/utils/shopify/guest-order'
-import { verifyGuestOrderCaptcha } from '~~/server/utils/shopify/guest-order-guard'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
 import type { GuestOrderLookupInput } from '~~/types/guest-order'
+import { TurnstileError, verifyTurnstile } from '~~/server/utils/security/turnstile'
 
 const FIFTEEN_MINUTES = 15 * 60_000
 const ONE_MINUTE = 60_000
@@ -25,7 +25,9 @@ export default defineEventHandler(async event => {
   setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
   const config = useRuntimeConfig(event)
   const security = config.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
+  const captchaProvider = String(config.guestOrderCaptchaProvider ?? 'none')
   let input: GuestOrderLookupInput | undefined
+  let captchaToken: unknown
   try {
     return await guardPublicMutation(event, {
       allowedOrigin: String(config.public.siteUrl ?? ''),
@@ -37,12 +39,30 @@ export default defineEventHandler(async event => {
         { scope: 'public:guest-order:global:120:1m', identifier: 'all', limit: 120, windowMs: ONE_MINUTE },
       ],
       businessLimits: (body) => {
-        input = parseGuestOrderInput(body)
+        captchaToken = body && typeof body === 'object' && !Array.isArray(body)
+          ? (body as Record<string, unknown>).captchaToken
+          : undefined
+        const lookup = captchaProvider === 'turnstile' && body && typeof body === 'object' && !Array.isArray(body)
+          ? { ...body, captchaToken: undefined }
+          : body
+        input = parseGuestOrderInput(lookup)
         return [{ scope: 'public:guest-order:email:5:15m', identifier: input.email, limit: 5, windowMs: FIFTEEN_MINUTES }]
       },
     }, async ({ clientIp }) => {
-      // Vendor seam: register a private verifier here when a CAPTCHA supplier is selected.
-      await verifyGuestOrderCaptcha(String(config.guestOrderCaptchaProvider ?? 'none'), input!.captchaToken, { ip: clientIp })
+      try {
+        await verifyTurnstile({
+          provider: captchaProvider,
+          token: captchaToken,
+          secret: String(config.turnstileManagedSecret ?? ''),
+          hostnames: String(config.turnstileHostnames ?? ''),
+          action: 'guest_order_lookup',
+          remoteIp: clientIp,
+        })
+      }
+      catch (error) {
+        if (error instanceof TurnstileError) throw new GuestOrderError(error.statusCode)
+        throw error
+      }
       const next = JSON.stringify([config.shopify.storeDomain, config.shopify.adminApiVersion, config.shopify.adminApiToken, config.shopify.adminClientId, config.shopify.adminClientSecret])
       if (!client || next !== signature) {
         try { client = createShopifyAdminClient(config.shopify); signature = next } catch { throw new GuestOrderError(503) }

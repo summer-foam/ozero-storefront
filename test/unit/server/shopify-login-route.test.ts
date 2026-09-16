@@ -4,15 +4,21 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import login from '~~/server/api/shopify/auth/login.post'
 import { customerStorage } from '~~/server/utils/shopify/customer-session'
 import type { AuthTransaction } from '~~/server/utils/shopify/customer-auth'
+import { server } from '../../msw/server'
+import { TURNSTILE_SITEVERIFY_URL } from '../../../server/utils/security/turnstile'
 
 const { discovery, runtime } = vi.hoisted(() => ({
   discovery: vi.fn(),
   runtime: {
     public: { siteUrl: 'https://shop.test' },
     security: { rateLimitKey: 'test-only-private-hmac-key', trustedClientIpHeader: '' },
+    loginCaptchaProvider: 'none',
+    turnstileInvisibleSecret: '',
+    turnstileHostnames: 'shop.test',
     shopify: { customerAccountClientId: 'client' },
     customerSessionSecret: 's'.repeat(48),
     customerSessionDir: '',
@@ -55,6 +61,9 @@ beforeEach(async () => {
   runtime.public.siteUrl = 'https://shop.test'
   runtime.security.rateLimitKey = 'test-only-private-hmac-key'
   runtime.security.trustedClientIpHeader = ''
+  runtime.loginCaptchaProvider = 'none'
+  runtime.turnstileInvisibleSecret = ''
+  runtime.turnstileHostnames = 'shop.test'
   runtime.customerSessionSecret = 's'.repeat(48)
   runtime.customerSessionDir = directory
   discovery.mockResolvedValue({ authorization_endpoint: 'https://shopify.com/authentication/1/oauth/authorize' })
@@ -80,6 +89,45 @@ describe('email-first Shopify login route', () => {
     expect(tx).not.toHaveProperty('email')
     expect(Object.keys(response)).toEqual(['url'])
     expect(request.event.node.res.getHeader('Cache-Control')).toBe('private, no-store')
+  })
+
+  it('verifies the invisible login action before Customer Account discovery', async () => {
+    runtime.loginCaptchaProvider = 'turnstile'
+    runtime.turnstileInvisibleSecret = 'invisible-login-secret'
+    let verifications = 0
+    server.use(http.post(TURNSTILE_SITEVERIFY_URL, async ({ request }) => {
+      verifications++
+      expect(discovery).not.toHaveBeenCalled()
+      const form = new URLSearchParams(await request.text())
+      expect(form.get('secret')).toBe('invisible-login-secret')
+      expect(form.get('response')).toBe('login-token')
+      return HttpResponse.json({ success: true, action: 'login', hostname: 'shop.test' })
+    }))
+
+    const response = await login(event({ email: 'turnstile-login@example.com', captchaToken: 'login-token' }).event)
+
+    expect(new URL(response.url).searchParams.get('login_hint')).toBe('turnstile-login@example.com')
+    expect(verifications).toBe(1)
+    expect(discovery).toHaveBeenCalledTimes(1)
+  })
+
+  it('fails closed before discovery when invisible Turnstile configuration is missing', async () => {
+    runtime.loginCaptchaProvider = 'turnstile'
+    await expect(login(event({ email: 'turnstile-config@example.com', captchaToken: 'login-token' }).event)).rejects.toMatchObject({
+      statusCode: 503,
+      statusMessage: 'Your account is temporarily unavailable. Please retry.',
+    })
+    expect(discovery).not.toHaveBeenCalled()
+  })
+
+  it('rejects a missing login challenge before discovery', async () => {
+    runtime.loginCaptchaProvider = 'turnstile'
+    runtime.turnstileInvisibleSecret = 'invisible-login-secret'
+    await expect(login(event({ email: 'turnstile-missing@example.com' }).event)).rejects.toMatchObject({
+      statusCode: 403,
+      statusMessage: 'Invalid request origin.',
+    })
+    expect(discovery).not.toHaveBeenCalled()
   })
 
   it('rejects invalid envelopes before starting Customer Account discovery', async () => {

@@ -1,14 +1,17 @@
 import { createServer, type Server } from 'node:http'
 import { createApp, toNodeListener } from 'h3'
-import { http, passthrough } from 'msw'
+import { http, HttpResponse, passthrough } from 'msw'
 import { server as mockServer } from '../../msw/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TURNSTILE_SITEVERIFY_URL } from '../../../server/utils/security/turnstile'
 
 const mocks = vi.hoisted(() => ({
   config: {
     public: { siteUrl: 'https://www.ozero.com' },
     security: { rateLimitKey: 'test-only-private-hmac-key', trustedClientIpHeader: 'cf-connecting-ip' },
     guestOrderCaptchaProvider: 'none',
+    turnstileManagedSecret: '',
+    turnstileHostnames: 'www.ozero.com',
     shopify: { storeDomain: 'test.myshopify.com', adminApiToken: 'server-secret' },
   },
   request: vi.fn(),
@@ -37,6 +40,8 @@ describe('guest lookup HTTP endpoint', () => {
     vi.resetModules()
     handler = (await import('../../../server/api/shopify/orders/track.post')).default
     mocks.config.guestOrderCaptchaProvider = 'none'
+    mocks.config.turnstileManagedSecret = ''
+    mocks.config.turnstileHostnames = 'www.ozero.com'
     mocks.config.security.rateLimitKey = 'test-only-private-hmac-key'
     mocks.config.security.trustedClientIpHeader = 'cf-connecting-ip'
     mocks.request.mockReset().mockResolvedValue({ orders: { nodes: [], pageInfo: { hasNextPage: false } } })
@@ -66,6 +71,25 @@ describe('guest lookup HTTP endpoint', () => {
     expect(await response.text()).not.toContain(body.email)
     // Nuxt's global renderer replaces no-store on thrown 404s.
     expect(globalErrorHandler).not.toHaveBeenCalled()
+  })
+  it('verifies the managed guest-order action before reading Shopify', async () => {
+    mocks.config.guestOrderCaptchaProvider = 'turnstile'
+    mocks.config.turnstileManagedSecret = 'managed-guest-secret'
+    let verifications = 0
+    mockServer.use(http.post(TURNSTILE_SITEVERIFY_URL, async ({ request }) => {
+      verifications++
+      expect(mocks.request).not.toHaveBeenCalled()
+      const form = new URLSearchParams(await request.text())
+      expect(form.get('secret')).toBe('managed-guest-secret')
+      expect(form.get('response')).toBe('guest-token')
+      return HttpResponse.json({ success: true, action: 'guest_order_lookup', hostname: 'www.ozero.com' })
+    }))
+
+    const response = await post(url, { ...body, captchaToken: 'guest-token' })
+
+    expect(response.status).toBe(404)
+    expect(verifications).toBe(1)
+    expect(mocks.request).toHaveBeenCalledTimes(1)
   })
   it('rejects cross-origin and malformed input before reading Shopify', async () => {
     expect((await post(url, body, { origin: 'https://evil.test' })).status).toBe(403)
@@ -121,9 +145,15 @@ describe('guest lookup HTTP endpoint', () => {
     expect((await post(url, { ...body, email: 'other@example.com' }, { 'cf-connecting-ip': '203.0.113.91' })).status).toBe(503)
     expect(mocks.request).not.toHaveBeenCalled()
   })
-  it('fails closed when CAPTCHA is configured without an installed verifier', async () => {
+  it('fails closed when Turnstile is configured without its secret', async () => {
     mocks.config.guestOrderCaptchaProvider = 'turnstile'
     expect((await post(url, { ...body, captchaToken: 'fake' })).status).toBe(503)
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
+  it('maps an oversized Turnstile token to the uniform forbidden response before Shopify', async () => {
+    mocks.config.guestOrderCaptchaProvider = 'turnstile'
+    mocks.config.turnstileManagedSecret = 'managed-guest-secret'
+    expect((await post(url, { ...body, captchaToken: 'x'.repeat(2_049) })).status).toBe(403)
     expect(mocks.request).not.toHaveBeenCalled()
   })
   it('sanitizes upstream failures', async () => {

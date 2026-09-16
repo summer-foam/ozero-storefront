@@ -6,10 +6,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { server } from '../../msw/server'
 import { createShopifyAdminClient } from '../../../server/utils/shopify/admin'
 import { subscribeShopifyNewsletter } from '../../../server/utils/shopify/newsletter'
+import { TURNSTILE_SITEVERIFY_URL } from '../../../server/utils/security/turnstile'
 
 const runtime = vi.hoisted(() => ({
   public: { siteUrl: 'https://www.ozero.com' },
   security: { rateLimitKey: 'test-only-private-hmac-key', trustedClientIpHeader: 'cf-connecting-ip' },
+  newsletterCaptchaProvider: 'none',
+  turnstileInvisibleSecret: '',
+  turnstileHostnames: 'www.ozero.com',
   shopify: { storeDomain: 'newsletter-test.myshopify.com', adminApiVersion: '2026-07', adminApiToken: 'test-private-token', adminClientId: '', adminClientSecret: '' },
 }))
 vi.mock('nitropack/runtime', () => ({ useRuntimeConfig: () => runtime }))
@@ -147,6 +151,9 @@ describe('Shopify newsletter HTTP endpoint', () => {
     runtime.public.siteUrl = 'https://www.ozero.com'
     runtime.security.rateLimitKey = 'test-only-private-hmac-key'
     runtime.security.trustedClientIpHeader = 'cf-connecting-ip'
+    runtime.newsletterCaptchaProvider = 'none'
+    runtime.turnstileInvisibleSecret = ''
+    runtime.turnstileHostnames = 'www.ozero.com'
     runtime.shopify.adminApiToken = 'test-private-token'
     const app = createApp()
     app.use('/api/shopify/newsletter', newsletterHandler)
@@ -178,6 +185,42 @@ describe('Shopify newsletter HTTP endpoint', () => {
       body: raw ? String(input) : JSON.stringify(input),
     })
   }
+
+  it('verifies the invisible newsletter action before contacting Shopify', async () => {
+    runtime.newsletterCaptchaProvider = 'turnstile'
+    runtime.turnstileInvisibleSecret = 'invisible-newsletter-secret'
+    let verifications = 0
+    server.use(http.post(TURNSTILE_SITEVERIFY_URL, async ({ request }) => {
+      verifications++
+      expect(events).toEqual([])
+      const form = new URLSearchParams(await request.text())
+      expect(form.get('secret')).toBe('invisible-newsletter-secret')
+      expect(form.get('response')).toBe('newsletter-token')
+      return HttpResponse.json({ success: true, action: 'newsletter', hostname: 'www.ozero.com' })
+    }))
+
+    const response = await post({ email: 'turnstile@example.com', consent: true, captchaToken: 'newsletter-token' })
+
+    expect(response.status).toBe(200)
+    expect(verifications).toBe(1)
+    expect(events).toEqual(['lookup', 'create', 'tag'])
+  })
+
+  it('fails closed before Shopify when invisible Turnstile configuration is missing', async () => {
+    runtime.newsletterCaptchaProvider = 'turnstile'
+    const response = await post({ email: 'turnstile@example.com', consent: true, captchaToken: 'newsletter-token' })
+    expect(response.status).toBe(503)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(events).toEqual([])
+  })
+
+  it('rejects a missing newsletter challenge before Shopify', async () => {
+    runtime.newsletterCaptchaProvider = 'turnstile'
+    runtime.turnstileInvisibleSecret = 'invisible-newsletter-secret'
+    const response = await post({ email: 'turnstile@example.com', consent: true })
+    expect(response.status).toBe(403)
+    expect(events).toEqual([])
+  })
 
   it('rejects envelope failures before Shopify and gives them precedence over a missing limiter key', async () => {
     runtime.security.rateLimitKey = ''

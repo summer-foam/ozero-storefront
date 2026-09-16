@@ -6,6 +6,7 @@ import { customerConfig, customerStorage, privateCustomerResponse, setCustomerCo
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
+import { TurnstileError, verifyTurnstile } from '~~/server/utils/security/turnstile'
 
 const FIFTEEN_MINUTES = 15 * 60_000
 let limiter: SecurityRateLimiter | undefined
@@ -50,8 +51,25 @@ export default defineEventHandler(async (event) => {
           windowMs: FIFTEEN_MINUTES,
         }]
       },
-    }, async () => {
+    }, async ({ body, clientIp }) => {
       privateCustomerResponse(event)
+      const captchaToken = body && typeof body === 'object' && !Array.isArray(body)
+        ? (body as Record<string, unknown>).captchaToken
+        : undefined
+      try {
+        await verifyTurnstile({
+          provider: String(runtime.loginCaptchaProvider ?? 'none'),
+          token: captchaToken,
+          secret: String(runtime.turnstileInvisibleSecret ?? ''),
+          hostnames: String(runtime.turnstileHostnames ?? ''),
+          action: 'login',
+          remoteIp: clientIp,
+        })
+      }
+      catch (error) {
+        if (error instanceof TurnstileError) throw createError({ statusCode: error.statusCode })
+        throw error
+      }
       const config = customerConfig()
       const client = createCustomerClient(config)
       const endpoints = await client.discovery()

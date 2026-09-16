@@ -3,11 +3,13 @@ import { createApp, toNodeListener } from 'h3'
 import { http, passthrough, HttpResponse } from 'msw'
 import { server as mockServer } from '../../msw/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TURNSTILE_SITEVERIFY_URL } from '../../../server/utils/security/turnstile'
 let handler: Awaited<typeof import('../../../server/api/contact.post')>['default']
 
 const mocks = vi.hoisted(() => ({
   config: {
     public: { siteUrl: 'https://www.ozero.com' }, contactCaptchaProvider: 'none' as string,
+    turnstileManagedSecret: '', turnstileHostnames: 'www.ozero.com',
     security: { rateLimitKey: 'test-only-private-hmac-key', trustedClientIpHeader: 'cf-connecting-ip' },
     contactClientIpHeader: '',
     contactEmail: { provider: 'resend', from: 'OZERO <contact@example.com>', to: 'care@example.com', resendApiKey: 'contact-secret', httpUrl: '', httpToken: '', plunkApiUrl: '', plunkApiKey: '' },
@@ -63,6 +65,8 @@ describe('contact HTTP endpoint', () => {
     sends = 0
     mocks.bodyReadStarted = undefined
     mocks.config.contactCaptchaProvider = 'none'
+    mocks.config.turnstileManagedSecret = ''
+    mocks.config.turnstileHostnames = 'www.ozero.com'
     mocks.config.security.rateLimitKey = 'test-only-private-hmac-key'
     mocks.config.security.trustedClientIpHeader = 'cf-connecting-ip'
     mocks.config.contactClientIpHeader = ''
@@ -91,6 +95,27 @@ describe('contact HTTP endpoint', () => {
     expect(sends).toBe(1)
   })
 
+  it('verifies the managed contact action before delivering the message', async () => {
+    mocks.config.contactCaptchaProvider = 'turnstile'
+    mocks.config.turnstileManagedSecret = 'managed-contact-secret'
+    let verifications = 0
+    mockServer.use(http.post(TURNSTILE_SITEVERIFY_URL, async ({ request }) => {
+      verifications++
+      expect(sends).toBe(0)
+      const form = new URLSearchParams(await request.text())
+      expect(form.get('secret')).toBe('managed-contact-secret')
+      expect(form.get('response')).toBe('contact-token')
+      expect(form.get('remoteip')).toBe('192.0.2.45')
+      return HttpResponse.json({ success: true, action: 'contact', hostname: 'www.ozero.com' })
+    }))
+
+    const response = await post({ ...body, captchaToken: 'contact-token' }, { 'cf-connecting-ip': '192.0.2.45' })
+
+    expect(response.status).toBe(200)
+    expect(verifications).toBe(1)
+    expect(sends).toBe(1)
+  })
+
   it('delivers the contact form through the private Plunk provider configuration', async () => {
     Object.assign(mocks.config.contactEmail, {
       provider: 'plunk', from: 'OZERO <notify@ozero.cc>', plunkApiUrl: 'https://mail-api.ozero.cc', plunkApiKey: 'sk_contact-secret',
@@ -116,11 +141,20 @@ describe('contact HTTP endpoint', () => {
     expect(sends).toBe(0)
   })
 
-  it('fails closed before sending when CAPTCHA is configured without a verifier', async () => {
+  it('fails closed before sending when Turnstile is configured without its secret', async () => {
     mocks.config.contactCaptchaProvider = 'turnstile'
     const response = await post({ ...body, captchaToken: 'fake' })
     expect(response.status).toBe(503)
     expect(await response.json()).toMatchObject({ data: { code: 'unavailable' } })
+    expect(sends).toBe(0)
+  })
+
+  it('maps an oversized Turnstile token to the sanitized contact verification response', async () => {
+    mocks.config.contactCaptchaProvider = 'turnstile'
+    mocks.config.turnstileManagedSecret = 'managed-contact-secret'
+    const response = await post({ ...body, captchaToken: 'x'.repeat(2_049) })
+    expect(response.status).toBe(403)
+    expect(await response.json()).toMatchObject({ data: { code: 'captchaFailed' } })
     expect(sends).toBe(0)
   })
 

@@ -4,11 +4,12 @@ import { useRuntimeConfig } from 'nitropack/runtime'
 import { $fetch } from 'ofetch'
 import type { ContactSubmitResponse, ContactSubmission } from '~~/types/contact'
 import { createAccountMailTransport } from '~~/server/utils/account-mail/transport'
-import { CONTACT_MAX_BODY_BYTES, ContactError, validateContactSubmission, verifyContactCaptcha } from '~~/server/utils/contact/guard'
+import { CONTACT_MAX_BODY_BYTES, ContactError, validateContactSubmission } from '~~/server/utils/contact/guard'
 import { buildContactMail, resolveContactMailConfig, type ContactMailConfig } from '~~/server/utils/contact/mail'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
+import { TurnstileError, verifyTurnstile } from '~~/server/utils/security/turnstile'
 
 const FIFTEEN_MINUTES = 15 * 60_000
 let limiter: SecurityRateLimiter | undefined
@@ -60,15 +61,19 @@ export default defineEventHandler(async event => {
     security?: { rateLimitKey?: string, trustedClientIpHeader?: string }
     contactClientIpHeader?: string
     contactCaptchaProvider?: string
+    turnstileManagedSecret?: string
+    turnstileHostnames?: string
     contactEmail?: ContactMailConfig
     accountEmail?: Parameters<typeof resolveContactMailConfig>[1]
   }
   const rateLimitKey = String(config.security?.rateLimitKey ?? '')
+  const captchaProvider = String(config.contactCaptchaProvider ?? 'none')
   const sharedTrustedHeader = String(config.security?.trustedClientIpHeader ?? '')
   const trustedHeader = (sharedTrustedHeader.trim()
     ? sharedTrustedHeader
     : String(config.contactClientIpHeader ?? '').trim().toLowerCase()) as TrustedClientIpHeader
   let input: ContactSubmission | undefined
+  let captchaToken: unknown
   try {
     return await guardPublicMutation(event, {
       allowedOrigin: String(config.public.siteUrl || ''),
@@ -78,12 +83,34 @@ export default defineEventHandler(async event => {
       ipLimits: clientIp => [{ scope: 'public:contact:ip:5:15m', identifier: clientIp, limit: 5, windowMs: FIFTEEN_MINUTES }],
       beforeBody: clientIp => acquireBodyRead(rateLimitKey, clientIp, () => setResponseHeader(event, 'Retry-After', 1)),
       businessLimits: (body) => {
-        input = validateContactSubmission(body)
+        captchaToken = body && typeof body === 'object' && !Array.isArray(body)
+          ? (body as Record<string, unknown>).captchaToken
+          : undefined
+        const submission = captchaProvider === 'turnstile' && body && typeof body === 'object' && !Array.isArray(body)
+          ? { ...body, captchaToken: undefined }
+          : body
+        input = validateContactSubmission(submission)
         return []
       },
     }, async ({ clientIp }) => {
       setResponseHeader(event, 'Cache-Control', 'private, no-store')
-      await verifyContactCaptcha(String(config.contactCaptchaProvider ?? 'none'), input!.captchaToken, { ip: clientIp })
+      try {
+        await verifyTurnstile({
+          provider: captchaProvider,
+          token: captchaToken,
+          secret: config.turnstileManagedSecret,
+          hostnames: config.turnstileHostnames,
+          action: 'contact',
+          remoteIp: clientIp,
+        })
+      }
+      catch (error) {
+        if (!(error instanceof TurnstileError)) throw error
+        const code = error.statusCode === 503
+          ? 'unavailable'
+          : typeof captchaToken !== 'string' || !captchaToken.trim() ? 'captchaRequired' : 'captchaFailed'
+        throw new ContactError(error.statusCode, code)
+      }
       const mailConfig = resolveContactMailConfig(config.contactEmail, config.accountEmail)
       let transport
       try { transport = createAccountMailTransport(mailConfig, $fetch) } catch { throw new ContactError(503, 'unavailable') }
