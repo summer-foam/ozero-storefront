@@ -104,6 +104,9 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
+    security: {
+      rateLimitKey: '',
+    },
     restock: {
       enabled: false,
       sendingEnabled: false,
