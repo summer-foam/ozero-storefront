@@ -15,7 +15,7 @@ mockNuxtImport('useRuntimeConfig', () => () => runtime)
 mockNuxtImport('useStorefrontMarket', () => () => market)
 vi.stubGlobal('$fetch', (url: string, options: unknown) => url === '/api/shopify/cart' ? request(url, options) : Promise.resolve({}))
 const line = { id: 'gid://shopify/CartLine/1', productId: 'gid://shopify/Product/1', skuId: 'gid://shopify/ProductVariant/1', title: 'Glove', quantity: 1, price: 20, image: '', variant: '', currency: 'USD' }
-const cart = (country = 'US'): Cart => ({ id: 'gid://shopify/Cart/1', buyerCountryCode: country, currency: 'USD', items: [{ ...line }], total: 20 })
+const cart = (country = 'US'): Cart => ({ id: 'gid://shopify/Cart/1', checkoutUrl: 'https://shop.test/checkout', buyerCountryCode: country, currency: 'USD', items: [{ ...line }], total: 20 })
 let store: ReturnType<typeof useCartStore>
 beforeEach(() => {
   localStorage.clear()
@@ -24,7 +24,10 @@ beforeEach(() => {
   market.countryCode = ref('US')
   store = useCartStore()
 })
-afterEach(() => store.$dispose())
+afterEach(() => {
+  store.$dispose()
+  vi.restoreAllMocks()
+})
 
 describe('cart market synchronization', () => {
   it('waits for deferred persisted-cart hydration before allowing a new write', async () => {
@@ -94,33 +97,55 @@ describe('cart market synchronization', () => {
     request.mockResolvedValue({ cart: cart() })
     expect(await store.ensureCurrentMarket()).toBe(true)
   })
-  it('checks a cart on window return without flashing an error and deduplicates focus events', async () => {
+  it('silently checks a stale cart on window return and deduplicates focus events', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
     store.replaceFromShopify(cart())
     let finish!: (value: { cart: Cart }) => void
     request.mockReturnValue(new Promise(resolve => { finish = resolve }))
+    now.mockReturnValue(1_300_000)
     window.dispatchEvent(new Event('focus'))
     window.dispatchEvent(new Event('focus'))
     expect(store.syncError).toBe(false)
-    expect(store.marketBusy).toBe(true)
-    expect(store.checkoutUrl).toBe('')
+    expect(store.marketBusy).toBe(false)
+    expect(store.updating).toBe(false)
+    expect(store.checkoutUrl).toBe('https://shop.test/checkout')
     await nextTick()
     expect(request).toHaveBeenCalledTimes(1)
-    finish({ cart: cart() })
-    await store.waitForCartWrites()
+    expect(request).toHaveBeenCalledWith('/api/shopify/cart', {
+      method: 'POST',
+      body: { operation: 'get', cartId: cart().id, country: 'US', language: 'EN' },
+    })
+    finish({ cart: { ...cart(), items: [{ ...line, quantity: 2 }] } })
+    await vi.waitFor(() => expect(store.items[0]?.quantity).toBe(2))
     expect(store.marketReady).toBe(true)
     expect(store.syncError).toBe(false)
   })
-  it('shows a real recovery failure only after the request fails and keeps the cart for retry', async () => {
+
+  it('skips the focus refresh while the last successful synchronization is under five minutes old', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
+    store.replaceFromShopify(cart())
+    now.mockReturnValue(1_299_999)
+    window.dispatchEvent(new Event('focus'))
+    await nextTick()
+    expect(request).not.toHaveBeenCalled()
+    expect(store.marketReady).toBe(true)
+    expect(store.checkoutUrl).toBe('https://shop.test/checkout')
+  })
+
+  it('keeps a stale cart usable when its silent focus refresh fails', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
     store.replaceFromShopify(cart())
     request.mockRejectedValue(new Error('offline'))
+    now.mockReturnValue(1_300_000)
     window.dispatchEvent(new Event('focus'))
     expect(store.syncError).toBe(false)
-    await store.waitForCartWrites()
-    expect(store.syncError).toBe(true)
-    expect(store.items).toEqual([line])
-    request.mockResolvedValue({ cart: cart() })
-    expect(await store.ensureCurrentMarket()).toBe(true)
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1))
+    await nextTick()
     expect(store.syncError).toBe(false)
+    expect(store.marketBusy).toBe(false)
+    expect(store.updating).toBe(false)
+    expect(store.items).toEqual([line])
+    expect(store.checkoutUrl).toBe('https://shop.test/checkout')
   })
   it('does not invalidate a checkout session merely because its parent window gains focus', async () => {
     store.replaceFromShopify(cart())

@@ -19,6 +19,7 @@ import { computed, getCurrentInstance, onMounted, onScopeDispose, ref, watch } f
 import { defineStore } from 'pinia'
 
 const CART_STORAGE_KEY = 'ozero_cart_v1'
+const CART_FOCUS_SYNC_TTL_MS = 5 * 60 * 1000
 
 export interface CartAddResult {
   success: boolean
@@ -77,6 +78,8 @@ export const useCartStore = defineStore('cart', () => {
       && items.value.every(item => item.currency === 'USD') && costCurrencyCodes.value.every(code => code === 'USD'))))
   const marketBusy = computed(() => marketSwitchPending.value || marketSyncPending.value)
   let syncOperation: { country: string; intent: number; promise: Promise<boolean> } | undefined
+  let focusSyncOperation: Promise<void> | undefined
+  let lastRemoteSyncAt = 0
   let generation = 0
   let intentGeneration = 0
   let hydrated = false
@@ -171,13 +174,7 @@ export const useCartStore = defineStore('cart', () => {
       syncError.value = false
     }
     const onFocus = () => {
-      // Another tab may have changed Shopify while this document was hidden.
-      if (cartId.value && !runtime.public.useMock && !checkoutPending.value && !marketBusy.value) {
-        invalidationRevision.value++
-        buyerCountryCode.value = ''
-        checkoutUrl.value = ''
-        void ensureCurrentMarket()
-      }
+      void refreshStaleCartSilently()
     }
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', invalidate)
@@ -415,8 +412,38 @@ export const useCartStore = defineStore('cart', () => {
     shippingDiscountTotal.value = cart.items.length ? cart.shippingDiscountTotal ?? 0 : 0
     items.value = cart.items
     confirmedItems = cart.items.map(item => ({ ...item }))
+    lastRemoteSyncAt = Date.now()
     // Country-only changes can leave item JSON identical. Notify other tabs.
     persistedRevision.value = crypto.randomUUID()
+  }
+
+  function refreshStaleCartSilently(): Promise<void> {
+    if (!cartId.value || runtime.public.useMock || checkoutPending.value || marketBusy.value || updating.value
+      || (lastRemoteSyncAt > 0 && Date.now() - lastRemoteSyncAt < CART_FOCUS_SYNC_TTL_MS)) return Promise.resolve()
+    if (focusSyncOperation) return focusSyncOperation
+
+    const id = cartId.value
+    const country = market.countryCode.value
+    const version = generation
+    const revision = persistedRevision.value
+    const localSnapshot = JSON.stringify([items.value, discountCodes.value, total.value])
+    const context = requestContext(country)
+    focusSyncOperation = (async () => {
+      try {
+        const result = await getShopifyCart(id, context)
+        const unchanged = cartId.value === id && generation === version && market.countryCode.value === country
+          && persistedRevision.value === revision && !checkoutPending.value && !marketBusy.value && !updating.value
+          && JSON.stringify([items.value, discountCodes.value, total.value]) === localSnapshot
+        if (!unchanged) return
+        if (result.cart === null) { clear(); return }
+        if (result.cart.id !== id || result.cart.buyerCountryCode !== country || result.cart.currency !== 'USD'
+          || result.cart.items.some(item => item.currency !== 'USD')
+          || (result.cart.costCurrencyCodes ?? []).some(code => code !== 'USD')) return
+        replaceFromShopify(result.cart)
+        syncError.value = false
+      } catch { /* Focus refresh is optional; keep the confirmed cart usable. */ }
+    })().finally(() => { focusSyncOperation = undefined })
+    return focusSyncOperation
   }
 
   function syncRemoteCart(id: string): Promise<boolean> {
