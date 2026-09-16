@@ -150,7 +150,22 @@ describe('contact HTTP endpoint', () => {
     const response = await post(serialized, { 'cf-connecting-ip': '192.0.2.63' }, true)
     expect(response.status).toBe(413)
     expect(await response.json()).toMatchObject({ data: { code: 'tooLarge' } })
-    expect(sends).toBe(0)
+    const recovered = await post(body, { 'cf-connecting-ip': '192.0.2.63' })
+    expect(recovered.status).toBe(200)
+    expect(sends).toBe(1)
+  })
+
+  it('releases the body-read slot after malformed JSON and accepts the next same-IP request', async () => {
+    const malformed = await post('{', { 'cf-connecting-ip': '192.0.2.68' }, true)
+    expect(malformed.status).toBe(400)
+    expect(await malformed.json()).toMatchObject({
+      statusMessage: 'Check the submitted fields and try again.',
+      message: 'Check the submitted fields and try again.',
+      data: { code: 'invalid' },
+    })
+    const recovered = await post(body, { 'cf-connecting-ip': '192.0.2.68' })
+    expect(recovered.status).toBe(200)
+    expect(sends).toBe(1)
   })
 
   it('checks the envelope before missing-key failure and then fails closed for a valid envelope', async () => {
@@ -200,6 +215,11 @@ describe('contact HTTP endpoint', () => {
       const denied = await post(body, { 'cf-connecting-ip': '192.0.2.67' })
       expect(denied.status).toBe(429)
       expect(denied.headers.get('retry-after')).toBe('1')
+      expect(await denied.json()).toMatchObject({
+        statusMessage: 'Too many contact requests. Try again later.',
+        message: 'Too many contact requests. Try again later.',
+        data: { code: 'rateLimited' },
+      })
       expect(sends).toBe(0)
     } catch (error) {
       denialError = error
@@ -209,6 +229,9 @@ describe('contact HTTP endpoint', () => {
     expect((await firstResponse).status).toBe(200)
     expect(sends).toBe(1)
     if (denialError) throw denialError
+    const third = await post(body, { 'cf-connecting-ip': '192.0.2.67' })
+    expect(third.status).toBe(200)
+    expect(sends).toBe(2)
   })
 
   it('sanitizes provider failures and sends only once', async () => {

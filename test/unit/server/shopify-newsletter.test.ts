@@ -183,6 +183,7 @@ describe('Shopify newsletter HTTP endpoint', () => {
     runtime.security.rateLimitKey = ''
     const invalid = await post({ email: 'route@example.com', consent: true }, { 'content-type': 'text/plain' })
     expect(invalid.status).toBe(415)
+    expect(await invalid.json()).toMatchObject({ statusMessage: 'JSON is required.' })
     expect(invalid.headers.get('cache-control')).toBe('no-store')
     const missingOrigin = await fetch(url, {
       method: 'POST',
@@ -190,8 +191,10 @@ describe('Shopify newsletter HTTP endpoint', () => {
       body: JSON.stringify({ email: 'route@example.com', consent: true }),
     })
     expect(missingOrigin.status).toBe(403)
+    expect(await missingOrigin.json()).toMatchObject({ statusMessage: 'Cross-site requests are not allowed.' })
     const valid = await post({ email: 'route@example.com', consent: true })
     expect(valid.status).toBe(503)
+    expect(await valid.json()).toMatchObject({ statusMessage: 'Shopify newsletter is not configured' })
     expect(valid.headers.get('cache-control')).toBe('no-store')
     expect(events).toEqual([])
   })
@@ -202,6 +205,16 @@ describe('Shopify newsletter HTTP endpoint', () => {
     expect(Buffer.byteLength(body)).toBeGreaterThan(2_048)
     const response = await post(body, {}, true)
     expect(response.status).toBe(413)
+    expect(await response.json()).toMatchObject({ statusMessage: 'Subscription request is too large.' })
+    expect(events).toEqual([])
+  })
+
+  it('maps malformed JSON to the existing newsletter input response before Shopify', async () => {
+    const response = await post('{', {}, true)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({
+      statusMessage: 'A valid email and marketing consent are required.',
+    })
     expect(events).toEqual([])
   })
 
@@ -211,6 +224,7 @@ describe('Shopify newsletter HTTP endpoint', () => {
     }
     const denied = await post('{', { 'cf-connecting-ip': '192.0.2.20' }, true)
     expect(denied.status).toBe(429)
+    expect(await denied.json()).toMatchObject({ statusMessage: 'Please try again later.' })
     expect(denied.headers.get('retry-after')).toBe('900')
     expect(events).toEqual([])
   })

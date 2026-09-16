@@ -12,6 +12,7 @@ export interface PublicMutationGuardOptions<T> extends JsonMutationPolicy {
   trustedHeader?: TrustedClientIpHeader
   limiter: SecurityRateLimiter | (() => SecurityRateLimiter)
   ipLimits?: (clientIp: string) => readonly RateLimitRequest[]
+  beforeBody?: (clientIp: string) => undefined | (() => void)
   businessLimits?: (body: T, clientIp: string) => readonly RateLimitRequest[]
 }
 
@@ -34,7 +35,14 @@ export async function guardPublicMutation<T, TResult>(
   const clientIp = resolveClientIp(event, { trustedHeader: options.trustedHeader })
   const limiter = typeof options.limiter === 'function' ? options.limiter() : options.limiter
   applyLimits(event, limiter, options.ipLimits?.(clientIp) ?? [])
-  const body = await readBoundedJsonBody<T>(event, options.maxBytes)
+  const releaseBody = options.beforeBody?.(clientIp)
+  let body: T
+  try {
+    body = await readBoundedJsonBody<T>(event, options.maxBytes)
+  }
+  finally {
+    releaseBody?.()
+  }
   applyLimits(event, limiter, options.businessLimits?.(body, clientIp) ?? [])
   return handler({ body, clientIp })
 }

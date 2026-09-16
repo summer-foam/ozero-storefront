@@ -55,6 +55,7 @@ beforeEach(async () => {
   runtime.public.siteUrl = 'https://shop.test'
   runtime.security.rateLimitKey = 'test-only-private-hmac-key'
   runtime.security.trustedClientIpHeader = ''
+  runtime.customerSessionSecret = 's'.repeat(48)
   runtime.customerSessionDir = directory
   discovery.mockResolvedValue({ authorization_endpoint: 'https://shopify.com/authentication/1/oauth/authorize' })
 })
@@ -82,14 +83,26 @@ describe('email-first Shopify login route', () => {
   })
 
   it('rejects invalid envelopes before starting Customer Account discovery', async () => {
-    await expect(login(event({ email: 'buyer@example.com' }, 'https://evil.test').event)).rejects.toMatchObject({ statusCode: 403 })
-    await expect(login(event({ email: 'buyer@example.com' }, 'https://shop.test', { 'sec-fetch-site': 'cross-site' }, '203.0.113.9').event)).rejects.toMatchObject({ statusCode: 403 })
-    await expect(login(event({ email: 'buyer@example.com' }, 'https://shop.test', { 'content-type': 'text/plain' }, '203.0.113.10').event)).rejects.toMatchObject({ statusCode: 415 })
+    await expect(login(event({ email: 'buyer@example.com' }, 'https://evil.test').event)).rejects.toMatchObject({
+      statusCode: 403, statusMessage: 'Invalid request origin.', message: 'Invalid request origin.',
+    })
+    await expect(login(event({ email: 'buyer@example.com' }, 'https://shop.test', { 'sec-fetch-site': 'cross-site' }, '203.0.113.9').event)).rejects.toMatchObject({
+      statusCode: 403, statusMessage: 'Invalid request origin.', message: 'Invalid request origin.',
+    })
+    await expect(login(event({ email: 'buyer@example.com' }, 'https://shop.test', { 'content-type': 'text/plain' }, '203.0.113.10').event)).rejects.toMatchObject({
+      statusCode: 415, statusMessage: 'Invalid sign-in request.', message: 'Invalid sign-in request.',
+    })
     expect(discovery).not.toHaveBeenCalled()
   })
 
-  it.each(['{', '{}', JSON.stringify({ email: 'bad' })])('rejects malformed input without contacting Shopify: %s', async (body) => {
-    await expect(login(event(body, 'https://shop.test', {}, `203.0.113.${body.length + 20}`).event)).rejects.toMatchObject({ statusCode: 400 })
+  it.each([
+    ['{', 'Invalid sign-in request.'],
+    ['{}', 'Please enter a valid email address.'],
+    [JSON.stringify({ email: 'bad' }), 'Please enter a valid email address.'],
+  ])('rejects malformed input without contacting Shopify: %s', async (body, message) => {
+    await expect(login(event(body, 'https://shop.test', {}, `203.0.113.${body.length + 20}`).event)).rejects.toMatchObject({
+      statusCode: 400, statusMessage: message, message,
+    })
     expect(discovery).not.toHaveBeenCalled()
   })
 
@@ -97,19 +110,32 @@ describe('email-first Shopify login route', () => {
     const body = JSON.stringify({ email: 'buyer@example.com', padding: '雪'.repeat(1_360) })
     expect(body.length).toBeLessThan(4_096)
     expect(Buffer.byteLength(body)).toBeGreaterThan(4_096)
-    await expect(login(event(body, 'https://shop.test', {}, '203.0.113.40', false).event)).rejects.toMatchObject({ statusCode: 413 })
+    await expect(login(event(body, 'https://shop.test', {}, '203.0.113.40', false).event)).rejects.toMatchObject({
+      statusCode: 413, statusMessage: 'Invalid sign-in request.', message: 'Invalid sign-in request.',
+    })
     expect(discovery).not.toHaveBeenCalled()
   })
 
   it('checks the envelope before missing-key failure and then fails closed for a valid envelope', async () => {
     runtime.security.rateLimitKey = ''
     const invalid = event({ email: 'buyer@example.com' }, 'https://shop.test', { 'content-type': 'text/plain' }, '203.0.113.41')
-    await expect(login(invalid.event)).rejects.toMatchObject({ statusCode: 415 })
+    await expect(login(invalid.event)).rejects.toMatchObject({
+      statusCode: 415, statusMessage: 'Invalid sign-in request.', message: 'Invalid sign-in request.',
+    })
     expect(invalid.responseHeaders.get('cache-control')).toBe('no-store')
     const valid = event({ email: 'buyer@example.com' }, 'https://shop.test', {}, '203.0.113.42')
-    await expect(login(valid.event)).rejects.toMatchObject({ statusCode: 503 })
+    await expect(login(valid.event)).rejects.toMatchObject({
+      statusCode: 503, statusMessage: 'Your account is temporarily unavailable. Please retry.', message: 'Your account is temporarily unavailable. Please retry.',
+    })
     expect(valid.responseHeaders.get('cache-control')).toBe('no-store')
     expect(discovery).not.toHaveBeenCalled()
+  })
+
+  it('preserves the existing Customer Account configuration failure contract', async () => {
+    runtime.customerSessionSecret = ''
+    await expect(login(event({ email: 'config@example.com' }, 'https://shop.test', {}, '203.0.113.43').event)).rejects.toMatchObject({
+      statusCode: 503, statusMessage: 'Customer sessions are not configured.', message: 'Customer sessions are not configured.',
+    })
   })
 
   it('limits login attempts to 30 per IP with an accurate Retry-After before discovery', async () => {
@@ -117,7 +143,9 @@ describe('email-first Shopify login route', () => {
       await expect(login(event('{}', 'https://shop.test', {}, '198.51.100.30').event)).rejects.toMatchObject({ statusCode: 400 })
     }
     const denied = event('{}', 'https://shop.test', {}, '198.51.100.30')
-    await expect(login(denied.event)).rejects.toMatchObject({ statusCode: 429 })
+    await expect(login(denied.event)).rejects.toMatchObject({
+      statusCode: 429, statusMessage: 'Too many sign-in attempts. Please try again later.', message: 'Too many sign-in attempts. Please try again later.',
+    })
     expect(denied.responseHeaders.get('retry-after')).toBe(900)
     expect(discovery).not.toHaveBeenCalled()
   })

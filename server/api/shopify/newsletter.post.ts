@@ -17,6 +17,29 @@ function newsletterLimiter(rateLimitKey: string): SecurityRateLimiter {
   return limiter ??= createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
 }
 
+function newsletterRouteError(error: unknown): never {
+  if (error instanceof NewsletterInputError) throw createError({ statusCode: 400, statusMessage: error.message, message: error.message })
+  if (error instanceof NewsletterConfigurationError) throw createError({ statusCode: 503, statusMessage: error.message, message: error.message })
+  if (isError(error)) {
+    const statusMessage = error.statusCode === 400
+      ? 'A valid email and marketing consent are required.'
+      : error.statusCode === 403
+        ? 'Cross-site requests are not allowed.'
+        : error.statusCode === 413
+          ? 'Subscription request is too large.'
+          : error.statusCode === 415
+            ? 'JSON is required.'
+            : error.statusCode === 429
+              ? 'Please try again later.'
+              : error.statusCode === 503
+                ? 'Shopify newsletter is not configured'
+                : 'Shopify newsletter is temporarily unavailable'
+    const statusCode = [400, 403, 413, 415, 429, 503].includes(error.statusCode) ? error.statusCode : 502
+    throw createError({ statusCode, statusMessage, message: statusMessage })
+  }
+  throw createError({ statusCode: 502, statusMessage: 'Shopify newsletter is temporarily unavailable', message: 'Shopify newsletter is temporarily unavailable' })
+}
+
 export default defineEventHandler(async (event) => {
   const runtime = useRuntimeConfig(event)
   const security = runtime.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
@@ -43,9 +66,6 @@ export default defineEventHandler(async (event) => {
       return await subscribeShopifyNewsletter(body, cachedClient)
     })
   } catch (error) {
-    if (isError(error)) throw error
-    if (error instanceof NewsletterInputError) throw createError({ statusCode: 400, statusMessage: error.message })
-    if (error instanceof NewsletterConfigurationError) throw createError({ statusCode: 503, statusMessage: error.message })
-    throw createError({ statusCode: 502, statusMessage: 'Shopify newsletter is temporarily unavailable' })
+    newsletterRouteError(error)
   }
 })

@@ -1,6 +1,6 @@
-import { defineEventHandler, getCookie } from 'h3'
+import { createError, defineEventHandler, getCookie, isError } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
-import { authorizationUrl, createAuthTransaction, parseSignInInput } from '~~/server/utils/shopify/customer-auth'
+import { authorizationUrl, createAuthTransaction, CustomerAuthError, parseSignInInput } from '~~/server/utils/shopify/customer-auth'
 import { createCustomerClient } from '~~/services/shopify/customer'
 import { customerConfig, customerStorage, privateCustomerResponse, setCustomerCookie, TRANSACTION_COOKIE, customerRouteError } from '~~/server/utils/shopify/customer-session'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
@@ -15,29 +15,43 @@ function loginLimiter(rateLimitKey: string): SecurityRateLimiter {
   return limiter ??= createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
 }
 
+function loginRouteError(error: unknown): never {
+  if (error instanceof CustomerAuthError) customerRouteError(error)
+  if (!isError(error)) customerRouteError(error)
+  if (error.statusCode === 502) throw error
+  const statusMessage = error.statusCode === 403
+    ? 'Invalid request origin.'
+    : [400, 413, 415].includes(error.statusCode)
+      ? 'Invalid sign-in request.'
+      : error.statusCode === 429
+        ? 'Too many sign-in attempts. Please try again later.'
+        : 'Your account is temporarily unavailable. Please retry.'
+  throw createError({ statusCode: error.statusCode, statusMessage, message: statusMessage })
+}
+
 export default defineEventHandler(async (event) => {
   privateCustomerResponse(event)
   const runtime = useRuntimeConfig(event)
   const security = runtime.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
   let input: ReturnType<typeof parseSignInInput> | undefined
-  return guardPublicMutation(event, {
-    allowedOrigin: String(runtime.public.siteUrl ?? ''),
-    maxBytes: 4_096,
-    trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
-    limiter: () => loginLimiter(String(security?.rateLimitKey ?? '')),
-    ipLimits: clientIp => [{ scope: 'public:login:ip:30:15m', identifier: clientIp, limit: 30, windowMs: FIFTEEN_MINUTES }],
-    businessLimits: (body) => {
-      try { input = parseSignInInput(body) } catch (error) { customerRouteError(error) }
-      return [{
-        scope: 'public:login:email:10:15m',
-        identifier: input!.email.trim().toLowerCase(),
-        limit: 10,
-        windowMs: FIFTEEN_MINUTES,
-      }]
-    },
-  }, async () => {
-    privateCustomerResponse(event)
-    try {
+  try {
+    return await guardPublicMutation(event, {
+      allowedOrigin: String(runtime.public.siteUrl ?? ''),
+      maxBytes: 4_096,
+      trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
+      limiter: () => loginLimiter(String(security?.rateLimitKey ?? '')),
+      ipLimits: clientIp => [{ scope: 'public:login:ip:30:15m', identifier: clientIp, limit: 30, windowMs: FIFTEEN_MINUTES }],
+      businessLimits: (body) => {
+        input = parseSignInInput(body)
+        return [{
+          scope: 'public:login:email:10:15m',
+          identifier: input.email.trim().toLowerCase(),
+          limit: 10,
+          windowMs: FIFTEEN_MINUTES,
+        }]
+      },
+    }, async () => {
+      privateCustomerResponse(event)
       const config = customerConfig()
       const client = createCustomerClient(config)
       const endpoints = await client.discovery()
@@ -48,6 +62,6 @@ export default defineEventHandler(async (event) => {
       setCustomerCookie(event, TRANSACTION_COOKIE, id, 600)
       // The email is only a hint. Identity still comes from Shopify's verified callback.
       return { url: authorizationUrl(endpoints.authorization_endpoint, config.customerAccountClientId, client.callback, tx, input!.email) }
-    } catch (error) { customerRouteError(error) }
-  })
+    })
+  } catch (error) { loginRouteError(error) }
 })

@@ -8,7 +8,7 @@ import { CONTACT_MAX_BODY_BYTES, ContactError, validateContactSubmission, verify
 import { buildContactMail, resolveContactMailConfig, type ContactMailConfig } from '~~/server/utils/contact/mail'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
-import { resolveClientIp, type TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
+import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
 
 const FIFTEEN_MINUTES = 15 * 60_000
 let limiter: SecurityRateLimiter | undefined
@@ -65,22 +65,15 @@ export default defineEventHandler(async event => {
   const rateLimitKey = String(config.security?.rateLimitKey ?? '')
   const trustedHeader = String(config.security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader
   let input: ContactSubmission | undefined
-  let releaseBodyRead = () => {}
   try {
     return await guardPublicMutation(event, {
       allowedOrigin: String(config.public.siteUrl || ''),
       maxBytes: CONTACT_MAX_BODY_BYTES,
       trustedHeader,
-      limiter: () => {
-        const activeLimiter = contactLimiter(rateLimitKey)
-        const clientIp = resolveClientIp(event, { trustedHeader })
-        releaseBodyRead = acquireBodyRead(rateLimitKey, clientIp, () => setResponseHeader(event, 'Retry-After', 1))
-        return activeLimiter
-      },
+      limiter: () => contactLimiter(rateLimitKey),
       ipLimits: clientIp => [{ scope: 'public:contact:ip:5:15m', identifier: clientIp, limit: 5, windowMs: FIFTEEN_MINUTES }],
+      beforeBody: clientIp => acquireBodyRead(rateLimitKey, clientIp, () => setResponseHeader(event, 'Retry-After', 1)),
       businessLimits: (body) => {
-        releaseBodyRead()
-        releaseBodyRead = () => {}
         input = validateContactSubmission(body)
         return []
       },
@@ -101,7 +94,5 @@ export default defineEventHandler(async event => {
       error: true, statusCode: failure.statusCode, statusMessage, message: statusMessage,
       data: { code: failure.code, ...(failure.errors ? { errors: failure.errors } : {}) },
     }), 'application/json')
-  } finally {
-    releaseBodyRead()
   }
 })

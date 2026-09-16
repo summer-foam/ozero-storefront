@@ -72,9 +72,39 @@ describe('public mutation guard composition', () => {
     const body = Readable.from((async function* () { consumed = true; yield '{}' })())
     const { event, responseHeaders } = requestEvent(body, { 'content-length': '999' })
 
-    await expect(guardPublicMutation(event, options({ limiter, ipLimits, maxBytes: 5 }), () => 'unreachable')).rejects.toMatchObject({ statusCode: 429 })
+    const beforeBody = vi.fn()
+    await expect(guardPublicMutation(event, options({ limiter, ipLimits, maxBytes: 5, beforeBody }), () => 'unreachable')).rejects.toMatchObject({ statusCode: 429 })
     expect(consumed).toBe(false)
+    expect(beforeBody).not.toHaveBeenCalled()
     expect(responseHeaders.get('retry-after')).toBe('2')
+  })
+
+  it('acquires immediately before body reading and releases before business limits', async () => {
+    const lifecycle: string[] = []
+    const body = Readable.from((async function* () { lifecycle.push('read'); yield '{"email":"person@example.com"}' })())
+    const { event } = requestEvent(body)
+
+    await expect(guardPublicMutation<{ email: string }, string>(event, options({
+      beforeBody: () => {
+        lifecycle.push('acquire')
+        return () => { lifecycle.push('release') }
+      },
+      businessLimits: () => { lifecycle.push('business'); return [] },
+    }), () => { lifecycle.push('handler'); return 'saved' })).resolves.toBe('saved')
+
+    expect(lifecycle).toEqual(['acquire', 'read', 'release', 'business', 'handler'])
+  })
+
+  it.each([
+    ['malformed JSON', Readable.from(['{']), 256, 400],
+    ['oversized JSON', Readable.from(['123456']), 5, 413],
+  ])('releases the before-body lifecycle after %s', async (_label, body, maxBytes, statusCode) => {
+    const release = vi.fn()
+    const { event } = requestEvent(body)
+
+    await expect(guardPublicMutation(event, options({ beforeBody: () => release, maxBytes }), () => 'unreachable'))
+      .rejects.toMatchObject({ statusCode })
+    expect(release).toHaveBeenCalledOnce()
   })
 
   it('parses bounded JSON before applying business-key limits and never calls the handler when denied', async () => {
