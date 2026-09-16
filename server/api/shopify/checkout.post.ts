@@ -38,7 +38,7 @@ export default defineEventHandler(async event => {
     allowedOrigin: String(runtime.public.siteUrl ?? ''),
     maxBytes: 8_192,
     trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
-    limiter: checkoutLimiter(String(security?.rateLimitKey ?? '')),
+    limiter: () => checkoutLimiter(String(security?.rateLimitKey ?? '')),
     ipLimits: clientIp => [{ scope: 'commerce:checkout:ip:20:15m', identifier: clientIp, limit: 20, windowMs: FIFTEEN_MINUTES }],
     businessLimits: (body) => {
       try {

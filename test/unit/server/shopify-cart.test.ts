@@ -257,6 +257,14 @@ describe('Shopify cart route mutation guard', () => {
     expect(runCart).not.toHaveBeenCalled()
   })
 
+  it('rejects an invalid envelope before reporting missing rate-limit security', async () => {
+    runtime.security.rateLimitKey = ''
+    const { event, responseHeaders } = routeEvent(validRead(), { 'content-type': 'text/plain' })
+    await expect(cartRoute(event)).rejects.toMatchObject({ statusCode: 415 })
+    expect(responseHeaders.get('cache-control')).toBe('no-store')
+    expect(runCart).not.toHaveBeenCalled()
+  })
+
   it('fails closed on an unsupported trusted client IP header', async () => {
     runtime.security.trustedClientIpHeader = 'x-forwarded-for'
     const { event } = routeEvent(validRead(), { 'x-forwarded-for': '192.0.2.1' })

@@ -10,7 +10,7 @@ export interface PublicMutationContext<T> {
 
 export interface PublicMutationGuardOptions<T> extends JsonMutationPolicy {
   trustedHeader?: TrustedClientIpHeader
-  limiter: SecurityRateLimiter
+  limiter: SecurityRateLimiter | (() => SecurityRateLimiter)
   ipLimits?: (clientIp: string) => readonly RateLimitRequest[]
   businessLimits?: (body: T, clientIp: string) => readonly RateLimitRequest[]
 }
@@ -32,8 +32,9 @@ export async function guardPublicMutation<T, TResult>(
   setResponseHeader(event, 'Cache-Control', 'no-store')
   assertJsonMutationRequest(event, options)
   const clientIp = resolveClientIp(event, { trustedHeader: options.trustedHeader })
-  applyLimits(event, options.limiter, options.ipLimits?.(clientIp) ?? [])
+  const limiter = typeof options.limiter === 'function' ? options.limiter() : options.limiter
+  applyLimits(event, limiter, options.ipLimits?.(clientIp) ?? [])
   const body = await readBoundedJsonBody<T>(event, options.maxBytes)
-  applyLimits(event, options.limiter, options.businessLimits?.(body, clientIp) ?? [])
+  applyLimits(event, limiter, options.businessLimits?.(body, clientIp) ?? [])
   return handler({ body, clientIp })
 }

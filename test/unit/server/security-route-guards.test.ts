@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream'
-import { createEvent } from 'h3'
+import { createError, createEvent } from 'h3'
 import { describe, expect, it, vi } from 'vitest'
 import { createSecurityRateLimiter } from '../../../server/utils/security/rate-limit'
 import { guardPublicMutation, type PublicMutationGuardOptions } from '../../../server/utils/security/route-guards'
@@ -41,6 +41,25 @@ describe('public mutation guard composition', () => {
   it('validates the request envelope before resolving or limiting the client IP', async () => {
     const { event } = requestEvent(Readable.from(['{}']), { 'content-type': 'text/plain', 'cf-connecting-ip': 'not-an-ip' })
     await expect(guardPublicMutation(event, options({ trustedHeader: 'cf-connecting-ip' }), () => 'unreachable')).rejects.toMatchObject({ statusCode: 415 })
+  })
+
+  it('resolves a deferred limiter only after envelope validation', async () => {
+    const unavailable = createError({ statusCode: 503, statusMessage: 'Request security is unavailable.' })
+    const resolveLimiter = vi.fn(() => { throw unavailable })
+    const invalid = requestEvent(Readable.from(['{}']), { 'content-type': 'text/plain' })
+
+    await expect(guardPublicMutation(invalid.event, options({
+      limiter: resolveLimiter,
+    }), () => 'unreachable')).rejects.toMatchObject({ statusCode: 415 })
+    expect(invalid.responseHeaders.get('cache-control')).toBe('no-store')
+    expect(resolveLimiter).not.toHaveBeenCalled()
+
+    const valid = requestEvent(Readable.from(['{}']))
+    await expect(guardPublicMutation(valid.event, options({
+      limiter: resolveLimiter,
+    }), () => 'unreachable')).rejects.toBe(unavailable)
+    expect(valid.responseHeaders.get('cache-control')).toBe('no-store')
+    expect(resolveLimiter).toHaveBeenCalledTimes(1)
   })
 
   it('applies cheap IP limits before Content-Length validation or body consumption', async () => {

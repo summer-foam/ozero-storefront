@@ -140,6 +140,22 @@ describe('hosted checkout identity boundary', () => {
     expect(fetcher).not.toHaveBeenCalled()
   })
 
+  it('rejects an invalid envelope before reporting missing rate-limit security', async () => {
+    runtime.security.rateLimitKey = ''
+    const requestEvent = event('guest', { 'content-type': 'text/plain' })
+    await expect(checkout(requestEvent.event)).rejects.toMatchObject({ statusCode: 415 })
+    expect(requestEvent.responseHeaders.get('cache-control')).toBe('no-store')
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('fails closed on missing rate-limit security after accepting a valid envelope', async () => {
+    runtime.security.rateLimitKey = ''
+    const requestEvent = event()
+    await expect(checkout(requestEvent.event)).rejects.toMatchObject({ statusCode: 503 })
+    expect(requestEvent.responseHeaders.get('cache-control')).toBe('no-store')
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
   it('rejects malformed session bindings before limiter or Shopify use', async () => {
     await expect(checkout(event('short-session').event)).rejects.toMatchObject({ statusCode: 409 })
     expect(fetcher).not.toHaveBeenCalled()

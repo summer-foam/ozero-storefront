@@ -54,6 +54,22 @@ describe('shipping route', () => {
     expect(quote).not.toHaveBeenCalled()
   })
 
+  it('rejects an invalid envelope before reporting missing rate-limit security', async () => {
+    runtime.security.rateLimitKey = ''
+    const requestEvent = event(request, { 'content-type': 'text/plain' })
+    await expect(shipping(requestEvent.event)).rejects.toMatchObject({ statusCode: 415 })
+    expect(requestEvent.responseHeaders.get('cache-control')).toBe('no-store')
+    expect(quote).not.toHaveBeenCalled()
+  })
+
+  it('fails closed on missing rate-limit security after accepting a valid envelope', async () => {
+    runtime.security.rateLimitKey = ''
+    const requestEvent = event()
+    await expect(shipping(requestEvent.event)).rejects.toMatchObject({ statusCode: 503 })
+    expect(requestEvent.responseHeaders.get('cache-control')).toBe('no-store')
+    expect(quote).not.toHaveBeenCalled()
+  })
+
   it('limits shipping quotes to 20 requests per IP per 15 minutes', async () => {
     for (let count = 0; count < 20; count += 1) {
       await shipping(event({ ...request, cartId: `gid://shopify/Cart/ip-${count}?key=secret` }, {}, '203.0.113.31').event)

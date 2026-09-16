@@ -66,7 +66,7 @@ export default defineEventHandler(async (event) => {
     allowedOrigin: String(runtime.public.siteUrl ?? ''),
     maxBytes: 262_144,
     trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
-    limiter: cartLimiter(String(security?.rateLimitKey ?? '')),
+    limiter: () => cartLimiter(String(security?.rateLimitKey ?? '')),
     businessLimits: (body, clientIp) => {
       try { request = parseShopifyCartRequest(body) }
       catch (error) {

@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
     allowedOrigin: String(runtime.public.siteUrl ?? ''),
     maxBytes: 65_536,
     trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
-    limiter: shippingLimiter(String(security?.rateLimitKey ?? '')),
+    limiter: () => shippingLimiter(String(security?.rateLimitKey ?? '')),
     ipLimits: clientIp => [{ scope: 'commerce:shipping:ip:20:15m', identifier: clientIp, limit: 20, windowMs: FIFTEEN_MINUTES }],
     businessLimits: (body) => {
       try { request = parseShippingQuoteRequest(body) }
