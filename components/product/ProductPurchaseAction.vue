@@ -5,21 +5,21 @@
     </p>
     <button
       type="button"
-      class="flex h-12 w-full items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] transition-opacity"
-      :class="purchase.isActionable
-        ? 'bg-neutral-900 text-white hover:opacity-80'
+      class="flex h-11 w-full items-center justify-center gap-2 rounded-[2px] text-sm transition-opacity"
+      :class="purchase.isActionable || needsSelection
+        ? 'bg-[#333] text-white hover:opacity-80'
         : 'cursor-not-allowed bg-[#E2E2E2] text-neutral-500'"
-      :disabled="!purchase.isActionable"
+      :disabled="!purchase.isActionable && !needsSelection"
       :aria-busy="purchase.isSubmitting"
       :aria-describedby="purchase.addError ? errorId : undefined"
-      @click="purchase.submit()"
+      @click="activate"
     >
       <UIcon v-if="purchase.isSubmitting" name="i-lucide-loader-circle" class="size-4 animate-spin" aria-hidden="true" />
       {{ purchase.isSubmitting
         ? $t('commerce.product.adding')
         : purchase.isNotifyMode && purchase.isActionable
           ? $t('commerce.restock.notifyMe')
-          : purchase.addLabel }}
+          : needsSelection ? $t('commerce.pdp.selectSize') : purchase.isNotifyMode ? $t('commerce.product.soldOutOnline') : $t('commerce.pdp.addToBag') }}
     </button>
   </div>
 </template>
@@ -29,4 +29,11 @@ import { ProductPurchaseKey } from '~~/composables/useProductPurchase'
 
 const purchase = inject(ProductPurchaseKey)!
 const errorId = useId()
+const needsSelection = computed(() => purchase.needsSize && !purchase.selectedSize && !purchase.isSubmitting)
+function activate() {
+  if (!needsSelection.value) return purchase.submit()
+  const target = document.getElementById('pdp-size-options')
+  target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
+  target?.querySelector<HTMLButtonElement>('button[aria-pressed]')?.focus({ preventScroll: true })
+}
 </script>

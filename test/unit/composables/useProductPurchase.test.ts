@@ -62,6 +62,30 @@ function productDetail(overrides: Partial<ProductDetail> = {}): ProductDetail {
 }
 
 describe('useProductPurchase', () => {
+  it('clears a size when the new color has no such variant, but retains an existing sold-out variant for restock', () => {
+    setActivePinia(createPinia())
+    const purchase = useProductPurchase(ref(productDetail({ variants: [
+      { skuId: 'black-s', colorId: 'black', sizeId: 's', price: 20, available: true },
+      { skuId: 'red-m', colorId: 'red', sizeId: 'm', price: 20, available: false },
+    ] })))
+    purchase.selectedSize = 's'
+    purchase.selectedColor = 'red'
+    expect(purchase.selectedSize).toBe('')
+    expect(purchase.canAdd).toBe(false)
+    purchase.selectedSize = 'm'
+    expect(purchase.isNotifyMode).toBe(true)
+  })
+
+  it('uses the selected variant image in the gallery state and cart payload', async () => {
+    const source = productDetail()
+    source.variants[1] = { ...source.variants[1]!, image: '/black-m.jpg' }
+    const purchase = useProductPurchase(ref(source))
+    purchase.selectedSize = 'm'
+    expect(purchase.selectedImage).toBe('/black-m.jpg')
+    await purchase.submit()
+    expect(useCartStore().items[0]?.image).toBe('/black-m.jpg')
+    expect(useCartStore().isOpen).toBe(true)
+  })
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())

@@ -34,6 +34,7 @@ export interface ProductSize {
 
 export interface ProductVariant {
   skuId: string
+  image?: string
   title?: string
   colorId: string
   sizeId: string

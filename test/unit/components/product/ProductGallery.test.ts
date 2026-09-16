@@ -1,9 +1,12 @@
 // @vitest-environment nuxt
 
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, type PropType } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { defineComponent, h, ref, type PropType } from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import ProductGallery from '~~/components/product/ProductGallery.vue'
+const viewport = vi.hoisted(() => ({ desktop: false }))
+mockNuxtImport('useMediaQuery', () => () => ref(viewport.desktop))
 
 const CarouselStub = defineComponent({
   name: 'UCarousel',
@@ -44,6 +47,19 @@ const stubs = {
 }
 
 describe('ProductGallery', () => {
+  beforeEach(() => {
+    viewport.desktop = false
+  })
+
+  it('zooms desktop images in place and closes zoom with Escape', async () => {
+    viewport.desktop = true
+    const wrapper = mount(ProductGallery, { props: { images: ['/one.jpg'], alt: 'Winter glove' }, global: { stubs } })
+    await wrapper.get('[aria-label="Zoom Winter glove — image 1"]').trigger('click', { detail: 0 })
+    expect(wrapper.find('[data-test="lightbox"]').exists()).toBe(false)
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('true')
+    await wrapper.get('button').trigger('keydown', { key: 'Escape' })
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('false')
+  })
   it('keeps the fullscreen carousel mounted until its exit transition completes', async () => {
     const wrapper = mount(ProductGallery, {
       props: { images: ['/one.jpg', '/two.jpg'], alt: 'Winter glove' },

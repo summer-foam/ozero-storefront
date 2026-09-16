@@ -22,8 +22,8 @@ watch(() => route.fullPath, () => { open.value = false })
       overlay: 'bg-black/40',
     }"
   >
-    <template #close>
-      <UButton icon="i-lucide-x" color="neutral" variant="ghost" class="cursor-pointer" :aria-label="$t('commerce.sizing.close')" />
+    <template #close="{ ui }">
+      <UButton icon="i-lucide-x" color="neutral" variant="ghost" :class="ui.close({ class: 'cursor-pointer' })" :aria-label="$t('commerce.sizing.close')" />
     </template>
     <button type="button" class="inline-flex min-h-10 items-center gap-1.5 text-xs text-neutral-600 underline underline-offset-4 transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-4">
       <UIcon name="i-lucide-ruler" class="size-3.5" aria-hidden="true" />

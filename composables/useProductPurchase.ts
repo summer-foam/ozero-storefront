@@ -6,6 +6,8 @@ import { formatPrice } from '~~/utils/price'
 export interface ProductPurchase {
   selectedColor: string
   selectedSize: string
+  selectedImage: string
+  selectedVariantId: string
   quantity: number
   /** UI ceiling: known stock capped by the submission limit; not an inventory estimate. */
   maxQuantity: number
@@ -88,6 +90,10 @@ export function useProductPurchase(
   }
   reset()
   watch([current, () => market.countryCode.value], reset, { flush: 'sync' })
+
+  watch(selectedColor, color => {
+    if (selectedSize.value && !findVariant(current.value?.variants ?? [], color, selectedSize.value)) selectedSize.value = ''
+  }, { flush: 'sync' })
 
   const stockQuantity = computed(() => {
     const p = current.value
@@ -197,6 +203,9 @@ export function useProductPurchase(
   )
 
   const selectedVariant = computed(() => findVariant(current.value?.variants ?? [], selectedColor.value, selectedSize.value))
+  const selectedVariantId = computed(() => selectedVariant.value?.skuId ?? '')
+  const selectedImage = computed(() => selectedVariant.value?.image
+    || current.value?.colors.find(color => color.id === selectedColor.value)?.image || current.value?.image || '')
   const hasCompleteSelection = computed(() =>
     (!needsColor.value || !!selectedColor.value) && (!needsSize.value || !!selectedSize.value),
   )
@@ -243,7 +252,7 @@ export function useProductPurchase(
         title: p.title,
         quantity: Number.isFinite(quantity.value) ? Math.min(Math.max(1, Math.floor(quantity.value)), maxQuantity.value) : 1,
         price: resolvePrice(p, selectedColor.value, selectedSize.value),
-        image: p.image,
+        image: selectedImage.value,
         variant: variantLabel,
         ...(colorName ? { color: colorName } : {}),
         ...(sizeLabel ? { size: sizeLabel } : {}),
@@ -286,6 +295,8 @@ export function useProductPurchase(
   return reactive({
     selectedColor,
     selectedSize,
+    selectedImage,
+    selectedVariantId,
     quantity,
     maxQuantity,
     isSubmitting,

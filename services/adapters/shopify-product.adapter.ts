@@ -102,6 +102,7 @@ function mapVariant(variant: ShopifyProductVariant, product: ShopifyProduct, sou
   const compareAt = originalPrice(moneyAmount(variant.compareAtPrice), price)
   return {
     skuId: String(variant.id ?? ''),
+    ...(imageUrl(variant.image) ? { image: imageUrl(variant.image) } : {}),
     title: String(variant.title ?? ''),
     colorId: selectedOptionValue(source, 'color'),
     sizeId: selectedOptionValue(source, 'size'),
@@ -158,7 +159,10 @@ export function mapShopifyProductDetail(product?: ShopifyProduct | null, source:
     }
     return value
   }
-  const colors: ProductColor[] = optionValues(source, 'color').map(value => ({ id: value, name: localizedValue(value, 'color') }))
+  const colors: ProductColor[] = optionValues(source, 'color').map(value => {
+    const image = variantsOf(product).find(variant => selectedOptionValue(sourceVariants.get(variant.id) ?? variant, 'color') === value && imageUrl(variant.image))?.image
+    return { id: value, name: localizedValue(value, 'color'), ...(imageUrl(image) ? { image: imageUrl(image) } : {}) }
+  })
   const sizes: ProductSize[] = optionValues(source, 'size').map(value => ({ id: value, label: localizedValue(value, 'size') }))
   const variants = variantsOf(product).map(variant => {
     const original = sourceVariants.get(variant.id)

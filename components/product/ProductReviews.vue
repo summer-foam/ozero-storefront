@@ -1,8 +1,9 @@
 <template>
-  <section class="container py-16">
+  <section id="product-reviews" class="container py-16" style="scroll-margin-top: 150px">
     <div class="border-t border-neutral-200 pt-10">
-      <div class="flex flex-col gap-8 lg:grid lg:grid-cols-[18rem_1fr] lg:gap-12">
-        <aside>
+      <div class="space-y-10">
+        <aside class="grid gap-8 lg:grid-cols-[18rem_1fr] lg:items-start lg:gap-12">
+          <div>
           <p class="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">{{ $t('commerce.product.reviews') }}</p>
           <div v-if="rating" class="mt-3">
             <div class="flex items-end gap-3">
@@ -10,7 +11,7 @@
               <span class="pb-1 text-sm text-neutral-500">/ 5</span>
             </div>
             <div class="mt-3 flex items-center gap-2">
-              <span class="text-[23px] leading-none text-[#FFA300]" aria-hidden="true">{{ starString(rating.average) }}</span>
+              <span class="text-[23px] leading-none text-[#333]" aria-hidden="true">{{ starString(rating.average) }}</span>
               <span class="text-sm text-neutral-500">{{ $t('copy.basedOn_9ket0l') }} {{ totalLabel }}</span>
             </div>
           </div>
@@ -25,6 +26,13 @@
               <dd class="text-right tabular-nums text-neutral-500">{{ item.count }}</dd>
             </div>
           </dl>
+          </div>
+          <div v-if="highlights?.fit" class="border border-neutral-200 p-5 lg:p-6">
+            <div>
+              <div class="flex justify-between text-xs text-neutral-500"><span>{{ $t('copy.howWasTheFit_8l2vy5') }}</span><span>{{ highlights.fit.sampleSize }} {{ $t('copy.reviewSignals_1xbqg3k') }}</span></div>
+              <div class="mt-3 grid grid-cols-3 text-xs text-neutral-500"><span>{{ $t('copy.runsSmall_1qqtnco') }}</span><span class="text-center font-medium text-neutral-900">{{ highlights.fit.label }}</span><span class="text-right">{{ $t('copy.runsLarge_ko8rw0') }}</span></div>
+            </div>
+          </div>
         </aside>
 
         <div>
@@ -51,61 +59,26 @@
                 >
                   {{ $t('copy.retry_zkouah') }}
                 </button>
+                <button v-if="hasActiveQuery || query?.sort === 'highest' || query?.sort === 'lowest'" type="button" class="ml-4 mt-4 text-sm underline" @click="resetQuery">{{ $t('commerce.pdp.clearReviewFilters') }}</button>
               </div>
             </div>
           </div>
 
           <EmptyState
-            v-else-if="!reviews.length"
+            v-else-if="!reviews.length && !hasActiveQuery"
             icon="i-lucide-message-square"
             :title="$t('copy.noReviewsYet_ou0cml')"
             description="Customer reviews will appear here after shoppers share feedback."
           />
 
           <template v-else>
-            <div class="border border-neutral-200 p-5">
-              <div class="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <h2 class="text-xl font-bold tracking-tight">{{ $t('copy.reviewHighlights_18xy272') }}</h2>
-                  <p v-if="highlights?.generatedFromReviews" class="mt-1 text-xs uppercase tracking-[0.12em] text-neutral-500">
-                    {{ $t('copy.generatedFromCustomerReviews_ikz08j') }}
-                  </p>
-                </div>
-                <div v-if="highlights?.themes.length" class="flex flex-wrap gap-2">
-                  <span
-                    v-for="theme in highlights.themes"
-                    :key="theme"
-                    class="rounded-sm border border-neutral-200 px-2 py-1 text-xs font-medium text-neutral-600"
-                  >
-                    {{ theme }}
-                  </span>
-                </div>
-              </div>
-
-              <p class="mt-4 max-w-3xl text-sm leading-relaxed text-neutral-700">{{ highlights?.summary }}</p>
-
-              <div v-if="highlights?.fit" class="mt-6 border-t border-neutral-200 pt-5">
-                <div class="flex items-center justify-between gap-3">
-                  <p class="text-sm font-semibold text-neutral-900">{{ $t('copy.howWasTheFit_8l2vy5') }}</p>
-                  <p class="text-xs text-neutral-500">{{ highlights.fit.sampleSize }} {{ $t('copy.reviewSignals_1xbqg3k') }}</p>
-                </div>
-                <div class="relative mt-4 h-1.5 rounded-full bg-neutral-200">
-                  <div
-                    class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-900"
-                    :style="{ left: `${fitPosition}%` }"
-                  />
-                </div>
-                <div class="mt-2 grid grid-cols-3 text-xs text-neutral-500">
-                  <span>{{ $t('copy.runsSmall_1qqtnco') }}</span>
-                  <span class="text-center font-medium text-neutral-900">{{ highlights.fit.label }}</span>
-                  <span class="text-right">{{ $t('copy.runsLarge_ko8rw0') }}</span>
-                </div>
-              </div>
-            </div>
-
             <div class="mt-8 flex flex-col gap-3 border-b border-t border-neutral-200 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p class="text-sm text-neutral-500">{{ $t('commerce.collection.showing') }} {{ filteredReviews.length }} {{ $t('commerce.collection.of') }} {{ reviews.length }} {{ $t('copy.loadedReviews_1iqwrgl') }}</p>
-              <div class="flex flex-col gap-3 sm:flex-row">
+              <p class="text-sm text-neutral-500">{{ $t('commerce.pdp.reviewResultsSummary', { visible: reviews.length, total: totalCount }) }}</p>
+              <div class="flex items-center gap-3">
+                <button type="button" data-test="review-mobile-filter-open" class="inline-flex h-11 items-center border border-neutral-900 px-4 text-xs uppercase tracking-[0.12em] sm:hidden" @click="openMobileFilters">{{ $t('commerce.pdp.reviewFilters') }}</button>
+                <form data-test="review-search-form" class="hidden sm:flex" @submit.prevent="submitSearch">
+                  <input id="review-search" v-model="searchDraft" data-test="review-search" type="search" :aria-label="$t('commerce.pdp.reviewSearch')" :placeholder="$t('commerce.pdp.reviewSearchPlaceholder')" class="h-11 w-48 border border-neutral-300 px-3 text-sm focus:border-neutral-900 focus:outline-none">
+                </form>
                 <div class="flex items-center gap-2 text-sm text-neutral-600">
                   <span>{{ $t('commerce.collection.filters') }}</span>
                   <USelect
@@ -114,7 +87,7 @@
                     :items="starFilterItems"
                     value-key="value"
                     data-test="review-star-filter"
-                    class="w-40"
+                    class="hidden w-40 sm:block"
                     :aria-label="$t('copy.filterReviews_1fahbt2')"
                     @update:model-value="updateStarFilter"
                   />
@@ -136,18 +109,18 @@
             </div>
 
             <EmptyState
-              v-if="!filteredReviews.length"
+              v-if="!reviews.length"
               icon="i-lucide-search-x"
               :title="$t('copy.noReviewsMatchTheseFilters_1net47e')"
               description="Try a different star rating or show all loaded reviews."
             />
 
             <div v-else class="divide-y divide-neutral-200">
-              <article v-for="review in filteredReviews" :key="review.id" class="py-6">
+              <article v-for="review in reviews" :key="review.id" class="py-8">
                 <div class="flex flex-col gap-4 sm:flex-row sm:justify-between">
                   <div>
                     <p data-test="review-title" class="text-sm font-semibold text-neutral-900">{{ review.title || 'Customer review' }}</p>
-                    <p class="mt-1 text-[23px] leading-none text-[#FFA300]" :aria-label="$t('copy.reviewRating_1ji9m5m')">{{ starString(review.rating) }}</p>
+                    <p class="mt-1 text-[23px] leading-none text-[#333]" :aria-label="$t('copy.reviewRating_1ji9m5m')">{{ starString(review.rating) }}</p>
                   </div>
                   <div class="text-sm text-neutral-500 sm:text-right">
                     <p class="font-medium text-neutral-900">{{ review.author }}</p>
@@ -187,22 +160,33 @@
                 :disabled="loadingMore"
                 @click="$emit('load-more')"
               >
-                {{ loadingMore ? 'Loading reviews' : 'Load more' }}
+                {{ loadingMore ? $t('commerce.pdp.reviewLoading') : $t('commerce.pdp.reviewLoadMore') }}
               </button>
             </div>
           </template>
         </div>
       </div>
     </div>
+    <USlideover v-model:open="filterDrawerOpen" side="left" :title="$t('commerce.pdp.reviewFilters')" :ui="{ content: 'max-w-[22rem]' }">
+      <template #body>
+        <form data-test="review-mobile-filter-drawer" class="mt-2" @submit.prevent="applyMobileFilters">
+          <span id="review-mobile-search-label" class="text-xs uppercase tracking-[0.12em]">{{ $t('commerce.pdp.reviewSearch') }}</span>
+          <input id="review-mobile-search" v-model="mobileSearchDraft" type="search" aria-labelledby="review-mobile-search-label" :placeholder="$t('commerce.pdp.reviewSearchPlaceholder')" class="mt-2 h-11 w-full border border-neutral-300 px-3 text-sm">
+          <span id="review-mobile-rating-label" class="mt-6 block text-xs uppercase tracking-[0.12em]">{{ $t('commerce.pdp.reviewRating') }}</span>
+          <USelect :model-value="mobileStarDraft" :items="starFilterItems" value-key="value" aria-labelledby="review-mobile-rating-label" class="mt-2 w-full" @update:model-value="updateMobileStarDraft" />
+          <button type="submit" class="mt-8 h-11 w-full bg-[#333] px-4 text-xs uppercase tracking-[0.12em] text-white">{{ $t('commerce.pdp.applyReviewFilters') }}</button>
+        </form>
+      </template>
+    </USlideover>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { ProductRating } from '~~/types/product'
-import type { ProductReview, ProductReviewDistribution, ProductReviewHighlights } from '~~/types/review'
+import type { ProductReview, ProductReviewDistribution, ProductReviewHighlights, ProductReviewQuery, ProductReviewSort } from '~~/types/review'
 
 type StarFilter = 'all' | '1' | '2' | '3' | '4' | '5'
-type ReviewSort = 'newest' | 'highest' | 'lowest' | 'helpful'
+type ReviewSort = ProductReviewSort
 
 const props = withDefaults(defineProps<{
   rating?: ProductRating
@@ -214,6 +198,7 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   loadingMore?: boolean
   error?: string | null
+  query?: ProductReviewQuery
 }>(), {
   distribution: () => [],
   reviews: () => [],
@@ -223,31 +208,38 @@ const props = withDefaults(defineProps<{
   loadingMore: false,
   error: null,
 })
-const { d } = useI18n()
+const { d, t } = useI18n()
 
-defineEmits<{
+const emit = defineEmits<{
   retry: []
   'load-more': []
+  'query-change': [query: Partial<ProductReviewQuery>]
 }>()
 
 const starFilter = ref<StarFilter>('all')
 const sort = ref<ReviewSort>('newest')
+const searchDraft = ref('')
+const filterDrawerOpen = ref(false)
+const mobileSearchDraft = ref('')
+const mobileStarDraft = ref<StarFilter>('all')
 
-const starFilterItems: { label: string, value: StarFilter }[] = [
-  { label: 'All stars', value: 'all' },
-  { label: '5 stars', value: '5' },
-  { label: '4 stars', value: '4' },
-  { label: '3 stars', value: '3' },
-  { label: '2 stars', value: '2' },
-  { label: '1 star', value: '1' },
-]
+const starFilterItems = computed<{ label: string, value: StarFilter }[]>(() => [
+  { label: t('commerce.pdp.reviewAllStars'), value: 'all' },
+  ...([5, 4, 3, 2, 1] as const).map(stars => ({ label: t('commerce.pdp.reviewStars', { count: stars }), value: String(stars) as StarFilter })),
+])
 
-const sortItems: { label: string, value: ReviewSort }[] = [
-  { label: 'Newest', value: 'newest' },
-  { label: 'Highest rated', value: 'highest' },
-  { label: 'Lowest rated', value: 'lowest' },
-  { label: 'Most helpful', value: 'helpful' },
-]
+const sortItems = computed<{ label: string, value: ReviewSort }[]>(() => [
+  { label: t('commerce.pdp.reviewSortNewest'), value: 'newest' },
+  { label: t('commerce.pdp.reviewSortHighest'), value: 'highest' },
+  { label: t('commerce.pdp.reviewSortLowest'), value: 'lowest' },
+])
+
+watch(() => props.query, (value) => {
+  if (!value) return
+  sort.value = value.sort
+  starFilter.value = value.rating ? String(value.rating) as StarFilter : 'all'
+  searchDraft.value = value.search ?? ''
+}, { immediate: true, deep: true })
 
 const normalizedDistribution = computed<ProductReviewDistribution[]>(() => {
   if (props.distribution.length) return [...props.distribution]
@@ -255,28 +247,11 @@ const normalizedDistribution = computed<ProductReviewDistribution[]>(() => {
 })
 
 const totalLabel = computed(() => {
-  const total = props.totalCount || props.rating?.count || props.reviews.length
+  const total = props.rating?.count ?? props.totalCount ?? props.reviews.length
   return `${total} ${total === 1 ? 'review' : 'reviews'}`
 })
 
-const fitPosition = computed(() => {
-  const value = props.highlights?.fit?.value ?? 3
-  return Math.min(100, Math.max(0, ((value - 1) / 4) * 100))
-})
-
-const filteredReviews = computed(() => {
-  const filtered = props.reviews.filter((review) => {
-    if (starFilter.value === 'all') return true
-    return review.rating === Number(starFilter.value)
-  })
-
-  return [...filtered].sort((a, b) => {
-    if (sort.value === 'highest') return b.rating - a.rating
-    if (sort.value === 'lowest') return a.rating - b.rating
-    if (sort.value === 'helpful') return b.helpfulCount - a.helpfulCount
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  })
-})
+const hasActiveQuery = computed(() => Boolean(props.query?.search || props.query?.rating))
 
 function starString(value: number): string {
   const filled = Math.max(0, Math.min(5, Math.round(value)))
@@ -285,10 +260,46 @@ function starString(value: number): string {
 
 function updateStarFilter(value: unknown) {
   starFilter.value = value as StarFilter
+  emit('query-change', { rating: starFilter.value === 'all' ? undefined : Number(starFilter.value) as 1 | 2 | 3 | 4 | 5 })
 }
 
 function updateSort(value: unknown) {
   sort.value = value as ReviewSort
+  emit('query-change', { sort: sort.value })
+}
+
+function submitSearch() {
+  emit('query-change', {
+    search: searchDraft.value.trim() || undefined,
+    rating: starFilter.value === 'all' ? undefined : Number(starFilter.value) as 1 | 2 | 3 | 4 | 5,
+    sort: sort.value,
+  })
+}
+
+function resetQuery() {
+  searchDraft.value = ''
+  starFilter.value = 'all'
+  sort.value = 'newest'
+  emit('query-change', { search: undefined, rating: undefined, sort: 'newest' })
+}
+
+function openMobileFilters() {
+  mobileSearchDraft.value = props.query?.search ?? searchDraft.value
+  mobileStarDraft.value = props.query?.rating ? String(props.query.rating) as StarFilter : starFilter.value
+  filterDrawerOpen.value = true
+}
+
+function updateMobileStarDraft(value: unknown) {
+  mobileStarDraft.value = value as StarFilter
+}
+
+function applyMobileFilters() {
+  emit('query-change', {
+    search: mobileSearchDraft.value.trim() || undefined,
+    rating: mobileStarDraft.value === 'all' ? undefined : Number(mobileStarDraft.value) as 1 | 2 | 3 | 4 | 5,
+    sort: sort.value,
+  })
+  filterDrawerOpen.value = false
 }
 
 function formatDate(value: string): string {

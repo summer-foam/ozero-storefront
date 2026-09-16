@@ -89,49 +89,63 @@ function mountReviews(props = {}) {
           template: '<div><p>{{ title }}</p><p>{{ description }}</p></div>',
         },
         USelect: USelectStub,
+        USlideover: {
+          name: 'USlideover',
+          props: ['open', 'side', 'title'],
+          emits: ['update:open'],
+          template: '<aside v-if="open" data-test="slideover" :data-side="side"><slot name="body" /></aside>',
+        },
       },
     },
   })
 }
 
 describe('ProductReviews', () => {
-  it('renders review highlights, fit signal, distribution, and review cards', () => {
+  it('allows a failed bounded filter query to recover to default paging', async () => {
+    const wrapper = mountReviews({ reviews: [], totalCount: 0, error: 'Temporarily unavailable', query: { search: 'warm', rating: 5, sort: 'highest' } })
+    const clear = wrapper.findAll('button').find(button => button.text() === 'Clear filters')!
+    await clear.trigger('click')
+    expect(wrapper.emitted('query-change')).toEqual([[{ search: undefined, rating: undefined, sort: 'newest' }]])
+  })
+  it('renders supplied fit evidence, distribution, and review cards without a generated summary', () => {
     const wrapper = mountReviews()
 
-    expect(wrapper.text()).toContain('Review Highlights')
-    expect(wrapper.text()).toContain('generated from customer reviews')
-    expect(wrapper.text()).toContain('Customers most often mention comfort and grip.')
+    expect(wrapper.text()).not.toContain('Review Highlights')
+    expect(wrapper.text()).not.toContain('generated from customer reviews')
+    expect(wrapper.text()).not.toContain('Customers most often mention comfort and grip.')
     expect(wrapper.text()).toContain('True to size')
     expect(wrapper.text()).toContain('Based on 2 reviews')
     expect(wrapper.text()).toContain('Warm commute glove')
     expect(wrapper.text()).toContain('Verified buyer')
   })
 
-  it('uses PDP gold stars and Nuxt UI selects for review controls', () => {
+  it('uses Vuori-style black stars and Nuxt UI selects for review controls', () => {
     const wrapper = mountReviews()
 
-    expect(wrapper.html()).toContain('text-[#FFA300]')
+    expect(wrapper.html()).toContain('text-[#333]')
     expect(wrapper.html()).toContain('text-[23px]')
     expect(wrapper.html()).not.toContain('text-[#A16207]')
-    expect(wrapper.html()).not.toContain('text-sm text-[#FFA300]')
+    expect(wrapper.html()).not.toContain('text-[#FFA300]')
     expect(wrapper.findAllComponents(USelectStub)).toHaveLength(2)
   })
 
-  it('filters loaded reviews by star rating', async () => {
+  it('emits full-result queries for search and star rating', async () => {
     const wrapper = mountReviews()
 
+    expect(wrapper.get('[data-test="review-search"]').attributes('aria-label')).toBe('Search reviews')
     await wrapper.find('[data-test="review-star-filter"]').setValue('5')
-    expect(wrapper.text()).toContain('Warm commute glove')
-    expect(wrapper.text()).not.toContain('Runs snug')
+    await wrapper.find('[data-test="review-search"]').setValue('warm')
+    await wrapper.find('[data-test="review-search-form"]').trigger('submit')
+
+    expect(wrapper.emitted('query-change')?.at(-1)).toEqual([{ search: 'warm', rating: 5, sort: 'newest' }])
   })
 
-  it('sorts loaded reviews on the client', async () => {
+  it('emits sorting rather than reordering a partial loaded page', async () => {
     const wrapper = mountReviews()
 
     await wrapper.find('[data-test="review-sort"]').setValue('lowest')
-    const titles = wrapper.findAll('[data-test="review-title"]').map(node => node.text())
-
-    expect(titles).toEqual(['Runs snug', 'Warm commute glove'])
+    expect(wrapper.emitted('query-change')?.at(-1)).toEqual([{ sort: 'lowest' }])
+    expect(wrapper.findAll('[data-test="review-title"]').map(node => node.text())).toEqual(['Warm commute glove', 'Runs snug'])
   })
 
   it('emits load-more and retry actions', async () => {
@@ -152,8 +166,25 @@ describe('ProductReviews', () => {
     const empty = mountReviews({ rating: undefined, reviews: [], totalCount: 0, hasMore: false, highlights: undefined })
     expect(empty.text()).toContain('No reviews yet')
 
-    const filteredEmpty = mountReviews()
-    await filteredEmpty.find('[data-test="review-star-filter"]').setValue('1')
+    const filteredEmpty = mountReviews({ reviews: [], totalCount: 0, query: { rating: 1, sort: 'newest' } })
     expect(filteredEmpty.text()).toContain('No reviews match these filters')
+  })
+
+  it('opens the mobile filters dialog from the left', async () => {
+    const wrapper = mountReviews()
+    await wrapper.find('[data-test="review-mobile-filter-open"]').trigger('click')
+    expect(wrapper.get('[data-test="slideover"]').attributes('data-side')).toBe('left')
+    expect(wrapper.find('[data-test="review-mobile-filter-drawer"]').exists()).toBe(true)
+  })
+
+  it('keeps mobile filter changes local until Apply and preserves the typed search', async () => {
+    const wrapper = mountReviews({ query: { search: 'warm', sort: 'newest' } })
+    await wrapper.find('[data-test="review-mobile-filter-open"]').trigger('click')
+    const form = wrapper.get('[data-test="review-mobile-filter-drawer"]')
+    await form.get('input').setValue('weatherproof')
+    await form.get('select').setValue('5')
+    expect(wrapper.emitted('query-change')).toBeUndefined()
+    await form.trigger('submit')
+    expect(wrapper.emitted('query-change')?.at(-1)).toEqual([{ search: 'weatherproof', rating: 5, sort: 'newest' }])
   })
 })

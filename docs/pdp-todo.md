@@ -43,7 +43,7 @@ PDP 商品详情页「规格·颜色·尺码 + 价格·库存·折扣」相关�
 ## P1 — 交互补全（现有占位）
 
 - [x] **Notify Me 回货通知代码**。已实现仅会员按规格订阅、Shopify 私有记录、库存 webhook、两小时补查、Resend 发送及取消管理，见 [back-in-stock.md](back-in-stock.md)。
-- [ ] **到货提醒上线激活**。发布 Shopify 定义/权限/webhook，验证 Resend 自有发送域名，配置单 Node 进程后完成指定测试会员真实收件验收，再启用功能和发送开关。
+- [ ] **到货提醒上线激活**。发布包含 Plunk 回调路由的店铺镜像，配置认证 workflows 与单 Node 进程，完成指定测试会员真实收件验收后，再启用功能和发送开关。
 - [ ] **Size Guide 弹窗**。`components/product/ProductPurchasePanel.vue` 的 `onOpenSizeGuide()` 为 `TODO(phase2)` 空实现；接口含 `sizeChart` / `wapSizeChart` 字段可用。
 
 ## P2 — 视觉 / 体验确认

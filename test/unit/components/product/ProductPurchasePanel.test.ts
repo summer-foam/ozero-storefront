@@ -9,6 +9,55 @@ import { ProductPurchaseKey, type ProductPurchase } from '~~/composables/useProd
 import type { ProductDetail } from '~~/types/product'
 
 describe('ProductPurchasePanel feedback', () => {
+  it('keeps colour options as swatches and lets sold-out colours be selected', async () => {
+    const purchase = reactive({
+      selectedColor: 'navy', unavailableColors: ['pattern'], quantity: 1, maxQuantity: 250,
+    })
+    const wrapper = mount(ProductPurchasePanel, {
+      props: {
+        product: {
+          title: 'Glove', sizes: [], features: [],
+          colors: [
+            { id: 'navy', name: 'Navy', swatch: '#000080' },
+            { id: 'pattern', name: 'Pattern', image: '/pattern.jpg' },
+          ],
+        } as unknown as ProductDetail,
+      },
+      global: {
+        provide: { [ProductPurchaseKey as symbol]: purchase },
+        stubs: { ProductSummary: true, QuantityStepper: true, ProductPurchaseAction: true, ProductDetailsList: true, ProductInformation: true },
+      },
+    })
+    const navy = wrapper.get('button[aria-label="Navy"]')
+    const pattern = wrapper.get('button[aria-label="Pattern (sold out)"]')
+    expect(pattern.find('img').exists()).toBe(false)
+    expect(pattern.attributes('style')?.toLowerCase()).toContain('background-color: #e2e2e2')
+    expect(navy.attributes('aria-pressed')).toBe('true')
+    expect(pattern.attributes('disabled')).toBeUndefined()
+    await pattern.trigger('click')
+    expect(purchase.selectedColor).toBe('pattern')
+    expect(pattern.attributes('aria-pressed')).toBe('true')
+    expect(navy.attributes('aria-pressed')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('returns an incomplete selection to the size buttons without adding anything', async () => {
+    const target = document.createElement('div')
+    target.id = 'pdp-size-options'
+    const size = document.createElement('button')
+    size.setAttribute('aria-pressed', 'false')
+    target.append(size)
+    document.body.append(target)
+    target.scrollIntoView = vi.fn()
+    const purchase = reactive({ needsSize: true, selectedSize: '', isSubmitting: false, isActionable: false, submit: vi.fn() })
+    const wrapper = mount(ProductPurchaseAction, { global: { provide: { [ProductPurchaseKey as symbol]: purchase }, stubs: { UIcon: true } } })
+    await wrapper.get('button').trigger('click')
+    expect(target.scrollIntoView).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(size)
+    expect(purchase.submit).not.toHaveBeenCalled()
+    wrapper.unmount()
+    target.remove()
+  })
   it('renders busy state and an accessible persistent failure beside the purchase action', async () => {
     const purchase = reactive({
       isSubmitting: true, isActionable: false, addError: '', addLabel: 'Add to Bag', submit: vi.fn(),

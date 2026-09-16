@@ -9,12 +9,12 @@
         v-for="size in sizes"
         :key="size.id"
         type="button"
-        class="relative flex h-10 min-w-12 items-center justify-center overflow-hidden px-3 text-sm transition-colors"
-        :class="modelValue === size.id
+        class="relative flex items-center justify-center overflow-hidden px-3 text-sm transition-colors"
+        :class="[appearance === 'pdp' ? 'h-11 min-w-11 rounded-[2px]' : 'h-10 min-w-12', modelValue === size.id
           ? 'border border-neutral-900 bg-neutral-900 text-white'
           : isUnavailable(size.id)
             ? 'border border-neutral-200 text-neutral-300'
-            : 'border border-neutral-300 hover:border-neutral-900'"
+            : 'border border-neutral-300 hover:border-neutral-900']"
         :aria-label="isUnavailable(size.id) ? `${size.label} (sold out)` : undefined"
         :aria-pressed="modelValue === size.id"
         @click="$emit('update:modelValue', size.id)"
@@ -34,7 +34,7 @@
 import type { ProductSize } from '~~/types/product'
 
 const props = withDefaults(
-  defineProps<{ sizes: ProductSize[]; modelValue: string; unavailable?: string[]; hideSizeGuide?: boolean }>(),
+  defineProps<{ sizes: ProductSize[]; modelValue: string; unavailable?: string[]; hideSizeGuide?: boolean; appearance?: 'pdp' }>(),
   { unavailable: () => [] },
 )
 defineEmits<{ 'update:modelValue': [value: string] }>()

@@ -40,6 +40,15 @@ const product = {
 }
 
 describe('Shopify product adapter', () => {
+  it('keeps exact variant photography and uses canonical color identity for translated swatches', () => {
+    const localized = { ...product, variants: { nodes: product.variants.nodes.map(variant => ({
+      ...variant, selectedOptions: [{ name: '色', value: '黒' }, { name: 'サイズ', value: 'M' }],
+    })) } }
+    const detail = mapShopifyProductDetail(localized, product)
+    expect(detail.variants[0]).toMatchObject({ colorId: 'Black', image: 'https://cdn.example/black.jpg' })
+    expect(detail.colors[0]).toEqual({ id: 'Black', name: '黒', image: 'https://cdn.example/black.jpg' })
+    expect(detail.colors[1]).toEqual({ id: 'Sand', name: 'Sand' })
+  })
   it('maps a localized Shopify product into the stable product-card contract', () => {
     expect(mapShopifyProductCard(product)).toEqual({
       id: 'gid://shopify/Product/1',

@@ -55,3 +55,11 @@ export interface ProductReviewsPage {
   reviewCount: number
   hasMore: boolean
 }
+
+export type ProductReviewSort = 'newest' | 'highest' | 'lowest'
+
+export interface ProductReviewQuery {
+  search?: string
+  rating?: 1 | 2 | 3 | 4 | 5
+  sort: ProductReviewSort
+}

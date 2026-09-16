@@ -1,6 +1,6 @@
-import type { ProductReviewsPage } from '~~/types/review'
+import type { ProductReviewQuery, ProductReviewsPage } from '~~/types/review'
 
-export interface GetJudgeMeProductReviewsParams {
+export interface GetJudgeMeProductReviewsParams extends Partial<ProductReviewQuery> {
   productId: string
   pageIndex: number
   pageSize: number

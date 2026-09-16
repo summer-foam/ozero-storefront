@@ -47,4 +47,12 @@ describe('Judge.me review adapter', () => {
     expect(page.pageCount).toBe(3)
     expect(page.hasMore).toBe(true)
   })
+
+  it('keeps global rating math separate from a filtered result total', () => {
+    const page = mapJudgeMeReviewsPage({ current_page: 1, per_page: 6, total: 1, reviews: [] }, { 5: 10, 4: 0, 3: 0, 2: 0, 1: 0 })
+    expect(page.rating).toEqual({ average: 5, count: 10 })
+    expect(page.distribution[0]).toEqual({ stars: 5, count: 10, percentage: 100 })
+    expect(page.totalCount).toBe(1)
+    expect(page.reviewCount).toBe(10)
+  })
 })

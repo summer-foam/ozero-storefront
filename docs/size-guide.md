@@ -87,6 +87,14 @@ Metaobject 集成测试：`test/unit/services/adapters/shopify-size-guide.adapte
 
 浏览器检查：商品页点击 Size Chart；切换三个分类、单位及测量标签；使用 Escape／关闭按钮／遮罩关闭并确认焦点返回；手机全屏与纵向滚动；跳转完整指南、分类锚点、日文路由与客服链接。
 
+### 2026-09-16 关闭按钮定位修复
+
+- 原因：自定义 `UModal #close` 插槽替换默认按钮后，没有应用默认的 `ui.close()` 样式，按钮以普通 flex 子项紧跟标题描述，桌面端偏到中间。
+- 修复：从插槽取得 `ui`，为原按钮应用 `ui.close({ class: 'cursor-pointer' })`。保留原图标、本地化无障碍标签、DialogClose 行为与所有尺码数据逻辑。
+- 新增 `scripts/size-chart-browser-check.js`，用真实页面边界验证右上角位置、点击关闭、焦点返回和 Escape 关闭。先在旧版本验证失败（1440px 宽度下距右边缘约 310px），再验证修复后通过：1440×1000 与 390×844 下均距顶部、右侧 16px。
+- 重跑：先用 Playwright CLI 打开并等待英文商品页初始化，然后运行 `playwright-cli -s=<session> run-code --filename scripts/size-chart-browser-check.js`；脚本不执行加购或后台写入。
+- `pnpm exec nuxi typecheck`、修复组件与脚本 ESLint、尺码相关 3 个测试文件（6 项）通过。本次浏览器验证使用开发服务 `http://localhost:3101/product/training-grip-glove`；未重新构建或部署，3100 端口的旧构建预览不包含此修复。
+
 ### 2026-09-14 验证记录
 
 Shopify Metaobject 迁移完成后的验证：

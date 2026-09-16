@@ -3,7 +3,7 @@ import { getProductReviews } from '~~/services/mock/review-api.mock'
 import { getJudgeMeProductReviews } from '~~/services/api/judge-me'
 import { buildProductReviewHighlights, mapProductReviewsPage } from '~~/services/adapters/review.adapter'
 import type { ProductRating } from '~~/types/product'
-import type { ProductReview, ProductReviewDistribution } from '~~/types/review'
+import type { ProductReview, ProductReviewDistribution, ProductReviewQuery } from '~~/types/review'
 
 export interface UseProductReviewsOptions {
   pageSize?: number
@@ -33,6 +33,8 @@ export function useProductReviews(
   const pending = ref(false)
   const loadingMore = ref(false)
   const error = ref<string | null>(null)
+  const query = ref<ProductReviewQuery>({ sort: 'newest' })
+  let requestSequence = 0
 
   const highlights = computed(() =>
     buildProductReviewHighlights(items.value, rating.value, distribution.value)
@@ -45,6 +47,7 @@ export function useProductReviews(
   })
 
   function reset() {
+    requestSequence++
     items.value = []
     rating.value = undefined
     distribution.value = []
@@ -53,9 +56,12 @@ export function useProductReviews(
     totalCount.value = 0
     reviewCount.value = 0
     error.value = null
+    pending.value = false
+    loadingMore.value = false
   }
 
   async function loadPage(nextPageIndex: number, append: boolean) {
+    const requestId = ++requestSequence
     const id = toValue(productId)
     if (id == null || id === '') {
       reset()
@@ -69,7 +75,8 @@ export function useProductReviews(
     try {
       const page = useMockApi()
         ? mapProductReviewsPage(await getProductReviews({ productId: id, pageIndex: nextPageIndex, pageSize }), { pageIndex: nextPageIndex, pageSize })
-        : await getJudgeMeProductReviews({ productId: String(id), pageIndex: nextPageIndex, pageSize })
+        : await getJudgeMeProductReviews({ productId: String(id), pageIndex: nextPageIndex, pageSize, ...query.value })
+      if (requestId !== requestSequence || String(toValue(productId) ?? '') !== String(id)) return
       items.value = append ? [...items.value, ...page.reviews] : page.reviews
       rating.value = page.rating
       distribution.value = page.distribution
@@ -78,6 +85,7 @@ export function useProductReviews(
       totalCount.value = page.totalCount
       reviewCount.value = page.reviewCount
     } catch (err) {
+      if (requestId !== requestSequence) return
       error.value = errorMessage(err)
       if (!append) {
         items.value = []
@@ -88,8 +96,10 @@ export function useProductReviews(
         reviewCount.value = 0
       }
     } finally {
-      pending.value = false
-      loadingMore.value = false
+      if (requestId === requestSequence) {
+        pending.value = false
+        loadingMore.value = false
+      }
     }
   }
 
@@ -102,12 +112,20 @@ export function useProductReviews(
     await loadPage(pageIndex.value + 1, true)
   }
 
+  async function setQuery(value: Partial<ProductReviewQuery>) {
+    const next = { ...query.value, ...value }
+    if (Object.prototype.hasOwnProperty.call(value, 'search')) next.search = value.search?.trim() || undefined
+    query.value = next
+    await loadPage(0, false)
+  }
+
   watch(
     () => toValue(productId),
     () => {
+      reset()
       void loadPage(0, false)
     },
-    { immediate: true },
+    { immediate: true, flush: 'sync' },
   )
 
   return {
@@ -122,8 +140,10 @@ export function useProductReviews(
     pending: readonly(pending),
     loadingMore: readonly(loadingMore),
     error: readonly(error),
+    query: readonly(query),
     hasMore,
     loadMore,
     retry,
+    setQuery,
   }
 }

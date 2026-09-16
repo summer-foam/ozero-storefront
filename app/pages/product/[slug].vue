@@ -2,8 +2,8 @@
   <!-- Skeleton matters mainly for client-side route changes / the real-API path
        (SSR data is awaited in setup, so status is already resolved on first load). -->
   <ProductDetailSkeleton v-if="status === 'pending'" />
-  <div v-else-if="product" class="pb-24 md:pb-0">
-    <div class="container py-6">
+  <div v-else-if="product" class="pdp-page pb-16 min-[901px]:pb-0">
+    <div class="pdp-breadcrumb">
       <Breadcrumb :items="breadcrumbItems" />
       <p v-if="browsingHistory.failed.value" class="mt-3 text-sm text-neutral-600" role="status">
         {{ $t('account.history.saveError') }}
@@ -11,7 +11,7 @@
       </p>
     </div>
 
-    <section class="container pb-12">
+    <section class="pdp-main">
       <RestockRequestError
         v-if="restockAttempted && restock.error && !restock.modalOpen"
         class="mb-5"
@@ -19,25 +19,13 @@
         :busy="restock.busy"
         @retry="retryRestock"
       />
-      <!-- Mobile-only header: title / price / rating above the gallery -->
-      <div class="mb-4 md:hidden">
-        <h1 class="text-2xl font-bold leading-tight">{{ product.title }}</h1>
-        <div class="mt-2 flex items-center gap-3">
-          <span class="text-xl font-semibold tabular-nums">{{ purchase.priceLabel }}</span>
-          <template v-if="purchase.hasDiscount">
-            <span class="text-base font-normal text-neutral-400 line-through tabular-nums">{{ purchase.originalPriceLabel }}</span>
-            <span class="rounded-sm bg-[#FDE8E8] px-1.5 py-0.5 text-xs font-semibold text-[#D32F2F] tabular-nums">{{ purchase.discountLabel }}</span>
-          </template>
-          <span v-if="product.rating" class="text-xs text-neutral-500">
-            <span class="text-[#FFA300]">★</span> {{ product.rating.average }} · {{ product.rating.count }} {{ $t('copy.reviews_18usiqe') }}
-          </span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-8 md:grid-cols-[1.5fr_1fr] md:gap-12">
-        <ProductGallery :images="product.images" :alt="product.title" />
+      <ProductSummary class="pdp-mobile-summary" :product="product" :rating="reviewRating" />
+      <div class="pdp-layout">
+        <ProductGallery :images="galleryImages" :alt="product.title" />
         <ProductPurchasePanel
+          class="pdp-panel"
           :product="product"
+          :rating="reviewRating"
           :saved="wishlist.store.savedIds.includes(product.id)"
           :save-disabled="!isShopifyProductId(product.id)"
           :save-busy="wishlist.store.busy"
@@ -48,18 +36,8 @@
       </div>
     </section>
 
-    <!-- <ProductFeatureRow :features="product.features" /> -->
-
-    <ProductDetailsAccordion :features="product.features" />
-    <!-- Shopify HTML is sanitized in the product adapter. -->
-    <section v-if="product.descriptionHtml" class="container prose py-8" v-html="product.descriptionHtml" />
-
-    <section v-if="product.specGroups.length" class="container py-16">
-      <h2 class="mb-6 text-xl font-bold tracking-tight">{{ $t('commerce.product.specifications') }}</h2>
-      <ProductSpecs :groups="product.specGroups" />
-    </section>
-
     <ProductVideos :videos="product.videos" />
+    <ProductPhotoPreview v-if="route.query.pdpPreview === 'coastal'" />
 
     <!-- Brand-story band sits after the core product info (features + specs) so
          the path to buy/details isn't interrupted; acts as a break before reviews. -->
@@ -74,6 +52,7 @@
     />
 
     <ProductReviews
+      :query="productReviews.query.value"
       :rating="reviewRating"
       :distribution="reviewDistribution"
       :reviews="reviewItems"
@@ -83,17 +62,15 @@
       :loading="reviewPending"
       :loading-more="reviewLoadingMore"
       :error="reviewError"
+      @query-change="productReviews.setQuery"
       @load-more="productReviews.loadMore"
       @retry="productReviews.retry"
     />
 
     <hr class="border-neutral-200">
-    <ProductGridSection :title="$t('copy.youMayAlsoLike_szs0sv')" :products="(related || []).slice(0, 4)" :analytics-list="{ id: 'pdp_related', name: 'Related products' }" />
+    <ProductRecommendations :title="$t('copy.youMayAlsoLike_szs0sv')" :products="related || []" :controller="recommendationController" />
 
-    <!-- Mobile sticky Add-to-Bag bar — desktop uses the panel's own button -->
-    <div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden">
-      <ProductPurchaseAction />
-    </div>
+    <ProductStickyPurchase :product="product" />
 
     <RestockModal
       :open="restock.modalOpen"
@@ -147,12 +124,13 @@ const { data: related } = await useAsyncData(
   { watch: [slug, storefront.market] },
 )
 const productReviews = useProductReviews(() => product.value?.id, { pageSize: 6 })
+const recommendationController = useProductRecommendations(() => related.value ?? [])
 const browsingHistory = useBrowsingHistoryTracking(() => status.value === 'success' ? product.value?.id : undefined)
 const reviewRating = computed(() => productReviews.rating.value ?? product.value?.rating)
 const reviewDistribution = computed(() => productReviews.distribution.value)
 const reviewItems = computed(() => productReviews.items.value)
 const reviewHighlights = computed(() => productReviews.highlights.value)
-const reviewTotalCount = computed(() => productReviews.totalCount.value || product.value?.rating?.count || 0)
+const reviewTotalCount = computed(() => productReviews.totalCount.value)
 const reviewHasMore = computed(() => productReviews.hasMore.value)
 const reviewPending = computed(() => productReviews.pending.value)
 const reviewLoadingMore = computed(() => productReviews.loadingMore.value)
@@ -211,6 +189,12 @@ const purchase = useProductPurchase(() => product.value, {
 })
 useAnalyticsProduct(product, slug, () => status.value === 'success')
 provide(ProductPurchaseKey, purchase)
+useProductVariantUrl(product, purchase)
+const galleryImages = computed(() => {
+  const images = product.value?.images ?? []
+  const selected = purchase.selectedImage
+  return selected ? [selected, ...images.filter(image => image !== selected)] : images
+})
 
 onMounted(async () => {
   await restock.initialize()
@@ -293,3 +277,20 @@ useHead(() => {
   }
 })
 </script>
+
+<style scoped>
+.pdp-page { color: #333; }
+.pdp-breadcrumb { max-width: 1800px; margin: auto; padding: 24px 48px; }
+.pdp-main { max-width: 1800px; margin: auto; }
+.pdp-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+.pdp-panel { padding: 0 clamp(24px, 3.33vw, 60px) 48px; min-width: 0; }
+.pdp-mobile-summary { display: none; }
+#product-reviews { scroll-margin-top: 150px; }
+@media (max-width: 900px) {
+  .pdp-breadcrumb { padding: 16px; }
+  .pdp-layout { display: block; }
+  .pdp-mobile-summary { display: block; padding: 4px 16px 20px; }
+  .pdp-panel { padding: 20px 16px 40px; }
+  #product-reviews { scroll-margin-top: 70px; }
+}
+</style>

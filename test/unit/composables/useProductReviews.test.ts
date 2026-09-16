@@ -75,7 +75,7 @@ describe('useProductReviews', () => {
 
     await expect.poll(() => reviews.items.value.length).toBe(1)
     expect(reviewApiMocks.getJudgeMeProductReviews).toHaveBeenCalledWith({
-      productId: 'gid://shopify/Product/123', pageIndex: 0, pageSize: 2,
+      productId: 'gid://shopify/Product/123', pageIndex: 0, pageSize: 2, sort: 'newest',
     })
     expect(reviewApiMocks.getProductReviews).not.toHaveBeenCalled()
   })
@@ -117,5 +117,49 @@ describe('useProductReviews', () => {
     expect(reviewApiMocks.getProductReviews).not.toHaveBeenCalled()
     expect(reviews.items.value).toEqual([])
     expect(reviews.hasMore.value).toBe(false)
+  })
+
+  it('ignores a stale response after the product changes', async () => {
+    runtimeConfig.public.useMock = false
+    let resolveFirst!: (page: ProductReviewsPage) => void
+    const page = (productId: string): ProductReviewsPage => ({
+      distribution: [], highlights: { summary: '', generatedFromReviews: false, themes: [] },
+      reviews: [{ id: productId, productId, title: productId, body: '', author: 'A', verifiedBuyer: false, rating: 5, helpfulCount: 0, media: [], createdAt: '' }],
+      pageIndex: 0, pageSize: 2, pageCount: 1, totalCount: 1, reviewCount: 1, hasMore: false,
+    })
+    reviewApiMocks.getJudgeMeProductReviews
+      .mockImplementationOnce(() => new Promise(resolve => { resolveFirst = resolve }))
+      .mockResolvedValueOnce(page('202'))
+    const productId = ref('101')
+    const reviews = useProductReviews(productId, { pageSize: 2 })
+
+    productId.value = '202'
+    expect(reviews.items.value).toEqual([])
+    await expect.poll(() => reviews.items.value[0]?.productId).toBe('202')
+    resolveFirst(page('101'))
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(reviews.items.value[0]?.productId).toBe('202')
+  })
+
+  it('reloads the first page with complete-result query parameters', async () => {
+    runtimeConfig.public.useMock = false
+    reviewApiMocks.getJudgeMeProductReviews.mockResolvedValue({
+      distribution: [], highlights: { summary: '', generatedFromReviews: false, themes: [] }, reviews: [],
+      pageIndex: 0, pageSize: 2, pageCount: 0, totalCount: 0, reviewCount: 0, hasMore: false,
+    })
+    const reviews = useProductReviews(ref('101'), { pageSize: 2 })
+    await expect.poll(() => reviewApiMocks.getJudgeMeProductReviews.mock.calls.length).toBe(1)
+
+    await reviews.setQuery({ search: ' warm ', rating: 5, sort: 'highest' })
+
+    expect(reviewApiMocks.getJudgeMeProductReviews).toHaveBeenLastCalledWith({
+      productId: '101', pageIndex: 0, pageSize: 2, search: 'warm', rating: 5, sort: 'highest',
+    })
+
+    await reviews.setQuery({ sort: 'lowest' })
+    expect(reviewApiMocks.getJudgeMeProductReviews).toHaveBeenLastCalledWith({
+      productId: '101', pageIndex: 0, pageSize: 2, search: 'warm', rating: 5, sort: 'lowest',
+    })
   })
 })

@@ -75,14 +75,15 @@ export function mapJudgeMeReviewsPage(
   counts: JudgeMeRatingCounts,
 ): ProductReviewsPage {
   const total = Math.max(0, number(raw?.total))
+  const globalTotal = ([5, 4, 3, 2, 1] as const).reduce((sum, stars) => sum + Math.max(0, number(counts[stars])), 0)
   const pageSize = Math.max(0, number(raw?.per_page))
   const currentPage = Math.max(1, number(raw?.current_page) || 1)
   const pageIndex = currentPage - 1
   const pageCount = pageSize > 0 ? Math.ceil(total / pageSize) : 0
-  const reviewDistribution = distribution(counts, total)
+  const reviewDistribution = distribution(counts, globalTotal)
 
   return {
-    rating: rating(counts, total),
+    rating: rating(counts, globalTotal),
     distribution: reviewDistribution,
     reviews: (raw?.reviews ?? []).map(review),
     highlights: { summary: '', generatedFromReviews: false, themes: [] },
@@ -90,7 +91,7 @@ export function mapJudgeMeReviewsPage(
     pageSize,
     pageCount,
     totalCount: total,
-    reviewCount: total,
+    reviewCount: globalTotal,
     hasMore: pageIndex + 1 < pageCount,
   }
 }
