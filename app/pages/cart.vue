@@ -42,8 +42,8 @@
       <p v-if="actions.saveError.value" role="alert" class="mt-5 text-sm text-red-700">{{ $t(actions.saveError.value) }}</p>
 
       <template v-if="cart.cartStore.items.length">
-        <div class="mt-4 grid gap-10 lg:grid-cols-[minmax(0,800px)_446px] lg:items-start lg:justify-between">
-          <div>
+        <div class="mt-4 grid gap-x-10 lg:grid-cols-[minmax(0,800px)_446px] lg:items-start lg:justify-between">
+          <div class="min-w-0 lg:col-start-1 lg:row-start-1">
             <section class="bg-white">
               <div class="flex flex-wrap items-center gap-3 border-b border-neutral-200 px-3 py-4 text-sm">
                 <UIcon name="i-lucide-truck" class="size-5 text-neutral-950" />
@@ -78,32 +78,9 @@
               </div>
             </section>
 
-            <section
-              v-if="cart.recommendationsLoading.value"
-              class="mt-12"
-              :aria-label="$t('copy.loadingRecommendedAdditions_1c098rx')"
-            >
-              <div class="mb-5 flex items-center justify-between gap-4">
-                <SkeletonBlock class="h-6 w-48 rounded" />
-                <SkeletonBlock class="h-9 w-24 rounded" />
-              </div>
-              <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                <div v-for="n in 4" :key="n" class="space-y-3">
-                  <ProductCardSkeleton />
-                  <SkeletonBlock class="h-9 w-full rounded" />
-                </div>
-              </div>
-            </section>
-
-            <CartRecommendations
-              v-else-if="cart.recommendations.value.length"
-              :products="cart.recommendations.value"
-              @add="addRecommendation"
-            />
-
           </div>
 
-          <div class="space-y-5 lg:sticky lg:top-24">
+          <div class="mt-8 space-y-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start">
             <SkeletonBlock
               v-if="useMock && shippingLoading"
               class="h-24 w-full rounded"
@@ -125,16 +102,6 @@
               @estimate="cart.shippingFlow.estimateShipping"
             />
 
-            <CartCouponForm
-              v-model:coupon-code="cart.couponCode.value"
-              :discount-codes="cart.discountCodes.value"
-              :error="cart.couponError.value"
-              :loading="cart.couponLoading.value"
-              :disabled="cart.checkoutLoading.value || cart.cartStore.updating || actions.busy.value"
-              @apply="cart.applyCoupon"
-              @remove="cart.removeCoupon"
-            />
-
             <CartSummary
               :subtotal="cart.cartStore.subtotal"
               :discount="cart.discountTotal.value"
@@ -148,7 +115,19 @@
               :updating="cart.cartStore.updating || actions.busy.value"
               :sync-error="cart.cartStore.syncError"
               @checkout="checkout"
-            />
+            >
+              <template #promotion>
+                <CartCouponForm
+                  v-model:coupon-code="cart.couponCode.value"
+                  :discount-codes="cart.discountCodes.value"
+                  :error="cart.couponError.value"
+                  :loading="cart.couponLoading.value"
+                  :disabled="cart.checkoutLoading.value || cart.cartStore.updating || actions.busy.value"
+                  @apply="cart.applyCoupon"
+                  @remove="cart.removeCoupon"
+                />
+              </template>
+            </CartSummary>
 
             <div v-if="kit.enabled && checkoutInProgress" class="space-y-2 text-sm text-neutral-600" aria-live="polite">
               <p>{{ $t('commerce.checkoutKit.states.active') }}</p>
@@ -162,6 +141,30 @@
               <button type="button" class="underline underline-offset-4" @click="kit.standard">{{ $t('commerce.checkoutKit.standard') }}</button>
             </div>
           </div>
+
+          <section
+            v-if="cart.recommendationsLoading.value"
+            class="mt-12 min-w-0 lg:col-start-1 lg:row-start-2"
+            :aria-label="$t('copy.loadingRecommendedAdditions_1c098rx')"
+          >
+            <div class="mb-5 flex items-center justify-between gap-4">
+              <SkeletonBlock class="h-6 w-48 rounded" />
+              <SkeletonBlock class="h-9 w-24 rounded" />
+            </div>
+            <div class="-mx-2 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-2 px-2 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-x-visible lg:px-0 lg:pb-0">
+              <div v-for="n in 4" :key="n" class="w-[72vw] flex-none snap-start space-y-3 sm:w-72 lg:w-auto">
+                <ProductCardSkeleton />
+                <SkeletonBlock class="h-9 w-full rounded" />
+              </div>
+            </div>
+          </section>
+
+          <CartRecommendations
+            v-else-if="cart.recommendations.value.length"
+            class="min-w-0 lg:col-start-1 lg:row-start-2"
+            :products="cart.recommendations.value"
+            @add="addRecommendation"
+          />
         </div>
       </template>
 

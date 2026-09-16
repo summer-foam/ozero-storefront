@@ -38,6 +38,8 @@
         </div>
       </dl>
 
+      <slot name="promotion" />
+
       <div class="flex items-center justify-between border-t border-neutral-200 py-4">
         <span class="font-semibold text-neutral-950">{{ $t(totalHeadingKey) }}</span>
         <span class="text-base font-semibold text-neutral-950">

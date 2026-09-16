@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import CartSummary from '~~/components/cart/CartSummary.vue'
 
-function mountSummary(overrides: Record<string, unknown> = {}) {
+function mountSummary(overrides: Record<string, unknown> = {}, slots: Record<string, string> = {}) {
   return mount(CartSummary, {
     props: {
       subtotal: 128,
@@ -14,6 +14,7 @@ function mountSummary(overrides: Record<string, unknown> = {}) {
       currency: 'USD',
       ...overrides,
     },
+    slots,
     global: {
       stubs: {
         UButton: {
@@ -27,6 +28,15 @@ function mountSummary(overrides: Record<string, unknown> = {}) {
 }
 
 describe('CartSummary', () => {
+  it('places promotion controls between the amount rows and final total', () => {
+    const wrapper = mountSummary({}, { promotion: '<div>Promotion controls</div>' })
+    const text = wrapper.text()
+
+    expect(text).toContain('Promotion controls')
+    expect(text.indexOf('Tax')).toBeLessThan(text.indexOf('Promotion controls'))
+    expect(text.indexOf('Promotion controls')).toBeLessThan(text.indexOf('Estimated Total'))
+  })
+
   it('offers a single hosted checkout action', async () => {
     const wrapper = mountSummary()
 

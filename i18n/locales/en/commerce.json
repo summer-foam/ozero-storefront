@@ -190,6 +190,7 @@
         "updateFailed": "The update could not be confirmed. Retry to refresh your bag and options."
       },
       "promo": {
+        "add": "Add a promo code",
         "label": "Promo code",
         "enterCode": "Enter a promo code",
         "apply": "Apply",
