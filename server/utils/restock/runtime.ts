@@ -23,7 +23,7 @@ function createRuntime() {
   const store: RestockStore = { get: base.get, list: base.list, async put(record) { await base.put(record); scheduler.observe(record) } }
   const storefront = createConfiguredStorefrontGraphqlClient(runtime.shopify, (url, options) => $fetch(url, { ...options, retry: 0, timeout: 10_000, redirect: 'error' }))
   const gateway = createRestockGateway(admin, storefront, runtime.public.siteUrl)
-  const mail = config.sendingEnabled ? createRestockMail({ apiKey: config.apiKey, from: config.from }) : { async send(): Promise<{ id: string }> { throw new CustomerAuthError(503, 'Reminder delivery is paused.') } }
+  const mail = config.sendingEnabled ? createRestockMail({ provider: config.provider, apiUrl: config.apiUrl, apiKey: config.apiKey, from: config.from }) : { async send(): Promise<{ id: string }> { throw new CustomerAuthError(503, 'Reminder delivery is paused.') } }
   const service = createRestockService({ store, gateway, mail, sendingEnabled: config.sendingEnabled, siteUrl: runtime.public.siteUrl })
   let failureCount = 0
   const scheduler = createRestockScheduler({ store, service, ...config, onError() {

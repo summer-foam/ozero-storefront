@@ -8,9 +8,11 @@ Set these only on the server. The runtime object is `accountEmail`; no value bel
 
 | Environment variable | Meaning |
 | --- | --- |
-| `NUXT_ACCOUNT_EMAIL_PROVIDER` | `resend` (default), `http`, or reserved `smtp` |
+| `NUXT_ACCOUNT_EMAIL_PROVIDER` | `plunk`, `resend` (compatibility default), `http`, or reserved `smtp` |
 | `NUXT_ACCOUNT_EMAIL_FROM` | Verified sender, e.g. `OZERO <account@example.com>` |
 | `NUXT_ACCOUNT_EMAIL_RESEND_API_KEY` | Resend sending API key |
+| `NUXT_ACCOUNT_EMAIL_PLUNK_API_URL` | Plunk HTTPS base URL, e.g. `https://mail-api.ozero.cc` |
+| `NUXT_ACCOUNT_EMAIL_PLUNK_API_KEY` | Server-only Plunk project secret key (`sk_*`) |
 | `NUXT_ACCOUNT_EMAIL_HTTP_URL` | Private-configured HTTPS mail endpoint for `http` |
 | `NUXT_ACCOUNT_EMAIL_HTTP_TOKEN` | Bearer credential for that endpoint |
 | `NUXT_ACCOUNT_EMAIL_STORAGE_DIR` | Durable directory, defaults to `./.data/account-email` (falls back to `<customerSessionDir>/account-email` if explicitly empty) |
@@ -18,6 +20,8 @@ Set these only on the server. The runtime object is `accountEmail`; no value bel
 | `NUXT_ACCOUNT_EMAIL_SMTP_HOST`, `..._PORT`, `..._SECURE`, `..._USER`, `..._PASSWORD` | Reserved SMTP adapter configuration |
 
 Resend calls `POST https://api.resend.com/emails` using the [official send contract](https://resend.com/docs/api-reference/emails/send-email). Verify the sending domain and configure its DNS before acceptance testing. Fetches use a 10-second timeout, no retry, and no redirect. No automatic provider failover occurs after an ambiguous delivery response.
+
+Plunk calls `<base>/v1/send` with a structured sender, one recipient, HTML `body`, optional `reply` and Plunk attachment fields. The base URL must be HTTPS without credentials, query or fragment; the API key must begin with `sk_`. Success requires `success=true` and a non-empty first email ID. Requests preserve the existing idempotency key and intentionally omit `subscribed`, so account security mail never modifies marketing consent. The live infrastructure and sandbox limitations are documented in [Plunk + SES 运维](plunk-ses-deployment.md).
 
 Email-change runtime rejects the `resend.dev` test sender with a safe 503 before creating a challenge or sending either code. Resend restricts that sender to the Resend account mailbox, so it cannot support verification of two distinct customer mailboxes. This guard does not independently prove other domains are verified; configure and verify the actual sending domain in Resend. The standalone mail transport still supports an explicitly authorized single-mail delivery smoke test. See [Resend test-domain restrictions](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
 

@@ -14,10 +14,12 @@ export interface AccountMailMessage {
 export interface AccountMailTransport { send(message: AccountMailMessage): Promise<void> }
 export interface AccountMailConfig {
   provider: string; from: string; resendApiKey?: string; httpUrl?: string; httpToken?: string
+  plunkApiUrl?: string; plunkApiKey?: string
   smtpHost?: string; smtpPort?: number; smtpSecure?: boolean; smtpUser?: string; smtpPassword?: string
 }
 /** A deployment can inject an SMTP implementation without coupling the verification service to a mail library. */
 export type SmtpTransportFactory = (config: AccountMailConfig) => AccountMailTransport
+export interface PlunkMailConfig { apiUrl: string; apiKey: string; from: string }
 
 /** A test sender cannot deliver to two distinct customer mailboxes. Keep single-mail smoke tests available. */
 export function assertEmailChangeSender(config: AccountMailConfig): void {
@@ -35,6 +37,7 @@ export function createAccountMailTransport(config: AccountMailConfig, fetcher: $
   }
   let endpoint: string
   let token: string
+  let plunkClient: ReturnType<typeof createPlunkMailClient> | undefined
   if (config.provider === 'resend') { endpoint = 'https://api.resend.com/emails'; token = config.resendApiKey || '' }
   else if (config.provider === 'http') {
     try {
@@ -43,8 +46,13 @@ export function createAccountMailTransport(config: AccountMailConfig, fetcher: $
       endpoint = url.toString()
     } catch { throw unavailable() }
     token = config.httpToken || ''
+  } else if (config.provider === 'plunk') {
+    try { plunkClient = createPlunkMailClient({ apiUrl: config.plunkApiUrl || '', apiKey: config.plunkApiKey || '', from: config.from }, fetcher) }
+    catch { throw unavailable() }
+    endpoint = ''
+    token = ''
   } else throw unavailable()
-  if (!token || /[\r\n]/.test(token)) throw unavailable()
+  if (!plunkClient && (!token || /[\r\n]/.test(token))) throw unavailable()
   return {
     async send(message) {
       const email = /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/
@@ -54,6 +62,7 @@ export function createAccountMailTransport(config: AccountMailConfig, fetcher: $
         throw new CustomerAuthError(400, 'Invalid email message.')
       }
       try {
+        if (plunkClient) { await plunkClient.send(message); return }
         const body: Record<string, unknown> = {
           from: config.from,
           to: [message.to],
@@ -62,13 +71,7 @@ export function createAccountMailTransport(config: AccountMailConfig, fetcher: $
           html: message.html,
         }
         if (message.replyTo) body.reply_to = message.replyTo
-        if (message.attachments?.length) {
-          body.attachments = message.attachments.map(file => ({
-            filename: file.filename,
-            content: file.content,
-            content_type: file.type,
-          }))
-        }
+        if (message.attachments?.length) body.attachments = message.attachments.map(file => ({ filename: file.filename, content: file.content, content_type: file.type }))
         const result = await fetcher<{ id?: string }>(endpoint, {
           method: 'POST', retry: 0, timeout: 10_000, redirect: 'error',
           headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': message.idempotencyKey },
@@ -78,4 +81,48 @@ export function createAccountMailTransport(config: AccountMailConfig, fetcher: $
       } catch { throw new CustomerAuthError(502, 'Verification email could not be delivered. Please retry later.') }
     },
   }
+}
+
+export function createPlunkMailClient(config: PlunkMailConfig, fetcher: $Fetch = ofetch) {
+  const url = new URL(config.apiUrl)
+  if (url.protocol !== 'https:' || url.username || url.password || url.hash || url.search
+    || !config.apiKey.startsWith('sk_') || /[\r\n]/.test(config.apiKey)) throw new Error('Invalid Plunk configuration')
+  const endpoint = new URL('/v1/send', url).toString()
+  parsePlunkSender(config.from)
+  return {
+    async send(message: AccountMailMessage, from = config.from): Promise<string> {
+      const body: Record<string, unknown> = {
+        from: parsePlunkSender(from),
+        to: message.to,
+        subject: message.subject,
+        body: message.html,
+      }
+      if (message.replyTo) body.reply = message.replyTo
+      if (message.attachments?.length) body.attachments = message.attachments.map(file => ({
+        filename: file.filename, content: file.content, contentType: file.type,
+      }))
+      const result = await fetcher<{ success?: boolean; data?: { emails?: Array<{ email?: string }> } }>(endpoint, {
+        method: 'POST', retry: 0, timeout: 10_000, redirect: 'error',
+        headers: { Authorization: `Bearer ${config.apiKey}`, 'Idempotency-Key': message.idempotencyKey },
+        body,
+      })
+      const receipt = result?.data?.emails?.[0]?.email
+      if (result?.success !== true || !receipt || typeof receipt !== 'string') throw new Error('Missing receipt')
+      return receipt
+    },
+  }
+}
+
+function parsePlunkSender(value: string): { email: string; name?: string } {
+  const email = /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/
+  const named = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/)
+  if (named) {
+    const address = named[2]!.trim()
+    const name = named[1]!.trim().replace(/^"|"$/g, '')
+    if (!email.test(address) || !name) throw new Error('Invalid sender')
+    return { name, email: address }
+  }
+  const address = value.trim()
+  if (!email.test(address)) throw new Error('Invalid sender')
+  return { email: address }
 }

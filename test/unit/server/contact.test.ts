@@ -127,9 +127,12 @@ describe('contact server guards', () => {
 
   it('uses only the configured contact recipient and falls back to account sender credentials', () => {
     expect(resolveContactMailConfig(
-      { provider: '', from: '', to: 'care@example.com', resendApiKey: '', httpUrl: '', httpToken: '' },
-      { provider: 'resend', from: 'OZERO <account@example.com>', resendApiKey: 'account-key' },
-    )).toMatchObject({ provider: 'resend', from: 'OZERO <account@example.com>', to: 'care@example.com', resendApiKey: 'account-key' })
+      { provider: '', from: '', to: 'care@example.com', resendApiKey: '', httpUrl: '', httpToken: '', plunkApiUrl: '', plunkApiKey: '' },
+      { provider: 'plunk', from: 'OZERO <account@ozero.cc>', plunkApiUrl: 'https://mail-api.ozero.cc', plunkApiKey: 'sk_account-key' },
+    )).toMatchObject({
+      provider: 'plunk', from: 'OZERO <account@ozero.cc>', to: 'care@example.com',
+      plunkApiUrl: 'https://mail-api.ozero.cc', plunkApiKey: 'sk_account-key',
+    })
     expect(() => resolveContactMailConfig({ provider: 'resend', from: 'sender@example.com', to: '' }, { provider: 'resend', from: 'fallback@example.com', to: 'never@example.com', resendApiKey: 'key' } as never)).toThrow(ContactError)
   })
 

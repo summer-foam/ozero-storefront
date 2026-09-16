@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { $fetch, type $Fetch } from 'ofetch'
+import { createPlunkMailClient } from '../account-mail/transport'
 import { CustomerAuthError } from '../shopify/customer-auth'
 import type { RestockMail, RestockMessage, SubscriptionRecord } from './contracts'
 
@@ -50,9 +51,15 @@ export function buildRestockMessage(subscription: SubscriptionRecord, email: str
   }
 }
 
-/** Dedicated Resend adapter; account verification and contact mail are unaffected. */
-export function createRestockMail(config: { apiKey: string; from: string }, fetcher: $Fetch = $fetch): RestockMail {
+/** Dedicated provider adapter; account verification and contact mail are unaffected. */
+export function createRestockMail(config: { provider?: string; apiUrl?: string; apiKey: string; from: string }, fetcher: $Fetch = $fetch): RestockMail {
   if (!config.apiKey || !config.from || /[\r\n]/.test(config.apiKey + config.from)) throw new CustomerAuthError(503, 'Restock email delivery is not configured.')
+  const provider = config.provider || 'resend'
+  let plunk: ReturnType<typeof createPlunkMailClient> | undefined
+  if (provider === 'plunk') {
+    try { plunk = createPlunkMailClient({ apiUrl: config.apiUrl || '', apiKey: config.apiKey, from: config.from }, fetcher) }
+    catch { throw new CustomerAuthError(503, 'Restock email delivery is not configured.') }
+  } else if (provider !== 'resend') throw new CustomerAuthError(503, 'Restock email delivery is not configured.')
   return {
     from: config.from,
     async send(message, deliveryId) {
@@ -61,6 +68,7 @@ export function createRestockMail(config: { apiKey: string; from: string }, fetc
         throw new CustomerAuthError(400, 'Invalid restock email message.')
       }
       try {
+        if (plunk) return { id: await plunk.send(message, message.from ?? config.from) }
         const result = await fetcher<{ id?: string }>('https://api.resend.com/emails', {
           method: 'POST', retry: 0, timeout: 10_000, redirect: 'error',
           headers: { Authorization: `Bearer ${config.apiKey}`, 'Idempotency-Key': message.idempotencyKey },

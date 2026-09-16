@@ -26,7 +26,7 @@ Contact page → useContactForm / useContactImages → sendContactMessage
 
 The server sends a plain-text and HTML email containing the submitted fields and images. The configured address is the sole recipient; the sender is the configured verified domain address. The customer's address is `Reply-To`, so support can reply in its normal email client. Dynamic HTML is escaped, and image filenames are sanitized with an extension matching their verified type.
 
-The existing account-mail transport handles Resend or a private HTTPS mail bridge. Contact adds optional Reply-To and attachments; account verification mail retains its existing behavior. Provider calls have a 10-second timeout and no automatic retry/failover. Success requires a nonempty provider receipt; this means the provider accepted the message, not that inbox delivery is guaranteed. Contact does not persist messages or images locally. Mail providers and the recipient mailbox have their own retention.
+The existing account-mail transport handles Plunk, Resend or a private HTTPS mail bridge. Contact adds optional Reply-To and attachments; account verification mail retains its existing behavior. Provider calls have a 10-second timeout and no automatic retry/failover. Success requires a nonempty provider receipt; this means the provider accepted the message, not that inbox delivery is guaranteed. Contact does not persist messages or images locally. Mail providers and the recipient mailbox have their own retention.
 
 ## Environment configuration
 
@@ -35,16 +35,18 @@ Configure these only on the server; example files contain blank values and no se
 | Variable | Purpose |
 | --- | --- |
 | `NUXT_CONTACT_EMAIL_TO` | Required single support mailbox; no fallback |
-| `NUXT_CONTACT_EMAIL_PROVIDER` | `resend` or `http`; blank reuses account-mail provider |
+| `NUXT_CONTACT_EMAIL_PROVIDER` | `plunk`, `resend` or `http`; blank reuses account-mail provider |
 | `NUXT_CONTACT_EMAIL_FROM` | Verified sender, such as `OZERO <support@mail.example.com>`; blank reuses account-mail sender |
 | `NUXT_CONTACT_EMAIL_RESEND_API_KEY` | Private sending key; blank reuses account-mail key |
+| `NUXT_CONTACT_EMAIL_PLUNK_API_URL` | Plunk HTTPS base URL; blank reuses account-mail URL |
+| `NUXT_CONTACT_EMAIL_PLUNK_API_KEY` | Private Plunk `sk_*`; blank reuses account-mail key |
 | `NUXT_CONTACT_EMAIL_HTTP_URL` | Private HTTPS bridge URL, for provider `http`; blank reuses account-mail URL |
 | `NUXT_CONTACT_EMAIL_HTTP_TOKEN` | Bridge Bearer token; blank reuses account-mail token |
 | `NUXT_CONTACT_CAPTCHA_PROVIDER` | Default `none`; other values require a real verifier and frontend widget |
 | `NUXT_CONTACT_CLIENT_IP_HEADER` | Empty for a direct Node connection; a deployment-owned, single-IP header for a trusted proxy |
 | `NUXT_PUBLIC_SITE_URL` | Must match the public origin of the form; used for cross-origin request rejection |
 
-If account-mail delivery is already configured, only `NUXT_CONTACT_EMAIL_TO` is required for mail routing. Otherwise configure Contact provider, sender and credential explicitly. Verify the sender domain in Resend before delivery testing; its test domain is restricted. See [Resend Nuxt guidance](https://resend.com/docs/send-with-nuxt) and the [email API](https://resend.com/docs/api-reference/emails/send-email).
+If account-mail delivery is already configured, only `NUXT_CONTACT_EMAIL_TO` is required for mail routing. Otherwise configure Contact provider, sender and credential explicitly. The deployed self-hosted choice is Plunk at `https://mail-api.ozero.cc`; verify the sending domain in Plunk/SES before testing. Plunk receives HTML as `body`, Reply-To as `reply`, and attachments with `contentType`; transactional sends deliberately omit `subscribed`, so a support request never opts a customer into marketing. See [Plunk + SES 运维](plunk-ses-deployment.md).
 
 An HTTP bridge receives the existing mail envelope with optional `reply_to` and `attachments: [{ filename, content, content_type }]`; attachment content is Base64. It must durably accept delivery, return `{ "id": "receipt" }`, and enforce `Idempotency-Key`. Do not log authorization or message contents. Native SMTP remains an extension point, not a bundled Contact transport.
 

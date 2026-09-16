@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { parseShopifyRestockEvent, parseResendRestockEvent } from '../../../server/utils/restock/webhook'
+import { parsePlunkRestockEvent, parseShopifyRestockEvent, parseResendRestockEvent } from '../../../server/utils/restock/webhook'
 
 const now = Date.parse('2026-09-14T00:00:00Z')
 const secret = 'a-long-shopify-signing-secret'
@@ -26,5 +26,28 @@ describe('restock webhook trust boundary', () => {
     expect(parseResendRestockEvent(raw, input, 'whsec_' + key.toString('base64'), now)).toMatchObject({ providerId: 'email_123', deliveryId: 'delivery-abc', receiptType: 'email.delivered' })
     expect(() => parseResendRestockEvent(raw, input, 'whsec_' + key.toString('base64'), now + 301_000)).toThrow()
     expect(() => parseResendRestockEvent(raw, { ...input, signature: 'v1,bad' }, 'whsec_' + key.toString('base64'), now)).toThrow()
+  })
+  it.each([
+    ['email.sent', undefined, 'email.sent'],
+    ['email.delivery', undefined, 'email.delivered'],
+    ['email.bounce', 'Permanent', 'email.bounced'],
+    ['email.bounce', 'Transient', 'email.delivery_delayed'],
+    ['email.complaint', undefined, 'email.complained'],
+  ])('authenticates and normalizes Plunk %s callbacks', (event, bounceType, receiptType) => {
+    const body = { event, emailId: '26733674-18f0-4aaf-b23b-4f51bf89a8c7', sourceType: 'TRANSACTIONAL', occurredAt: new Date(now).toISOString(), ...(bounceType ? { bounceType } : {}) }
+    const raw = Buffer.from(JSON.stringify(body))
+    const parsed = parsePlunkRestockEvent(raw, 'Bearer a-very-long-random-webhook-secret', 'a-very-long-random-webhook-secret', now)
+    expect(parsed).toMatchObject({ topic: 'plunk', providerId: body.emailId, receiptType, receiptAt: now })
+    expect(parsePlunkRestockEvent(raw, 'Bearer a-very-long-random-webhook-secret', 'a-very-long-random-webhook-secret', now).id).toBe(parsed.id)
+  })
+  it('rejects unauthenticated, oversized, non-transactional and unrelated Plunk callbacks', () => {
+    const valid = { event: 'email.delivery', emailId: '26733674-18f0-4aaf-b23b-4f51bf89a8c7', sourceType: 'TRANSACTIONAL', occurredAt: new Date(now).toISOString() }
+    const raw = Buffer.from(JSON.stringify(valid))
+    for (const authorization of [undefined, '', 'Bearer wrong-secret', 'Basic a-very-long-random-webhook-secret']) {
+      expect(() => parsePlunkRestockEvent(raw, authorization, 'a-very-long-random-webhook-secret', now)).toThrow()
+    }
+    expect(() => parsePlunkRestockEvent(Buffer.alloc(256_001), 'Bearer a-very-long-random-webhook-secret', 'a-very-long-random-webhook-secret', now)).toThrow()
+    expect(() => parsePlunkRestockEvent(Buffer.from(JSON.stringify({ ...valid, sourceType: 'CAMPAIGN' })), 'Bearer a-very-long-random-webhook-secret', 'a-very-long-random-webhook-secret', now)).toThrow()
+    expect(() => parsePlunkRestockEvent(Buffer.from(JSON.stringify({ ...valid, event: 'email.open' })), 'Bearer a-very-long-random-webhook-secret', 'a-very-long-random-webhook-secret', now)).toThrow()
   })
 })

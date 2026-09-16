@@ -8,8 +8,8 @@ import handler from '../../../server/api/contact.post'
 const mocks = vi.hoisted(() => ({
   config: {
     public: { siteUrl: 'https://www.ozero.com' }, contactCaptchaProvider: 'none' as string,
-    contactEmail: { provider: 'resend', from: 'OZERO <contact@example.com>', to: 'care@example.com', resendApiKey: 'contact-secret', httpUrl: '', httpToken: '' },
-    accountEmail: { provider: '', from: '', resendApiKey: '', httpUrl: '', httpToken: '' },
+    contactEmail: { provider: 'resend', from: 'OZERO <contact@example.com>', to: 'care@example.com', resendApiKey: 'contact-secret', httpUrl: '', httpToken: '', plunkApiUrl: '', plunkApiKey: '' },
+    accountEmail: { provider: '', from: '', resendApiKey: '', httpUrl: '', httpToken: '', plunkApiUrl: '', plunkApiKey: '' },
   },
 }))
 vi.mock('nitropack/runtime', () => ({ useRuntimeConfig: () => mocks.config }))
@@ -31,6 +31,7 @@ describe('contact HTTP endpoint', () => {
   beforeEach(async () => {
     sends = 0
     mocks.config.contactCaptchaProvider = 'none'
+    ;(mocks.config as typeof mocks.config & { contactClientIpHeader?: string }).contactClientIpHeader = ''
     Object.assign(mocks.config.contactEmail, { provider: 'resend', from: 'OZERO <contact@example.com>', to: 'care@example.com', resendApiKey: 'contact-secret' })
     mockServer.use(http.post('https://api.resend.com/emails', async ({ request }) => {
       sends++
@@ -50,9 +51,28 @@ describe('contact HTTP endpoint', () => {
   afterEach(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())) })
 
   it('delivers validated fields and images to the configured recipient', async () => {
-    const response = await post()
+    ;(mocks.config as typeof mocks.config & { contactClientIpHeader?: string }).contactClientIpHeader = 'cf-connecting-ip'
+    const response = await post(body, { 'cf-connecting-ip': '192.0.2.44' })
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ ok: true, message: 'Thank you for your message.' })
+    expect(sends).toBe(1)
+  })
+
+  it('delivers the contact form through the private Plunk provider configuration', async () => {
+    Object.assign(mocks.config.contactEmail, {
+      provider: 'plunk', from: 'OZERO <notify@ozero.cc>', plunkApiUrl: 'https://mail-api.ozero.cc', plunkApiKey: 'sk_contact-secret',
+    })
+    mockServer.use(http.post('https://mail-api.ozero.cc/v1/send', async ({ request }) => {
+      sends++
+      expect(request.headers.get('authorization')).toBe('Bearer sk_contact-secret')
+      expect(await request.json()).toMatchObject({
+        from: { name: 'OZERO', email: 'notify@ozero.cc' }, to: 'care@example.com', reply: 'shopper@example.com',
+        attachments: [{ filename: 'photo.jpg', content: '/9j/', contentType: 'image/jpeg' }],
+      })
+      return HttpResponse.json({ success: true, data: { emails: [{ email: 'plunk-contact-id' }] } })
+    }))
+    const response = await post()
+    expect(response.status).toBe(200)
     expect(sends).toBe(1)
   })
 

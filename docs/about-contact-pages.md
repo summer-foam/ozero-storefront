@@ -38,7 +38,7 @@ Browser submissions post to:
 POST /api/contact
 ```
 
-The server route validates a bounded JSON payload, rejects honeypot submissions, enforces five images / 10 MB total, and sends email through the configured Resend or HTTP mail transport. The support recipient is configured through `NUXT_CONTACT_EMAIL_TO`; the customer's email is used as Reply-To. The old Tarbo endpoint is no longer used.
+The server route validates a bounded JSON payload, rejects honeypot submissions, enforces five images / 10 MB total, and sends email through the configured Plunk, Resend or HTTP mail transport. The support recipient is configured through `NUXT_CONTACT_EMAIL_TO`; the customer's email is used as Reply-To. The old Tarbo endpoint is no longer used.
 
 Browser image compression runs in a dedicated Worker. Human verification is reserved through a client widget slot, token field, and server verifier interface; it defaults to disabled.
 

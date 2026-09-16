@@ -41,7 +41,7 @@
 1. 部署 Node 服务并配置 HTTPS `NUXT_PUBLIC_SITE_URL`、Shopify Storefront/Customer Account/Admin 凭据。Customer Account Headless 需 `customer_read_customers`、`customer_write_customers`、`customer_read_orders`（退货申请同样使用 `customer_write_customers`）；它们与 Admin app scopes 是不同配置。按 Shopify 后台可用权限重新授权。
 2. 修改 `shopify/newsletter/shopify.app.toml` 的应用地址、回调地址为实际域名；此应用原本用于 Newsletter，现在共用客户字段及后台审核。配置包含 Customer 私有字段定义、订单 scopes 和 webhooks。`www.ozero.com` 是项目默认域名，应与最终部署保持一致。运行 `shopify app config validate --json`，然后发布并重新授权。2026-09-10 已重新登录，CLI 配置验证通过（valid: true，issues: []）；应用发布尚未执行。
 3. `NUXT_PUBLIC_SHOPIFY_APP_CLIENT_ID` 与 `NUXT_SHOPIFY_ADMIN_CLIENT_ID` 必须一致；后者的 secret 留在服务端。Customer Account OAuth client ID 不是 Admin app client ID。受保护客户数据权限和超过 60 天订单的 `read_all_orders` 需单独确认。
-4. 配置至少 32 字符的稳定会话密钥和持久化目录。邮件 `NUXT_ACCOUNT_EMAIL_*` 和订单 `NUXT_ACCOUNT_ORDERS_*` 已列入三个 example env。选择 Resend 时填写已验证发送域名的 From 和 API key。自建 HTTPS 邮件网关可直接选 `http`；SMTP 仅预留工厂接口，注册适配器后才能选择。
+4. 配置至少 32 字符的稳定会话密钥和持久化目录。邮件 `NUXT_ACCOUNT_EMAIL_*` 和订单 `NUXT_ACCOUNT_ORDERS_*` 已列入三个 example env。自建 Plunk 选择 `plunk` 并配置私有 API URL、`sk_*` 和已验证 From；Resend 与通用 `http` 保留兼容。SMTP 仅预留工厂接口，注册适配器后才能选择。
 5. 会话、邮件事务和订单账本当前采用加密文件持久化及进程内锁，要求**单个 Node worker、持久卷**。不可直接多实例或临时文件系统部署。扩容前接入支持事务与分布式锁的共享存储；备份数据和密钥，按隐私保留策略清理。
 6. `NUXT_ACCOUNT_ORDERS_MANUAL_FULFILLMENT_VERIFIED` 默认 false。确认没有不可见的外部仓库锁定后才设 true 启用符合规则的自动处理。审核本身不依赖开启此开关。
 7. 在测试客户和测试订单验收：新旧邮箱验证与重新登录、旧会话失效、全部资料/地址操作、未付款取消、允许的改地址、已付款取消退款、部分退货/退款、换货、分包裹收货声明、员工权限、Webhook 重复/乱序和服务重启恢复。

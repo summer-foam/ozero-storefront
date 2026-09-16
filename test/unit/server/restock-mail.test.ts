@@ -32,17 +32,21 @@ describe('restock mail', () => {
       expect(buildRestockMessage({ ...subscription, image }, 'member@example.com', 'https://ozero.example').html).not.toContain('<img')
     }
   })
-  it('sends immutable sender, idempotency and correlation tag with safe fetch options', async () => {
-    const fetcher = vi.fn(async () => ({ id: 'resend-1' }))
-    const mail = createRestockMail({ apiKey: 'secret', from: 'OZERO <new@example.com>' }, fetcher as unknown as $Fetch)
+  it('sends through Plunk with immutable sender, idempotency and provider ID correlation', async () => {
+    const fetcher = vi.fn(async () => ({ success: true, data: { emails: [{ email: 'plunk-email-1' }] } }))
+    const mail = createRestockMail({ provider: 'plunk', apiUrl: 'https://mail-api.ozero.cc', apiKey: 'sk_secret', from: 'OZERO <new@ozero.cc>' }, fetcher as unknown as $Fetch)
     const message = { ...buildRestockMessage(subscription, 'member@example.com', 'https://ozero.example'), from: 'OZERO <original@example.com>' }
-    expect(await mail.send(message, 'restock-delivery-1')).toEqual({ id: 'resend-1' })
-    expect(fetcher).toHaveBeenCalledWith('https://api.resend.com/emails', expect.objectContaining({ retry: 0, timeout: 10_000, redirect: 'error', headers: { Authorization: 'Bearer secret', 'Idempotency-Key': message.idempotencyKey }, body: expect.objectContaining({ from: 'OZERO <original@example.com>', tags: [{ name: 'restock_delivery', value: 'restock-delivery-1' }] }) }))
+    expect(await mail.send(message, 'restock-delivery-1')).toEqual({ id: 'plunk-email-1' })
+    expect(fetcher).toHaveBeenCalledWith('https://mail-api.ozero.cc/v1/send', expect.objectContaining({
+      retry: 0, timeout: 10_000, redirect: 'error',
+      headers: { Authorization: 'Bearer sk_secret', 'Idempotency-Key': message.idempotencyKey },
+      body: expect.objectContaining({ from: { name: 'OZERO', email: 'original@example.com' }, to: 'member@example.com', body: expect.any(String) }),
+    }))
   })
   it('redacts provider failures and rejects missing receipt IDs', async () => {
     const message = buildRestockMessage(subscription, 'member@example.com', 'https://ozero.example')
     for (const fetcher of [vi.fn(async () => { throw new Error('secret response') }), vi.fn(async () => ({}))]) {
-      const mail = createRestockMail({ apiKey: 'secret', from: 'OZERO <restock@example.com>' }, fetcher as unknown as $Fetch)
+      const mail = createRestockMail({ provider: 'plunk', apiUrl: 'https://mail-api.ozero.cc', apiKey: 'sk_secret', from: 'OZERO <restock@ozero.cc>' }, fetcher as unknown as $Fetch)
       await expect(mail.send(message, 'restock-delivery-1')).rejects.toMatchObject({ statusCode: 502, message: 'Restock email delivery could not be confirmed.' })
     }
   })

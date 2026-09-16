@@ -3,7 +3,10 @@ import type { ContactSubmission } from '~~/types/contact'
 import type { AccountMailConfig, AccountMailMessage } from '../account-mail/transport'
 import { ContactError } from './guard'
 
-export interface ContactMailConfig { provider?: string; from?: string; to?: string; resendApiKey?: string; httpUrl?: string; httpToken?: string }
+export interface ContactMailConfig {
+  provider?: string; from?: string; to?: string; resendApiKey?: string; httpUrl?: string; httpToken?: string
+  plunkApiUrl?: string; plunkApiKey?: string
+}
 export interface ResolvedContactMailConfig extends AccountMailConfig { to: string }
 const emailPattern = /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/
 const clean = (value: unknown) => typeof value === 'string' ? value.trim() : ''
@@ -14,7 +17,9 @@ export function resolveContactMailConfig(contact: ContactMailConfig = {}, accoun
   return {
     provider: clean(contact.provider) || clean(account.provider), from: clean(contact.from) || clean(account.from), to,
     resendApiKey: clean(contact.resendApiKey) || clean(account.resendApiKey), httpUrl: clean(contact.httpUrl) || clean(account.httpUrl),
-    httpToken: clean(contact.httpToken) || clean(account.httpToken), smtpHost: clean(account.smtpHost), smtpPort: account.smtpPort,
+    httpToken: clean(contact.httpToken) || clean(account.httpToken),
+    plunkApiUrl: clean(contact.plunkApiUrl) || clean(account.plunkApiUrl), plunkApiKey: clean(contact.plunkApiKey) || clean(account.plunkApiKey),
+    smtpHost: clean(account.smtpHost), smtpPort: account.smtpPort,
     smtpSecure: account.smtpSecure, smtpUser: clean(account.smtpUser), smtpPassword: clean(account.smtpPassword),
   }
 }

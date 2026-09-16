@@ -9,7 +9,13 @@ describe('restock activation guards', () => {
     expect(() => resolveRestockConfig({ enabled: true })).toThrow()
     expect(() => resolveRestockConfig({ enabled: true, singleProcess: true, sendingEnabled: true }, { from: 'OZERO <onboarding@resend.dev>', resendApiKey: 'key' })).toThrow()
     expect(resolveRestockConfig({ enabled: true, singleProcess: true })).toMatchObject({ enabled: true, sendingEnabled: false })
-    expect(resolveRestockConfig({ enabled: true, singleProcess: true, sendingEnabled: true, senderVerified: true, resendWebhookSecret: 'whsec_abc' }, { from: 'OZERO <mail@example.com>', resendApiKey: 'key' }).sendingEnabled).toBe(true)
+    expect(resolveRestockConfig({
+      enabled: true, singleProcess: true, sendingEnabled: true, senderVerified: true, provider: 'plunk',
+      plunkWebhookSecret: 'a-very-long-random-webhook-secret',
+    }, { from: 'OZERO <notify@ozero.cc>', plunkApiUrl: 'https://mail-api.ozero.cc', plunkApiKey: 'sk_key' })).toMatchObject({
+      sendingEnabled: true, provider: 'plunk', apiUrl: 'https://mail-api.ozero.cc', apiKey: 'sk_key',
+    })
+    expect(() => resolveRestockConfig({ enabled: true, singleProcess: true, sendingEnabled: true, senderVerified: true, provider: 'plunk' }, { from: 'notify@ozero.cc', plunkApiUrl: 'https://mail-api.ozero.cc', plunkApiKey: 'sk_key' })).toThrow()
   })
   it('rejects accidental high-frequency fallback scans', () => {
     expect(() => resolveRestockConfig({ reconcileSeconds: 1 })).toThrow()

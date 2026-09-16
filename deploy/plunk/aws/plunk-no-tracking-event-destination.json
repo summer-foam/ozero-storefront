@@ -1,0 +1,12 @@
+{
+  "Enabled": true,
+  "MatchingEventTypes": [
+    "SEND",
+    "DELIVERY",
+    "BOUNCE",
+    "COMPLAINT"
+  ],
+  "SnsDestination": {
+    "TopicArn": "arn:aws:sns:ap-southeast-2:311916835469:plunk-ses-events"
+  }
+}

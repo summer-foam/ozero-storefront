@@ -52,3 +52,35 @@ export function parseResendRestockEvent(raw: Buffer, headers: { id?: string; tim
   if (tag !== undefined && (typeof tag !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(tag))) throw bad()
   return { kind: 'event', id: `event-${eventHash(`resend:${headers.id}`)}`, status: 'pending', topic: 'resend', providerId: data.email_id, ...(typeof tag === 'string' ? { deliveryId: tag } : {}), receiptType: type, receiptAt, createdAt: now, dueAt: now }
 }
+
+export function parsePlunkRestockEvent(raw: Buffer, authorization: string | undefined, secret: string, now = Date.now()): EventRecord {
+  if (!raw.length || raw.length > 256_000 || secret.length < 24 || !authorization?.startsWith('Bearer ')) throw bad()
+  const supplied = authorization.slice(7)
+  const expectedHash = createHash('sha256').update(secret).digest()
+  const suppliedHash = createHash('sha256').update(supplied).digest()
+  if (!timingSafeEqual(expectedHash, suppliedHash)) throw bad()
+  let body: Record<string, unknown>
+  try { body = object(JSON.parse(raw.toString('utf8'))) } catch { throw bad() }
+  if (body.sourceType !== 'TRANSACTIONAL' || !validId(body.emailId)) throw bad()
+  const event = String(body.event)
+  const bounceType = body.bounceType === undefined ? undefined : String(body.bounceType)
+  const receiptTypes: Record<string, string> = {
+    'email.sent': 'email.sent',
+    'email.delivery': 'email.delivered',
+    'email.complaint': 'email.complained',
+  }
+  let receiptType = receiptTypes[event]
+  if (event === 'email.bounce') {
+    if (bounceType === 'Permanent') receiptType = 'email.bounced'
+    else if (bounceType === 'Transient') receiptType = 'email.delivery_delayed'
+    else throw bad()
+  }
+  if (!receiptType) throw new CustomerAuthError(400, 'Unsupported webhook.')
+  const receiptAt = Date.parse(String(body.occurredAt))
+  if (!Number.isFinite(receiptAt) || receiptAt > now + 300_000) throw bad()
+  const unique = `plunk:${event}:${body.emailId}:${receiptAt}:${bounceType || ''}`
+  return {
+    kind: 'event', id: `event-${eventHash(unique)}`, status: 'pending', topic: 'plunk', providerId: body.emailId,
+    receiptType, receiptAt, createdAt: now, dueAt: now,
+  }
+}

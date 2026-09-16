@@ -1,0 +1,169 @@
+name: ozero-plunk
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    container_name: plunk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: plunk
+      POSTGRES_USER: plunk
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - /srv/plunk/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U plunk -d plunk"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+    mem_limit: 640m
+    cpus: 0.5
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf
+    container_name: plunk-redis
+    restart: unless-stopped
+    command: [redis-server, --appendonly, "yes", --requirepass, "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"]
+    volumes:
+      - /srv/plunk/data/redis:/data
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    networks: [backend]
+    mem_limit: 192m
+    cpus: 0.25
+    pids_limit: 64
+    security_opt: [no-new-privileges:true]
+    logging: *default-logging
+
+  minio:
+    image: quay.io/minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    container_name: plunk-minio
+    restart: unless-stopped
+    command: [server, /data, --console-address, ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+    volumes:
+      - /srv/plunk/data/minio:/data
+    ports:
+      - 127.0.0.1:19000:9000
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:9000/minio/health/live]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks: [backend, edge]
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    logging: *default-logging
+
+  ntfy:
+    image: binwiederhier/ntfy@sha256:6ef4b819f722fccdc036af611c4774cfdc2de821ab74fdd48bbf4c9d6f8973da
+    container_name: plunk-ntfy
+    restart: unless-stopped
+    command: [serve]
+    environment:
+      TZ: UTC
+    volumes:
+      - /srv/plunk/data/ntfy-cache:/var/cache/ntfy
+      - /srv/plunk/data/ntfy-config:/etc/ntfy
+    healthcheck:
+      test: [CMD-SHELL, "wget -q --tries=1 http://localhost:80/v1/health -O - | grep -Eq '\"healthy\"[[:space:]]*:[[:space:]]*true'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    networks: [backend]
+    mem_limit: 96m
+    cpus: 0.25
+    pids_limit: 64
+    security_opt: [no-new-privileges:true]
+    logging: *default-logging
+
+  plunk:
+    image: ghcr.io/useplunk/plunk@sha256:82784a77c97269a198778e6f5c50a4385356eee36d1b2928c281b9100ae2ec7a
+    container_name: plunk
+    restart: unless-stopped
+    environment:
+      SERVICE: all
+      NODE_ENV: production
+      DATABASE_URL: postgresql://plunk:${DB_PASSWORD:?DB_PASSWORD is required}@postgres:5432/plunk
+      DIRECT_DATABASE_URL: postgresql://plunk:${DB_PASSWORD:?DB_PASSWORD is required}@postgres:5432/plunk
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      NGINX_PORT: "80"
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN is required}
+      DASHBOARD_DOMAIN: ${DASHBOARD_DOMAIN:?DASHBOARD_DOMAIN is required}
+      LANDING_DOMAIN: ${LANDING_DOMAIN:?LANDING_DOMAIN is required}
+      WIKI_DOMAIN: ${WIKI_DOMAIN:?WIKI_DOMAIN is required}
+      USE_HTTPS: ${USE_HTTPS:-true}
+      AWS_SES_REGION: ${AWS_SES_REGION:?AWS_SES_REGION is required}
+      AWS_SES_ACCESS_KEY_ID: ${AWS_SES_ACCESS_KEY_ID:?AWS_SES_ACCESS_KEY_ID is required}
+      AWS_SES_SECRET_ACCESS_KEY: ${AWS_SES_SECRET_ACCESS_KEY:?AWS_SES_SECRET_ACCESS_KEY is required}
+      SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-plunk-tracking}
+      SES_CONFIGURATION_SET_NO_TRACKING: ${SES_CONFIGURATION_SET_NO_TRACKING:-plunk-no-tracking}
+      MAIL_FROM_SUBDOMAIN: ${MAIL_FROM_SUBDOMAIN:-notify}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID is required}
+      S3_ACCESS_KEY_SECRET: ${S3_ACCESS_KEY_SECRET:?S3_ACCESS_KEY_SECRET is required}
+      S3_BUCKET: uploads
+      S3_PUBLIC_URL: https://${API_DOMAIN:?API_DOMAIN is required}/uploads
+      S3_FORCE_PATH_STYLE: "true"
+      NTFY_URL: http://ntfy/plunk-notifications
+      SMTP_DOMAIN: localhost
+      SMTP_ENABLED: "false"
+      AUTO_PROJECT_DISABLE: ${AUTO_PROJECT_DISABLE:-false}
+      DISABLE_SIGNUPS: ${DISABLE_SIGNUPS:-false}
+      EMAIL_RATE_LIMIT_PER_SECOND: ${EMAIL_RATE_LIMIT_PER_SECOND:-1}
+      EMAIL_WORKER_CONCURRENCY: ${EMAIL_WORKER_CONCURRENCY:-1}
+      EMAIL_WORKER_MAX_CONCURRENCY: ${EMAIL_WORKER_MAX_CONCURRENCY:-5}
+      IDEMPOTENCY_KEY_TTL_HOURS: ${IDEMPOTENCY_KEY_TTL_HOURS:-168}
+    volumes:
+      - /srv/plunk/data/app:/app/data
+    ports:
+      - 127.0.0.1:18080:80
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      ntfy:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS -H 'Host: ${API_DOMAIN:?API_DOMAIN is required}' http://localhost/health >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    networks: [backend, edge]
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 256
+    security_opt: [no-new-privileges:true]
+    logging: *default-logging
+
+networks:
+  backend:
+    driver: bridge
+    internal: true
+  edge:
+    driver: bridge

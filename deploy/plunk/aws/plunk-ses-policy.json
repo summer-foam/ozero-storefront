@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ses:SetIdentityMailFromDomain",
+        "ses:GetIdentityDkimAttributes",
+        "ses:SendRawEmail",
+        "ses:GetIdentityVerificationAttributes",
+        "ses:VerifyDomainDkim",
+        "ses:ListIdentities",
+        "ses:SetIdentityFeedbackForwardingEnabled"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
