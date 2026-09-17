@@ -168,7 +168,16 @@ Until then, leave both blank so Nuxt uses the socket IP. `NUXT_CONTACT_CLIENT_IP
 
 ### Default-deny and exact-host proxy boundary
 
-Define default servers before any storefront proxy vhost. The HTTP default denies unknown hosts; an exact HTTP host may redirect only to its own reviewed HTTPS hostname. The HTTPS default needs a certificate/key suitable for completing the TLS handshake, but it must never proxy. Each proxying server uses an exact `server_name` and rejects a mismatched `Host` before entering the proxy location.
+Define default servers before any storefront proxy vhost. The HTTP default denies unknown hosts; an exact HTTP host may redirect only to its own reviewed HTTPS hostname. The TLS default rejects unknown or absent SNI during the handshake and never proxies. Each allowed HTTPS server must bind one exact `$ssl_server_name` and `$host` pair before entering any proxy location; an HTTP Host match alone is insufficient.
+
+Before rollout, identify the actual OpenResty/NGINX binary used by the deployed 1Panel process and record its `-V` output. [`ssl_reject_handshake`](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_reject_handshake) requires NGINX 1.19.4 or newer, but the authoritative compatibility check is the deployed binary parsing the complete generated candidate configuration. Run its supported equivalent of:
+
+```bash
+<DEPLOYED_OPENRESTY_OR_NGINX_BINARY> -V
+<DEPLOYED_OPENRESTY_OR_NGINX_BINARY> -t -c <CANDIDATE_MAIN_CONFIG_PATH>
+```
+
+Do not reload and block the origin rollout if the directive is unknown, the SNI variables are unavailable, or the full configuration test exits nonzero. Preserve the exact output in the change ticket. NGINX documents `$ssl_server_name` in the [SSL module variables](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_server_name), `$host` in the [core embedded variables](https://nginx.org/en/docs/http/ngx_http_core_module.html#var_host), and the TLS selection behavior in its [SNI guidance](https://nginx.org/en/docs/http/configuring_https_servers.html#sni).
 
 This is a verification-safe shape, not a copy-paste production certificate configuration. Replace every placeholder, retain the existing 1Panel-managed TLS/static settings, and test the generated configuration before reload:
 
@@ -182,9 +191,7 @@ server {
 server {
     listen 443 ssl default_server;
     server_name _;
-    ssl_certificate <DEFAULT_DENY_CERTIFICATE_PATH>;
-    ssl_certificate_key <DEFAULT_DENY_PRIVATE_KEY_PATH>;
-    return 444;
+    ssl_reject_handshake on;
 }
 
 server {
@@ -202,6 +209,7 @@ server {
     ssl_client_certificate <AOP_CA_PEM_PATH>;
     ssl_verify_client on;
 
+    if ($ssl_server_name != "ozero.com") { return 444; }
     if ($host != "ozero.com") { return 444; }
 
     location / {
@@ -214,7 +222,9 @@ server {
 }
 ```
 
-The `if` statements above only return and are used as an explicit pre-proxy Host guard. Create separate exact servers for any other intentionally served hostname; never broaden this to a wildcard. During domain migration, keep the old callback/webhook-serving vhost distinct from the final redirect-only vhost described in the [domain cutover runbook](domain-cutover-runbook.md#final-stage-exact-host-redirect-template).
+The `if` statements above only return and are an explicit pre-proxy SNI/Host pair guard. Create a separate server for every approved hostname, repeating both checks with that same exact hostname; do not put multiple production and temporary names into one permissive proxy server. A temporary `ozero.cc` or `www` server is allowed only for the approved migration stage, with its ticket and removal gate recorded. Never broaden the pair to a wildcard. During domain migration, keep the old callback/webhook-serving vhost distinct from the final redirect-only vhost described in the [domain cutover runbook](domain-cutover-runbook.md#final-stage-exact-host-redirect-template).
+
+If the deployed binary cannot support `ssl_reject_handshake`, the preferred outcome is to upgrade OpenResty/NGINX and repeat the full config test. A compatibility fallback is acceptable only as a time-bounded, recorded exception: the default TLS server presents a non-storefront fallback certificate, enforces AOP client-certificate verification, returns `444`, and never proxies, while every allowed server still enforces its exact `$ssl_server_name`/`$host` pair before proxying. The three negative pair probes below must then reach the HTTP guard with an approved client certificate and prove no upstream access. If that evidence cannot be produced, block rollout; a default certificate plus `return 444` by itself is not sufficient.
 
 ### AOP enforcement
 
@@ -240,14 +250,40 @@ curl -sSvk --resolve ozero.com:443:<ORIGIN_IPV4> https://ozero.com/ -o /dev/null
 
 Expected after AOP enforcement: TLS/client-certificate rejection or an explicit denial, never storefront HTML. The `-k` flag is used only for this negative isolation probe so an Origin CA server certificate does not hide the AOP result; ordinary health checks must retain certificate verification.
 
-Also probe the default-deny Host boundary. These are negative tests; `-k` is intentional only for the HTTPS rejection check:
+Also probe the default-deny HTTP Host boundary. This is a negative test:
 
 ```bash
 curl -sS -o /dev/null -w '%{http_code}\n' http://<ORIGIN_IPV4>/ -H 'Host: invalid.example'
-curl -sSvk --resolve invalid.example:443:<ORIGIN_IPV4> https://invalid.example/ -o /dev/null
 ```
 
-Expected: connection rejection or the configured deny response, never a redirect to the storefront and never storefront HTML. Before any reload, run the configuration-test command supported by the actual 1Panel/OpenResty installation; reload only if it exits successfully, then repeat both negative probes and ordinary edge health checks.
+Expected: connection rejection or the configured deny response, never a redirect to the storefront and never storefront HTML.
+
+Then test all three TLS name combinations against the candidate/active origin. Use a unique, non-secret marker for each request and correlate OpenResty upstream fields plus Nuxt/container logs to prove the request never reached `127.0.0.1:3000`:
+
+```bash
+# Invalid SNI + allowed Host.
+curl -skS --cert <APPROVED_AOP_TEST_CLIENT_CERT_PEM> --key <APPROVED_AOP_TEST_CLIENT_KEY_PEM> \
+  --resolve invalid.example:443:<ORIGIN_IPV4> -H 'Host: ozero.com' \
+  https://invalid.example/_origin-boundary-probe/<UNIQUE_NON_SECRET_ID>-invalid-sni \
+  -o /dev/null -w '%{http_code}\n'
+
+# No SNI + allowed Host. Deliberately omit -servername.
+printf 'GET /_origin-boundary-probe/<UNIQUE_NON_SECRET_ID>-no-sni HTTP/1.1\r\nHost: ozero.com\r\nConnection: close\r\n\r\n' \
+  | openssl s_client -quiet -connect <ORIGIN_IPV4>:443 \
+      -cert <APPROVED_AOP_TEST_CLIENT_CERT_PEM> -key <APPROVED_AOP_TEST_CLIENT_KEY_PEM>
+
+# Allowed SNI + invalid Host.
+curl -skS --cert <APPROVED_AOP_TEST_CLIENT_CERT_PEM> --key <APPROVED_AOP_TEST_CLIENT_KEY_PEM> \
+  --resolve ozero.com:443:<ORIGIN_IPV4> -H 'Host: invalid.example' \
+  https://ozero.com/_origin-boundary-probe/<UNIQUE_NON_SECRET_ID>-invalid-host \
+  -o /dev/null -w '%{http_code}\n'
+```
+
+With `ssl_reject_handshake on`, the invalid-SNI and no-SNI cases should fail the handshake before HTTP; the client-certificate arguments may therefore be unused but keep the same probe form for fallback testing. The valid-SNI/invalid-Host case must be denied before proxying. `-k` is limited to these negative isolation probes so the origin server certificate does not mask the SNI/Host result.
+
+The certificate/key placeholders refer only to an operator-controlled test client credential accepted by the candidate AOP trust configuration and stored on a restricted test host. Never copy, request, or expose Cloudflare's global AOP private key. A probe rejected earlier by the DigitalOcean firewall or AOP proves only that earlier layer, not the SNI/Host pair. If the operator cannot run a controlled mTLS probe far enough to exercise the pair guard, the origin-boundary verification is incomplete and rollout remains blocked.
+
+For each probe, record the client result, marker, timestamp, OpenResty access/error evidence, and absence from Nuxt/container logs. If access logging includes `$upstream_addr` and `$upstream_status`, both must remain empty for the marker. Before any reload, run the configuration-test command supported by the actual 1Panel/OpenResty installation; reload only if it exits successfully, then repeat the negative probes and ordinary edge health checks.
 
 Then verify normal edge access without `--resolve`:
 
