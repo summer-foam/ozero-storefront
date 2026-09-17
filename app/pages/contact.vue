@@ -48,16 +48,13 @@
         @update="updateField" @submit="submitContact" @add-images="addFiles" @remove-image="removeImage"
         @captcha-token="captchaToken = $event"
       >
-        <template #captcha="{ setToken, resetKey }">
-          <TurnstileChallenge
+        <template #captcha="{ resetKey }">
+          <ManagedTurnstileChallenge
             v-if="contactCaptchaProvider === 'turnstile'"
             :site-key="turnstileManagedSiteKey"
             action="contact"
-            mode="managed"
             :reset-key="resetKey"
-            @verified="setToken"
-            @expired="setToken('')"
-            @error="setToken('')"
+            @verified="setContactChallengeToken"
           />
         </template>
       </ContactForm>
@@ -96,7 +93,7 @@
 
 <script setup lang="ts">
 import ContactForm from '~~/components/contact/ContactForm.vue'
-import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
+import ManagedTurnstileChallenge from '~~/components/security/ManagedTurnstileChallenge.client.vue'
 import type { ContactFormInput } from '~~/types/contact'
 import { useContactForm } from '~~/composables/useContactForm'
 import { CONTACT_CATEGORY_OPTIONS } from '~~/utils/contact'
@@ -114,6 +111,10 @@ const { form, errors, busy, submitting, sent, submitError, captchaToken, captcha
   () => contactCaptchaProvider,
 )
 const { images, processing, progress, error: imageError, uncompressed, totalBytes, addFiles, removeImage } = uploads
+function setContactChallengeToken(token: string) {
+  captchaToken.value = token
+  if (token && submitError.value === 'captchaRequired') submitError.value = ''
+}
 function updateField(field: keyof ContactFormInput, value: string) {
   // Only visible fields are emitted by ContactForm; locale and CAPTCHA have their own sources.
   if (field === 'category') form.category = CONTACT_CATEGORY_OPTIONS.find(option => option.value === value)?.value || ''

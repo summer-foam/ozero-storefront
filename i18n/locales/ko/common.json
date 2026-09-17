@@ -12,6 +12,13 @@
       "searchPlaceholder": "검색...",
       "skipToContent": "콘텐츠로 이동"
     },
+    "challenge": {
+      "loading": "인증을 불러오는 중…",
+      "ready": "계속하려면 인증을 완료해 주세요.",
+      "verified": "인증이 완료되었습니다.",
+      "expired": "인증이 만료되었습니다. 다시 시도해 주세요.",
+      "unavailable": "인증을 사용할 수 없습니다. 다시 시도해 주세요."
+    },
     "header": {
       "home": "OZERO 홈",
       "mainNavigation": "주요 탐색",

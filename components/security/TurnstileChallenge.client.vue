@@ -25,6 +25,7 @@ interface PendingExecution {
 
 const props = defineProps<Props>()
 const emit = defineEmits<{
+  ready: []
   verified: [token: string]
   expired: []
   error: [error: Error]
@@ -178,6 +179,7 @@ function renderWidget(expectedGeneration: number) {
 
   widgetId = renderedWidgetId
   widgetExecuted = false
+  emit('ready')
 }
 
 async function initialize() {

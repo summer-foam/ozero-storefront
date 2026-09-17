@@ -12,6 +12,13 @@
       "searchPlaceholder": "Search...",
       "skipToContent": "Skip to content"
     },
+    "challenge": {
+      "loading": "Loading verification…",
+      "ready": "Complete the verification challenge to continue.",
+      "verified": "Verification complete.",
+      "expired": "Verification expired. Try again.",
+      "unavailable": "Verification is unavailable. Try again."
+    },
     "header": {
       "home": "OZERO home",
       "mainNavigation": "Main navigation",

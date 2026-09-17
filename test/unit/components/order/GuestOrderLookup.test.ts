@@ -8,8 +8,13 @@ import type { GuestOrder } from '~~/types/guest-order'
 const TurnstileChallenge = defineComponent({
   name: 'TurnstileChallenge',
   props: ['siteKey', 'action', 'mode', 'resetKey'],
-  emits: ['verified', 'expired', 'error'],
-  template: '<div data-turnstile><button data-verify type="button" @click="$emit(\'verified\', `guest-token-${resetKey}`)">Verify</button></div>',
+  emits: ['ready', 'verified', 'expired', 'error'],
+  template: `<div data-turnstile>
+    <button data-ready type="button" @click="$emit('ready')">Ready</button>
+    <button data-verify type="button" @click="$emit('verified', \`guest-token-\${resetKey}\`)">Verify</button>
+    <button data-expire type="button" @click="$emit('expired')">Expire</button>
+    <button data-error type="button" @click="$emit('error', new Error('blocked'))">Error</button>
+  </div>`,
 })
 const stubs = {
   UButton: { props: ['disabled', 'loading', 'type'], template: '<button :type="type" :disabled="disabled || loading"><slot /></button>' },
@@ -46,7 +51,7 @@ describe('guest order form and summary', () => {
   it('renders the Managed guest lookup action and consumes one token per submission', async () => {
     setGuestCaptcha('turnstile')
     const view = mountForm()
-    const challenge = view.getComponent(TurnstileChallenge)
+    let challenge = view.getComponent(TurnstileChallenge)
     const submit = view.get('button[type="submit"]')
 
     expect(challenge.props()).toMatchObject({
@@ -56,6 +61,9 @@ describe('guest order form and summary', () => {
       resetKey: 0,
     })
     expect(submit.attributes('disabled')).toBeDefined()
+    expect(view.get('[role="status"]').text()).toContain('Loading verification')
+    await view.get('[data-ready]').trigger('click')
+    expect(view.get('[role="status"]').text()).toContain('Complete the verification challenge')
     await view.get('#track-order-email').setValue('shopper@example.com')
     expect(challenge.props('resetKey')).toBe(0)
     await view.get('form').trigger('submit')
@@ -63,7 +71,19 @@ describe('guest order form and summary', () => {
 
     await view.get('[data-verify]').trigger('click')
     await nextTick()
+    expect(view.get('[role="status"]').text()).toContain('Verification complete')
     expect(submit.attributes('disabled')).toBeUndefined()
+
+    await view.get('[data-expire]').trigger('click')
+    expect(submit.attributes('disabled')).toBeDefined()
+    expect(view.get('[role="alert"]').text()).toContain('Verification expired')
+    const expiredElement = challenge.element
+    await view.get('[data-challenge-retry]').trigger('click')
+    challenge = view.getComponent(TurnstileChallenge)
+    expect(challenge.element).not.toBe(expiredElement)
+    expect(view.get('[role="status"]').text()).toContain('Loading verification')
+    await view.get('[data-ready]').trigger('click')
+    await view.get('[data-verify]').trigger('click')
     await view.get('form').trigger('submit')
 
     expect(view.emitted('lookup')?.[0]?.[0]).toEqual({

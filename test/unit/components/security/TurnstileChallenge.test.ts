@@ -113,6 +113,7 @@ describe('TurnstileChallenge', () => {
     const wrapper = renderChallenge({ action: 'contact', mode: 'managed' })
     await flushPromises()
 
+    expect(wrapper.emitted('ready')).toHaveLength(1)
     expect(optionsByWidget.get('widget-1')).toMatchObject({
       action: 'contact',
       execution: 'render',
@@ -121,6 +122,31 @@ describe('TurnstileChallenge', () => {
 
     expect(wrapper.emitted('verified')).toEqual([['managed-token']])
     expect(api.reset).not.toHaveBeenCalled()
+  })
+
+  it('emits recoverable Managed expiry, provider error, and unsupported events', async () => {
+    const wrapper = renderChallenge({ action: 'guest_order_lookup', mode: 'managed' })
+    await flushPromises()
+    const options = optionsByWidget.get('widget-1')!
+
+    options['expired-callback']()
+    options['error-callback']('provider-error')
+    options['unsupported-callback']()
+
+    expect(wrapper.emitted('ready')).toHaveLength(1)
+    expect(wrapper.emitted('expired')).toHaveLength(1)
+    expect(wrapper.emitted('error')).toHaveLength(2)
+    expect(api.reset).toHaveBeenCalledTimes(3)
+  })
+
+  it('emits a Managed load failure without reporting ready', async () => {
+    client.loadTurnstile.mockRejectedValueOnce(new Error('script blocked'))
+
+    const wrapper = renderChallenge({ action: 'contact', mode: 'managed' })
+    await flushPromises()
+
+    expect(wrapper.emitted('ready')).toBeUndefined()
+    expect(wrapper.emitted('error')?.[0]?.[0]).toMatchObject({ message: 'script blocked' })
   })
 
   it('executes for a fresh Invisible token and resets after each use', async () => {

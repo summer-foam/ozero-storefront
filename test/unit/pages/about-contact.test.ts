@@ -8,8 +8,13 @@ import ContactPage from '~~/app/pages/contact.vue'
 const TurnstileChallenge = defineComponent({
   name: 'TurnstileChallenge',
   props: ['siteKey', 'action', 'mode', 'resetKey'],
-  emits: ['verified', 'expired', 'error'],
-  template: '<div data-turnstile><button data-verify type="button" @click="$emit(\'verified\', \'contact-token\')">Verify</button></div>',
+  emits: ['ready', 'verified', 'expired', 'error'],
+  template: `<div data-turnstile>
+    <button data-ready type="button" @click="$emit('ready')">Ready</button>
+    <button data-verify type="button" @click="$emit('verified', 'contact-token')">Verify</button>
+    <button data-expire type="button" @click="$emit('expired')">Expire</button>
+    <button data-error type="button" @click="$emit('error', new Error('blocked'))">Error</button>
+  </div>`,
 })
 
 const stubs = {
@@ -91,7 +96,7 @@ describe('about and contact pages', () => {
   it('renders the Managed contact action and blocks submission until verification', async () => {
     setContactCaptcha('turnstile')
     const wrapper = mount(ContactPage, { global: { stubs } })
-    const challenge = wrapper.getComponent(TurnstileChallenge)
+    let challenge = wrapper.getComponent(TurnstileChallenge)
     const submit = wrapper.get('button[type="submit"]')
 
     expect(challenge.props()).toMatchObject({
@@ -101,11 +106,27 @@ describe('about and contact pages', () => {
       resetKey: 0,
     })
     expect(submit.attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[role="status"]').text()).toContain('Loading verification')
+
+    await wrapper.get('[data-ready]').trigger('click')
+    expect(wrapper.get('[role="status"]').text()).toContain('Complete the verification challenge')
+
+    await wrapper.get('[data-error]').trigger('click')
+    expect(wrapper.get('[role="alert"]').text()).toContain('Verification is unavailable')
+    const failedElement = challenge.element
+    await wrapper.get('[data-challenge-retry]').trigger('click')
+    challenge = wrapper.getComponent(TurnstileChallenge)
+    expect(challenge.element).not.toBe(failedElement)
+    expect(wrapper.get('[role="status"]').text()).toContain('Loading verification')
+
+    await wrapper.get('[data-ready]').trigger('click')
     await fillValidContactForm(wrapper)
     await wrapper.get('form').trigger('submit')
     expect($fetch).not.toHaveBeenCalled()
 
     await wrapper.get('[data-verify]').trigger('click')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.get('[role="status"]').text()).toContain('Verification complete')
     expect(submit.attributes('disabled')).toBeUndefined()
     await wrapper.get('form').trigger('submit')
     await flushPromises()

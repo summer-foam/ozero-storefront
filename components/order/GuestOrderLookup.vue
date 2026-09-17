@@ -31,15 +31,12 @@
           </div>
         </div>
         <slot name="captcha" :set-token="setCaptchaToken" :reset-key="captchaReset" :pending="pending">
-          <TurnstileChallenge
+          <ManagedTurnstileChallenge
             v-if="captchaProvider === 'turnstile'"
             :site-key="turnstileManagedSiteKey"
             action="guest_order_lookup"
-            mode="managed"
             :reset-key="captchaReset"
             @verified="setCaptchaToken"
-            @expired="setCaptchaToken('')"
-            @error="setCaptchaToken('')"
           />
         </slot>
         <UButton type="submit" color="neutral" size="lg" block class="mt-6" :loading="pending" :disabled="pending || (captchaRequired && !captchaToken)">{{ $t('commerce.order.trackOrder') }}</UButton>
@@ -63,7 +60,7 @@
 
 <script setup lang="ts">
 import type { GuestOrder, GuestOrderErrorCode, GuestOrderLookupInput } from '~~/types/guest-order'
-import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
+import ManagedTurnstileChallenge from '~~/components/security/ManagedTurnstileChallenge.client.vue'
 import GuestOrderDetail from './GuestOrderDetail.vue'
 const props = defineProps<{ initialOrderNumber: string; order: GuestOrder | null; pending: boolean; errorCode: GuestOrderErrorCode }>()
 const emit = defineEmits<{ lookup: [input: GuestOrderLookupInput]; clear: [] }>()
