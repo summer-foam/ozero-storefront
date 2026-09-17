@@ -105,14 +105,17 @@ The application body thresholds in the protection table are byte limits, includi
 
 Generic custom WAF/challenge rules and catch-all API rate rules must exclude these exact boundaries:
 
-- Customer Account callback: `/api/shopify/auth/callback` (GET).
+- Customer Account discovery/session routes: `/api/shopify/auth/account` (GET) and `/api/shopify/auth/session` (GET).
+- Customer Account logout and callback: `/api/shopify/auth/logout` (POST) and `/api/shopify/auth/callback` (GET).
 - Shopify signed webhooks: `/api/shopify/webhooks/account-orders` and `/api/shopify/webhooks/restock`.
 - Mail provider signed webhooks: `/api/webhooks/restock-plunk` and `/api/webhooks/restock-resend`.
 - Embedded merchant page: `/shopify/account-requests`, `/ja/shopify/account-requests`, `/ko/shopify/account-requests`.
 - Merchant APIs: `/api/shopify/merchant/requests` and every descendant path.
-- Authenticated account APIs: every descendant of `/api/shopify/account/`.
+- Authenticated account APIs: `/api/shopify/account/**` (every descendant of `/api/shopify/account/`).
 
 Exclusion means “do not apply a generic browser challenge or inappropriate browser-origin rule.” It does not disable Cloudflare DDoS protection or the application's OAuth state validation, webhook signatures, customer session binding, or merchant session-token checks. Webhook destinations must be changed directly in Shopify/provider configuration; never depend on an HTTP redirect for POST delivery.
+
+`POST /api/shopify/auth/login` must also be excluded from blanket challenge and catch-all API rules because Invisible Turnstile is enforced by the application. It remains covered by its dedicated exact-path rate rule (`30 / 900 s`) above, whose mitigation is **Block**, not Managed Challenge. Do not exclude it from that dedicated block-only rule.
 
 ## Required origin baseline
 
@@ -122,9 +125,10 @@ Full (strict) TLS verifies encryption and the origin certificate; it does not by
 2. DigitalOcean Cloud Firewall allows TCP 80/443 only from the current Cloudflare IPv4 and IPv6 ranges.
 3. TCP 3000 is not public; Docker remains bound to `127.0.0.1:3000`.
 4. SSH and the 1Panel management port are restricted to reviewed administrator/automation source ranges and key authentication.
-5. Authenticated Origin Pulls (AOP) is enabled at Cloudflare and enforced by OpenResty with `ssl_verify_client on`.
-6. OpenResty trusts `CF-Connecting-IP` only when its socket peer is in a current Cloudflare range, then overwrites the header forwarded to Nuxt.
-7. Direct-origin HTTPS without the AOP client certificate is verified to fail from an external network.
+5. OpenResty has default-deny HTTP and HTTPS servers. Only exact reviewed `server_name`/`Host` values can reach a proxy location; unknown or IP-address hosts are rejected before proxying.
+6. Authenticated Origin Pulls (AOP) is enabled at Cloudflare and enforced by OpenResty with `ssl_verify_client on`.
+7. OpenResty trusts `CF-Connecting-IP` only when its socket peer is in a current Cloudflare range, then overwrites the header forwarded to Nuxt.
+8. Direct-origin HTTPS without the AOP client certificate is verified to fail from an external network.
 
 Cloudflare Tunnel is an optional later replacement for public 80/443 allowlists. It is not required for this release and is not combined with AOP; Tunnel uses an outbound connector rather than AOP client-certificate authentication.
 
@@ -162,6 +166,56 @@ NUXT_SHOPIFY_BUYER_IP_HEADER=cf-connecting-ip
 
 Until then, leave both blank so Nuxt uses the socket IP. `NUXT_CONTACT_CLIENT_IP_HEADER` is a legacy contact-only fallback; leave it blank when the shared trusted-client setting is used.
 
+### Default-deny and exact-host proxy boundary
+
+Define default servers before any storefront proxy vhost. The HTTP default denies unknown hosts; an exact HTTP host may redirect only to its own reviewed HTTPS hostname. The HTTPS default needs a certificate/key suitable for completing the TLS handshake, but it must never proxy. Each proxying server uses an exact `server_name` and rejects a mismatched `Host` before entering the proxy location.
+
+This is a verification-safe shape, not a copy-paste production certificate configuration. Replace every placeholder, retain the existing 1Panel-managed TLS/static settings, and test the generated configuration before reload:
+
+```nginx
+server {
+    listen 80 default_server;
+    server_name _;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_certificate <DEFAULT_DENY_CERTIFICATE_PATH>;
+    ssl_certificate_key <DEFAULT_DENY_PRIVATE_KEY_PATH>;
+    return 444;
+}
+
+server {
+    listen 80;
+    server_name ozero.com;
+    if ($host != "ozero.com") { return 444; }
+    return 301 https://ozero.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name ozero.com;
+    ssl_certificate <OZERO_COM_CERTIFICATE_PATH>;
+    ssl_certificate_key <OZERO_COM_PRIVATE_KEY_PATH>;
+    ssl_client_certificate <AOP_CA_PEM_PATH>;
+    ssl_verify_client on;
+
+    if ($host != "ozero.com") { return 444; }
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header CF-Connecting-IP $remote_addr;
+    }
+}
+```
+
+The `if` statements above only return and are used as an explicit pre-proxy Host guard. Create separate exact servers for any other intentionally served hostname; never broaden this to a wildcard. During domain migration, keep the old callback/webhook-serving vhost distinct from the final redirect-only vhost described in the [domain cutover runbook](domain-cutover-runbook.md#final-stage-exact-host-redirect-template).
+
 ### AOP enforcement
 
 The AOP trust certificate is not the storefront server certificate and is not a Cloudflare Origin CA server certificate. Store it outside the repository with restricted permissions. Substitute the reviewed absolute path:
@@ -171,7 +225,9 @@ ssl_client_certificate <AOP_CA_PEM_PATH>;
 ssl_verify_client on;
 ```
 
-Validate the generated OpenResty configuration and reload through the existing 1Panel-managed OpenResty process. If using a shell inside the container, first resolve `<OPENRESTY_CONTAINER>` and the available binary; do not copy an unverified command into production. Cloudflare's [AOP setup](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/global/) documents the accept-then-enforce sequence.
+Cloudflare's global AOP certificate is shared across Cloudflare customers. It proves that a request came through the Cloudflare network, but not that it came through this account, zone, or hostname. Prefer a zone-level custom AOP certificate over the global certificate, and prefer a per-hostname custom certificate where the operational certificate lifecycle can support the narrower boundary. Ensure OpenResty trusts the CA that issued the selected custom client certificate. Cloudflare documents the [AOP certificate levels and precedence](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/) and the [per-hostname setup](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/per-hostname/).
+
+Validate the generated OpenResty configuration and reload through the existing 1Panel-managed OpenResty process. If using a shell inside the container, first resolve `<OPENRESTY_CONTAINER>` and the available binary; do not copy an unverified command into production. Cloudflare's [global AOP setup](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/global/) documents the accept-then-enforce sequence.
 
 ### Origin validation
 
@@ -183,6 +239,15 @@ curl -sSvk --resolve ozero.com:443:<ORIGIN_IPV4> https://ozero.com/ -o /dev/null
 ```
 
 Expected after AOP enforcement: TLS/client-certificate rejection or an explicit denial, never storefront HTML. The `-k` flag is used only for this negative isolation probe so an Origin CA server certificate does not hide the AOP result; ordinary health checks must retain certificate verification.
+
+Also probe the default-deny Host boundary. These are negative tests; `-k` is intentional only for the HTTPS rejection check:
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' http://<ORIGIN_IPV4>/ -H 'Host: invalid.example'
+curl -sSvk --resolve invalid.example:443:<ORIGIN_IPV4> https://invalid.example/ -o /dev/null
+```
+
+Expected: connection rejection or the configured deny response, never a redirect to the storefront and never storefront HTML. Before any reload, run the configuration-test command supported by the actual 1Panel/OpenResty installation; reload only if it exits successfully, then repeat both negative probes and ordinary edge health checks.
 
 Then verify normal edge access without `--resolve`:
 

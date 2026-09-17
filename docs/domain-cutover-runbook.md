@@ -2,7 +2,7 @@
 
 This is an operator runbook. It makes no DNS, Cloudflare, Shopify, 1Panel, or production-secret changes by itself. Record the operator, timestamp, old/new values, release ID, DNS TTLs, Shopify object identifiers, and verification evidence in the change ticket.
 
-The canonical production origin is `https://ozero.com`. `https://www.ozero.com` and the temporary storefront host `https://ozero.cc` become exact-host redirect sources only after the apex deployment passes smoke tests.
+The canonical production origin is `https://ozero.com`. `https://www.ozero.com` and the temporary storefront host `https://ozero.cc` become exact-host redirect sources only after the apex deployment passes smoke tests **and** all old-host OAuth and webhook traffic has drained.
 
 ## Non-negotiable boundaries
 
@@ -28,7 +28,11 @@ OZERO_COM_ZONE_ID=<CLOUDFLARE_ZONE_ID>
 OZERO_CC_ZONE_ID=<CLOUDFLARE_ZONE_ID>
 SHOPIFY_APP_ID=<APP_ID>
 SHOPIFY_CHECKOUT_HOST=<LIVE_CHECKOUT_URL_HOST>
+SHOPIFY_CONNECTED_PRIVACY_CHECKOUT_HOST=<VERIFIED_SAME_ROOT_HOST>
 SHOPIFY_WEBHOOK_IDS=<ACTUAL_ENABLED_WEBHOOK_IDS>
+OLD_HOST_CALLBACK_DRAIN_END_UTC=<TIMESTAMP>
+OLD_HOST_WEBHOOK_DRAIN_END_UTC=<TIMESTAMP>
+PRIVACY_EXCEPTION_ACCEPTANCE=<TICKET_OR_NONE>
 ROLLBACK_DECISION_OWNER=<NAME>
 ```
 
@@ -47,9 +51,12 @@ Do not put certificates, API tokens, Turnstile secrets, customer data, or privat
 | App URL | `https://ozero.cc` | `https://ozero.com` |
 | Embedded merchant page | `https://ozero.cc/shopify/account-requests` | `https://ozero.com/shopify/account-requests` |
 | Privacy storefront root | `ozero.cc` | `ozero.com` |
-| Current verified checkout/privacy host | `ozero-store.myshopify.com` | Re-read actual live checkout URL; use its exact bare host |
+| Checkout URL allowlist host | Re-read the exact host returned by Shopify | Re-read the exact host returned by Shopify |
+| Supported Customer Privacy checkout root | A verified Shopify-connected checkout sharing the storefront root, if configured | A verified Shopify-connected same-root checkout such as `checkout.ozero.com` |
 
-Shopify Customer Account callback URLs must be HTTPS and JavaScript origins are exact origins; see Shopify's [Customer Account API setup](https://shopify.dev/docs/storefronts/headless/building-with-the-customer-account-api/getting-started). Customer Privacy receives bare root domains and requires the checkout/storefront relationship to be validated against the live configuration; see the [Customer Privacy API](https://shopify.dev/docs/api/customer-privacy).
+Shopify Customer Account callback URLs must be HTTPS and JavaScript origins are exact origins; see Shopify's [Customer Account API setup](https://shopify.dev/docs/storefronts/headless/building-with-the-customer-account-api/getting-started). Customer Privacy receives bare root domains; the supported production design requires a verified Shopify-connected checkout hostname under the same registrable root as the storefront, then an end-to-end consent smoke test on that checkout. See the [Customer Privacy API](https://shopify.dev/docs/api/customer-privacy).
+
+A `*.myshopify.com` checkout is cross-root and cannot share the storefront's consent cookie. Treat that topology as a documented, unsupported consent-handoff exception, never the default: obtain explicit privacy/legal acceptance, record the limitation and ticket in `PRIVACY_EXCEPTION_ACCEPTANCE`, and test what the checkout actually presents. Do not imply that setting the checkout root to a `myshopify.com` hostname makes cross-root consent portable.
 
 ### Logout URI implementation check
 
@@ -106,7 +113,7 @@ NUXT_TURNSTILE_HOSTNAMES=ozero.com
 NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip
 NUXT_SHOPIFY_BUYER_IP_HEADER=cf-connecting-ip
 NUXT_PUBLIC_SHOPIFY_PRIVACY_STOREFRONT_ROOT_DOMAIN=ozero.com
-NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN=<ACTUAL_LIVE_CHECKOUT_HOST>
+NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN=<VERIFIED_SHOPIFY_CONNECTED_SAME_ROOT_CHECKOUT_HOST>
 ```
 
 Keep `NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS` blank unless a live Shopify checkout/account URL uses an additional exact verified hostname. `NUXT_SHOPIFY_STORE_DOMAIN` is already trusted separately. Preserve stable session and encryption keys through cutover.
@@ -128,11 +135,13 @@ Record the existing and target value for each item; avoid relying on changing Sh
 - Mail-provider webhook destinations, if enabled:
   - `https://ozero.com/api/webhooks/restock-plunk`
   - `https://ozero.com/api/webhooks/restock-resend`
-- Checkout allowlist: actual host returned by the live Shopify `checkoutUrl`; currently observed as `ozero-store.myshopify.com`.
-- Customer Privacy checkout root: that same actual bare checkout host, unless a verified same-root custom checkout is active.
+- Checkout allowlist: the exact host returned by the live Shopify `checkoutUrl`; this is independent from the Customer Privacy cookie-sharing requirement.
+- Customer Privacy checkout root: a verified Shopify-connected same-root checkout such as `checkout.ozero.com`. Smoke-test consent on that host before release.
 - Customer Privacy storefront root: `ozero.com`.
 
 Webhook URLs must be edited directly. Do not point Shopify/provider POST delivery at an old host and depend on a redirect. Preserve webhook secrets and signature verification.
+
+If the only available checkout is under `*.myshopify.com`, leave the supported same-root rollout blocked unless privacy/legal explicitly accepts the unsupported cross-root consent handoff. Record that acceptance and the observed checkout behavior; do not silently substitute the `myshopify.com` hostname as the supported Customer Privacy checkout root.
 
 ### 6. Privacy and disclosure
 
@@ -141,19 +150,21 @@ Before enabling Invisible Turnstile for newsletter/login, update the public priv
 ## Maintenance-window rollout
 
 1. Freeze unrelated DNS, Cloudflare, Shopify app, and deployment changes.
-2. Add/verify the target Shopify URL, callback, JavaScript origin, logout URI, merchant URL, webhook destinations, checkout host, and privacy roots while old values remain available where Shopify permits overlap.
-3. Set the GitHub deployment environment `SITE_URL=https://ozero.com`.
-4. Publish a fresh immutable image built for `https://ozero.com`; do not reuse the `ozero.cc` image.
-5. Deploy the matching runtime snapshot with `NUXT_PUBLIC_SITE_URL=https://ozero.com` and target host-dependent values. Build label, release manifest, and runtime URL must agree.
-6. Route proxied `ozero.com` to the prepared vhost. Keep old-host redirects disabled while smoke tests run.
-7. Run the canonical smoke tests below.
-8. If healthy, enable exact-host GET/HEAD redirects from `www.ozero.com` and `ozero.cc` to apex. Add `www.ozero.cc` only if it is an actual storefront alias. Never match `*.ozero.cc`.
-9. Update old Shopify/provider webhook destinations only after their new exact destinations pass signature tests; monitor delivery retries.
-10. Observe for at least one business cycle before removing temporary `ozero.cc` callback/widget allowances.
+2. Add the new `ozero.com` callback, JavaScript origin, fixed logout URI, merchant URL, and every new webhook destination while retaining old registrations where Shopify/provider configuration permits overlap.
+3. Send signed test deliveries to every new webhook destination and verify 2xx, signature validation, expected side effects, and deduplication **before** retiring any old destination. Never test by replaying a real non-idempotent delivery.
+4. Set the GitHub deployment environment `SITE_URL=https://ozero.com`, publish a fresh immutable image built for that URL, and deploy its matching runtime snapshot. Do not reuse the `ozero.cc` image; build label, release manifest, and runtime URL must agree.
+5. Route proxied `ozero.com` to the prepared vhost, run the canonical smoke tests, and begin monitoring new and old webhook traffic.
+6. Stop new OAuth initiation on `ozero.cc`. In particular, stop old-host login UI initiation and reject `POST https://ozero.cc/api/shopify/auth/login` with a retry/maintenance response. Continue serving the exact old callback `GET https://ozero.cc/api/shopify/auth/callback` on the old runtime with **no redirect**.
+7. Drain host-bound OAuth transactions for the configured 10-minute transaction TTL plus an operator-recorded safety margin. Monitor old callback requests and errors. If the old and new runtimes cannot operate in parallel, finish this drain before replacing the old runtime.
+8. Keep old webhook destinations active while monitoring deliveries to both hostnames. After the new destinations remain healthy for the approved observation window and old-host retries/traffic reach the recorded removal threshold, remove the old webhook registrations. Do not rely on redirects for POST delivery.
+9. Remove the old callback registration only after the OAuth drain window has elapsed and monitoring shows no outstanding old-host callback traffic. Remove temporary old-host Turnstile allowances only when no old surface needs them.
+10. Only after steps 6–9 are evidenced in the change ticket may `ozero.cc` and any verified storefront alias become redirect-only: enable exact-host GET/HEAD redirects to apex and return 404 for POST and all other methods. Add `www.ozero.cc` only if it is an actual storefront alias. Never match `*.ozero.cc`.
 
-## Exact-host redirect template
+Before the final retirement gate in step 10, `ozero.cc` must not use the redirect vhost below. It must remain non-indexable while the exact OAuth callback and webhook paths are reachable on the old runtime; stop new user traffic with path-specific maintenance controls that do not intercept those paths.
 
-Use separate exact host vhosts/rules. This OpenResty template intentionally refuses non-GET/HEAD methods rather than redirecting them:
+## Final-stage exact-host redirect template
+
+Apply this template only after old callback and webhook registrations are removed and their monitored traffic is drained. Use separate exact-host vhosts/rules. The template intentionally refuses non-GET/HEAD methods rather than redirecting them:
 
 ```nginx
 server {
@@ -181,7 +192,7 @@ Do not use `server_name *.ozero.cc`, a zone-wide forwarding rule, or a hostname 
 
 - `https://ozero.com/` and representative English/Japanese/Korean public routes return the new release.
 - `https://www.ozero.com/<path>?<query>` redirects once to the same apex path/query.
-- `https://ozero.cc/<path>?<query>` redirects once to the same apex path/query after cutover.
+- `https://ozero.cc/<path>?<query>` redirects once to the same apex path/query only after the final retirement gate.
 - mail/service hosts do not redirect or resolve to the storefront.
 - direct origin-IP access fails while proxied access succeeds.
 - canonical, hreflang, Open Graph URLs, sitemap, and structured data use `https://ozero.com`.
@@ -196,13 +207,13 @@ Do not use `server_name *.ozero.cc`, a zone-wide forwarding rule, or a hostname 
 - Login callback lands on `ozero.com`; logout uses a Shopify-registered exact URI; customers are expected to reauthenticate after the origin change.
 - Existing browser-local cart/wishlist/consent state is not expected to migrate. Create a fresh test cart and verify cart read/write, shipping, checkout preparation, Checkout Kit, and Shopify Hosted Checkout.
 - Checkout URL host matches the exact configured/observed Shopify host. Nuxt does not receive payment data.
-- Customer Privacy banner reads/writes consent and its storefront/checkout roots match the actual deployment.
+- Customer Privacy banner reads/writes consent on `ozero.com`, persists/reopens correctly, and is honored on the verified Shopify-connected same-root checkout (for example `checkout.ozero.com`). If privacy/legal accepted the unsupported `myshopify.com` exception, verify and record the actual cross-root checkout behavior instead of claiming consent handoff.
 - Merchant App Bridge page loads in Shopify Admin and remains frameable only by the intended Shopify origins.
 - Send signed test deliveries for every enabled webhook and verify 2xx/deduplication. Do not replay a real non-idempotent delivery manually.
 
 ### Monitoring window
 
-Watch Cloudflare and application metrics for 401/403/429/5xx, Turnstile 403/503, OAuth callback errors, cart/checkout failures, webhook retries/signature failures, AOP/origin errors, CSP violations, and unexpected crawler/indexing activity. Compare with the pre-cutover baseline and record the decision to continue or roll back.
+Watch Cloudflare and application metrics for 401/403/429/5xx, Turnstile 403/503, OAuth callback errors, cart/checkout failures, webhook retries/signature failures, AOP/origin errors, CSP violations, and unexpected crawler/indexing activity. Segment callback and webhook observations by exact host so the old-host drain is measurable. Compare with the pre-cutover baseline and record the decision to continue, enter final retirement, or roll back.
 
 ## Rollback
 
@@ -228,6 +239,11 @@ ACTIVE_CANONICAL=https://ozero.com
 REDIRECT_RULE_IDS=<IDS>
 SHOPIFY_CONFIGURATION_VERIFIED_BY=<NAME>
 WEBHOOK_TEST_RESULTS=<TICKET_OR_LOG_REFERENCE>
+OLD_HOST_CALLBACK_LAST_SEEN_UTC=<TIMESTAMP_OR_NONE>
+OLD_HOST_WEBHOOK_LAST_SEEN_UTC=<TIMESTAMP_OR_NONE>
+OLD_CALLBACK_REGISTRATION_REMOVED_UTC=<TIMESTAMP>
+OLD_WEBHOOK_REGISTRATIONS_REMOVED_UTC=<TIMESTAMP>
+PRIVACY_CHECKOUT_CONSENT_TEST=<TICKET_OR_LOG_REFERENCE>
 SEO_NOINDEX_REMOVAL_VERIFIED_BY=<NAME>
 MONITORING_WINDOW_END_UTC=<TIMESTAMP>
 ROLLBACK_REQUIRED=yes|no

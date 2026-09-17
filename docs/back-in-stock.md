@@ -1,5 +1,7 @@
 # 会员到货提醒
 
+> 域名、webhook 地址及旧站退役操作已由 [apex 域名切换运行手册](domain-cutover-runbook.md)取代。本文中的 `www` 或旧域名内容保留为历史发布记录，不是当前切换指令；新地址必须先测试，旧 webhook 必须排空后再移除。
+
 2026-09-16：到货提醒已增加 Plunk + SES 发送和认证回调适配；库存、订阅和通知记录仍保存在 Shopify，Nuxt 单进程处理事件和恢复任务。Shopify 配置 `ozero-restock-20260914` 保持 active。功能开关及实际发送仍关闭；必须先发布包含 Plunk 路由的新店铺镜像、创建事件 workflows 并验收回调，才能启用。
 
 ## 用户行为

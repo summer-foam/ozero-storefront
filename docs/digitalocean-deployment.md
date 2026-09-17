@@ -327,7 +327,7 @@ rm -- "/srv/ozero/shared/public/_nuxt/$STATIC_PROBE"
 
 1Panel 或系统防火墙之外，还要考虑 Docker 的端口转发规则；本文直接把 3000 绑定回环地址，避免依赖 UFW 是否拦截 Docker 转发。[1Panel 防火墙说明](https://1panel.cn/docs/v2/user_manual/hosts/firewall/)
 
-Full (strict) 只验证加密与源站证书，不等于源站隔离。按[Cloudflare 安全运行手册的源站基线](cloudflare-turnstile-waf-runbook.md#required-origin-baseline)启用并由 OpenResty 强制 Authenticated Origin Pulls；从官方列表生成 `set_real_ip_from` 条目，设置 `real_ip_header CF-Connecting-IP`，通过配置测试后才 reload。反向代理必须覆盖 `CF-Connecting-IP`，不能转发访客自带值。用外部网络验证源站 IP 直连在没有 AOP 客户端证书时失败，同时正常 Cloudflare 域名访问成功。
+Full (strict) 只验证加密与源站证书，不等于源站隔离。按[Cloudflare 安全运行手册的源站基线](cloudflare-turnstile-waf-runbook.md#required-origin-baseline)设置 HTTP/HTTPS 默认拒绝 vhost，只有精确 `server_name`/`Host` 才能进入反向代理；再启用并由 OpenResty 强制 Authenticated Origin Pulls。从官方列表生成 `set_real_ip_from` 条目，设置 `real_ip_header CF-Connecting-IP`，通过配置测试后才 reload。反向代理必须覆盖 `CF-Connecting-IP`，不能转发访客自带值。Cloudflare 全局 AOP 客户端证书由所有客户共享，只能证明请求来自 Cloudflare 网络；优先采用 zone 自定义证书，条件允许时采用边界更窄的 per-hostname 证书。用外部网络验证未知 Host、源站 IP 直连和缺少 AOP 客户端证书的请求都不能得到店铺内容，同时正常 Cloudflare 域名访问成功。
 
 `NUXT_SHOPIFY_BUYER_IP_HEADER` 和 `NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER` 初期保持空值。只有上述 Cloudflare-only 防火墙、AOP、当前网段、覆盖头和直连拒绝全部通过后，才同时设置为 `cf-connecting-ip`。永不使用 `X-Forwarded-For` 作为应用限流或 Shopify buyer IP。
 
@@ -340,9 +340,9 @@ Full (strict) 只验证加密与源站证书，不等于源站隔离。按[Cloud
 | 退出返回 | `https://ozero.cc/login?logged_out=1` |
 | 如启用嵌入式订单审核页 | `https://ozero.cc/shopify/account-requests` |
 
-另行登记 JavaScript origin `https://ozero.cc`。当前测试结账实际返回 `ozero-store.myshopify.com`；部署前仍需从真实 `checkoutUrl` 重读主机。Customer Privacy 使用裸域名：测试站 storefront root 为 `ozero.cc`，checkout root 使用实际结账主机，不要自行拼接 `checkout.<shop>.myshopify.com`。`NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS` 仅填写额外、精确、已验证的结账/账户主机，原始 `NUXT_SHOPIFY_STORE_DOMAIN` 已单独受信任。
+另行登记 JavaScript origin `https://ozero.cc`。部署前必须从真实 `checkoutUrl` 重读主机；该值用于结账 URL allowlist，不等同于 Customer Privacy 的 cookie 共享边界。正式站受支持的 Customer Privacy 方案要求 Shopify 已连接、与 storefront 同一可注册根域的结账主机（例如 `checkout.ozero.com`），配置裸域名后还要在该结账主机实测同意状态。`*.myshopify.com` 与 `ozero.com` 跨根，无法共享店面同意 cookie，只能作为记录明确、经隐私/法务显式接受的不受支持例外，不能写成默认方案，也不要自行拼接 `checkout.<shop>.myshopify.com`。`NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS` 仅填写额外、精确、已验证的结账/账户主机，原始 `NUXT_SHOPIFY_STORE_DOMAIN` 已单独受信任。
 
-实际启用的 Shopify webhooks 直接登记 `/api/shopify/webhooks/account-orders` 与 `/api/shopify/webhooks/restock`；邮件 provider 如启用则登记 `/api/webhooks/restock-plunk` 或 `/api/webhooks/restock-resend`。不要只靠旧域名跳转转发 webhook；如果 WAF 拦截服务端 POST，根据日志为准确路径调整规则，仍由应用验证签名。OAuth callback、webhooks、`/api/shopify/merchant/**` 和嵌入式 merchant 页面不得套用通用浏览器 challenge。
+实际启用的 Shopify webhooks 直接登记 `/api/shopify/webhooks/account-orders` 与 `/api/shopify/webhooks/restock`；邮件 provider 如启用则登记 `/api/webhooks/restock-plunk` 或 `/api/webhooks/restock-resend`。不要只靠旧域名跳转转发 webhook；如果 WAF 拦截服务端 POST，根据日志为准确路径调整规则，仍由应用验证签名。通用 challenge 必须排除 `/api/shopify/auth/account`、`/api/shopify/auth/session`、`/api/shopify/auth/logout`、`/api/shopify/auth/callback`、`/api/shopify/account/**`、webhooks、`/api/shopify/merchant/**` 和嵌入式 merchant 页面。`POST /api/shopify/auth/login` 也不套通用 challenge，但保留独立的 30/900 秒 block-only 限流规则。
 
 ## 9. 首次自动发布
 
@@ -421,26 +421,28 @@ df -h
 2. 在 1Panel 申请/导入覆盖 `ozero.com`、`*.ozero.com` 的证书。
 3. 在面板创建 `ozero.com` 反向代理站点，仍指向同一 Nuxt 容器，绑定正式证书，并加入第 7.4 节的静态资源配置；不要复制测试站的全站 noindex / `Disallow: /`。
 4. Cloudflare 准备正式根域名 A 记录和 `www` CNAME，开启代理和 Full (strict)。如果正式域名当前承载其他网站，记录旧 DNS，安排切换窗口。
-5. Shopify 登记正式登录回调、登出地址、网站 URL、Customer Privacy、嵌入式 app 和实际启用的 webhook 地址。
+5. Shopify 先新增正式登录回调、登出地址、网站 URL、Customer Privacy、嵌入式 app 和实际启用的 webhook 地址；保留仍在排空的旧回调/webhook 登记。所有新 webhook 必须在移除旧地址前完成签名测试与 2xx/副作用/幂等验收。
 
 ### 在维护窗口切换
 
 1. 将 `/srv/ozero/shared/storefront.env` 中 `NUXT_PUBLIC_SITE_URL` 改为 `https://ozero.com`，同步依赖域名的已启用配置，保留会话密钥。
 2. 将 GitHub `droplet` Environment 的 `SITE_URL` 改为 `https://ozero.com`。
 3. 推送提交或重新运行工作流，生成并发布正式域名镜像。域名不匹配会在预检时阻止切换。
-4. 正式 DNS 指向本机，先验收 apex，再把精确 `www.ozero.com` 和精确 `ozero.cc` 的 GET/HEAD 配置为保留路径与查询参数的永久跳转到 `https://ozero.com`；保留旧域名证书，以便 HTTPS 跳转正常。禁止 `*.ozero.cc` 或整区通配跳转，`mail.ozero.cc`、`mail-api.ozero.cc`、`mail-www.ozero.cc`、`mail-docs.ozero.cc` 必须保持原用途。
-5. 清除必要的 Cloudflare 旧缓存，关闭开发模式并验收。
+4. 正式 DNS 指向本机并先验收 apex。停止 `ozero.cc` 发起新 OAuth，但保留精确旧 callback 原样到达旧运行版本且不跳转；按应用 10 分钟 transaction TTL 加安全余量排空，并按 Host 监控旧 callback 流量。
+5. 同时监控新旧 webhook；新地址稳定且旧地址重试/流量达到变更单阈值后，先移除旧 webhook 登记，再移除已排空的旧 callback 登记。
+6. 只有排空证据齐全后，才把精确 `www.ozero.com` 和精确 `ozero.cc` 的 GET/HEAD 配置为保留路径与查询参数的永久跳转到 `https://ozero.com`，其他方法（包括 POST）返回 404。最终阶段前不得套用 host-wide 跳转。保留旧域名证书以完成 HTTPS 握手；禁止 `*.ozero.cc` 或整区通配跳转，`mail.ozero.cc`、`mail-api.ozero.cc`、`mail-www.ozero.cc`、`mail-docs.ozero.cc` 必须保持原用途。
+7. 清除必要的 Cloudflare 旧缓存，关闭开发模式并验收。
 
 | 检查项 | 预期 |
 |---|---|
 | `ozero.com` | 正式店铺正常 |
 | `www.ozero.com/原路径` | 永久跳转到根域名同一路径 |
-| `ozero.cc/原路径` | 永久跳转到正式域名同一路径 |
+| `ozero.cc/原路径` | 仅在 callback/webhook 最终排空后永久跳转到正式域名同一路径；POST 返回 404 |
 | canonical / hreflang / sitemap | 使用 `ozero.com` |
 | 正式 robots | 开放可索引页面，账户等私有路径继续排除 |
 | 登录、购物车、结账、已启用 webhook | 在正式域名重新验收 |
 
-域名改变后用户需要重新登录，并重新建立浏览器本地购物车、Wishlist 与同意状态；不复制跨域 Cookie/localStorage。正式站必须确认移除测试站的全局 `X-Robots-Tag: noindex` 和 `robots.txt` 的 `Disallow: /`，同时保留账户/购物车/结账等私有路由的 noindex/no-store。Shopify webhook 应直接更新接收地址，不能依赖跳转维持 POST 投递。
+域名改变后用户需要重新登录，并重新建立浏览器本地购物车、Wishlist 与同意状态；不复制跨域 Cookie/localStorage。正式站必须确认移除测试站的全局 `X-Robots-Tag: noindex` 和 `robots.txt` 的 `Disallow: /`，同时保留账户/购物车/结账等私有路由的 noindex/no-store。Shopify webhook 应先新增和测试正式接收地址，再监控排空并移除旧地址，不能依赖跳转维持 POST 投递。完整门禁以域名切换运行手册为准。
 
 若需回退，先恢复旧版本镜像与快照，再同步恢复面板网站/跳转、GitHub `SITE_URL`、`storefront.env`、Shopify 地址以及必要的 DNS。版本回滚不会撤销已发生的 Shopify 外部业务操作。
 

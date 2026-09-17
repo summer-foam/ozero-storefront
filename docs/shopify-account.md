@@ -2,6 +2,8 @@
 
 执行计划：[2026-09-10 完整计划](superpowers/plans/2026-09-10-shopify-account.md)。设计依据：[范围与安全边界](superpowers/specs/2026-09-10-shopify-account-design.md)。
 
+> 域名、Customer Account callback/logout、Shopify URL 和旧站退役操作已由 [apex 域名切换运行手册](domain-cutover-runbook.md)取代。本文中带日期的 `www` 或旧域名内容保留为历史记录，不是当前操作指令；切换时必须停止旧 OAuth 发起并让精确旧 callback 原路径排空，不能重定向 callback。
+
 ## 顾客使用流程
 
 账户入口默认进入 `/account/orders`；英文和日语均保留站内导航。资料 `/account/settings`、地址 `/account/address-book`、订单详情 `/account/orders/:encodedId`、售后 `/account/requests` 和收藏 `/account/favorites` 都在 Nuxt。Shopify 负责邮箱验证码登录及付款。忘记密码旧链接跳回登录；线上账户页面不提供密码修改。

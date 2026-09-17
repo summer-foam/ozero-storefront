@@ -85,7 +85,7 @@ Values shown as `<...>` are operator placeholders, not repository defaults or se
 | `NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS` | Server only | Optional comma-separated exact additional verified checkout/account hosts. The configured `NUXT_SHOPIFY_STORE_DOMAIN` is trusted separately. No URLs or wildcards. |
 | `NUXT_CUSTOMER_SESSION_SECRET` | Server only | Stable random secret of at least 32 characters for encrypted customer sessions. |
 | `NUXT_PUBLIC_SHOPIFY_PRIVACY_STOREFRONT_ACCESS_TOKEN` | Public | Shopify public Storefront token for Customer Privacy only; never an Admin or private Storefront token. |
-| `NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN` | Public | Actual bare checkout host. Current verified test flow uses `ozero-store.myshopify.com`; re-read the live checkout URL before cutover. |
+| `NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN` | Public | Bare hostname of a verified Shopify-connected checkout under the same registrable root as the storefront (for example `checkout.ozero.com`). This is the supported production consent-sharing topology and must be smoke-tested at checkout. |
 | `NUXT_PUBLIC_SHOPIFY_PRIVACY_STOREFRONT_ROOT_DOMAIN` | Public | Bare storefront cookie root: `ozero.cc` on the temporary site and `ozero.com` after cutover. |
 
 Production example, with secret placeholders:
@@ -107,11 +107,11 @@ NUXT_NEWSLETTER_CAPTCHA_PROVIDER=turnstile
 NUXT_LOGIN_CAPTCHA_PROVIDER=turnstile
 
 NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS=
-NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN=ozero-store.myshopify.com
+NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN=<VERIFIED_SHOPIFY_CONNECTED_SAME_ROOT_CHECKOUT_HOST>
 NUXT_PUBLIC_SHOPIFY_PRIVACY_STOREFRONT_ROOT_DOMAIN=ozero.com
 ```
 
-The two trusted-IP settings above are safe only after the origin checklist in the Cloudflare runbook passes. Store real values in `/srv/ozero/shared/storefront.env` or an approved secret manager, never in Git.
+The two trusted-IP settings above are safe only after the origin checklist in the Cloudflare runbook passes. Store real values in `/srv/ozero/shared/storefront.env` or an approved secret manager, never in Git. A `*.myshopify.com` checkout cannot share the storefront's consent cookie because it is cross-root. Treat that as a documented unsupported consent-handoff exception requiring explicit privacy/legal acceptance and observed checkout behavior; do not present it as the production default or assume the environment variable makes consent portable.
 
 ## Browser response policy
 
@@ -131,7 +131,7 @@ Content Security Policy remains `Content-Security-Policy-Report-Only`. The gener
 
 Normal pages use `frame-ancestors 'none'`. The exact `/shopify/account-requests` page and localized equivalents preserve the existing Shopify Admin embedding policy and remove `X-Frame-Options`. Do not add global `X-Frame-Options`, COOP, COEP, or CORP; those can break merchant embedding, Checkout Kit, or third-party media.
 
-Private account, cart, checkout, order, login, and API responses retain `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, and applicable `X-Robots-Tag` restrictions.
+Guarded public-mutation routes establish `Cache-Control: no-store` as their baseline. Private account, cart, checkout, order, and login HTML routes add the stricter `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, and applicable `X-Robots-Tag` restrictions; sensitive API handlers add `private` where implemented. Do not weaken the `no-store` baseline or claim that every API response carries the `private` directive.
 
 ## Shopify-hosted checkout boundary
 
