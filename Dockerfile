@@ -8,17 +8,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch --frozen-lockfile
 COPY . .
-ARG SITE_URL=https://ozero.cc
+ARG SITE_URL
 ARG RELEASE_ID
 ENV NUXT_PUBLIC_SITE_URL=${SITE_URL} \
     NUXT_PUBLIC_USE_MOCK=false \
     NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true \
     NITRO_PRESET=node-server
-RUN pnpm install --frozen-lockfile --offline \
+RUN SITE_URL="${SITE_URL}" node --input-type=module -e \
+    'import {validateSiteUrl} from "./scripts/deploy/release.mjs"; validateSiteUrl(process.env.SITE_URL);' \
+    && pnpm install --frozen-lockfile --offline \
     && cp .env.production.example .env.production \
     && pnpm build
 RUN RELEASE_ID=${RELEASE_ID} SITE_URL=${SITE_URL} node --input-type=module -e \
-    'import {writeFileSync} from "node:fs"; if(!/^[a-f0-9]{40}-\d+-\d+$/.test(process.env.RELEASE_ID || "")) throw Error("Invalid release id"); if(!["https://ozero.cc","https://ozero.com"].includes(process.env.SITE_URL)) throw Error("Invalid site URL"); writeFileSync("release.json", JSON.stringify({id:process.env.RELEASE_ID,siteUrl:process.env.SITE_URL,nodeMajor:Number(process.versions.node.split(".")[0]),platform:process.platform,arch:process.arch}));'
+    'import {writeFileSync} from "node:fs"; import {validateSiteUrl} from "./scripts/deploy/release.mjs"; if(!/^[a-f0-9]{40}-\d+-\d+$/.test(process.env.RELEASE_ID || "")) throw Error("Invalid release id"); const siteUrl=validateSiteUrl(process.env.SITE_URL); writeFileSync("release.json", JSON.stringify({id:process.env.RELEASE_ID,siteUrl,nodeMajor:Number(process.versions.node.split(".")[0]),platform:process.platform,arch:process.arch}));'
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 WORKDIR /app
@@ -26,7 +28,7 @@ RUN groupadd --gid 10001 ozero && useradd --uid 10001 --gid 10001 --no-create-ho
     && mkdir /app/.data && chown 10001:10001 /app/.data
 COPY --from=builder /app/.output ./.output
 COPY --from=builder /app/release.json ./release.json
-COPY scripts/deploy/release.mjs scripts/deploy/start.mjs scripts/deploy/prepare.mjs scripts/deploy/healthcheck.mjs ./deploy/
+COPY scripts/deploy/release.mjs scripts/deploy/captcha-providers.mjs scripts/deploy/start.mjs scripts/deploy/prepare.mjs scripts/deploy/healthcheck.mjs ./deploy/
 ARG RELEASE_ID
 ARG SITE_URL
 LABEL com.ozero.release=${RELEASE_ID} com.ozero.site-url=${SITE_URL} \

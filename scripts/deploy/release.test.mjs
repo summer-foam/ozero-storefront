@@ -32,6 +32,40 @@ test('rejects build/runtime domain mismatch before starting the application', t 
   assert.throws(() => validateRelease(f.directory, f.env.replace('https://ozero.cc', 'https://ozero.com')), /domain/)
 })
 
+test('accepts both exact deployment origins', t => {
+  const f = fixture(t)
+  assert.equal(validateRelease(f.directory, f.env).manifest.siteUrl, 'https://ozero.cc')
+  writeFileSync(join(f.directory, 'release.json'), JSON.stringify({ ...f.manifest, siteUrl: 'https://ozero.com' }))
+  assert.equal(validateRelease(f.directory, f.env.replaceAll('https://ozero.cc', 'https://ozero.com')).manifest.siteUrl, 'https://ozero.com')
+})
+
+test('rejects invalid image and runtime origins independently', t => {
+  const f = fixture(t)
+  const invalidOrigins = [
+    '',
+    'https://www.ozero.cc',
+    'https://www.ozero.com',
+    'http://ozero.cc',
+    'http://ozero.com',
+    'https://ozero.cc/',
+    'https://ozero.com/path',
+    'https://ozero.com?preview=1',
+    'https://ozero.com#preview',
+    'https://user:password@ozero.com',
+  ]
+  for (const siteUrl of invalidOrigins) {
+    writeFileSync(join(f.directory, 'release.json'), JSON.stringify({ ...f.manifest, siteUrl }))
+    assert.throws(() => validateRelease(f.directory, f.env), /SITE_URL/)
+  }
+
+  writeFileSync(join(f.directory, 'release.json'), JSON.stringify(f.manifest))
+  for (const siteUrl of invalidOrigins) {
+    const env = f.env.replace('NUXT_PUBLIC_SITE_URL=https://ozero.cc', `NUXT_PUBLIC_SITE_URL=${JSON.stringify(siteUrl)}`)
+    assert.throws(() => validateRelease(f.directory, env), /SITE_URL/)
+  }
+  assert.throws(() => validateRelease(f.directory, f.env.replace('NUXT_PUBLIC_SITE_URL=https://ozero.cc\n', '')), /SITE_URL/)
+})
+
 test('rejects preview data, missing credentials and weak session keys', t => {
   const f = fixture(t)
   assert.throws(() => validateRelease(f.directory, f.env.replace('USE_MOCK=false', 'USE_MOCK=true')), /USE_MOCK/)

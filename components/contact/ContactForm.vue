@@ -86,7 +86,7 @@
         {{ $t('content.contact.and') }}
         <NuxtLinkLocale to="/policies/terms" class="underline underline-offset-2">{{ $t('content.policies.terms') }}</NuxtLinkLocale>.
       </p>
-      <button type="submit" :disabled="busy" class="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-neutral-950 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+      <button type="submit" :disabled="busy || (captchaRequired && !captchaVerified)" class="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-neutral-950 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
         <UIcon v-if="submitting" name="i-lucide-loader-circle" class="size-4 animate-spin" />
         {{ $t(submitting ? 'content.contact.sending' : 'content.contact.submit') }}
       </button>
@@ -108,6 +108,7 @@ const props = defineProps<{
   form: ContactFormInput; errors: ContactFormErrors; images: ContactSelectedImage[]; busy: boolean
   submitting: boolean; processing: boolean; progress: { current: number; total: number }; totalBytes: number
   imageError: string; uncompressed: boolean; sent: boolean; submitError: string; captchaReset: number
+  captchaRequired: boolean; captchaVerified: boolean
 }>()
 const emit = defineEmits<{
   update: [field: keyof ContactFormInput, value: string]; submit: []; addImages: [files: File[]]

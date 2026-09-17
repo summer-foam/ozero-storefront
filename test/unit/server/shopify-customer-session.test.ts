@@ -14,11 +14,11 @@ vi.mock('~~/services/shopify/customer', () => ({ createCustomerClient: () => cli
 let directory: string
 function event(cookie = '', origin = 'https://shop.test') {
   const headers = new Map()
-  return createEvent({ headers: { cookie, origin } } as any, {
+  return createEvent({ headers: { cookie, origin } } as Parameters<typeof createEvent>[0], {
     getHeader: (name: string) => headers.get(name),
     setHeader: (name: string, value: unknown) => { headers.set(name, value) },
     removeHeader: (name: string) => { headers.delete(name) },
-  } as any)
+  } as Parameters<typeof createEvent>[1])
 }
 const session = (): CustomerServerSession => ({ sessionKey: 'session-binding', accessToken: 'access-private', refreshToken: 'refresh-private', idToken: 'id-private', tokenExpiresAt: 0, expiresAt: Date.now() + 60000, user: { id: 'gid://shopify/Customer/1', email: 'buyer@example.test' } })
 

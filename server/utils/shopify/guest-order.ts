@@ -8,6 +8,9 @@ export class GuestOrderError extends Error {
 export const GUEST_ORDER_WINDOW_MS = 60 * 24 * 60 * 60 * 1000
 const nameKey = (value: string) => value.trim().replace(/^#/, '').toLowerCase()
 const quote = (value: string) => `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+// Intentionally reject control characters in untrusted guest-order credentials.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/
 
 export function parseGuestOrderInput(value: unknown): GuestOrderLookupInput {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new GuestOrderError(400)
@@ -15,8 +18,8 @@ export function parseGuestOrderInput(value: unknown): GuestOrderLookupInput {
   if (typeof raw.orderNumber !== 'string' || typeof raw.email !== 'string') throw new GuestOrderError(400)
   const orderNumber = raw.orderNumber.trim()
   const email = raw.email.trim().toLowerCase()
-  if (!nameKey(orderNumber) || orderNumber.length > 64 || /[\u0000-\u001f\u007f]/.test(orderNumber)
-    || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || /[\u0000-\u001f\u007f]/.test(email)
+  if (!nameKey(orderNumber) || orderNumber.length > 64 || CONTROL_CHARACTERS.test(orderNumber)
+    || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || CONTROL_CHARACTERS.test(email)
     || (raw.captchaToken !== undefined && (typeof raw.captchaToken !== 'string' || raw.captchaToken.length > 2048))) throw new GuestOrderError(400)
   return { orderNumber, email, ...(typeof raw.captchaToken === 'string' ? { captchaToken: raw.captchaToken } : {}) }
 }

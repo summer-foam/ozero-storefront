@@ -207,6 +207,9 @@ const props = withDefaults(defineProps<{
   loading: false,
   loadingMore: false,
   error: null,
+  rating: undefined,
+  highlights: undefined,
+  query: undefined,
 })
 const { d, t } = useI18n()
 

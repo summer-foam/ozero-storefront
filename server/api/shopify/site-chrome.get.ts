@@ -1,8 +1,7 @@
-import { localizeShopifyContentLinks } from '~~/services/adapters/shopify-menu.adapter'
+import { localizeShopifyContentLinks, mapShopifyFooterGroups, mapShopifyMenuLinks } from '~~/services/adapters/shopify-menu.adapter'
 import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { mapShopifyAnnouncements } from '~~/services/adapters/shopify-announcement.adapter'
-import { mapShopifyFooterGroups, mapShopifyMenuLinks } from '~~/services/adapters/shopify-menu.adapter'
 import { fetchShopifySiteChrome } from '~~/services/shopify/content'
 import {
   ShopifyConfigurationError,

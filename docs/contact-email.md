@@ -43,7 +43,7 @@ Configure these only on the server; example files contain blank values and no se
 | `NUXT_CONTACT_EMAIL_HTTP_URL` | Private HTTPS bridge URL, for provider `http`; blank reuses account-mail URL |
 | `NUXT_CONTACT_EMAIL_HTTP_TOKEN` | Bridge Bearer token; blank reuses account-mail token |
 | `NUXT_CONTACT_CAPTCHA_PROVIDER` | Default `none`; other values require a real verifier and frontend widget |
-| `NUXT_CONTACT_CLIENT_IP_HEADER` | Empty for a direct Node connection; a deployment-owned, single-IP header for a trusted proxy |
+| `NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER` | Shared trusted client-IP header for guarded public mutations: `cf-connecting-ip`, `x-real-ip`, or empty for a direct Node connection |
 | `NUXT_PUBLIC_SITE_URL` | Must match the public origin of the form; used for cross-origin request rejection |
 
 If account-mail delivery is already configured, only `NUXT_CONTACT_EMAIL_TO` is required for mail routing. Otherwise configure Contact provider, sender and credential explicitly. The deployed self-hosted choice is Plunk at `https://mail-api.ozero.cc`; verify the sending domain in Plunk/SES before testing. Plunk receives HTML as `body`, Reply-To as `reply`, and attachments with `contentType`; transactional sends deliberately omit `subscribed`, so a support request never opts a customer into marketing. See [Plunk + SES 运维](plunk-ses-deployment.md).
@@ -67,7 +67,7 @@ The browser submits JSON to avoid server-side file persistence. Its request body
 
 The server enforces JSON, exact configured Origin, fetch-site checks, the honeypot, and five attempts per client IP per 15 minutes. The limiter is bounded, process-local, and includes unsuccessful attempts. It resets on restart; multiple Node processes require an ingress/shared rate limit for consistent enforcement.
 
-Direct Node connections use the socket IP. **Behind a reverse proxy, configure `NUXT_CONTACT_CLIENT_IP_HEADER`** to the single-IP header that your trusted ingress owns (only `x-real-ip` or `cf-connecting-ip` are accepted). Otherwise all visitors share the proxy socket's allowance. The ingress must overwrite incoming copies of this header and prevent direct origin bypass. Never trust arbitrary client-provided forwarding headers. Invalid or absent values in a configured trusted header fail closed instead of falling back to a shared bucket. IP values are validated and normalized, including IPv4-mapped IPv6.
+Direct Node connections use the socket IP. **Behind a reverse proxy, configure `NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER`** to the single-IP header that your trusted ingress owns (only `x-real-ip` or `cf-connecting-ip` are accepted). This shared setting covers Contact and the other guarded public mutation routes. Otherwise all visitors share the proxy socket's allowance. The ingress must overwrite incoming copies of the selected header and restrict direct access to the origin so callers cannot bypass that overwrite. Never trust arbitrary client-provided forwarding headers. Invalid or absent values in a configured trusted header fail closed instead of falling back to a shared bucket. IP values are validated and normalized, including IPv4-mapped IPv6.
 
 Use an ingress body-size limit, connection/request timeouts and shared abuse limits appropriate to the deployment. The private mailbox and credentials must never appear in `runtimeConfig.public`.
 

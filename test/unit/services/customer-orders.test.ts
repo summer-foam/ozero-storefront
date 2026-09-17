@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CustomerOrderDTO } from '../../../services/adapters/customer-order.adapter'
+import { readCustomerOrder } from '../../../services/shopify/customer-orders'
 
 const request = vi.hoisted(() => vi.fn())
 vi.mock('../../../services/shopify/customer-account', () => ({ requestCustomerAccount: request }))
 vi.mock('../../../server/utils/shopify/customer-session', () => ({
   customerConfig: () => ({ storeDomain: 'shop.example.com', checkoutAllowedHosts: 'checkout.example.net' }),
 }))
-
-import { readCustomerOrder } from '../../../services/shopify/customer-orders'
 
 function dto(): CustomerOrderDTO {
   return {

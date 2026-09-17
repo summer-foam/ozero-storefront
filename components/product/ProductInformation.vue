@@ -8,6 +8,7 @@ defineProps<{ product: ProductDetail }>()
     <details v-if="product.descriptionHtml || product.description" open>
       <summary>{{ $t('commerce.pdp.description') }}<span aria-hidden="true" /></summary>
       <!-- HTML is sanitized at the Shopify adapter boundary. -->
+      <!-- eslint-disable-next-line vue/no-v-html -- Product adapter sanitizes with sanitize-html; markets-content.test verifies script removal. -->
       <div v-if="product.descriptionHtml" class="product-information__body" v-html="product.descriptionHtml" />
       <p v-else class="product-information__body">{{ product.description }}</p>
     </details>

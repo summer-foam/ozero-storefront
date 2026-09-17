@@ -1,5 +1,7 @@
 # 会员到货提醒
 
+> 域名、webhook 地址及旧站退役操作已由 [apex 域名切换运行手册](domain-cutover-runbook.md)取代。本文中的 `www` 或旧域名内容保留为历史发布记录，不是当前切换指令；新地址必须先测试，旧 webhook 必须排空后再移除。
+
 2026-09-16：到货提醒已增加 Plunk + SES 发送和认证回调适配；库存、订阅和通知记录仍保存在 Shopify，Nuxt 单进程处理事件和恢复任务。Shopify 配置 `ozero-restock-20260914` 保持 active。功能开关及实际发送仍关闭；必须先发布包含 Plunk 路由的新店铺镜像、创建事件 workflows 并验收回调，才能启用。
 
 ## 用户行为
@@ -119,7 +121,8 @@ Plunk 回调使用至少 24 字符的共享 Bearer 密钥，限制 256 KB，只�
 
 - 应用：OZERO；Client ID `04c0625f05fb96449ffc880ed3f38e56`。
 - 版本：[ozero-restock-20260914](https://dev.shopify.com/dashboard/233898346/apps/420942938113/versions/1127604879361)；发布后通过 `shopify app versions list --config shopify.app.toml --json` 回读确认 `active`。
-- 发布内容：`$app:restock_record` 定义、`read_metaobjects` / `write_metaobjects` 权限声明，以及 `inventory_levels/update`、`products/update`、`products/delete`、`customers/delete` 四类 webhook。正式配置使用 `https://www.ozero.com`，未发布临时隧道配置。
+- 发布内容：`$app:restock_record` 定义、`read_metaobjects` / `write_metaobjects` 权限声明，以及 `inventory_levels/update`、`products/update`、`products/delete`、`customers/delete` 四类 webhook。该历史 active version 当时实际使用 `https://www.ozero.com`，未发布临时隧道配置。
+- 上一条仅记录 2026-09-14 的远端历史事实，现已被 apex 方案取代：仓库目标与配置为 canonical `https://ozero.com`，`www.ozero.com` 仅用于重定向。此分支没有发布 Shopify 远端 app version；切换前仍须创建并发布新版本，再回读 active 配置并验证 callback、logout、app URL 和 webhook 目标，不能把仓库变更视为线上已生效。
 - 先 `app config validate --json`，再创建 `--no-release` 版本，最后以 `app release --allow-updates` 发布。过程中修复保留字段 `id`，存储/适配 13 项回归与相关 ESLint 通过；一次网络超时重试后上传成功。
 - 此记录确认应用版本发布，不代表店铺安装的实际权限、正式 webhook 接收端或真实邮件投递已验收。Nuxt 功能与发送开关保持关闭；下一步发布包含 `record_id` 和 Plunk 回调路由的商城镜像，核验安装权限与 workflows，再进行指定会员的收件验收。
 

@@ -20,7 +20,7 @@ NUXT_PUBLIC_ANALYTICS_DEBUG=true
 NUXT_PUBLIC_ANALYTICS_ITEM_CONTRACT_VERIFIED=false
 ```
 
-主机白名单为逗号分隔的精确 hostname，无协议/端口/通配符。测试环境拒绝 `ozero.com`、`www.ozero.com`、`checkout.ozero.com`；生产只接受 `www.ozero.com`、非 mock、debug=false。生产电商另需 ID 契约确认开关。主机门控不能识别容器里 G/AW ID 是否误指向正式数据，运营必须核对标签目的地。
+主机白名单为逗号分隔的精确 hostname，无协议/端口/通配符。测试环境拒绝 `ozero.com`、`www.ozero.com` 和实际 Shopify checkout hostname；生产店面只接受 `ozero.com`、非 mock、debug=false，`www.ozero.com` 仅作为到 apex 的重定向来源。生产电商另需 ID 契约确认开关。主机门控不能识别容器里 G/AW ID 是否误指向正式数据，运营必须核对标签目的地。
 
 Nuxt 4 使用 `runtimeConfig.public.analytics` 自动映射上述环境变量。SSR 部署需重启加载运行环境；静态产物需重新构建部署。不要仅修改示例文件后认为已生效。实际域名绑定与 checkout allowlist 使用原商务配置，不由本统计功能更改。
 
@@ -68,7 +68,7 @@ Google & YouTube 的 enhanced conversions 只在官方应用中按实际同意�
 
 ## 5. 跨域和正式启用
 
-目标是 `www.ozero.com` → `checkout.ozero.com`，两域均待真实绑定。GA4 的 Configure your domains 添加实际有效域名，同一 G ID 两端生效；按 [GA4 官方跨域文档](https://support.google.com/analytics/answer/10071811?hl=en) 核对 `_gl`、重定向、client/session 连续性。添加 unwanted referrals 不能修复已经断掉的 session。
+目标是 `ozero.com` → 实际 Shopify checkout hostname；`www.ozero.com` 仅永久重定向到 apex。GA4 的 Configure your domains 添加实际有效域名，同一 G ID 两端生效；按 [GA4 官方跨域文档](https://support.google.com/analytics/answer/10071811?hl=en) 核对 `_gl`、重定向、client/session 连续性。添加 unwanted referrals 不能修复已经断掉的 session。
 
 现有 checkout 是异步取得 URL 后 `navigateTo(..., {external:true})`，不能假设 GTM 会像原生链接点击一样自动装饰。先采样验证；若 cid/sid/source 不连续，需要再实现 Google 支持的 linker 交接，不能拼装 `_gl`、复制 click ID 到购物车属性或改写签名 checkout URL。未解决则 G3 不通过。
 

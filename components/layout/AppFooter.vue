@@ -31,6 +31,13 @@
               >
             </label>
             <p v-if="emailError" :id="`${footerId}-email-error`" role="alert" class="mt-2 text-xs text-red-200">{{ emailError }}</p>
+            <TurnstileChallenge
+              v-if="newsletterCaptchaProvider === 'turnstile'"
+              ref="challengeRef"
+              :site-key="turnstileInvisibleSiteKey"
+              action="newsletter"
+              mode="invisible"
+            />
             <button type="submit" :disabled="!isEmailValid || submitting" class="footer-submit">
               {{ $t(submitting ? 'common.footer.newsletter.submitting' : 'common.footer.newsletter.submit') }}
             </button>
@@ -73,7 +80,13 @@
 <script setup lang="ts">
 import { resolveComponent } from 'vue'
 import { useNewsletterSubscription } from '~~/composables/useNewsletterSubscription'
+import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
 import type { FooterMenuGroup, SiteMenuLink } from '~~/types/navigation'
+
+interface InvisibleChallengeHandle {
+  execute: () => Promise<string>
+  reset: () => void
+}
 
 defineProps<{ groups: FooterMenuGroup[] }>()
 const emit = defineEmits<{ subscribed: [] }>()
@@ -86,7 +99,18 @@ const email = ref('')
 const touched = ref(false)
 const submitted = ref(false)
 const submitError = ref(false)
-const { submitting, subscribe } = useNewsletterSubscription()
+const challengeRef = ref<InvisibleChallengeHandle | null>(null)
+const publicConfig = useRuntimeConfig().public as Record<string, unknown> & {
+  newsletterCaptchaProvider?: string
+  turnstileInvisibleSiteKey?: string
+}
+const newsletterCaptchaProvider = String(publicConfig.newsletterCaptchaProvider ?? 'none').trim()
+const turnstileInvisibleSiteKey = String(publicConfig.turnstileInvisibleSiteKey ?? '')
+const { submitting, subscribe } = useNewsletterSubscription({
+  captchaProvider: () => newsletterCaptchaProvider,
+  executeChallenge: () => challengeRef.value?.execute() ?? Promise.reject(new Error('Newsletter challenge is unavailable')),
+  resetChallenge: () => challengeRef.value?.reset(),
+})
 const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))
 const emailError = computed(() => {
   if (!touched.value || !email.value.trim() || isEmailValid.value) return ''

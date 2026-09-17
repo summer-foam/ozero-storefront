@@ -6,6 +6,15 @@ const input = { orderNumber: '#1001', email: 'shopper@example.com' }
 const order = { number: '#1001' } as GuestOrder
 
 describe('guest order lookup state', () => {
+  it('forwards a verified CAPTCHA token only as request input', async () => {
+    const request = vi.fn().mockResolvedValue(order)
+    const lookup = useGuestOrderLookup(request)
+
+    await lookup.lookup({ ...input, captchaToken: 'single-use-token' })
+
+    expect(request).toHaveBeenCalledExactlyOnceWith({ ...input, captchaToken: 'single-use-token' })
+  })
+
   it('only publishes the latest response and clears sensitive state during another lookup', async () => {
     let first!: (order: GuestOrder) => void
     const request = vi.fn().mockImplementationOnce(() => new Promise<GuestOrder>(resolve => { first = resolve })).mockResolvedValueOnce({ ...order, number: '#1002' })

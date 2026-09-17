@@ -103,7 +103,7 @@
                   >
                 </div>
                 <p v-if="emailError" class="mt-1 text-xs text-red-500">{{ emailError }}</p>
-                <p v-if="submitError" class="mt-1 text-xs text-red-500">{{ submitError }}</p>
+                <p v-if="submitError" role="alert" aria-live="assertive" class="mt-1 text-xs text-red-500">{{ submitError }}</p>
 
                 <p class="mt-4 text-xs leading-relaxed text-neutral-400">
                   {{ $t('copy.newsletterMarketingConsent') }}
@@ -112,6 +112,14 @@
                   {{ $t('copy.and_47gkh2') }}
                   <NuxtLinkLocale to="/policies/privacy" class="underline transition-colors hover:text-neutral-600" @click="handleClose">{{ $t('content.pages.privacyPolicy') }}</NuxtLinkLocale>{{ $t('copy.unsubscribeAtAnyTime_1g52qiq') }}
                 </p>
+
+                <TurnstileChallenge
+                  v-if="newsletterCaptchaProvider === 'turnstile'"
+                  ref="challengeRef"
+                  :site-key="turnstileInvisibleSiteKey"
+                  action="newsletter"
+                  mode="invisible"
+                />
 
                 <button
                   type="submit"
@@ -137,7 +145,13 @@
 import { newsletterOffer } from '~~/config/newsletter-offer'
 import { useAnalytics } from '~~/composables/useAnalytics'
 import { useNewsletterSubscription } from '~~/composables/useNewsletterSubscription'
+import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
 import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
+
+interface InvisibleChallengeHandle {
+  execute: () => Promise<string>
+  reset: () => void
+}
 
 const props = defineProps<{
   modelValue: boolean
@@ -155,7 +169,18 @@ const email = ref('')
 const emailError = ref('')
 const submitError = ref('')
 const submitted = ref(false)
-const { submitting, subscribe } = useNewsletterSubscription()
+const challengeRef = ref<InvisibleChallengeHandle | null>(null)
+const publicConfig = useRuntimeConfig().public as Record<string, unknown> & {
+  newsletterCaptchaProvider?: string
+  turnstileInvisibleSiteKey?: string
+}
+const newsletterCaptchaProvider = String(publicConfig.newsletterCaptchaProvider ?? 'none').trim()
+const turnstileInvisibleSiteKey = String(publicConfig.turnstileInvisibleSiteKey ?? '')
+const { submitting, subscribe } = useNewsletterSubscription({
+  captchaProvider: () => newsletterCaptchaProvider,
+  executeChallenge: () => challengeRef.value?.execute() ?? Promise.reject(new Error('Newsletter challenge is unavailable')),
+  resetChallenge: () => challengeRef.value?.reset(),
+})
 const { track } = useAnalytics()
 
 const panelRef = ref<HTMLElement | null>(null)

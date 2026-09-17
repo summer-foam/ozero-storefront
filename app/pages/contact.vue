@@ -44,9 +44,20 @@
         :form="form" :errors="errors" :images="images" :busy="busy" :submitting="submitting"
         :processing="processing" :progress="progress" :total-bytes="totalBytes" :image-error="imageError"
         :uncompressed="uncompressed" :sent="sent" :submit-error="submitError" :captcha-reset="captchaReset"
+        :captcha-required="contactCaptchaProvider !== 'none'" :captcha-verified="Boolean(captchaToken)"
         @update="updateField" @submit="submitContact" @add-images="addFiles" @remove-image="removeImage"
         @captcha-token="captchaToken = $event"
-      />
+      >
+        <template #captcha="{ resetKey }">
+          <ManagedTurnstileChallenge
+            v-if="contactCaptchaProvider === 'turnstile'"
+            :site-key="turnstileManagedSiteKey"
+            action="contact"
+            :reset-key="resetKey"
+            @verified="setContactChallengeToken"
+          />
+        </template>
+      </ContactForm>
 
       <aside class="flex flex-col gap-6">
         <section class="border border-neutral-200 p-6">
@@ -82,13 +93,28 @@
 
 <script setup lang="ts">
 import ContactForm from '~~/components/contact/ContactForm.vue'
+import ManagedTurnstileChallenge from '~~/components/security/ManagedTurnstileChallenge.client.vue'
 import type { ContactFormInput } from '~~/types/contact'
 import { useContactForm } from '~~/composables/useContactForm'
 import { CONTACT_CATEGORY_OPTIONS } from '~~/utils/contact'
 
 const { locale, t } = useI18n()
-const { form, errors, busy, submitting, sent, submitError, captchaToken, captchaReset, uploads, submitContact } = useContactForm(() => locale.value)
+const publicConfig = useRuntimeConfig().public as Record<string, unknown> & {
+  contactCaptchaProvider?: string
+  turnstileManagedSiteKey?: string
+}
+const contactCaptchaProvider = String(publicConfig.contactCaptchaProvider ?? 'none').trim()
+const turnstileManagedSiteKey = String(publicConfig.turnstileManagedSiteKey ?? '')
+const { form, errors, busy, submitting, sent, submitError, captchaToken, captchaReset, uploads, submitContact } = useContactForm(
+  () => locale.value,
+  undefined,
+  () => contactCaptchaProvider,
+)
 const { images, processing, progress, error: imageError, uncompressed, totalBytes, addFiles, removeImage } = uploads
+function setContactChallengeToken(token: string) {
+  captchaToken.value = token
+  if (token && submitError.value === 'captchaRequired') submitError.value = ''
+}
 function updateField(field: keyof ContactFormInput, value: string) {
   // Only visible fields are emitted by ContactForm; locale and CAPTCHA have their own sources.
   if (field === 'category') form.category = CONTACT_CATEGORY_OPTIONS.find(option => option.value === value)?.value || ''

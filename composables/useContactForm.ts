@@ -7,7 +7,11 @@ import { useContactImages } from './useContactImages'
 
 const emptyForm = (): ContactFormInput => ({ name: '', email: '', phone: '', category: '', subject: '', message: '', orderNumber: '', company: '' })
 
-export function useContactForm(locale: () => string, send = sendContactMessage) {
+export function useContactForm(
+  locale: () => string,
+  send = sendContactMessage,
+  captchaProvider: () => string = () => 'none',
+) {
   const form = reactive(emptyForm())
   const errors = ref<ContactFormErrors>({})
   const submitting = ref(false)
@@ -26,6 +30,11 @@ export function useContactForm(locale: () => string, send = sendContactMessage) 
     submitError.value = ''
     errors.value = validateContactForm(form)
     if (Object.keys(errors.value).length) return
+    const requiresCaptcha = captchaProvider().trim() !== 'none'
+    if (requiresCaptcha && !captchaToken.value) {
+      submitError.value = 'captchaRequired'
+      return
+    }
     submitting.value = true
     try {
       const attachments = await Promise.all(uploads.images.value.map(async (image): Promise<ContactAttachment> => {
@@ -38,7 +47,12 @@ export function useContactForm(locale: () => string, send = sendContactMessage) 
       // Preserve the same id on an unchanged manual retry; the server also binds it to content.
       const fingerprint = JSON.stringify({ ...fields, images: uploads.images.value.map(image => image.id) })
       if (fingerprint !== lastFingerprint || !requestId) { requestId = crypto.randomUUID(); lastFingerprint = fingerprint }
-      const result = await send({ ...fields, captchaToken: captchaToken.value, requestId, attachments })
+      const result = await send({
+        ...fields,
+        ...(captchaToken.value ? { captchaToken: captchaToken.value } : {}),
+        requestId,
+        attachments,
+      })
       if (result?.ok !== true) throw new Error('Missing delivery receipt')
       sent.value = true
       Object.assign(form, emptyForm())

@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, readBody, setResponseHeader } from 'h3'
+import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
 import { readShippingPolicy } from '~~/config/shipping-policy'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
@@ -8,21 +8,50 @@ import { unavailableShipping } from '~~/services/adapters/shopify-shipping.adapt
 import { ShopifyCartInputError } from '~~/server/utils/shopify/cart'
 import { ShopifyCartContextError } from '~~/server/utils/shopify/cart-context'
 import { ShopifyCartMutationError } from '~~/services/shopify/cart'
+import { guardPublicMutation } from '~~/server/utils/security/route-guards'
+import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
+import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
+import type { ShippingQuoteRequest } from '~~/types/shipping'
+
+const FIFTEEN_MINUTES = 15 * 60_000
+let limiter: SecurityRateLimiter | undefined
+
+function shippingLimiter(rateLimitKey: string): SecurityRateLimiter {
+  if (!rateLimitKey.trim()) return createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
+  return limiter ??= createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
+}
 
 export default defineEventHandler(async (event) => {
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  try {
-    const runtime = useRuntimeConfig()
-    const policy = readShippingPolicy(runtime.public)
-    if (policy.mode !== 'dynamic') return { cart: null, estimate: unavailableShipping('disabled') }
-    const request = parseShippingQuoteRequest(await readBody(event))
-    const config = runtime.shopify as ShopifyRuntimeConfig | undefined
-    const client = createConfiguredStorefrontGraphqlClient(config?.storeDomain !== undefined ? config : readShopifyRuntimeConfig(process.env))
-    return await quoteShopifyShipping(request, client, policy.includeCarrierRates)
-  } catch (error) {
-    // Shopify/fetch errors can contain addresses and cart secrets: never forward them.
-    if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid shipping quotation request.' })
-    if (error instanceof ShopifyCartContextError || error instanceof ShopifyCartMutationError) throw createError({ statusCode: 409, statusMessage: 'Your cart changed. Please refresh your cart.', data: { code: 'CART_MARKET_CHANGED' } })
-    throw createError({ statusCode: 502, statusMessage: 'Shipping quotation is temporarily unavailable.' })
-  }
+  const runtime = useRuntimeConfig()
+  const security = runtime.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
+  let request: ShippingQuoteRequest | undefined
+  return guardPublicMutation(event, {
+    allowedOrigin: String(runtime.public.siteUrl ?? ''),
+    maxBytes: 65_536,
+    trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
+    limiter: () => shippingLimiter(String(security?.rateLimitKey ?? '')),
+    ipLimits: clientIp => [{ scope: 'commerce:shipping:ip:20:15m', identifier: clientIp, limit: 20, windowMs: FIFTEEN_MINUTES }],
+    businessLimits: (body) => {
+      try { request = parseShippingQuoteRequest(body) }
+      catch (error) {
+        if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid shipping quotation request.' })
+        throw error
+      }
+      return [{ scope: 'commerce:shipping:cart:12:15m', identifier: request.cartId, limit: 12, windowMs: FIFTEEN_MINUTES }]
+    },
+  }, async () => {
+    setResponseHeader(event, 'cache-control', 'private, no-store')
+    try {
+      const policy = readShippingPolicy(runtime.public)
+      if (policy.mode !== 'dynamic') return { cart: null, estimate: unavailableShipping('disabled') }
+      const config = runtime.shopify as ShopifyRuntimeConfig | undefined
+      const client = createConfiguredStorefrontGraphqlClient(config?.storeDomain !== undefined ? config : readShopifyRuntimeConfig(process.env))
+      return await quoteShopifyShipping(request!, client, policy.includeCarrierRates)
+    } catch (error) {
+      // Shopify/fetch errors can contain addresses and cart secrets: never forward them.
+      if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid shipping quotation request.' })
+      if (error instanceof ShopifyCartContextError || error instanceof ShopifyCartMutationError) throw createError({ statusCode: 409, statusMessage: 'Your cart changed. Please refresh your cart.', data: { code: 'CART_MARKET_CHANGED' } })
+      throw createError({ statusCode: 502, statusMessage: 'Shipping quotation is temporarily unavailable.' })
+    }
+  })
 })

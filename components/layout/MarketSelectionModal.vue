@@ -17,12 +17,13 @@
     @update:open="updateOpen"
   >
     <template #body>
-      <label :for="selectId" class="mb-2 block text-xs font-semibold uppercase tracking-[0.1em] text-neutral-700">
+      <p :id="`${selectId}-label`" class="mb-2 block text-xs font-semibold uppercase tracking-[0.1em] text-neutral-700">
         {{ t('common.market.country') }}
-      </label>
+      </p>
       <USelect
         :id="selectId"
         v-model="draft"
+        :aria-labelledby="`${selectId}-label`"
         :items="marketOptions"
         :disabled="busy"
         size="xl"

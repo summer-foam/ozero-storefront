@@ -1,0 +1,145 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 'production') {
+  vi.stubEnv('NODE_ENV', nodeEnv)
+  if (siteUrl === undefined) {
+    delete process.env.NUXT_PUBLIC_SITE_URL
+  }
+  else {
+    vi.stubEnv('NUXT_PUBLIC_SITE_URL', siteUrl)
+  }
+  vi.resetModules()
+  const module = await import('../../../nuxt.config')
+  return module.default as {
+    devtools: { enabled: boolean }
+    runtimeConfig: {
+      security: { trustedClientIpHeader: string }
+      contactClientIpHeader: string
+      contactCaptchaProvider: string
+      guestOrderCaptchaProvider: string
+      newsletterCaptchaProvider: string
+      loginCaptchaProvider: string
+      public: {
+        siteUrl: string
+        contactCaptchaProvider: string
+        guestOrderCaptchaProvider: string
+        newsletterCaptchaProvider: string
+        loginCaptchaProvider: string
+      }
+    }
+    site: { url: string, indexable: boolean }
+  }
+}
+
+describe('production deployment origin configuration', () => {
+  beforeEach(() => {
+    vi.stubGlobal('defineNuxtConfig', <T>(config: T) => config)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  it.each([
+    ['https://ozero.cc', false],
+    ['https://ozero.com', true],
+  ] as const)('accepts %s with the intended indexability', async (siteUrl, indexable) => {
+    const config = await loadConfig(siteUrl, 'production')
+    expect(config.runtimeConfig.public.siteUrl).toBe(siteUrl)
+    expect(config.site).toMatchObject({ url: siteUrl, indexable })
+    expect(config.devtools.enabled).toBe(false)
+  })
+
+  it.each([
+    'https://www.ozero.cc',
+    'https://www.ozero.com',
+    'http://ozero.cc',
+    'https://ozero.cc/',
+    'https://ozero.com/path',
+    'https://ozero.com?preview=1',
+    'https://ozero.com#preview',
+    'https://user:password@ozero.com',
+  ])('rejects an invalid production site URL: %s', async (siteUrl) => {
+    await expect(loadConfig(siteUrl, 'production')).rejects.toThrow(/NUXT_PUBLIC_SITE_URL/)
+  })
+
+  it.each([undefined, ''])('uses the canonical apex production default for: %s', async (siteUrl) => {
+    const config = await loadConfig(siteUrl, 'production')
+    expect(config.runtimeConfig.public.siteUrl).toBe('https://ozero.com')
+    expect(config.site).toMatchObject({ url: 'https://ozero.com', indexable: true })
+    expect(config.devtools.enabled).toBe(false)
+  })
+
+  it('preserves the development default and DevTools', async () => {
+    const config = await loadConfig(undefined, 'development')
+    expect(config.runtimeConfig.public.siteUrl).toBe('https://ozero.com')
+    expect(config.site).toMatchObject({ url: 'https://ozero.com', indexable: true })
+    expect(config.devtools.enabled).toBe(true)
+  })
+
+  it('keeps the shared and one-release Contact fallback headers as separate private runtime fields', async () => {
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.security.trustedClientIpHeader).toBe('')
+    expect(config.runtimeConfig.contactClientIpHeader).toBe('')
+  })
+
+  it('mirrors every server captcha provider flag into public client config', async () => {
+    vi.stubEnv('NUXT_CONTACT_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_GUEST_ORDER_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_NEWSLETTER_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_LOGIN_CAPTCHA_PROVIDER', 'turnstile')
+
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.contactCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.guestOrderCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.newsletterCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.loginCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.public).toMatchObject({
+      contactCaptchaProvider: 'turnstile',
+      guestOrderCaptchaProvider: 'turnstile',
+      newsletterCaptchaProvider: 'turnstile',
+      loginCaptchaProvider: 'turnstile',
+    })
+  })
+
+  it('defaults every public captcha provider to none', async () => {
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.public).toMatchObject({
+      contactCaptchaProvider: 'none',
+      guestOrderCaptchaProvider: 'none',
+      newsletterCaptchaProvider: 'none',
+      loginCaptchaProvider: 'none',
+    })
+  })
+
+  it('mirrors a public-only provider into private config during direct Nuxt startup', async () => {
+    vi.stubEnv('NUXT_PUBLIC_GUEST_ORDER_CAPTCHA_PROVIDER', 'turnstile')
+
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.guestOrderCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.public.guestOrderCaptchaProvider).toBe('turnstile')
+  })
+
+  it('rejects a direct Nuxt private/public provider conflict', async () => {
+    vi.stubEnv('NUXT_CONTACT_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_PUBLIC_CONTACT_CAPTCHA_PROVIDER', 'none')
+
+    await expect(loadConfig(undefined, 'development')).rejects.toThrow(
+      /Conflicting NUXT_CONTACT_CAPTCHA_PROVIDER and NUXT_PUBLIC_CONTACT_CAPTCHA_PROVIDER/,
+    )
+  })
+
+  it('rejects unsupported providers during direct Nuxt config evaluation', async () => {
+    vi.stubEnv('NUXT_LOGIN_CAPTCHA_PROVIDER', 'recaptcha')
+
+    await expect(loadConfig(undefined, 'production')).rejects.toThrow(
+      /NUXT_LOGIN_CAPTCHA_PROVIDER must be exactly none or turnstile/,
+    )
+  })
+})

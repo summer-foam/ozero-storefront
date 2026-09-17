@@ -1,35 +1,78 @@
-import { defineEventHandler, getHeader, send, setResponseHeader, setResponseStatus } from 'h3'
+import { defineEventHandler, getResponseHeader, isError, send, setResponseHeader, setResponseStatus } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
 import { createShopifyAdminClient, type ShopifyAdminClient } from '~~/server/utils/shopify/admin'
 import { GuestOrderError, lookupGuestOrder, parseGuestOrderInput } from '~~/server/utils/shopify/guest-order'
-import { createGuestOrderRateLimiter, readGuestOrderBody, validateGuestOrderRequest, verifyGuestOrderCaptcha } from '~~/server/utils/shopify/guest-order-guard'
+import { guardPublicMutation } from '~~/server/utils/security/route-guards'
+import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
+import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
+import type { GuestOrderLookupInput } from '~~/types/guest-order'
+import { TurnstileError, verifyTurnstile } from '~~/server/utils/security/turnstile'
 
-const limits = createGuestOrderRateLimiter()
+const FIFTEEN_MINUTES = 15 * 60_000
+const ONE_MINUTE = 60_000
+let limiter: SecurityRateLimiter | undefined
 let signature = ''
 let client: ShopifyAdminClient | undefined
+
+function guestOrderLimiter(rateLimitKey: string): SecurityRateLimiter {
+  if (!rateLimitKey.trim()) return createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
+  return limiter ??= createSecurityRateLimiter({ capacity: 20_000, hmacKey: rateLimitKey })
+}
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   setResponseHeader(event, 'Referrer-Policy', 'no-referrer')
   setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+  const config = useRuntimeConfig(event)
+  const security = config.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
+  const captchaProvider = String(config.guestOrderCaptchaProvider ?? 'none')
+  let input: GuestOrderLookupInput | undefined
+  let captchaToken: unknown
   try {
-    const config = useRuntimeConfig(event)
-    // Never trust arbitrary X-Forwarded-For. Shared proxies should enforce additional ingress limits.
-    const ip = event.node.req.socket.remoteAddress || 'unknown'
-    if (!limits.ip(ip)) throw new GuestOrderError(429)
-    validateGuestOrderRequest(getHeader(event, 'content-type'), getHeader(event, 'sec-fetch-site'), getHeader(event, 'origin'), String(config.public.siteUrl))
-    const input = parseGuestOrderInput(await readGuestOrderBody(event.node.req, getHeader(event, 'content-length')))
-    if (!limits.email(input.email)) throw new GuestOrderError(429)
-    // Vendor seam: register a private verifier here when a CAPTCHA supplier is selected.
-    await verifyGuestOrderCaptcha(String(config.guestOrderCaptchaProvider ?? 'none'), input.captchaToken, { ip })
-    const next = JSON.stringify([config.shopify.storeDomain, config.shopify.adminApiVersion, config.shopify.adminApiToken, config.shopify.adminClientId, config.shopify.adminClientSecret])
-    if (!client || next !== signature) {
-      try { client = createShopifyAdminClient(config.shopify); signature = next } catch { throw new GuestOrderError(503) }
-    }
-    return await lookupGuestOrder(input, client)
+    return await guardPublicMutation(event, {
+      allowedOrigin: String(config.public.siteUrl ?? ''),
+      maxBytes: 4_096,
+      trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
+      limiter: () => guestOrderLimiter(String(security?.rateLimitKey ?? '')),
+      ipLimits: clientIp => [
+        { scope: 'public:guest-order:ip:10:15m', identifier: clientIp, limit: 10, windowMs: FIFTEEN_MINUTES },
+        { scope: 'public:guest-order:global:120:1m', identifier: 'all', limit: 120, windowMs: ONE_MINUTE },
+      ],
+      businessLimits: (body) => {
+        captchaToken = body && typeof body === 'object' && !Array.isArray(body)
+          ? (body as Record<string, unknown>).captchaToken
+          : undefined
+        const lookup = captchaProvider === 'turnstile' && body && typeof body === 'object' && !Array.isArray(body)
+          ? { ...body, captchaToken: undefined }
+          : body
+        input = parseGuestOrderInput(lookup)
+        return [{ scope: 'public:guest-order:email:5:15m', identifier: input.email, limit: 5, windowMs: FIFTEEN_MINUTES }]
+      },
+    }, async ({ clientIp }) => {
+      try {
+        await verifyTurnstile({
+          provider: captchaProvider,
+          token: captchaToken,
+          secret: String(config.turnstileManagedSecret ?? ''),
+          hostnames: String(config.turnstileHostnames ?? ''),
+          action: 'guest_order_lookup',
+          remoteIp: clientIp,
+        })
+      }
+      catch (error) {
+        if (error instanceof TurnstileError) throw new GuestOrderError(error.statusCode)
+        throw error
+      }
+      const next = JSON.stringify([config.shopify.storeDomain, config.shopify.adminApiVersion, config.shopify.adminApiToken, config.shopify.adminClientId, config.shopify.adminClientSecret])
+      if (!client || next !== signature) {
+        try { client = createShopifyAdminClient(config.shopify); signature = next } catch { throw new GuestOrderError(503) }
+      }
+      return await lookupGuestOrder(input, client)
+    })
   } catch (error) {
-    const statusCode = error instanceof GuestOrderError ? error.statusCode : 502
-    if (statusCode === 429) setResponseHeader(event, 'Retry-After', 900)
+    const statusCode = error instanceof GuestOrderError ? error.statusCode : isError(error) ? error.statusCode : 502
+    if (statusCode === 429 && !getResponseHeader(event, 'Retry-After')) setResponseHeader(event, 'Retry-After', 900)
+    setResponseHeader(event, 'Cache-Control', 'private, no-store')
     // No upstream errors, submitted credentials, or order-existence hints leave this boundary.
     const statusMessage = 'Order lookup unavailable. Check your details or try again later.'
     // Nitro's global error renderer overwrites Cache-Control for thrown 404s.

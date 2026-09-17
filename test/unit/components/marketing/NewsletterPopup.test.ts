@@ -1,13 +1,21 @@
 // @vitest-environment nuxt
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { defineComponent, h } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import NewsletterPopup from '~~/components/marketing/NewsletterPopup.vue'
 
 const componentMocks = vi.hoisted(() => ({
   subscribeNewsletter: vi.fn(),
   track: vi.fn(),
+  runtime: {
+    public: { newsletterCaptchaProvider: 'none', turnstileInvisibleSiteKey: '', 'seo-utils': {} },
+    app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' },
+  },
 }))
+
+mockNuxtImport('useRuntimeConfig', () => () => componentMocks.runtime)
 
 vi.mock('~~/services/api/newsletter', () => ({
   subscribeNewsletter: componentMocks.subscribeNewsletter,
@@ -38,13 +46,29 @@ const stubs = {
   },
 }
 
+const challengeInstances: Array<{ props: Record<string, unknown>; execute: ReturnType<typeof vi.fn>; reset: ReturnType<typeof vi.fn> }> = []
+const TurnstileChallenge = defineComponent({
+  name: 'TurnstileChallenge',
+  props: ['siteKey', 'action', 'mode'],
+  setup(props, { expose }) {
+    const instance = {
+      props,
+      execute: vi.fn().mockResolvedValue('newsletter-token'),
+      reset: vi.fn(),
+    }
+    challengeInstances.push(instance)
+    expose({ execute: instance.execute, reset: instance.reset })
+    return () => h('div', { 'data-test': 'turnstile-challenge' })
+  },
+})
+
 function mountPopup() {
   return mount(NewsletterPopup, {
     props: {
       modelValue: true,
       trigger: 'delay',
     },
-    global: { stubs },
+    global: { stubs: { ...stubs, TurnstileChallenge } },
   })
 }
 
@@ -52,6 +76,9 @@ describe('NewsletterPopup', () => {
   beforeEach(async () => {
     componentMocks.subscribeNewsletter.mockReset()
     componentMocks.track.mockReset()
+    componentMocks.runtime.public.newsletterCaptchaProvider = 'none'
+    componentMocks.runtime.public.turnstileInvisibleSiteKey = ''
+    challengeInstances.length = 0
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
       configurable: true,
@@ -164,5 +191,67 @@ describe('NewsletterPopup', () => {
       trigger: 'delay',
     })
     expect(componentMocks.track.mock.calls.map(call => call[0])).toEqual(['newsletter_popup_submit', 'newsletter_popup_error'])
+  })
+
+  it('owns an Invisible newsletter widget and resets it after the token-backed POST', async () => {
+    componentMocks.runtime.public.newsletterCaptchaProvider = 'turnstile'
+    componentMocks.runtime.public.turnstileInvisibleSiteKey = 'public-invisible-key'
+    componentMocks.subscribeNewsletter.mockResolvedValue({ message: 'Subscribed.' })
+    const wrapper = mountPopup()
+
+    expect(challengeInstances).toHaveLength(1)
+    expect(challengeInstances[0]!.props).toMatchObject({
+      siteKey: 'public-invisible-key',
+      action: 'newsletter',
+      mode: 'invisible',
+    })
+
+    await wrapper.find('input[type="email"]').setValue('shopper@example.com')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(challengeInstances[0]!.execute).toHaveBeenCalledOnce()
+    expect(componentMocks.subscribeNewsletter).toHaveBeenCalledExactlyOnceWith('shopper@example.com', 'newsletter-token')
+    expect(challengeInstances[0]!.reset).toHaveBeenCalledOnce()
+    expect(componentMocks.track.mock.calls.flat()).not.toContain('newsletter-token')
+  })
+
+  it('announces a challenge failure, resets it, and permits a fresh retry', async () => {
+    componentMocks.runtime.public.newsletterCaptchaProvider = 'turnstile'
+    componentMocks.runtime.public.turnstileInvisibleSiteKey = 'public-invisible-key'
+    componentMocks.subscribeNewsletter.mockResolvedValue({ message: 'Subscribed.' })
+    const wrapper = mountPopup()
+    challengeInstances[0]!.execute
+      .mockRejectedValueOnce(new Error('challenge unavailable'))
+      .mockResolvedValueOnce('fresh-newsletter-token')
+
+    await wrapper.find('input[type="email"]').setValue('shopper@example.com')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Please try again')
+    expect(componentMocks.subscribeNewsletter).not.toHaveBeenCalled()
+    expect(challengeInstances[0]!.reset).toHaveBeenCalledOnce()
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(componentMocks.subscribeNewsletter).toHaveBeenCalledExactlyOnceWith('shopper@example.com', 'fresh-newsletter-token')
+    expect(challengeInstances[0]!.execute).toHaveBeenCalledTimes(2)
+    expect(challengeInstances[0]!.reset).toHaveBeenCalledTimes(2)
+  })
+
+  it('fails closed with an accessible retryable error for an unknown provider', async () => {
+    componentMocks.runtime.public.newsletterCaptchaProvider = 'unknown'
+    const wrapper = mountPopup()
+
+    await wrapper.find('input[type="email"]').setValue('shopper@example.com')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(challengeInstances).toHaveLength(0)
+    expect(componentMocks.subscribeNewsletter).not.toHaveBeenCalled()
+    expect(wrapper.get('[role="alert"]').text()).toContain('Please try again')
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
   })
 })

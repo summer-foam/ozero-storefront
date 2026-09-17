@@ -1,5 +1,7 @@
 import { createEvent } from 'h3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import handler from '../../../server/api/shopify/account/orders/index.get'
+import detailHandler from '../../../server/api/shopify/account/orders/[id].get'
 
 const mocks = vi.hoisted(() => ({
   boundSession: vi.fn(),
@@ -21,11 +23,8 @@ vi.mock('../../../server/utils/account-orders/eligibility', () => ({ automaticCa
 vi.mock('../../../server/utils/shopify/admin', () => ({ createShopifyAdminClient: () => ({}) }))
 vi.mock('nitropack/runtime', () => ({ useRuntimeConfig: () => ({ accountOrdersManualFulfillmentVerified: false }) }))
 
-import handler from '../../../server/api/shopify/account/orders/index.get'
-import detailHandler from '../../../server/api/shopify/account/orders/[id].get'
-
 function event(sessionKey?: string) {
-  return createEvent({ headers: sessionKey ? { 'x-ozero-session': sessionKey } : {} } as any, {} as any)
+  return createEvent({ headers: sessionKey ? { 'x-ozero-session': sessionKey } : {} } as Parameters<typeof createEvent>[0], {} as Parameters<typeof createEvent>[1])
 }
 
 function detailEvent(sessionKey?: string) {

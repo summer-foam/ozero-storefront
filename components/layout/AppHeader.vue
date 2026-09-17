@@ -139,7 +139,6 @@
          the lululemon mobile menu. -->
     <USlideover
       v-model:open="isMenuOpen"
-      @after:leave="openPendingMarketDialog"
       :title="t('common.header.menu')"
       :close="{ icon: 'i-lucide-x', class: 'top-3 end-3 !text-neutral-900 hover:!text-neutral-900' }"
       :ui="{
@@ -156,6 +155,7 @@
         body: 'px-4 py-8 sm:px-6',
         title: 'flex',
       }"
+      @after:leave="openPendingMarketDialog"
     >
       <template #title>
         <NuxtLink :to="localePath('/')" :aria-label="t('common.header.home')" class="block h-8" @click="closeMenu">
