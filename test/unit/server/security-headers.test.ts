@@ -5,11 +5,11 @@ import {
   securityHeaderConfigFromRuntime,
 } from '../../../server/utils/security/headers'
 
-function directives(policy: string): Map<string, string[]> {
-  return new Map(policy.split(';').map((part) => {
+function directives(policy: string): Array<[string, string[]]> {
+  return policy.split(';').map((part) => {
     const [name = '', ...sources] = part.trim().split(/\s+/)
     return [name, sources]
-  }).filter(([name]) => name))
+  }).filter(([name]) => name) as Array<[string, string[]]>
 }
 
 const runtime = {
@@ -38,17 +38,18 @@ describe('browser security headers', () => {
   it('emits the enforced baseline and HTTPS-only HSTS without broad isolation headers', () => {
     const headers = buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(runtime))
 
-    expect(headers).toMatchObject({
+    expect(headers).toEqual({
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), usb=()',
       'X-Permitted-Cross-Domain-Policies': 'none',
       'Strict-Transport-Security': 'max-age=31536000',
+      'Content-Security-Policy-Report-Only': expect.any(String),
     })
-    expect(headers).not.toHaveProperty('X-Frame-Options')
-    expect(headers).not.toHaveProperty('Cross-Origin-Opener-Policy')
-    expect(headers).not.toHaveProperty('Cross-Origin-Embedder-Policy')
-    expect(headers).not.toHaveProperty('Cross-Origin-Resource-Policy')
+    expect(headers['Strict-Transport-Security']).not.toMatch(/includeSubDomains|preload/i)
+    for (const forbidden of ['X-Frame-Options', 'Cross-Origin-Opener-Policy', 'Cross-Origin-Embedder-Policy', 'Cross-Origin-Resource-Policy']) {
+      expect(headers).not.toHaveProperty(forbidden)
+    }
   })
 
   it('omits HSTS when the configured deployment URL is HTTP or invalid', () => {
@@ -66,60 +67,73 @@ describe('browser security headers', () => {
     const policy = headers['Content-Security-Policy-Report-Only']!
     const csp = directives(policy)
 
-    expect(csp.get('default-src')).toEqual(["'self'"])
-    expect(csp.get('base-uri')).toEqual(["'self'"])
-    expect(csp.get('object-src')).toEqual(["'none'"])
-    expect(csp.get('form-action')).toEqual(["'self'"])
-    expect(csp.get('frame-ancestors')).toEqual(["'none'"])
-    expect(csp.get('script-src')).toEqual(expect.arrayContaining([
-      "'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com', 'https://cdn.shopify.com',
-    ]))
-    expect(csp.get('script-src')).not.toContain("'unsafe-eval'")
-    expect(csp.get('style-src')).toEqual(expect.arrayContaining(["'self'", "'unsafe-inline'"]))
-    expect(csp.get('connect-src')).toEqual(expect.arrayContaining([
-      "'self'",
-      'https://challenges.cloudflare.com',
-      'https://ozero-store.myshopify.com',
-      'https://checkout.ozero.com',
-      'https://checkout-alt.ozero.com',
-      'https://ozero.cc',
-    ]))
-    expect(csp.get('img-src')).toEqual(expect.arrayContaining([
-      "'self'", 'data:', 'blob:', 'https://cdn.shopify.com', 'https://images.unsplash.com',
-    ]))
-    expect(csp.get('media-src')).toEqual(expect.arrayContaining(["'self'", 'blob:', 'https://cdn.shopify.com']))
-    expect(csp.get('font-src')).toEqual(["'self'", 'data:'])
-    expect(csp.get('worker-src')).toEqual(["'self'", 'blob:'])
-    expect(csp.get('frame-src')).toEqual(expect.arrayContaining([
-      "'self'",
-      'https://challenges.cloudflare.com',
-      'https://www.youtube.com',
-      'https://www.youtube-nocookie.com',
-      'https://player.vimeo.com',
-    ]))
-    expect(csp.has('report-uri')).toBe(false)
-    expect(csp.has('report-to')).toBe(false)
+    expect(csp).toEqual([
+      ['default-src', ["'self'"]],
+      ['base-uri', ["'self'"]],
+      ['object-src', ["'none'"]],
+      ['form-action', ["'self'"]],
+      ['frame-ancestors', ["'none'"]],
+      ['script-src', ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com', 'https://cdn.shopify.com', 'https://www.googletagmanager.com']],
+      ['style-src', ["'self'", "'unsafe-inline'"]],
+      ['connect-src', [
+        "'self'",
+        'https://challenges.cloudflare.com',
+        'https://ozero-store.myshopify.com',
+        'https://checkout.ozero.com',
+        'https://checkout-alt.ozero.com',
+        'https://ozero.cc',
+        'https://www.googletagmanager.com',
+        'https://www.google-analytics.com',
+        'https://analytics.google.com',
+        'https://region1.google-analytics.com',
+        'https://region1.analytics.google.com',
+      ]],
+      ['img-src', [
+        "'self'", 'data:', 'blob:', 'https://cdn.shopify.com', 'https://images.unsplash.com',
+        'https://www.googletagmanager.com', 'https://www.google-analytics.com',
+      ]],
+      ['media-src', ["'self'", 'blob:', 'https://cdn.shopify.com']],
+      ['font-src', ["'self'", 'data:']],
+      ['frame-src', [
+        "'self'", 'https://challenges.cloudflare.com', 'https://www.youtube.com',
+        'https://www.youtube-nocookie.com', 'https://player.vimeo.com',
+      ]],
+      ['worker-src', ["'self'", 'blob:']],
+    ])
+    const sources = csp.flatMap(([, values]) => values)
+    expect(sources).not.toContain('*')
+    expect(sources).not.toContain('https:')
+    expect(sources).not.toContain("'unsafe-eval'")
+    expect(policy).not.toContain('attacker.example')
+    expect(csp.some(([name]) => name === 'report-uri')).toBe(false)
+    expect(csp.some(([name]) => name === 'report-to')).toBe(false)
   })
 
   it('adds Google sources only when analytics is allowed for the configured deployment', () => {
-    const enabled = directives(buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(runtime))['Content-Security-Policy-Report-Only']!)
-    expect(enabled.get('script-src')).toContain('https://www.googletagmanager.com')
-    expect(enabled.get('connect-src')).toEqual(expect.arrayContaining([
-      'https://www.googletagmanager.com',
-      'https://*.google-analytics.com',
-      'https://*.analytics.google.com',
-    ]))
-    expect(enabled.get('img-src')).toEqual(expect.arrayContaining([
-      'https://www.googletagmanager.com',
-      'https://*.google-analytics.com',
-    ]))
-
     const disabledRuntime = structuredClone(runtime)
     disabledRuntime.public.analytics.allowedHosts = 'attacker.example'
     const disabledPolicy = buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(disabledRuntime))['Content-Security-Policy-Report-Only']!
-    expect(disabledPolicy).not.toContain('googletagmanager.com')
-    expect(disabledPolicy).not.toContain('google-analytics.com')
-    expect(disabledPolicy).not.toContain('analytics.google.com')
+    expect(directives(disabledPolicy)).toEqual([
+      ['default-src', ["'self'"]],
+      ['base-uri', ["'self'"]],
+      ['object-src', ["'none'"]],
+      ['form-action', ["'self'"]],
+      ['frame-ancestors', ["'none'"]],
+      ['script-src', ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com', 'https://cdn.shopify.com']],
+      ['style-src', ["'self'", "'unsafe-inline'"]],
+      ['connect-src', [
+        "'self'", 'https://challenges.cloudflare.com', 'https://ozero-store.myshopify.com',
+        'https://checkout.ozero.com', 'https://checkout-alt.ozero.com', 'https://ozero.cc',
+      ]],
+      ['img-src', ["'self'", 'data:', 'blob:', 'https://cdn.shopify.com', 'https://images.unsplash.com']],
+      ['media-src', ["'self'", 'blob:', 'https://cdn.shopify.com']],
+      ['font-src', ["'self'", 'data:']],
+      ['frame-src', [
+        "'self'", 'https://challenges.cloudflare.com', 'https://www.youtube.com',
+        'https://www.youtube-nocookie.com', 'https://player.vimeo.com',
+      ]],
+      ['worker-src', ["'self'", 'blob:']],
+    ])
   })
 
   it('rejects unvalidated runtime hosts instead of reflecting them into CSP', () => {
@@ -142,6 +156,6 @@ describe('browser security headers', () => {
       "default-src 'self'; frame-ancestors 'none'; object-src 'none';",
       'frame-ancestors',
       ['https://ozero.myshopify.com', 'https://admin.shopify.com'],
-    )).toBe("default-src 'self'; object-src 'none'; frame-ancestors https://ozero.myshopify.com https://admin.shopify.com;")
+    )).toBe("default-src 'self'; frame-ancestors https://ozero.myshopify.com https://admin.shopify.com; object-src 'none';")
   })
 })

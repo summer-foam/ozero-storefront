@@ -13,9 +13,9 @@ function shouldPreserve(name: string, existing: unknown): boolean {
 }
 
 export default defineNitroPlugin(nitro => {
-  // nuxt-ai-ready emits Markdown before SSR and sets public caching itself.
-  // Enforce the same market/privacy boundary on the final response.
-  nitro.hooks.hook('beforeResponse', event => {
+  // Set the baseline before a handler can finalize the response with send(),
+  // sendRedirect(), or an error. Route handlers and middleware may tighten it.
+  nitro.hooks.hook('request', event => {
     const runtime = useRuntimeConfig()
     const headers = {
       ...buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(runtime)),

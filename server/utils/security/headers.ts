@@ -95,10 +95,16 @@ function contentSecurityPolicy(config: BrowserSecurityHeaderConfig, frameAncesto
   ])
   const googleScriptSources = analyticsEnabled ? ['https://www.googletagmanager.com'] : []
   const googleConnectSources = analyticsEnabled
-    ? ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com']
+    ? [
+        'https://www.googletagmanager.com',
+        'https://www.google-analytics.com',
+        'https://analytics.google.com',
+        'https://region1.google-analytics.com',
+        'https://region1.analytics.google.com',
+      ]
     : []
   const googleImageSources = analyticsEnabled
-    ? ['https://www.googletagmanager.com', 'https://*.google-analytics.com']
+    ? ['https://www.googletagmanager.com', 'https://www.google-analytics.com']
     : []
 
   const directives: Array<[string, string[]]> = [
@@ -139,9 +145,15 @@ export function replaceCspDirective(
   directiveName: string,
   sources: string[],
 ): string {
+  let replaced = false
   const directives = policy.split(';')
     .map(value => value.trim())
-    .filter(value => value && !new RegExp(`^${directiveName}(?:\\s|$)`, 'i').test(value))
-  directives.push(`${directiveName} ${sources.join(' ')}`)
+    .filter(Boolean)
+    .map((value) => {
+      if (!new RegExp(`^${directiveName}(?:\\s|$)`, 'i').test(value)) return value
+      replaced = true
+      return `${directiveName} ${sources.join(' ')}`
+    })
+  if (!replaced) directives.push(`${directiveName} ${sources.join(' ')}`)
   return `${directives.join('; ')};`
 }
