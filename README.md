@@ -45,6 +45,7 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 - [开发规范](#开发规范)
 - [测试策略](#测试策略)
 - [质量门禁](#质量门禁)
+- [店面安全](#店面安全)
 - [部署说明](#部署说明)
 - [一期范围](#一期范围)
 - [常见问题](#常见问题)
@@ -156,6 +157,8 @@ pnpm preview
 
 Shopify 结账的 `NUXT_SHOPIFY_BUYER_IP_HEADER` 配置方法见 [买家 IP 配置速查](docs/shopify-checkout-authentication.md#配置速查)，包含 Cloudflare/Tunnel、Nginx、生产环境生效方式及 503/403/409 排查。
 
+店面安全变量、精确路由限流、Turnstile action、CSP/HSTS 及密钥轮换统一见 [店面安全加固](docs/storefront-security-hardening.md)。Cloudflare/Turnstile/WAF/AOP/源站锁定按 [Cloudflare 安全运行手册](docs/cloudflare-turnstile-waf-runbook.md) 执行；`ozero.cc` 切换到 `ozero.com` 按 [域名切换运行手册](docs/domain-cutover-runbook.md) 执行。模板中的 `NUXT_*_CAPTCHA_PROVIDER` 默认均为 `none`；只有站点 key、服务端 secret、精确 hostname、隐私披露和冒烟测试齐备后才逐项改为 `turnstile`。
+
 项目按环境拆分配置：
 
 ```text
@@ -179,7 +182,7 @@ NUXT_PUBLIC_USE_MOCK=false
 生产环境参考 `.env.production.example`：
 
 ```bash
-NUXT_PUBLIC_SITE_URL=https://www.ozero.com
+NUXT_PUBLIC_SITE_URL=https://ozero.com
 NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 ```
 
@@ -699,9 +702,17 @@ PR 检查建议：
 - 是否新增公开环境变量泄露风险
 - 是否影响移动端体验
 
+## 店面安全
+
+当前保护链为 Cloudflare 边缘防护 → Cloudflare-only 源站入口与 Authenticated Origin Pulls → OpenResty 可信真实 IP 归一化 → Nuxt 精确 Origin/JSON/字节上限/应用限流 → 选定表单的 Turnstile → Shopify 或邮件服务。`X-Forwarded-For` 永不作为客户端身份；只有源站锁定并确认 OpenResty 覆盖头之后，才启用 `cf-connecting-ip`。
+
+Managed Turnstile 仅保护联系表单 `contact` 与游客查单 `guest_order_lookup`；Invisible Turnstile 仅保护 newsletter `newsletter` 与登录/注册发起 `login`。购物车、运费、结账准备、已登录账户、商家页面、OAuth 回调和 webhooks 不加 Turnstile。Shopify 托管结账负责支付和卡数据，但本站 `POST /api/shopify/checkout` 仍有精确 Origin、8,192 字节、IP/cart/session 限流与会话绑定保护；Cloudflare 不得对该路由添加 blanket challenge。
+
+生产必需的安全变量包括 `NUXT_SECURITY_RATE_LIMIT_KEY`、两组 Turnstile sitekey/secret、`NUXT_TURNSTILE_HOSTNAMES` 与四个 surface provider。`NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER` 和 `NUXT_SHOPIFY_BUYER_IP_HEADER` 在源站锁定验证前保持空值。完整变量表、响应头、监控、事故与轮换流程见 [安全架构](docs/storefront-security-hardening.md)。
+
 ## 部署说明
 
-当前采用 **DigitalOcean NYC3 / Ubuntu 24.04 / 1Panel 2.3.0 + Cloudflare + GitHub Actions**：推送 `shopify-headless` 后，CI 按质量检查、镜像构建、隔离 smoke、服务器部署四个 job 串行执行；失败 job 可单独重跑，服务器始终按已验证的不可变镜像摘要更新单个 Nuxt 容器。工作流结构、缓存与重跑方式见 [GitHub Actions 质量检查与部署](docs/github-actions.md)；面板设置、仓库凭据、GitHub Secrets、备份及域名切换见 [1Panel 2.3.0 容器部署中文指南](docs/digitalocean-deployment.md)。测试域名为 `ozero.cc`，正式主域名为 `ozero.com`。
+当前采用 **DigitalOcean NYC3 / Ubuntu 24.04 / 1Panel 2.3.0 + Cloudflare + GitHub Actions**：推送 `shopify-headless` 后，CI 按质量检查、镜像构建、隔离 smoke、服务器部署四个 job 串行执行；失败 job 可单独重跑，服务器始终按已验证的不可变镜像摘要更新单个 Nuxt 容器。工作流结构、缓存与重跑方式见 [GitHub Actions 质量检查与部署](docs/github-actions.md)；面板设置、仓库凭据和备份见 [1Panel 2.3.0 容器部署中文指南](docs/digitalocean-deployment.md)，边缘和源站保护见 [Cloudflare 安全运行手册](docs/cloudflare-turnstile-waf-runbook.md)，正式域名迁移见 [域名切换运行手册](docs/domain-cutover-runbook.md)。测试域名为 `ozero.cc`，正式主域名为 `ozero.com`。
 
 **2026-09-15 测试站已部署：** [https://ozero.cc](https://ozero.cc)。[GitHub Actions 运行 34947878659](https://github.com/summer-foam/ozero-storefront/actions/runs/34947878659) 的 attempt 6 全部成功，部署提交 `8af9fd2`；容器健康、无重启。公网页面、商品 API、静态资源、登录发起、临时购物车及结账地址准备验收通过，测试购物车已清空；页面 noindex 与公网 robots 禁抓取规则已验证。完整会员登录、邮件、真实支付及浏览器交互仍需业务验收，联系表单邮件配置尚未补齐。本次服务器配置修复、备份、精确版本与检查记录见[部署指南第 13 节](docs/digitalocean-deployment.md#13-服务器现场记录2026-09-15)。
 

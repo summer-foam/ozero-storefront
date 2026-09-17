@@ -2,6 +2,8 @@
 
 适用环境：**DigitalOcean NYC3 / Ubuntu 24.04 LTS / 2 vCPU、4 GB / 1Panel 2.3.0**。测试域名 `ozero.cc`，正式主域名 `ozero.com`；Cloudflare 管理 DNS、CDN 和防护，自动部署分支为 `shopify-headless`。
 
+本文负责容器和 1Panel 部署。应用安全变量与边界见[店面安全加固](storefront-security-hardening.md)，Cloudflare WAF、Turnstile、AOP 与源站锁定见[Cloudflare 安全运行手册](cloudflare-turnstile-waf-runbook.md)，正式迁移步骤见[`ozero.cc` → `ozero.com` 域名切换运行手册](domain-cutover-runbook.md)。这些文档只描述操作，不会自动修改线上配置。
+
 **网站和 HTTPS 交给 1Panel OpenResty，不额外安装宿主机 Nginx，也不使用原来的 `ozero.service`。** 2026-09-15 已通过 SSH 完成测试站部署与 HTTP/API 验收；实际变更、版本和业务验收边界见本文末尾的现场记录。
 
 ## 1. 最终结构
@@ -131,11 +133,18 @@ NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN=你的私有Storefront令牌
 NUXT_CUSTOMER_SESSION_SECRET=稳定的随机密钥
 NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID=客户账户客户端ID
 NUXT_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_SECRET=客户账户客户端密钥
+NUXT_SECURITY_RATE_LIMIT_KEY=独立的稳定随机HMAC密钥
+NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER=
+NUXT_SHOPIFY_BUYER_IP_HEADER=
+NUXT_CONTACT_CAPTCHA_PROVIDER=none
+NUXT_GUEST_ORDER_CAPTCHA_PROVIDER=none
+NUXT_NEWSLETTER_CAPTCHA_PROVIDER=none
+NUXT_LOGIN_CAPTCHA_PROVIDER=none
 ```
 
 `NUXT_SHOPIFY_STORE_DOMAIN` 是 Shopify 原始商店域名，当前项目为 `ozero-store.myshopify.com`，不能填 `ozero.cc` 或 `ozero.com`。测试发布时，服务器 `NUXT_PUBLIC_SITE_URL` 与 GitHub Environment 的 `SITE_URL` 必须同时为 `https://ozero.cc`；生产模板默认的 `https://ozero.com` 需要显式修改。
 
-在自己的终端用 `openssl rand -hex 32` 生成一次会话密钥，保存后不要随发布重新生成。其余 Admin、Judge.me、邮件、联系表单与 Customer Privacy 配置按模板注释填写。应用启动前会拒绝域名不一致、mock 模式或缺少核心凭据的配置。
+在自己的终端分别用 `openssl rand -hex 32` 生成会话密钥和独立限流 HMAC 密钥，保存后不要随发布重新生成，也不要复用同一个值。两个可信 IP 头初期必须留空；只有第 8 节的 Cloudflare-only 防火墙、AOP、OpenResty 当前网段与覆盖头、直连拒绝全部验证后才改为 `cf-connecting-ip`。Turnstile 四个 provider 默认保持 `none`，按[运行手册](cloudflare-turnstile-waf-runbook.md#turnstile-widgets)逐项启用。其余 Admin、Judge.me、邮件、联系表单与 Customer Privacy 配置按模板注释填写。应用启动前会拒绝域名不一致、mock 模式或缺少核心凭据的配置。
 
 文件按 dotenv 格式填写；包含空格或 `#` 的值加引号。它以**只读文件**挂进容器，由 Node 解析，不作为 shell 执行，也不通过 Compose 插值解析，因此 `$` 不会被当成 Compose 变量。
 
@@ -253,7 +262,7 @@ Cloudflare 设置：
 - 检查没有指向旧服务器的 AAAA 记录。
 - 你目前开启的开发模式会临时绕过边缘缓存，通常三小时后自动关闭，不会清空已有缓存。正式检查缓存前关闭它。
 
-参考：[Cloudflare Origin CA](https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/)、[开发模式](https://developers.cloudflare.com/cache/reference/development-mode/)。
+参考：[Cloudflare Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/)、[Origin CA](https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/)、[Authenticated Origin Pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/)、[开发模式](https://developers.cloudflare.com/cache/reference/development-mode/)。
 
 ### 7.3 测试站禁止索引与代理头
 
@@ -314,11 +323,13 @@ rm -- "/srv/ozero/shared/public/_nuxt/$STATIC_PROBE"
 
 ## 8. 防火墙与 Shopify 地址
 
-在 DigitalOcean Cloud Firewall 绑定此 Droplet：80/443 只允许 [Cloudflare 官方网段](https://www.cloudflare.com/ips/)；不公开 3000；1Panel 管理端口限制到管理员来源。SSH 保留个人管理员访问，并允许 CI 连接；GitHub 托管 runner 出口会变化，若未使用固定出口，SSH 可对 IPv4 放行并只用密钥认证。不要在核对 SSH 放行前启用拒绝规则。
+在 DigitalOcean Cloud Firewall 绑定此 Droplet：80/443 只允许 [Cloudflare 官方网段](https://www.cloudflare.com/ips/)（分别从[官方 IPv4](https://www.cloudflare.com/ips-v4/)和[官方 IPv6](https://www.cloudflare.com/ips-v6/)列表获取并记录更新时间）；不公开 3000；1Panel 管理端口限制到管理员来源。SSH 限制为经过审核的管理员/自动化来源并只用密钥认证；GitHub 托管 runner 出口会变化，若无法限制来源，应先采用固定出口或其他受控部署通道，不能长期把 SSH 对全网开放。不要在核对管理员和部署访问前启用拒绝规则。
 
 1Panel 或系统防火墙之外，还要考虑 Docker 的端口转发规则；本文直接把 3000 绑定回环地址，避免依赖 UFW 是否拦截 Docker 转发。[1Panel 防火墙说明](https://1panel.cn/docs/v2/user_manual/hosts/firewall/)
 
-`NUXT_SHOPIFY_BUYER_IP_HEADER` 和 `NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER` 初期保持空值。只有确认 OpenResty 正确配置 Cloudflare 可信网段、覆盖真实客户端 IP 头且源站入口受限后，才设置为实际可信头名称。
+Full (strict) 只验证加密与源站证书，不等于源站隔离。按[Cloudflare 安全运行手册的源站基线](cloudflare-turnstile-waf-runbook.md#required-origin-baseline)启用并由 OpenResty 强制 Authenticated Origin Pulls；从官方列表生成 `set_real_ip_from` 条目，设置 `real_ip_header CF-Connecting-IP`，通过配置测试后才 reload。反向代理必须覆盖 `CF-Connecting-IP`，不能转发访客自带值。用外部网络验证源站 IP 直连在没有 AOP 客户端证书时失败，同时正常 Cloudflare 域名访问成功。
+
+`NUXT_SHOPIFY_BUYER_IP_HEADER` 和 `NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER` 初期保持空值。只有上述 Cloudflare-only 防火墙、AOP、当前网段、覆盖头和直连拒绝全部通过后，才同时设置为 `cf-connecting-ip`。永不使用 `X-Forwarded-For` 作为应用限流或 Shopify buyer IP。
 
 在对应 Shopify Headless / Customer Account 设置中登记：
 
@@ -329,7 +340,9 @@ rm -- "/srv/ozero/shared/public/_nuxt/$STATIC_PROBE"
 | 退出返回 | `https://ozero.cc/login?logged_out=1` |
 | 如启用嵌入式订单审核页 | `https://ozero.cc/shopify/account-requests` |
 
-核对 Customer Privacy、结账允许主机名，以及实际启用的 app/webhook 接收地址。不要只靠旧域名跳转转发 webhook；如果 WAF 拦截服务端 POST，根据日志为准确路径调整规则，仍由应用验证签名。
+另行登记 JavaScript origin `https://ozero.cc`。当前测试结账实际返回 `ozero-store.myshopify.com`；部署前仍需从真实 `checkoutUrl` 重读主机。Customer Privacy 使用裸域名：测试站 storefront root 为 `ozero.cc`，checkout root 使用实际结账主机，不要自行拼接 `checkout.<shop>.myshopify.com`。`NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS` 仅填写额外、精确、已验证的结账/账户主机，原始 `NUXT_SHOPIFY_STORE_DOMAIN` 已单独受信任。
+
+实际启用的 Shopify webhooks 直接登记 `/api/shopify/webhooks/account-orders` 与 `/api/shopify/webhooks/restock`；邮件 provider 如启用则登记 `/api/webhooks/restock-plunk` 或 `/api/webhooks/restock-resend`。不要只靠旧域名跳转转发 webhook；如果 WAF 拦截服务端 POST，根据日志为准确路径调整规则，仍由应用验证签名。OAuth callback、webhooks、`/api/shopify/merchant/**` 和嵌入式 merchant 页面不得套用通用浏览器 challenge。
 
 ## 9. 首次自动发布
 
@@ -400,7 +413,7 @@ df -h
 
 ## 11. 下周切换到 ozero.com
 
-域名同时影响构建和运行配置，**必须重新构建镜像**，不能只改 DNS 或只重启容器。
+本节仅为摘要；执行时以[域名切换运行手册](domain-cutover-runbook.md)为准。域名同时影响构建和运行配置，**必须重新构建镜像**，不能只改 DNS 或只重启容器。
 
 ### 先准备
 
@@ -415,7 +428,7 @@ df -h
 1. 将 `/srv/ozero/shared/storefront.env` 中 `NUXT_PUBLIC_SITE_URL` 改为 `https://ozero.com`，同步依赖域名的已启用配置，保留会话密钥。
 2. 将 GitHub `droplet` Environment 的 `SITE_URL` 改为 `https://ozero.com`。
 3. 推送提交或重新运行工作流，生成并发布正式域名镜像。域名不匹配会在预检时阻止切换。
-4. 正式 DNS 指向本机，在 1Panel 将 `www.ozero.com` 和 `ozero.cc` 配置为保留路径与查询参数的永久跳转到 `https://ozero.com`；保留旧域名证书，以便 HTTPS 跳转正常。
+4. 正式 DNS 指向本机，先验收 apex，再把精确 `www.ozero.com` 和精确 `ozero.cc` 的 GET/HEAD 配置为保留路径与查询参数的永久跳转到 `https://ozero.com`；保留旧域名证书，以便 HTTPS 跳转正常。禁止 `*.ozero.cc` 或整区通配跳转，`mail.ozero.cc`、`mail-api.ozero.cc`、`mail-www.ozero.cc`、`mail-docs.ozero.cc` 必须保持原用途。
 5. 清除必要的 Cloudflare 旧缓存，关闭开发模式并验收。
 
 | 检查项 | 预期 |
@@ -427,7 +440,7 @@ df -h
 | 正式 robots | 开放可索引页面，账户等私有路径继续排除 |
 | 登录、购物车、结账、已启用 webhook | 在正式域名重新验收 |
 
-域名改变后用户需要重新登录。Shopify webhook 应直接更新接收地址，不能依赖跳转维持 POST 投递。
+域名改变后用户需要重新登录，并重新建立浏览器本地购物车、Wishlist 与同意状态；不复制跨域 Cookie/localStorage。正式站必须确认移除测试站的全局 `X-Robots-Tag: noindex` 和 `robots.txt` 的 `Disallow: /`，同时保留账户/购物车/结账等私有路由的 noindex/no-store。Shopify webhook 应直接更新接收地址，不能依赖跳转维持 POST 投递。
 
 若需回退，先恢复旧版本镜像与快照，再同步恢复面板网站/跳转、GitHub `SITE_URL`、`storefront.env`、Shopify 地址以及必要的 DNS。版本回滚不会撤销已发生的 Shopify 外部业务操作。
 
