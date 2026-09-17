@@ -112,6 +112,10 @@ Generic custom WAF/challenge rules and catch-all API rate rules must exclude the
 - Embedded merchant page: `/shopify/account-requests`, `/ja/shopify/account-requests`, `/ko/shopify/account-requests`.
 - Merchant APIs: `/api/shopify/merchant/requests` and every descendant path.
 - Authenticated account APIs: `/api/shopify/account/**` (every descendant of `/api/shopify/account/`).
+- Authenticated wishlist APIs: the `/api/shopify/wishlist` boundary and every descendant (`GET /api/shopify/wishlist`, `POST /api/shopify/wishlist`, and `POST /api/shopify/wishlist/products`).
+- Restock APIs: the `/api/shopify/restock` boundary and every descendant (`GET /api/shopify/restock`, `POST /api/shopify/restock`, `POST /api/shopify/restock/cancel`, and `GET /api/shopify/restock/config`). The public config read and every session-bound subscribe, cancel, and list flow must remain JSON APIs rather than browser challenges.
+
+For wishlist/restock, express each exclusion as an exact boundary plus a slash-delimited descendant test: `http.request.uri.path eq "/api/shopify/wishlist" or starts_with(http.request.uri.path, "/api/shopify/wishlist/")`, and the equivalent pair for `/api/shopify/restock`. Do not use a bare prefix such as `starts_with(..., "/api/shopify/wishlist")`, which would also exempt unrelated lookalike paths.
 
 Exclusion means “do not apply a generic browser challenge or inappropriate browser-origin rule.” It does not disable Cloudflare DDoS protection or the application's OAuth state validation, webhook signatures, customer session binding, or merchant session-token checks. Webhook destinations must be changed directly in Shopify/provider configuration; never depend on an HTTP redirect for POST delivery.
 
@@ -328,6 +332,7 @@ For each protected action, use a real browser on the active HTTPS hostname:
 5. Confirm no token appears in URLs, cookies, local/session storage, analytics, application logs, or HTML.
 6. Exercise two simultaneous newsletter widgets (footer and popup) and confirm tokens are independent.
 7. Verify cart, shipping, checkout, account mutations, merchant routes, and webhooks never render or require Turnstile.
+8. Probe the complete wishlist and restock boundaries through Cloudflare after every generic challenge or catch-all API rule change. Without a session, request `GET /api/shopify/wishlist`, `POST /api/shopify/wishlist`, `POST /api/shopify/wishlist/products`, `GET /api/shopify/restock`, `POST /api/shopify/restock`, and `POST /api/shopify/restock/cancel` with their normal JSON method/content type; also request `GET /api/shopify/restock/config`. Authentication or validation may return 4xx, but `Content-Type` must remain `application/json` and the body must never be Cloudflare challenge HTML. When a valid test customer session is available, repeat the list, subscribe, cancel, wishlist mutation, and wishlist-products flows and verify the expected application JSON response. Record status, content type, Cloudflare Ray ID, and route without recording cookies, customer data, or request bodies. A challenge page, `text/html`, or Turnstile interstitial blocks rollout; restore the boundary/descendant exclusions while retaining dedicated exact-path Block rules, DDoS protection, session binding, and application authorization.
 
 ## Rollback, rotation, and incidents
 

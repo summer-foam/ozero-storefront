@@ -7,7 +7,7 @@ const allowed = { ready: true, analytics: true, marketing: false, saleOfData: fa
 function setup(environment: 'test' | 'production' = 'test') {
   const sent: Ga4Event[] = []
   let time = 0
-  const runtime = createAnalyticsRuntime({ config: { enabled: true, environment, gtmId: 'GTM-TEST01', allowedHosts: ['localhost', 'www.ozero.com'], debug: false, itemContractVerified: false }, hostname: environment === 'test' ? 'localhost' : 'www.ozero.com', isMock: false, now: () => time, send: event => { sent.push(event) } })
+  const runtime = createAnalyticsRuntime({ config: { enabled: true, environment, gtmId: 'GTM-TEST01', allowedHosts: ['localhost', 'ozero.com'], debug: false, itemContractVerified: false }, hostname: environment === 'test' ? 'localhost' : 'ozero.com', isMock: false, now: () => time, send: event => { sent.push(event) } })
   runtime.setContext(context)
   return { runtime, sent, advance: (ms: number) => { time += ms } }
 }

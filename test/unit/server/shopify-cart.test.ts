@@ -28,9 +28,17 @@ vi.mock('~~/services/shopify/storefront.client', async original => ({
 type CartRoute = (event: ReturnType<typeof routeEvent>['event']) => Promise<unknown>
 let cartRoute: CartRoute
 
-function routeEvent(body: string, headers: Record<string, string> = {}, remoteAddress = '203.0.113.8') {
+function routeEvent(body: string, headers: Record<string, string> = {}, remoteAddress = '203.0.113.8', onRead?: () => void) {
   const responseHeaders = new Map<string, string>()
-  const request = Readable.from([body]) as Readable & { headers: Record<string, string>, socket: { remoteAddress: string } }
+  const request = (onRead
+    ? new Readable({
+        read() {
+          onRead()
+          this.push(body)
+          this.push(null)
+        },
+      })
+    : Readable.from([body])) as Readable & { headers: Record<string, string>, socket: { remoteAddress: string } }
   request.headers = {
     'content-type': 'application/json',
     origin: 'https://shop.test',
@@ -289,6 +297,20 @@ describe('Shopify cart route mutation guard', () => {
     await expect(cartRoute(denied.event)).rejects.toMatchObject({ statusCode: 429 })
     expect(denied.responseHeaders.get('retry-after')).toBe('60')
     expect(runCart).not.toHaveBeenCalled()
+  })
+
+  it('rejects an exhausted path-wide IP before consuming the next request body', async () => {
+    const remoteAddress = '203.0.113.120'
+    for (let count = 0; count < 120; count += 1) {
+      await cartRoute(routeEvent(validRead(cartId(`coarse-${count}`)), {}, remoteAddress).event)
+    }
+
+    const onRead = vi.fn()
+    const denied = routeEvent(validRead(cartId('coarse-denied')), {}, remoteAddress, onRead)
+    await expect(cartRoute(denied.event)).rejects.toMatchObject({ statusCode: 429 })
+    expect(denied.responseHeaders.get('retry-after')).toBe('60')
+    expect(onRead).not.toHaveBeenCalled()
+    expect(runCart).toHaveBeenCalledTimes(120)
   })
 
   it('limits cart reads to 240 requests per cart per 15 minutes', async () => {

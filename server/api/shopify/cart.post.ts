@@ -67,6 +67,12 @@ export default defineEventHandler(async (event) => {
     maxBytes: 262_144,
     trustedHeader: String(security?.trustedClientIpHeader ?? '') as TrustedClientIpHeader,
     limiter: () => cartLimiter(String(security?.rateLimitKey ?? '')),
+    ipLimits: clientIp => [{
+      scope: 'commerce:cart:path:ip:120:1m',
+      identifier: clientIp,
+      limit: 120,
+      windowMs: ONE_MINUTE,
+    }],
     businessLimits: (body, clientIp) => {
       try { request = parseShopifyCartRequest(body) }
       catch (error) {
