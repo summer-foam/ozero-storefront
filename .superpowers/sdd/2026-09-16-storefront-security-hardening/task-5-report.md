@@ -1,0 +1,78 @@
+# Task 5 implementation report
+
+## Status
+
+Implemented the reusable client-only Cloudflare Turnstile component and its shared script loader. The change is intentionally limited to the Task 5 component, service, and focused tests; no form or API integration from Task 6 was modified.
+
+## Takeover validation
+
+The prior implementer was stopped after staging the five Task 5 files and before committing. During takeover, the staged diff was reviewed in full against `global-constraints.md`, `task-5-brief.md`, and the Task 5 implementation-plan section. The focused tests were rerun before any edits and passed 9/9, so no production-code correction was needed. The implementation was also cross-checked against Cloudflare's current explicit-rendering and widget-lifecycle contract.
+
+The RED evidence below is the prior implementer's recorded pre-implementation run. It was preserved rather than manufacturing a second RED by deleting the already-staged production files. All GREEN and verification results in this report were rerun during takeover on the tree being committed.
+
+## RED evidence
+
+Focused RED command:
+
+```powershell
+pnpm test -- test/unit/services/turnstile-client.test.ts test/unit/components/security/TurnstileChallenge.test.ts
+```
+
+The valid RED run collected two failing suites and zero tests because both required production modules were absent:
+
+- `Failed to resolve import "~~/services/security/turnstile-client"`
+- `Failed to resolve import "~~/components/security/TurnstileChallenge.client.vue"`
+
+An earlier attempt was blocked before collection by the filesystem sandbox while esbuild loaded `vitest.config.ts`; that environment error was discarded and was not treated as RED evidence. The same command was rerun with worktree access to obtain the expected missing-module failures above before any production implementation was added.
+
+## Implementation
+
+- Added a single-flight loader for the exact canonical script URL `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`.
+- Added a client-only Vue component with the required `siteKey`, `action`, `mode`, and optional `resetKey` props.
+- Explicitly renders one Cloudflare widget per component instance and retains the returned widget ID per instance.
+- Managed mode emits `verified`, `expired`, and `error` lifecycle events without consuming a successful token.
+- Invisible mode exposes `execute(): Promise<string>`, requests a new challenge for every call, and resets after successful token delivery.
+- Expiry, provider error, and interactive timeout callbacks reject the active Invisible execution and reset the widget.
+- Exposes `reset()`, reacts to `resetKey` changes, and rejects an execution interrupted by reset.
+- Removes the owned widget and rejects an active execution on unmount.
+- Accepts only the public site key. No secret or private runtime configuration was added to props or public config.
+
+## Test coverage
+
+Focused tests cover:
+
+- one canonical explicit-render script insertion for concurrent callers;
+- explicit rendering and separate widget IDs for simultaneous footer/popup-style instances;
+- Managed verification token emission;
+- repeated Invisible execution with distinct returned tokens;
+- reset after each successful Invisible use;
+- expiry, error, and timeout rejection/reset behavior;
+- `resetKey` and exposed `reset()` behavior;
+- unmount removal and rejection of pending execution.
+
+Verification results:
+
+```text
+Focused tests: 2 files passed, 9 tests passed
+Full suite:     256 files passed, 1,653 tests passed
+Typecheck:      pnpm typecheck, exit 0
+Targeted lint:  component/service/two focused test files, exit 0
+Diff check:     git diff --check, exit 0
+```
+
+The plan's documented pre-existing Restock timeout did not reproduce in the final full-suite run.
+
+## Changed files
+
+- `components/security/TurnstileChallenge.client.vue`
+- `services/security/turnstile-client.ts`
+- `test/unit/components/security/TurnstileChallenge.test.ts`
+- `test/unit/services/turnstile-client.test.ts`
+- `.superpowers/sdd/2026-09-16-storefront-security-hardening/task-5-report.md`
+
+## Residual risks and follow-up
+
+- The Cloudflare browser API is represented by a focused test double; real hostname, widget-mode, CSP, and provider behavior still requires the planned deployment validation with Cloudflare test keys.
+- Task 6 must own request integration and call `reset()` or advance `resetKey` after every Managed request attempt, successful or failed. Task 5 deliberately does not modify forms.
+- Invisible-mode privacy disclosure and CSP allowlisting remain assigned to later plan tasks.
+- The shared loader retries after a script load failure, but network/browser compatibility behavior depends on Cloudflare and should be observed during rollout.
