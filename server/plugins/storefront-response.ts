@@ -1,11 +1,28 @@
-import { getRequestURL, setHeader } from 'h3'
+import { getRequestURL, getResponseHeader, setHeader } from 'h3'
+import { useRuntimeConfig } from 'nitropack/runtime'
 import { storefrontResponseHeaders } from '~~/utils/storefront-seo'
+import { buildBrowserSecurityHeaders, securityHeaderConfigFromRuntime } from '~~/server/utils/security/headers'
+
+function shouldPreserve(name: string, existing: unknown): boolean {
+  if (!existing) return false
+  const value = String(existing).toLowerCase()
+  if (name === 'Referrer-Policy') return value === 'no-referrer'
+  if (name === 'Cache-Control') return value.split(',').map(part => part.trim()).includes('private')
+    && value.split(',').map(part => part.trim()).includes('no-store')
+  return name === 'Content-Security-Policy-Report-Only'
+}
 
 export default defineNitroPlugin(nitro => {
   // nuxt-ai-ready emits Markdown before SSR and sets public caching itself.
   // Enforce the same market/privacy boundary on the final response.
   nitro.hooks.hook('beforeResponse', event => {
-    const headers = storefrontResponseHeaders(getRequestURL(event).pathname)
-    for (const [name, value] of Object.entries(headers)) setHeader(event, name, value)
+    const runtime = useRuntimeConfig()
+    const headers = {
+      ...buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(runtime)),
+      ...storefrontResponseHeaders(getRequestURL(event).pathname),
+    }
+    for (const [name, value] of Object.entries(headers)) {
+      if (!shouldPreserve(name, getResponseHeader(event, name))) setHeader(event, name, value)
+    }
   })
 })
