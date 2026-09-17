@@ -61,7 +61,15 @@ async function startResponseApp(): Promise<{ request(path: string, init?: Reques
     setResponseHeader(event, 'Referrer-Policy', 'no-referrer')
     return send(event, 'private')
   }))
-  app.use('/shopify/account-requests', defineEventHandler(event => send(event, 'merchant')))
+  app.use('/account.md', defineEventHandler((event) => {
+    setResponseHeader(event, 'Cache-Control', 'public, max-age=300')
+    return '# Private account'
+  }))
+  app.use('/product/glove.md', defineEventHandler((event) => {
+    setResponseHeader(event, 'Cache-Control', 'public, max-age=300')
+    return '# Public product'
+  }))
+  app.use('/shopify/account-requests', defineEventHandler(() => 'merchant'))
   app.use('/error', defineEventHandler(() => { throw createError({ statusCode: 500, statusMessage: 'Injected error' }) }))
 
   const server = createServer(toNodeListener(app))
@@ -133,6 +141,23 @@ describe('storefront representation response policy', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+    expect(response.headers.get('content-security-policy-report-only')).toBe(REPORT_ONLY_CSP)
+  })
+
+  it('restores private caching after a Markdown handler weakens it', async () => {
+    const response = await responseApp.request('/account.md')
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+    expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+    expect(response.headers.get('content-security-policy-report-only')).toBe(REPORT_ONLY_CSP)
+  })
+
+  it('does not make public Markdown private during final enforcement', async () => {
+    const response = await responseApp.request('/product/glove.md')
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('public, max-age=300')
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin')
     expect(response.headers.get('content-security-policy-report-only')).toBe(REPORT_ONLY_CSP)
   })
 

@@ -1,4 +1,5 @@
 import { getRequestURL, getResponseHeader, setHeader } from 'h3'
+import type { H3Event } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
 import { storefrontResponseHeaders } from '~~/utils/storefront-seo'
 import { buildBrowserSecurityHeaders, securityHeaderConfigFromRuntime } from '~~/server/utils/security/headers'
@@ -12,17 +13,21 @@ function shouldPreserve(name: string, existing: unknown): boolean {
   return name === 'Content-Security-Policy-Report-Only'
 }
 
+function applyStorefrontResponsePolicy(event: H3Event): void {
+  const runtime = useRuntimeConfig()
+  const headers = {
+    ...buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(runtime)),
+    ...storefrontResponseHeaders(getRequestURL(event).pathname),
+  }
+  for (const [name, value] of Object.entries(headers)) {
+    if (!shouldPreserve(name, getResponseHeader(event, name))) setHeader(event, name, value)
+  }
+}
+
 export default defineNitroPlugin(nitro => {
   // Set the baseline before a handler can finalize the response with send(),
   // sendRedirect(), or an error. Route handlers and middleware may tighten it.
-  nitro.hooks.hook('request', event => {
-    const runtime = useRuntimeConfig()
-    const headers = {
-      ...buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(runtime)),
-      ...storefrontResponseHeaders(getRequestURL(event).pathname),
-    }
-    for (const [name, value] of Object.entries(headers)) {
-      if (!shouldPreserve(name, getResponseHeader(event, name))) setHeader(event, name, value)
-    }
-  })
+  nitro.hooks.hook('request', applyStorefrontResponsePolicy)
+  // Reassert route privacy after representation handlers that reach the final hook.
+  nitro.hooks.hook('beforeResponse', applyStorefrontResponsePolicy)
 })
