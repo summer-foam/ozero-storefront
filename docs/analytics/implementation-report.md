@@ -40,7 +40,7 @@
 1. 已收到 `GTM-NC2VH8NF`、`G-91VYTDNK7B`，按测试流程配置；仍需在 GTM 配置事件与 consent 模板，并核对标签目的地和发布状态。
 2. 在 Shopify Google & YouTube 完成 GA4/Ads 账号与 conversion events 连接；选择唯一的 Ads Primary purchase，核对其他默认转化目标。
 3. 提供 Headless **public** Storefront token 与实际域名，完成官方隐私 banner 配置。不得使用现有服务端 private token。
-4. 绑定并核实 `www.ozero.com` 与实际 Shopify checkout hostname；执行 G2/G3 真正的 Google 请求、订单唯一性、金额、同意和归因验收。
+4. 绑定并核实 canonical `ozero.com` 与实际 Shopify checkout hostname，并确认 `www.ozero.com` 仅重定向到 apex；执行 G2/G3 真正的 Google 请求、订单唯一性、金额、同意和归因验收。
 5. 记录部署/GTM 发布版本与负责人，完成 G4 发布监控后，才能称全链路已上线。
 
 后续配置更新：用户已提供 GTM/GA4 ID。本地 `.env.development` 的 GTM ID 已核对，启用 test、localhost、debug=true，item contract=false；三个 Shopify 隐私配置项为空，GTM 仍不会加载。GA4 ID 记录于后台配置文档，需在 GTM 和 Shopify 中设置。此更新未修改实际生产环境或默认关闭的示例文件；仍无真实 purchase 样本或正式域名验收结果，也未执行 Google 后台写入。

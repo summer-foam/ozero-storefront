@@ -10,7 +10,7 @@
 | G3 正式跨域/订单 | 未执行 | 域名绑定、consent/cid/sid/source 连续、购买唯一性/金额/Ads 验证 |
 | G4 发布和监控 | 未执行 | 经核验的容器和店面发布版本、负责人、7 天观察及回滚记录 |
 
-用户已确认：Google & YouTube 已安装；已提供 `GTM-NC2VH8NF` 与 `G-91VYTDNK7B`，按测试流程配置，后台目的地和连接尚未核验；ozero.com 仍迁移。`www.ozero.com` 与 `checkout.ozero.com` 是规划，不能写成已绑定。现有代码禁止未核对商品 ID 的正式电商上报。没有执行真实订单、Google 账号写入、容器发布、广告预算或部署。
+用户已确认：Google & YouTube 已安装；已提供 `GTM-NC2VH8NF` 与 `G-91VYTDNK7B`，按测试流程配置，后台目的地和连接尚未核验；`ozero.com` 仍迁移。正式店面 canonical 固定为 `https://ozero.com`，`www.ozero.com` 仅作为重定向来源；实际 Shopify checkout hostname 尚待核验，不能写成已绑定。现有代码禁止未核对商品 ID 的正式电商上报。没有执行真实订单、Google 账号写入、容器发布、广告预算或部署。
 
 ## 本地自动化覆盖
 

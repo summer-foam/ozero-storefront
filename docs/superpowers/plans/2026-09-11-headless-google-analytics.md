@@ -182,10 +182,10 @@ import { sanitizePage, sanitizeSearchTerm, toGoogleConsent } from '../../../serv
 describe('analytics privacy', () => {
   it('never exports a search keyword in a page URL or title', () => {
     const page = sanitizePage({
-      url: 'https://www.ozero.com/ja/search/alice%40example.com?token=secret#key',
+      url: 'https://ozero.com/ja/search/alice%40example.com?token=secret#key',
       title: 'Search alice@example.com', referrer: '',
     })
-    expect(page.location).toBe('https://www.ozero.com/ja/search')
+    expect(page.location).toBe('https://ozero.com/ja/search')
     expect(JSON.stringify(page)).not.toMatch(/alice|secret|token/)
   })
   it('does not infer advertising permission from analytics', () => {
@@ -568,13 +568,13 @@ it('counts confirmed quantity delta rather than the whole cart', () => {
 
 **Interfaces:** Consumes Task 1 的目的地/身份规则和 G2 证据；Produces G3 的真实通过或明确失败结论。
 
-- [ ] 运营完成域名迁移：www 指向 Nuxt，checkout 绑定 Shopify，裸域重定向；核验 TLS、回调与 Origin。永久 myshopify API 域名保持原用途，不改成店面域名。
+- [ ] 运营完成域名迁移：apex `ozero.com` 指向 Nuxt，checkout 绑定 Shopify，`www.ozero.com` 永久重定向到 apex；核验 TLS、回调与 Origin。永久 myshopify API 域名保持原用途，不改成店面域名。
 - [ ] 从实际 Shopify 返回的 checkoutUrl 核验主机；只有确有需要才设置 `NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS=checkout.ozero.com`。不使用通配域名，不自行替换 URL 主机。
-- [ ] 更新部署环境 `NUXT_PUBLIC_SITE_URL=https://www.ozero.com`、privacy 根域/结账域配置；核对 trusted buyer IP 与客户登录回调仍正确。
-- [ ] 两端连接同一正式 GA4 Web stream；配置 GA4 domain measurement 为实际 www/checkout 主机。检查 Google tag ID、cookie domain 和重定向；归因测试前关闭会干扰证据的本机排除过滤器，记录恢复步骤。
-- [ ] 带正常测试 UTM 的落地进入 www，按同意 → 浏览 → 加购 → 结账流程，比较跳转前后 client_id/session_id 是否延续、来源是否保持。不得伪造 gclid；Ads 点击归因需真实受控点击，未授权则记为尚未验收。
+- [ ] 更新部署环境 `NUXT_PUBLIC_SITE_URL=https://ozero.com`、privacy 根域/结账域配置；核对 trusted buyer IP 与客户登录回调仍正确。
+- [ ] 两端连接同一正式 GA4 Web stream；配置 GA4 domain measurement 为实际 apex/checkout 主机。检查 Google tag ID、cookie domain 和重定向；归因测试前关闭会干扰证据的本机排除过滤器，记录恢复步骤。
+- [ ] 带正常测试 UTM 的落地进入 apex `ozero.com`，按同意 → 浏览 → 加购 → 结账流程，比较跳转前后 client_id/session_id 是否延续、来源是否保持。不得伪造 gclid；Ads 点击归因需真实受控点击，未授权则记为尚未验收。
 - [ ] 验证当前 `navigateTo` 的程序化路径。若同根域 Cookie 已正确共享，不新增 URL 装饰代码；若需要 linker，采用当前官方支持方式并核验 `_gl` 到达目标。禁止私有 Google API、把任意 query 复制进 checkout、修改 secret 参数。
-- [ ] 全链路 consent 验证：允许、拒绝、analytics-only、撤回各一次；www 上的选择在 checkout 得到一致处理。临时跨根域测试不得代替此项。
+- [ ] 全链路 consent 验证：允许、拒绝、analytics-only、撤回各一次；apex 店面的选择在 checkout 得到一致处理。临时跨根域测试不得代替此项。
 - [ ] 在运营批准的测试支付条件下完成一笔 US/USD 订单；记录后台订单参考、官方 transaction_id 的映射、商品 ID、数量、折扣后 value、tax/shipping/currency 和 GA4 purchase 次数。不把截图里的客户数据或私密状态页链接入库。
 - [ ] 刷新感谢页、打开订单状态、返回本地 payment/success、重复订单查询；验证本项目不额外发 purchase，Google 最终交易计数未增加。GA4 transaction_id 去重不等于多个 Ads conversion action 自动去重。
 - [ ] 检查常规结账及店铺实际启用的 Shop Pay/PayPal 路径。某条未启用标为不适用；跳过中间步骤不伪造 shipping/payment 事件。

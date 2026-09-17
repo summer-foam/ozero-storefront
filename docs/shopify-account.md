@@ -41,7 +41,7 @@
 ## 配置与上线步骤
 
 1. 部署 Node 服务并配置 HTTPS `NUXT_PUBLIC_SITE_URL`、Shopify Storefront/Customer Account/Admin 凭据。Customer Account Headless 需 `customer_read_customers`、`customer_write_customers`、`customer_read_orders`（退货申请同样使用 `customer_write_customers`）；它们与 Admin app scopes 是不同配置。按 Shopify 后台可用权限重新授权。
-2. 修改 `shopify/newsletter/shopify.app.toml` 的应用地址、回调地址为实际域名；此应用原本用于 Newsletter，现在共用客户字段及后台审核。配置包含 Customer 私有字段定义、订单 scopes 和 webhooks。`www.ozero.com` 是项目默认域名，应与最终部署保持一致。运行 `shopify app config validate --json`，然后发布并重新授权。2026-09-10 已重新登录，CLI 配置验证通过（valid: true，issues: []）；应用发布尚未执行。
+2. 修改 `shopify/newsletter/shopify.app.toml` 的应用地址、回调地址为实际域名；此应用原本用于 Newsletter，现在共用客户字段及后台审核。配置包含 Customer 私有字段定义、订单 scopes 和 webhooks。项目正式店面 canonical 是 `https://ozero.com`，`www.ozero.com` 仅作为重定向来源；应用地址、回调和 webhook 必须直接使用 apex，不能依赖重定向。运行 `shopify app config validate --json`，然后发布并重新授权。2026-09-10 已重新登录，CLI 配置验证通过（valid: true，issues: []）；应用发布尚未执行。
 3. `NUXT_PUBLIC_SHOPIFY_APP_CLIENT_ID` 与 `NUXT_SHOPIFY_ADMIN_CLIENT_ID` 必须一致；后者的 secret 留在服务端。Customer Account OAuth client ID 不是 Admin app client ID。受保护客户数据权限和超过 60 天订单的 `read_all_orders` 需单独确认。
 4. 配置至少 32 字符的稳定会话密钥和持久化目录。邮件 `NUXT_ACCOUNT_EMAIL_*` 和订单 `NUXT_ACCOUNT_ORDERS_*` 已列入三个 example env。自建 Plunk 选择 `plunk` 并配置私有 API URL、`sk_*` 和已验证 From；Resend 与通用 `http` 保留兼容。SMTP 仅预留工厂接口，注册适配器后才能选择。
 5. 会话、邮件事务和订单账本当前采用加密文件持久化及进程内锁，要求**单个 Node worker、持久卷**。不可直接多实例或临时文件系统部署。扩容前接入支持事务与分布式锁的共享存储；备份数据和密钥，按隐私保留策略清理。
@@ -64,7 +64,7 @@ Shopify 标准订单通知继续由 Shopify 处理。自定义邮箱变更验证
 用户授权继续剩余上线步骤后，执行了 Shopify 远端版本创建。远端检查发现履约事件需要 `read_fulfillments`；已补齐并通过再次校验。创建未启用版本 `ozero-account-20260910` 成功：
 https://dev.shopify.com/dashboard/233898346/apps/420942938113/versions/1122832973825
 
-版本包含客户私有字段定义、订单权限和 Webhooks；尚未 release，现用 Newsletter 版本继续保持 active。原因是 `https://www.ozero.com/shopify/account-requests` 与 `/api/shopify/auth/session` 的可达性检查均超时，本地也没有生产部署配置，不能确认当前应用地址已运行 Nuxt 服务。
+版本包含客户私有字段定义、订单权限和 Webhooks；尚未 release，现用 Newsletter 版本继续保持 active。历史记录：当时针对旧 `https://www.ozero.com/shopify/account-requests` 预定地址及 `/api/shopify/auth/session` 的可达性检查均超时，本地也没有生产部署配置。该 www 店面规划现已由 apex canonical 方案取代；当前应用地址必须按[域名切换手册](domain-cutover-runbook.md)使用 `https://ozero.com` 并重新验证。
 
 本地 gitignored `.env.development` 已补齐随机会话密钥、持久化目录、Resend provider、订单目录、自动处理默认 false 和匹配的公开 App client ID，未覆盖已有配置，也未输出密钥。仍缺 Headless Customer Account client ID、Resend API key/From 和可访问的 HTTPS 部署地址。Chrome 后台接管分别超时/报告 `Debugger unattached`，安装权限确认与后台配置无法继续操作。
 

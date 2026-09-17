@@ -133,7 +133,7 @@ Final browser script exit0: all three viewport/locale flows, retry after503, emp
 用户授权继续剩余上线步骤后，执行了 Shopify 远端版本创建。远端检查发现履约事件需要 `read_fulfillments`；已补齐并通过再次校验。创建未启用版本 `ozero-account-20260910` 成功：
 https://dev.shopify.com/dashboard/233898346/apps/420942938113/versions/1122832973825
 
-版本包含客户私有字段定义、订单权限和 Webhooks；尚未 release，现用 Newsletter 版本继续保持 active。原因是 `https://www.ozero.com/shopify/account-requests` 与 `/api/shopify/auth/session` 的可达性检查均超时，本地也没有生产部署配置，不能确认当前应用地址已运行 Nuxt 服务。
+版本包含客户私有字段定义、订单权限和 Webhooks；尚未 release，现用 Newsletter 版本继续保持 active。历史记录：当时针对旧 `https://www.ozero.com/shopify/account-requests` 预定地址及 `/api/shopify/auth/session` 的可达性检查均超时，本地也没有生产部署配置。该 www 店面规划现已被 `https://ozero.com` apex canonical 方案取代；当前应用地址须按 `docs/domain-cutover-runbook.md` 重新验证。
 
 本地 gitignored `.env.development` 已补齐随机会话密钥、持久化目录、Resend provider、订单目录、自动处理默认 false 和匹配的公开 App client ID，未覆盖已有配置，也未输出密钥。仍缺 Headless Customer Account client ID、Resend API key/From 和可访问的 HTTPS 部署地址。Chrome 后台接管分别超时/报告 `Debugger unattached`，安装权限确认与后台配置无法继续操作。
 

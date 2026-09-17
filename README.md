@@ -863,7 +863,7 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 
 **默认配置关闭真实上报。** 用户已提供 GTM/GA4 ID，本地开发环境已填写测试 GTM 配置，但隐私配置为空，暂不加载 GTM。生产电商还需要核对官方商品 ID 样本。账号连接、正式域名跨域归因、订单/Ads 验收与发布仍待完成，不能视为已经接通 Google。配置步骤见 [GTM/GA4/Ads](docs/analytics/google-tag-manager.md)、[隐私同意](docs/analytics/google-tag-manager-consent.md)，字段与业务口径见[事件目录](docs/analytics/event-catalog.md)，上线流程见[验收记录](docs/analytics/verification.md)和[运维说明](docs/analytics/operations.md)。
 
-完整范围与数据口径见[设计说明](docs/superpowers/specs/2026-09-11-headless-google-analytics-design.md)，文件清单、分阶段任务、后台配置与验收关卡见[实现计划](docs/superpowers/plans/2026-09-11-headless-google-analytics.md)。正式域名规划为 `www.ozero.com` 店面及 `checkout.ozero.com` 结账，绑定与生效情况需在实施时核验。
+完整范围与数据口径见[设计说明](docs/superpowers/specs/2026-09-11-headless-google-analytics-design.md)，文件清单、分阶段任务、后台配置与验收关卡见[实现计划](docs/superpowers/plans/2026-09-11-headless-google-analytics.md)。正式店面 canonical 固定为 `https://ozero.com`，`www.ozero.com` 仅作为重定向来源；实际 Shopify checkout hostname、绑定与生效情况需在实施时核验。
 
 本次代码范围、验证结果和剩余外部依赖见[实施记录](docs/analytics/implementation-report.md)。
 

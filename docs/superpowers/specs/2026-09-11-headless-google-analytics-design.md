@@ -6,7 +6,7 @@
 
 - 第一阶段仅接 GA4 + Google Ads；保留 Nuxt 4 店面和 Shopify Hosted Checkout。
 - 用户已在 Shopify 后台安装 Google & YouTube。尚未核验 Google 账号连接、GA4 数据流、Ads 转化动作和应用配置是否完成。
-- 正式域名为 `ozero.com`，仍在迁移。按现有站点默认值规划 `www.ozero.com` 为店面，`checkout.ozero.com` 为 Shopify 结账，裸域重定向到 www；这些是部署目标，不是已绑定事实。
+- 正式店面 canonical 固定为 `https://ozero.com`，仍在迁移；`www.ozero.com` 仅永久重定向到 apex。Shopify checkout 使用平台实际返回并通过 allowlist 的 hostname；这些是部署目标，不是已绑定事实。此前以 www 为店面的规划已被 2026-09-16 安全加固设计取代。
 - Shopify 永久店铺域名为 `gv1j1n-cf.myshopify.com`。当前本地站点配置为 `http://localhost:3000`，临时 Tunnel 只用于开发，不作为正式归因域名。
 - 本次仅授权编写计划文档。执行代码任务仍需用户明确说 `begin`；安装应用不等于授权广告投放、付款测试或任意后台写操作。
 
@@ -100,7 +100,7 @@ flowchart LR
 - GTM 模板在 Consent Initialization 设置四项 denied，并通过 `updateConsentState` 应用实际状态；不用 Custom HTML 中排队的 `gtag('consent','update', ...)` 替代 GTM consent APIs [S5]。
 - `analytics_storage` 对应 analyticsProcessingAllowed；`ad_storage` 对应 marketingAllowed；`ad_user_data`、`ad_personalization` 首期要求 marketingAllowed 且 saleOfDataAllowed。GPC/撤回会重新读取 API，而不是按语言猜测地区。
 - 撤回时先应用最新 consent，再清空本项目待发队列并停止对应业务事件。已加载 Google 标签对 consent 更新的协议请求遵从 Consent Mode，不能承诺撤回后任何 Google 网络请求都绝对为零。
-- consent 的保存和跨页面共享交给 Shopify API，不直接编辑 Shopify Cookie。正式 www/checkout 共根域是官方自定义店面 consent 共享方案的前提 [S4]。
+- consent 的保存和跨页面共享交给 Shopify API，不直接编辑 Shopify Cookie。正式 apex 店面与 checkout 的实际根域配置必须满足官方自定义店面 consent 共享要求 [S4]。
 
 ### 字段与 URL
 
@@ -114,7 +114,7 @@ flowchart LR
 
 ### 隔离与故障
 
-- 配置默认 disabled；生产仅精确匹配 `www.ozero.com` 才启用店面 sink。非生产只有显式开启且使用测试 GTM / GA4 的主机可上报；mock 数据只进入测试环境。
+- 配置默认 disabled；生产仅精确匹配 `ozero.com` 才启用店面 sink。`www.ozero.com` 仅作为重定向来源，不启用店面 sink。非生产只有显式开启且使用测试 GTM / GA4 的主机可上报；mock 数据只进入测试环境。
 - 功能开关不以 `import.meta.dev` 单独决定；不能把 staging 生产构建误认为正式站点。
 - sink 同步/异步失败隔离；业务事件不等待网络。获准后脚本加载期间最多缓存 50 条，最长 10 秒，按 FIFO；撤回、加载失败、过期即清空。没有权限期间不排队。
 - 不生成新的自定义访客 ID；GA4 client/session 标识由 Google 标签管理，不从 Shopify 客户身份拼接。
@@ -122,7 +122,7 @@ flowchart LR
 ## 6. 正式归因与 Google 后台
 
 - 安装 Google & YouTube 后仍需完成 GA4 Web 数据流和 Ads 账户连接、转化设置；GTM 容器单独创建，仅服务 Nuxt [S2]。
-- 两端使用同一正式 GA4 Web 数据流。GA4 设置 www/checkout 域名并检查 _ga cookie domain、client_id、session_id、来源。相同根域降低障碍，但并非通过证明 [S6]。
+- 两端使用同一正式 GA4 Web 数据流。GA4 设置实际 apex/checkout 域名并检查 _ga cookie domain、client_id、session_id、来源。相同根域降低障碍，但并非通过证明 [S6]。
 - 现有 JS 导航先按官方标签同根域 Cookie 共享能力测试。必须保留 Shopify 新 URL 和全部不透明参数，不能字符串替换 myshopify 主机、使用缓存 URL 或自行生成 `_gl`。
 - 如果跨域仍断开：记录失败链路、Cookie 和已脱敏网络证据；检查域名、标签、consent、重定向、加速支付。需要程序化 linker 改动时必须另附当前官方支持依据与最小验证，禁止依赖私有 `google_tag_data` 接口。未解决前只宣称店面行为与订单测量分别可用，归因关卡不通过。
 - Ads 主要目标仅官方应用 purchase；加购、开始结账、订阅为次要或不导入。增强型转化由官方应用配置并核验权限，不由 Nuxt 把客户数据推入 dataLayer。
