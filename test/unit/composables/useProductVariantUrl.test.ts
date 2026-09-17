@@ -8,7 +8,7 @@ import { useNuxtApp } from '#app'
 import type { ProductPurchase } from '~~/composables/useProductPurchase'
 import type { ProductDetail } from '~~/types/product'
 
-const state = vi.hoisted(() => ({ route: {} as any, replace: vi.fn() }))
+const state = vi.hoisted(() => ({ route: {} as Record<string, unknown>, replace: vi.fn() }))
 const market = { countryCode: ref('US'), language: ref('EN') }
 mockNuxtImport('useStorefrontMarket', () => () => market)
 mockNuxtImport('useRoute', () => () => state.route)

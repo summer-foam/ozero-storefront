@@ -22,5 +22,6 @@ withDefaults(defineProps<{
   title?: string
 }>(), {
   count: 4,
+  title: undefined,
 })
 </script>

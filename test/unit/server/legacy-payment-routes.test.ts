@@ -3,7 +3,7 @@ import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { createEvent, defineEventHandler, getQuery } from 'h3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 vi.mock('#app', async original => ({ ...await original<typeof import('#app')>(), useRuntimeConfig: () => globalThis.useRuntimeConfig() }))
-vi.mock('h3', async original => ({ ...await original<typeof import('h3')>(), readBody: (...args: unknown[]) => (globalThis as any).readBody(...args) }))
+vi.mock('h3', async original => ({ ...await original<typeof import('h3')>(), readBody: (...args: unknown[]) => (globalThis as typeof globalThis & { readBody: (...values: unknown[]) => unknown }).readBody(...args) }))
 const { runtime } = vi.hoisted(() => ({ runtime: { public: { useMock: undefined as unknown }, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } } }))
 mockNuxtImport('useRuntimeConfig', () => () => runtime)
 

@@ -12,10 +12,15 @@ function optionalPositiveNumber(value: unknown): number | undefined {
   return Number.isFinite(number) && number >= 0 ? number : undefined
 }
 
-export function mapCartItem(raw: any): CartItem {
-  const price = finiteNumber(raw?.price ?? raw?.sellingPrice)
-  const originalPrice = finiteNumber(raw?.originalPrice)
-  const maxQuantity = optionalPositiveNumber(raw?.stockQuantity)
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
+}
+
+export function mapCartItem(value: unknown): CartItem {
+  const raw = record(value)
+  const price = finiteNumber(raw.price ?? raw.sellingPrice)
+  const originalPrice = finiteNumber(raw.originalPrice)
+  const maxQuantity = optionalPositiveNumber(raw.stockQuantity)
 
   return {
     id: String(raw?.id ?? raw?.skuId ?? ''),
@@ -28,21 +33,23 @@ export function mapCartItem(raw: any): CartItem {
     // TODO(phase2): The backend cart list only returns merged skuName, with no
     // separate color/size fields. Map color/size here once SKU specs are added.
     variant: String(raw?.skuName ?? ''),
-    currency: normalizeCurrencyCode(raw?.currencyName ?? DEFAULT_CURRENCY),
+    currency: normalizeCurrencyCode(String(raw.currencyName ?? DEFAULT_CURRENCY)),
     ...(originalPrice > price ? { originalPrice } : {}),
     ...(maxQuantity != null ? { maxQuantity } : {}),
   }
 }
 
-export function mapCart(raw: any): Cart {
-  const items = Array.isArray(raw?.items) ? raw.items.map(mapCartItem) : []
+export function mapCart(value: unknown): Cart {
+  const raw = record(value)
+  const items = Array.isArray(raw.items) ? (raw.items as unknown[]).map(mapCartItem) : []
 
   return {
     items
   }
 }
 
-function mapReconChange(raw: any): CartReconChange | null {
+function mapReconChange(value: unknown): CartReconChange | null {
+  const raw = record(value)
   const type = raw?.type
   if (type !== 'price' && type !== 'stock' && type !== 'removed') return null
 
@@ -58,9 +65,10 @@ function mapReconChange(raw: any): CartReconChange | null {
   return change
 }
 
-export function mapCartRecon(raw: any): CartReconResult {
-  const changes = Array.isArray(raw?.changes)
-    ? raw.changes.map(mapReconChange).filter((change: CartReconChange | null): change is CartReconChange => change !== null)
+export function mapCartRecon(value: unknown): CartReconResult {
+  const raw = record(value)
+  const changes = Array.isArray(raw.changes)
+    ? (raw.changes as unknown[]).map(mapReconChange).filter((change: CartReconChange | null): change is CartReconChange => change !== null)
     : []
 
   return {

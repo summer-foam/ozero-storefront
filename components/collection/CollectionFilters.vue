@@ -177,6 +177,7 @@ const props = withDefaults(defineProps<{
   idPrefix?: string
 }>(), {
   showSort: false,
+  sort: 'best-selling',
   idPrefix: 'collection-filters',
 })
 

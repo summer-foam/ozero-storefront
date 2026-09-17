@@ -24,7 +24,7 @@ describe('Shopify wishlist semantics', () => {
     let ids = [p(1)]
     let digest = 'old'
     let conflicted = false
-    const client = { async request<T>(_query: string, variables: any): Promise<T> {
+    const client = { async request<T>(_query: string, variables: Record<string, unknown>): Promise<T> {
       if (!variables.metafields) return { customer: { saved: { jsonValue: ids, compareDigest: digest, type: 'list.product_reference' } } } as T
       const field = variables.metafields[0]
       if (!conflicted) {

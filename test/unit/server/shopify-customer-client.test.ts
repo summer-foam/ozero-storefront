@@ -11,7 +11,7 @@ describe('Shopify OAuth exchange', () => {
     let nonce = 'wrong'
     let customerRequests = 0
     const config = { storeDomain: 'https://test.myshopify.com/', customerAccountClientId: 'client', customerAccountClientSecret: 'secret', siteOrigin: 'https://shop.test' }
-    const fetcher = async (url: string, options?: any) => {
+    const fetcher = async (url: string, options?: { headers?: Record<string, string>; body?: URLSearchParams }) => {
       if (url.endsWith('openid-configuration')) return { issuer: 'https://shopify.com/authentication/1', authorization_endpoint: 'https://accounts.test/authorize', token_endpoint: 'https://accounts.test/token', end_session_endpoint: 'https://accounts.test/logout', jwks_uri: 'https://accounts.test/jwks' }
       if (url.endsWith('customer-account-api')) return { graphql_api: 'https://accounts.test/customer/api/2026-07/graphql' }
       if (url.endsWith('/jwks')) return { keys: [jwk] }
@@ -25,7 +25,7 @@ describe('Shopify OAuth exchange', () => {
       expect(options.headers.Authorization).toBe('access')
       return { data: { customer: { id: 'gid://shopify/Customer/1', emailAddress: { emailAddress: 'buyer@example.test' } } } }
     }
-    const client = createCustomerClient(config, fetcher as any)
+    const client = createCustomerClient(config, fetcher as Parameters<typeof createCustomerClient>[1])
     await expect(client.exchange('code', tx)).rejects.toThrow()
     expect(customerRequests).toBe(0)
     nonce = tx.nonce
@@ -41,6 +41,6 @@ describe('Shopify OAuth exchange', () => {
       throw new Error('Identity endpoint offline')
     }
     const session = { sessionKey: 'binding', accessToken: 'old', refreshToken: 'consumed', idToken: 'id', tokenExpiresAt: 0, expiresAt: Date.now() + 120000, user: { id: 'gid://shopify/Customer/1', email: '' } }
-    expect(await createCustomerClient(config, fetcher as any).refresh(session)).toMatchObject({ refreshToken: 'rotated', user: session.user, sessionKey: 'binding' })
+    expect(await createCustomerClient(config, fetcher as Parameters<typeof createCustomerClient>[1]).refresh(session)).toMatchObject({ refreshToken: 'rotated', user: session.user, sessionKey: 'binding' })
   })
 })

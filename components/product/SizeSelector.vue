@@ -35,7 +35,7 @@ import type { ProductSize } from '~~/types/product'
 
 const props = withDefaults(
   defineProps<{ sizes: ProductSize[]; modelValue: string; unavailable?: string[]; hideSizeGuide?: boolean; appearance?: 'pdp' }>(),
-  { unavailable: () => [] },
+  { unavailable: () => [], appearance: undefined },
 )
 defineEmits<{ 'update:modelValue': [value: string] }>()
 

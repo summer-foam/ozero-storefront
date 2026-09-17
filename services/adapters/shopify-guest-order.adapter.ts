@@ -22,6 +22,8 @@ export interface ShopifyGuestOrder extends ShopifyGuestOrderIdentity {
 }
 
 function safeHttps(value: string | null | undefined): string {
+  // Reject control characters before URL parsing to keep rendered links safe.
+  // eslint-disable-next-line no-control-regex
   if (!value || /[\u0000-\u0020\u007f]/.test(value)) return ''
   try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password ? url.href : '' } catch { return '' }
 }

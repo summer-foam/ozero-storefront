@@ -1,13 +1,12 @@
 import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import type { ShopifyCatalogContext } from '~~/services/api/shopify'
+import type { StorefrontGraphqlClient } from './storefront.client'
+import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 
 export function contentContext(context: ShopifyCatalogContext = {}) {
   const market = resolveStorefrontContext(context)
   return { country: market.countryCode, language: market.shopifyLanguage }
 }
-
-import type { StorefrontGraphqlClient } from './storefront.client'
-import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 
 export interface ShopifyMetaobjectTextField {
   value?: string | null

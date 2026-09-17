@@ -1,6 +1,23 @@
 import type { BlogPost, BlogPostSummary } from '~~/types/blog'
 
-export function mapBlogPostSummary(raw: any): BlogPostSummary {
+interface BlogPostPayload {
+  id?: unknown
+  keyName?: unknown
+  slug?: unknown
+  title?: unknown
+  name?: unknown
+  content?: unknown
+  details?: unknown
+}
+
+function record(value: unknown): BlogPostPayload | undefined {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value as BlogPostPayload
+    : undefined
+}
+
+export function mapBlogPostSummary(value: unknown): BlogPostSummary {
+  const raw = record(value)
   return {
     id: String(raw?.id ?? ''),
     slug: String(raw?.keyName ?? raw?.slug ?? raw?.id ?? ''),
@@ -8,7 +25,8 @@ export function mapBlogPostSummary(raw: any): BlogPostSummary {
   }
 }
 
-export function mapBlogPost(raw: any): BlogPost {
+export function mapBlogPost(value: unknown): BlogPost {
+  const raw = record(value)
   return {
     ...mapBlogPostSummary(raw),
     content: String(raw?.content ?? raw?.details ?? '')
