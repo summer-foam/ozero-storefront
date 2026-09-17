@@ -28,7 +28,7 @@ RUN groupadd --gid 10001 ozero && useradd --uid 10001 --gid 10001 --no-create-ho
     && mkdir /app/.data && chown 10001:10001 /app/.data
 COPY --from=builder /app/.output ./.output
 COPY --from=builder /app/release.json ./release.json
-COPY scripts/deploy/release.mjs scripts/deploy/start.mjs scripts/deploy/prepare.mjs scripts/deploy/healthcheck.mjs ./deploy/
+COPY scripts/deploy/release.mjs scripts/deploy/captcha-providers.mjs scripts/deploy/start.mjs scripts/deploy/prepare.mjs scripts/deploy/healthcheck.mjs ./deploy/
 ARG RELEASE_ID
 ARG SITE_URL
 LABEL com.ozero.release=${RELEASE_ID} com.ozero.site-url=${SITE_URL} \

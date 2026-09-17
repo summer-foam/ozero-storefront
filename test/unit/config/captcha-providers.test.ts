@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   alignCaptchaProviderEnvironment,
   resolveCaptchaProviders,
-} from '../../../config/captcha-providers.js'
+} from '../../../scripts/deploy/captcha-providers.mjs'
 
 describe('captcha provider configuration', () => {
   it('defaults absent provider pairs to none without exposing unrelated environment values', () => {

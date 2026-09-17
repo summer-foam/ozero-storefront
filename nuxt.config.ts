@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { resolveCaptchaProviders } from './config/captcha-providers.js'
+import { resolveCaptchaProviders } from './scripts/deploy/captcha-providers.mjs'
 import { fontsConfig } from './config/nuxt-fonts'
 import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'

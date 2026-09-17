@@ -1,7 +1,7 @@
 import {
   CAPTCHA_PROVIDER_DEFINITIONS,
   resolveCaptchaProviderPair,
-} from '../../config/captcha-providers.js'
+} from '../../scripts/deploy/captcha-providers.mjs'
 import { useRuntimeConfig } from 'nitropack/runtime'
 
 type CaptchaRuntimeConfig = Record<string, unknown> & {

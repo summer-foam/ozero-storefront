@@ -1,7 +1,7 @@
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { alignCaptchaProviderEnvironment } from '../../config/captcha-providers.js'
+import { alignCaptchaProviderEnvironment } from './captcha-providers.mjs'
 import { validateRelease } from './release.mjs'
 
 const defaultDirectory = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '..'))
