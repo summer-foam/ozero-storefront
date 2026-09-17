@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { resolveCaptchaProviders } from './config/captcha-providers.js'
 import { fontsConfig } from './config/nuxt-fonts'
 import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
@@ -20,10 +21,12 @@ const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
 }))
 // Preview fixtures are local only; useMock=false selects Shopify services.
 const useMock = parsePublicMockFlag(process.env.NUXT_PUBLIC_USE_MOCK)
-const guestOrderCaptchaProvider = process.env.NUXT_GUEST_ORDER_CAPTCHA_PROVIDER || 'none'
-const contactCaptchaProvider = process.env.NUXT_CONTACT_CAPTCHA_PROVIDER || 'none'
-const newsletterCaptchaProvider = process.env.NUXT_NEWSLETTER_CAPTCHA_PROVIDER || 'none'
-const loginCaptchaProvider = process.env.NUXT_LOGIN_CAPTCHA_PROVIDER || 'none'
+const {
+  guestOrderCaptchaProvider,
+  contactCaptchaProvider,
+  newsletterCaptchaProvider,
+  loginCaptchaProvider,
+} = resolveCaptchaProviders(process.env).providers
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({

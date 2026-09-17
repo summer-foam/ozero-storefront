@@ -100,3 +100,15 @@ test('keeps a single explicit public provider in parity for server and client', 
   assert.equal(fixture.environment.NUXT_CONTACT_CAPTCHA_PROVIDER, 'turnstile')
   assert.equal(fixture.environment.NUXT_PUBLIC_CONTACT_CAPTCHA_PROVIDER, 'turnstile')
 })
+
+test('rejects an unsupported provider before importing Nitro', async () => {
+  const fixture = dependencies({
+    NUXT_CONTACT_CAPTCHA_PROVIDER: 'recaptcha',
+  })
+
+  await assert.rejects(
+    startStorefront(fixture.options),
+    /NUXT_CONTACT_CAPTCHA_PROVIDER must be exactly none or turnstile/,
+  )
+  assert.equal(fixture.imports.length, 0)
+})

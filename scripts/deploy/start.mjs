@@ -1,30 +1,11 @@
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { alignCaptchaProviderEnvironment } from '../../config/captcha-providers.js'
 import { validateRelease } from './release.mjs'
 
 const defaultDirectory = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '..'))
-const captchaProviderPairs = [
-  ['NUXT_CONTACT_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_CONTACT_CAPTCHA_PROVIDER'],
-  ['NUXT_GUEST_ORDER_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_GUEST_ORDER_CAPTCHA_PROVIDER'],
-  ['NUXT_NEWSLETTER_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_NEWSLETTER_CAPTCHA_PROVIDER'],
-  ['NUXT_LOGIN_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_LOGIN_CAPTCHA_PROVIDER'],
-]
-
-export function alignCaptchaProviderEnvironment(environment) {
-  for (const [privateName, publicName] of captchaProviderPairs) {
-    const privateValue = environment[privateName]
-    const publicValue = environment[publicName]
-    if (privateValue !== undefined && publicValue !== undefined && privateValue !== publicValue) {
-      throw new Error(`Conflicting ${privateName} and ${publicName}`)
-    }
-    const value = privateValue ?? publicValue
-    if (value !== undefined) {
-      environment[privateName] = value
-      environment[publicName] = value
-    }
-  }
-}
+export { alignCaptchaProviderEnvironment }
 
 export async function startStorefront(options = {}) {
   const directory = options.directory ?? defaultDirectory

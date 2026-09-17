@@ -135,8 +135,17 @@ describe('about and contact pages', () => {
       method: 'POST',
       body: expect.objectContaining({ captchaToken: 'contact-token' }),
     }))
+    const previousChallenge = challenge
+    challenge = wrapper.getComponent(TurnstileChallenge)
+    expect(challenge.element).not.toBe(previousChallenge.element)
     expect(challenge.props('resetKey')).toBe(1)
     expect(submit.attributes('disabled')).toBeDefined()
+
+    previousChallenge.vm.$emit('verified', 'late-contact-token')
+    await nextTick()
+    expect(submit.attributes('disabled')).toBeDefined()
+    await wrapper.get('form').trigger('submit')
+    expect($fetch).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
 

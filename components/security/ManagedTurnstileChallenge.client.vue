@@ -22,21 +22,21 @@
     </div>
 
     <TurnstileChallenge
-      :key="mountKey"
+      :key="challenge.id"
       :site-key="siteKey"
       :action="action"
       mode="managed"
       :reset-key="resetKey"
-      @ready="handleReady"
-      @verified="handleVerified"
-      @expired="handleExpired"
-      @error="handleError"
+      @ready="challenge.ready"
+      @verified="challenge.verified"
+      @expired="challenge.expired"
+      @error="challenge.error"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 import TurnstileChallenge from './TurnstileChallenge.client.vue'
 
 type ManagedChallengeState = 'loading' | 'ready' | 'verified' | 'expired' | 'error'
@@ -48,37 +48,62 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ verified: [token: string] }>()
 const state = ref<ManagedChallengeState>('loading')
-const mountKey = ref(0)
 const challengeReady = ref(false)
+let nextGeneration = 0
 
-function handleReady() {
+function isCurrentGeneration(generation: number) {
+  return challenge.value.id === generation
+}
+
+function handleReady(generation: number) {
+  if (!isCurrentGeneration(generation)) return
   challengeReady.value = true
   state.value = 'ready'
 }
 
-function handleVerified(token: string) {
+function handleVerified(generation: number, token: string) {
+  if (!isCurrentGeneration(generation)) return
   state.value = 'verified'
   emit('verified', token)
 }
 
-function handleExpired() {
+function handleExpired(generation: number) {
+  if (!isCurrentGeneration(generation)) return
   state.value = 'expired'
   emit('verified', '')
 }
 
-function handleError() {
+function handleError(generation: number) {
+  if (!isCurrentGeneration(generation)) return
   state.value = 'error'
   emit('verified', '')
 }
 
-function retry() {
+function createChallengeGeneration() {
+  const id = ++nextGeneration
+  return {
+    id,
+    ready: () => handleReady(id),
+    verified: (token: string) => handleVerified(id, token),
+    expired: () => handleExpired(id),
+    error: () => handleError(id),
+  }
+}
+
+const challenge = shallowRef(createChallengeGeneration())
+
+function remountChallenge() {
   challengeReady.value = false
   state.value = 'loading'
   emit('verified', '')
-  mountKey.value++
+  challenge.value = createChallengeGeneration()
+}
+
+function retry() {
+  remountChallenge()
 }
 
 watch(() => props.resetKey, (value, previous) => {
-  if (value !== previous) state.value = challengeReady.value ? 'ready' : 'loading'
-})
+  if (value !== previous) remountChallenge()
+}, { flush: 'sync' })
 </script>

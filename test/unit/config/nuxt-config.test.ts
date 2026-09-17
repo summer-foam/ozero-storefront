@@ -116,4 +116,30 @@ describe('production deployment origin configuration', () => {
       loginCaptchaProvider: 'none',
     })
   })
+
+  it('mirrors a public-only provider into private config during direct Nuxt startup', async () => {
+    vi.stubEnv('NUXT_PUBLIC_GUEST_ORDER_CAPTCHA_PROVIDER', 'turnstile')
+
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.guestOrderCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.public.guestOrderCaptchaProvider).toBe('turnstile')
+  })
+
+  it('rejects a direct Nuxt private/public provider conflict', async () => {
+    vi.stubEnv('NUXT_CONTACT_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_PUBLIC_CONTACT_CAPTCHA_PROVIDER', 'none')
+
+    await expect(loadConfig(undefined, 'development')).rejects.toThrow(
+      /Conflicting NUXT_CONTACT_CAPTCHA_PROVIDER and NUXT_PUBLIC_CONTACT_CAPTCHA_PROVIDER/,
+    )
+  })
+
+  it('rejects unsupported providers during direct Nuxt config evaluation', async () => {
+    vi.stubEnv('NUXT_LOGIN_CAPTCHA_PROVIDER', 'recaptcha')
+
+    await expect(loadConfig(undefined, 'production')).rejects.toThrow(
+      /NUXT_LOGIN_CAPTCHA_PROVIDER must be exactly none or turnstile/,
+    )
+  })
 })

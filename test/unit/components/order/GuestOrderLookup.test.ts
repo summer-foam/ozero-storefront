@@ -91,7 +91,14 @@ describe('guest order form and summary', () => {
       email: 'shopper@example.com',
       captchaToken: 'guest-token-0',
     })
+    const previousChallenge = challenge
+    challenge = view.getComponent(TurnstileChallenge)
+    expect(challenge.element).not.toBe(previousChallenge.element)
     expect(challenge.props('resetKey')).toBe(1)
+    expect(submit.attributes('disabled')).toBeDefined()
+
+    previousChallenge.vm.$emit('verified', 'late-guest-token')
+    await nextTick()
     expect(submit.attributes('disabled')).toBeDefined()
 
     await view.setProps({ errorCode: 'verification' })
@@ -105,6 +112,7 @@ describe('guest order form and summary', () => {
       email: 'shopper@example.com',
       captchaToken: 'guest-token-1',
     })
+    challenge = view.getComponent(TurnstileChallenge)
     expect(challenge.props('resetKey')).toBe(2)
   })
   it('clears results on edits and resets the email when changing the order route', async () => {
