@@ -125,4 +125,28 @@ describe('Turnstile client loader', () => {
     expect(replacement).not.toBe(failedScript)
     expect(append).toHaveBeenCalledTimes(2)
   })
+
+  it('permits a successful retry after synchronous script insertion failure', async () => {
+    const append = vi.spyOn(document.head, 'append')
+      .mockImplementationOnce(() => { throw new Error('insertion blocked') })
+      .mockImplementation(() => undefined)
+    const { loadTurnstile } = await import('~~/services/security/turnstile-client')
+
+    await expect(loadTurnstile()).rejects.toThrow('Unable to load Turnstile')
+
+    const retry = loadTurnstile()
+    expect(append).toHaveBeenCalledTimes(2)
+    const replacement = append.mock.calls[1]?.[0] as HTMLScriptElement
+    const api = {
+      render: vi.fn(),
+      execute: vi.fn(),
+      reset: vi.fn(),
+      remove: vi.fn(),
+    }
+    ;(window as Window & { turnstile: typeof api }).turnstile = api
+    replacement.dispatchEvent(new Event('load'))
+
+    await expect(retry).resolves.toBe(api)
+    expect(append).toHaveBeenCalledTimes(2)
+  })
 })

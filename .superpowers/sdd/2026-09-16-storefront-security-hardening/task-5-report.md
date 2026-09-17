@@ -104,6 +104,38 @@ Diff check:     git diff --check, exit 0
 
 The full suite was run once for this fix round. No Task 6 form or request integration was changed.
 
+## Fix round 2
+
+Review found a synchronous state race in the loader: when `document.head.append(script)` threw inside the Promise executor, `fail()` cleared `loading`, but the outer `loading = new Promise(...)` assignment then stored the rejected Promise after the executor returned. Every later caller received that same rejection instead of starting a fresh insertion.
+
+### Fix-round RED evidence
+
+Focused RED command:
+
+```powershell
+pnpm test -- test/unit/services/turnstile-client.test.ts
+```
+
+The service suite collected 5 tests: 1 failed and 4 passed. The regression test observed the first insertion rejection, then failed with `expected "append" to be called 2 times, but got 1 times` when the retry reused the cached rejected Promise.
+
+### Fix-round implementation
+
+- Constructed a deferred Promise and assigned it to `loading` before any script lookup, timer setup, or DOM insertion can fail synchronously.
+- Moved loader setup outside the Promise executor and return the attempt-local Promise directly.
+- Clear shared state only when it still belongs to the same load attempt, preserving single-flight behavior and existing error/timeout recovery.
+
+### Fix-round verification
+
+```text
+Focused tests: 2 files passed, 20 tests passed
+Typecheck:      pnpm typecheck, exit 0
+Targeted lint:  loader and loader test, exit 0
+Diff check:     git diff --check, exit 0
+Full suite:     skipped for this minimal loader-only fix; fix round 1 passed 1,663 tests
+```
+
+No component, form, request, or Task 6 integration behavior changed.
+
 ## Changed files
 
 - `components/security/TurnstileChallenge.client.vue`

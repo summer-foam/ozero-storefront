@@ -35,54 +35,63 @@ export function loadTurnstile(): Promise<TurnstileClient> {
   if (available) return Promise.resolve(available)
   if (loading) return loading
 
-  loading = new Promise<TurnstileClient>((resolve, reject) => {
+  let resolveLoad!: (client: TurnstileClient) => void
+  let rejectLoad!: (error: Error) => void
+  const pendingLoad = new Promise<TurnstileClient>((resolve, reject) => {
+    resolveLoad = resolve
+    rejectLoad = reject
+  })
+  loading = pendingLoad
+
+  let script: HTMLScriptElement | undefined
+  let timeout: ReturnType<typeof setTimeout> | undefined
+  let settled = false
+
+  const cleanup = () => {
+    if (timeout !== undefined) clearTimeout(timeout)
+    script?.removeEventListener('load', onLoad)
+    script?.removeEventListener('error', onError)
+  }
+  const fail = (message: string) => {
+    if (settled) return
+    settled = true
+    cleanup()
+    script?.remove()
+    if (loading === pendingLoad) loading = undefined
+    rejectLoad(new Error(message))
+  }
+  const onLoad = () => {
+    if (settled) return
+    const client = currentClient()
+    if (!client) {
+      fail('Turnstile loaded without exposing its client API')
+      return
+    }
+    settled = true
+    cleanup()
+    if (loading === pendingLoad) loading = undefined
+    resolveLoad(client)
+  }
+  const onError = () => fail('Unable to load Turnstile')
+
+  try {
     let existing: HTMLScriptElement | null
     while ((existing = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SCRIPT_URL}"]`))) {
       existing.remove()
     }
-    const script = document.createElement('script')
-    let settled = false
-
-    const cleanup = () => {
-      clearTimeout(timeout)
-      script.removeEventListener('load', onLoad)
-      script.removeEventListener('error', onError)
-    }
-    const fail = (message: string) => {
-      if (settled) return
-      settled = true
-      cleanup()
-      script.remove()
-      loading = undefined
-      reject(new Error(message))
-    }
-    const onLoad = () => {
-      if (settled) return
-      const client = currentClient()
-      if (!client) {
-        fail('Turnstile loaded without exposing its client API')
-        return
-      }
-      settled = true
-      cleanup()
-      loading = undefined
-      resolve(client)
-    }
-    const onError = () => fail('Unable to load Turnstile')
-    const timeout = setTimeout(() => fail('Turnstile script load timed out'), LOAD_TIMEOUT_MS)
+    script = document.createElement('script')
+    timeout = setTimeout(() => fail('Turnstile script load timed out'), LOAD_TIMEOUT_MS)
 
     script.addEventListener('load', onLoad)
     script.addEventListener('error', onError)
     script.src = TURNSTILE_SCRIPT_URL
     script.async = true
     script.defer = true
-    try {
-      document.head.append(script)
-    }
-    catch {
-      fail('Unable to load Turnstile')
-    }
-  })
+    document.head.append(script)
+  }
+  catch {
+    fail('Unable to load Turnstile')
+  }
 
-  return loading
+  return pendingLoad
 }
