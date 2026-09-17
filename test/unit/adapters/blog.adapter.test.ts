@@ -17,6 +17,10 @@ describe('mapBlogPostSummary', () => {
   it('returns safe defaults for empty input', () => {
     expect(mapBlogPostSummary(undefined)).toEqual({ id: '', slug: '', title: '' })
   })
+
+  it('returns safe defaults for malformed unknown input', () => {
+    expect(mapBlogPostSummary('not a post')).toEqual({ id: '', slug: '', title: '' })
+  })
 })
 
 describe('mapBlogPost', () => {
