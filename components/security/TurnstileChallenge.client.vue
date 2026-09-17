@@ -18,6 +18,7 @@ interface Props {
 }
 
 interface PendingExecution {
+  generation?: number
   resolve: (token: string) => void
   reject: (reason: Error) => void
 }
@@ -35,6 +36,9 @@ let widgetId: string | undefined
 let ready: Promise<void> | undefined
 let pending: PendingExecution | undefined
 let disposed = false
+let generation = 0
+let widgetGeneration = 0
+let widgetExecuted = false
 
 function challengeError(message: string): Error {
   const error = new Error(message)
@@ -42,84 +46,173 @@ function challengeError(message: string): Error {
   return error
 }
 
-function rejectPending(error: Error) {
+function rejectPending(error: Error, expectedGeneration?: number) {
   const execution = pending
+  if (!execution || (expectedGeneration !== undefined && execution.generation !== expectedGeneration)) return
   pending = undefined
-  execution?.reject(error)
+  execution.reject(error)
 }
 
-function resetWidget() {
-  if (client && widgetId) client.reset(widgetId)
-}
-
-function startExecution(execution: PendingExecution) {
-  if (pending !== execution) return
-  if (!client || !widgetId) {
-    rejectPending(challengeError('Turnstile challenge is not ready'))
-    return
-  }
-
-  try {
-    client.execute(widgetId)
-  }
-  catch (reason: unknown) {
-    rejectPending(reason instanceof Error ? reason : challengeError('Turnstile challenge failed'))
+function resetWidget(expectedGeneration?: number) {
+  if (client && widgetId && (expectedGeneration === undefined || widgetGeneration === expectedGeneration)) {
+    client.reset(widgetId)
   }
 }
 
-function handleVerified(token: string) {
+function removeWidget() {
+  const ownedClient = client
+  const ownedWidgetId = widgetId
+  widgetId = undefined
+  widgetGeneration = 0
+  widgetExecuted = false
+  if (ownedClient && ownedWidgetId) ownedClient.remove(ownedWidgetId)
+}
+
+function isCurrentGeneration(expectedGeneration: number) {
+  return !disposed && widgetGeneration === expectedGeneration
+}
+
+function pendingFor(expectedGeneration: number) {
+  return pending?.generation === expectedGeneration ? pending : undefined
+}
+
+function handleVerified(expectedGeneration: number, token: string) {
+  if (!isCurrentGeneration(expectedGeneration)) return
   if (props.mode === 'managed') {
     emit('verified', token)
     return
   }
 
-  const execution = pending
+  const execution = pendingFor(expectedGeneration)
   if (!execution) return
   pending = undefined
   execution.resolve(token)
-  resetWidget()
+  resetWidget(expectedGeneration)
 }
 
-function handleExpired() {
+function handleExpired(expectedGeneration: number) {
+  if (!isCurrentGeneration(expectedGeneration)) return
   const error = challengeError('Turnstile challenge expired')
-  emit('expired')
-  rejectPending(error)
-  resetWidget()
+  if (props.mode === 'invisible') {
+    const execution = pendingFor(expectedGeneration)
+    if (!execution) return
+    pending = undefined
+    emit('expired')
+    execution.reject(error)
+  }
+  else {
+    emit('expired')
+  }
+  resetWidget(expectedGeneration)
 }
 
-function handleError(code?: string) {
+function handleError(expectedGeneration: number, code?: string) {
+  if (!isCurrentGeneration(expectedGeneration)) return
   const suffix = code ? ` (${code})` : ''
   const error = challengeError(`Turnstile challenge failed${suffix}`)
-  emit('error', error)
-  rejectPending(error)
-  resetWidget()
+  if (props.mode === 'invisible') {
+    const execution = pendingFor(expectedGeneration)
+    if (!execution) return
+    pending = undefined
+    emit('error', error)
+    execution.reject(error)
+  }
+  else {
+    emit('error', error)
+  }
+  resetWidget(expectedGeneration)
 }
 
-function handleTimeout() {
+function handleTimeout(expectedGeneration: number) {
+  if (!isCurrentGeneration(expectedGeneration)) return
   const error = challengeError('Turnstile challenge timed out')
-  emit('error', error)
-  rejectPending(error)
-  resetWidget()
+  if (props.mode === 'invisible') {
+    const execution = pendingFor(expectedGeneration)
+    if (!execution) return
+    pending = undefined
+    emit('error', error)
+    execution.reject(error)
+  }
+  else {
+    emit('error', error)
+  }
+  resetWidget(expectedGeneration)
+}
+
+function handleUnsupported(expectedGeneration: number) {
+  if (!isCurrentGeneration(expectedGeneration)) return
+  const error = challengeError('Turnstile is not supported by this browser')
+  if (props.mode === 'invisible') {
+    const execution = pendingFor(expectedGeneration)
+    if (!execution) return
+    pending = undefined
+    emit('error', error)
+    execution.reject(error)
+  }
+  else {
+    emit('error', error)
+  }
+  resetWidget(expectedGeneration)
+}
+
+function renderWidget(expectedGeneration: number) {
+  if (!client || !container.value || disposed) throw challengeError('Turnstile challenge is not ready')
+  widgetGeneration = expectedGeneration
+  widgetId = undefined
+
+  const options: TurnstileRenderOptions = {
+    sitekey: props.siteKey,
+    action: props.action,
+    execution: props.mode === 'invisible' ? 'execute' : 'render',
+    retry: 'never',
+    'refresh-expired': 'never',
+    'refresh-timeout': 'never',
+    callback: token => handleVerified(expectedGeneration, token),
+    'expired-callback': () => handleExpired(expectedGeneration),
+    'error-callback': code => handleError(expectedGeneration, code),
+    'timeout-callback': () => handleTimeout(expectedGeneration),
+    'unsupported-callback': () => handleUnsupported(expectedGeneration),
+  }
+  const renderedWidgetId = client.render(container.value, options)
+  if (!renderedWidgetId) throw challengeError('Turnstile could not render the challenge')
+
+  widgetId = renderedWidgetId
+  widgetExecuted = false
 }
 
 async function initialize() {
   const loaded = await loadTurnstile()
   if (disposed || !container.value) return
 
-  const options: TurnstileRenderOptions = {
-    sitekey: props.siteKey,
-    action: props.action,
-    execution: props.mode === 'invisible' ? 'execute' : 'render',
-    callback: handleVerified,
-    'expired-callback': handleExpired,
-    'error-callback': handleError,
-    'timeout-callback': handleTimeout,
-  }
-  const renderedWidgetId = loaded.render(container.value, options)
-  if (!renderedWidgetId) throw challengeError('Turnstile could not render the challenge')
-
   client = loaded
-  widgetId = renderedWidgetId
+  renderWidget(++generation)
+}
+
+function startExecution(execution: PendingExecution) {
+  if (pending !== execution || disposed) return
+  if (!client || !container.value) {
+    rejectPending(challengeError('Turnstile challenge is not ready'))
+    return
+  }
+
+  try {
+    if (!widgetId || widgetExecuted) {
+      removeWidget()
+      execution.generation = ++generation
+      renderWidget(execution.generation)
+    }
+    else {
+      execution.generation = widgetGeneration
+    }
+
+    if (!widgetId) throw challengeError('Turnstile challenge is not ready')
+    widgetExecuted = true
+    client.execute(widgetId)
+  }
+  catch (reason: unknown) {
+    if (pending !== execution) return
+    rejectPending(reason instanceof Error ? reason : challengeError('Turnstile challenge failed'))
+  }
 }
 
 function execute(): Promise<string> {
@@ -176,8 +269,7 @@ onMounted(() => {
 onUnmounted(() => {
   disposed = true
   rejectPending(challengeError('Turnstile challenge was removed'))
-  if (client && widgetId) client.remove(widgetId)
-  widgetId = undefined
+  removeWidget()
   client = undefined
 })
 

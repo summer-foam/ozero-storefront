@@ -8,10 +8,14 @@ interface RenderOptions {
   sitekey: string
   action: string
   execution?: 'render' | 'execute'
+  retry: 'never'
+  'refresh-expired': 'never'
+  'refresh-timeout': 'never'
   callback: (token: string) => void
   'expired-callback': () => void
   'error-callback': (code?: string) => void
   'timeout-callback': () => void
+  'unsupported-callback': () => void
 }
 
 const client = vi.hoisted(() => ({ loadTurnstile: vi.fn() }))
@@ -84,6 +88,9 @@ describe('TurnstileChallenge', () => {
       sitekey: 'footer-key',
       action: 'newsletter',
       execution: 'execute',
+      retry: 'never',
+      'refresh-expired': 'never',
+      'refresh-timeout': 'never',
     })
     expect(optionsByWidget.get('widget-2')).toMatchObject({
       sitekey: 'popup-key',
@@ -128,9 +135,72 @@ describe('TurnstileChallenge', () => {
 
     const second = exposed(wrapper).execute()
     expect(api.execute).toHaveBeenCalledTimes(2)
-    optionsByWidget.get('widget-1')?.callback('second-token')
+    expect(api.execute).toHaveBeenLastCalledWith('widget-2')
+    optionsByWidget.get('widget-2')?.callback('second-token')
     await expect(second).resolves.toBe('second-token')
     expect(api.reset).toHaveBeenCalledTimes(2)
+    expect(api.reset).toHaveBeenLastCalledWith('widget-2')
+  })
+
+  it('ignores a success callback captured by a prior Invisible execution', async () => {
+    const wrapper = renderChallenge()
+    await flushPromises()
+    const firstOptions = optionsByWidget.get('widget-1')!
+
+    const first = exposed(wrapper).execute()
+    firstOptions.callback('first-token')
+    await expect(first).resolves.toBe('first-token')
+
+    const second = exposed(wrapper).execute()
+    let result: string | undefined
+    void second.then(token => { result = token })
+
+    firstOptions.callback('stale-token')
+    await flushPromises()
+    expect(result).toBeUndefined()
+
+    const currentOptions = optionsByWidget.get('widget-2')
+    if (!currentOptions) {
+      exposed(wrapper).reset()
+      await second.catch(() => undefined)
+    }
+    expect(currentOptions).toBeDefined()
+    currentOptions?.callback('fresh-token')
+    if (currentOptions) await expect(second).resolves.toBe('fresh-token')
+  })
+
+  it.each([
+    ['expiry', (options: RenderOptions) => options['expired-callback']()],
+    ['error', (options: RenderOptions) => options['error-callback']('stale-provider-code')],
+    ['timeout', (options: RenderOptions) => options['timeout-callback']()],
+    ['unsupported', (options: RenderOptions) => options['unsupported-callback']?.()],
+  ])('ignores a stale %s callback from a prior Invisible execution', async (_event, fail) => {
+    const wrapper = renderChallenge()
+    await flushPromises()
+    const firstOptions = optionsByWidget.get('widget-1')!
+
+    const first = exposed(wrapper).execute()
+    firstOptions.callback('first-token')
+    await expect(first).resolves.toBe('first-token')
+
+    const second = exposed(wrapper).execute()
+    let rejected = false
+    void second.catch(() => { rejected = true })
+    fail(firstOptions)
+    await flushPromises()
+
+    expect(rejected).toBe(false)
+    expect(wrapper.emitted('expired')).toBeUndefined()
+    expect(wrapper.emitted('error')).toBeUndefined()
+
+    const currentOptions = optionsByWidget.get('widget-2')
+    if (!currentOptions) {
+      exposed(wrapper).reset()
+      await second.catch(() => undefined)
+    }
+    expect(currentOptions).toBeDefined()
+    currentOptions?.callback('fresh-token')
+    if (currentOptions) await expect(second).resolves.toBe('fresh-token')
   })
 
   it.each([
@@ -147,6 +217,27 @@ describe('TurnstileChallenge', () => {
 
     await rejection
     expect(wrapper.emitted(emittedEvent)).toHaveLength(1)
+    expect(api.reset).toHaveBeenLastCalledWith('widget-1')
+  })
+
+  it('rejects unsupported Invisible clients through the sanitized error path', async () => {
+    const wrapper = renderChallenge()
+    await flushPromises()
+    const pending = exposed(wrapper).execute()
+    const observed = pending.then(() => undefined, error => error as Error)
+    const unsupported = optionsByWidget.get('widget-1')!['unsupported-callback']
+
+    expect(unsupported).toBeTypeOf('function')
+    unsupported?.()
+
+    await expect(observed).resolves.toMatchObject({
+      name: 'TurnstileChallengeError',
+      message: 'Turnstile is not supported by this browser',
+    })
+    expect(wrapper.emitted('error')?.[0]?.[0]).toMatchObject({
+      name: 'TurnstileChallengeError',
+      message: 'Turnstile is not supported by this browser',
+    })
     expect(api.reset).toHaveBeenLastCalledWith('widget-1')
   })
 
@@ -171,5 +262,23 @@ describe('TurnstileChallenge', () => {
 
     await rejection
     expect(api.remove).toHaveBeenCalledExactlyOnceWith('widget-1')
+  })
+
+  it('ignores callbacks captured before unmount', async () => {
+    const wrapper = renderChallenge({ mode: 'managed', action: 'contact' })
+    await flushPromises()
+    const captured = optionsByWidget.get('widget-1')!
+
+    wrapper.unmount()
+    captured.callback('late-token')
+    captured['expired-callback']()
+    captured['error-callback']('late-provider-code')
+    captured['timeout-callback']()
+    captured['unsupported-callback']()
+
+    expect(wrapper.emitted('verified')).toBeUndefined()
+    expect(wrapper.emitted('expired')).toBeUndefined()
+    expect(wrapper.emitted('error')).toBeUndefined()
+    expect(api.reset).not.toHaveBeenCalled()
   })
 })

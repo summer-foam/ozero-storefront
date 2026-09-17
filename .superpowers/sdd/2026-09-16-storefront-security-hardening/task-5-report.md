@@ -62,6 +62,48 @@ Diff check:     git diff --check, exit 0
 
 The plan's documented pre-existing Restock timeout did not reproduce in the final full-suite run.
 
+## Fix round 1
+
+Independent review identified that Invisible callbacks were bound to component-global pending state, unsupported clients had no callback contract, the shared script loader could wait forever or attach to a stale script, and callbacks could still emit after teardown.
+
+### Fix-round RED evidence
+
+Focused command:
+
+```powershell
+pnpm test -- test/unit/services/turnstile-client.test.ts test/unit/components/security/TurnstileChallenge.test.ts
+```
+
+After removing test-harness artifacts, the clean RED run collected 19 tests: 9 failed and 10 passed. The failures demonstrated:
+
+- stale success callbacks resolving a later Invisible execution;
+- stale expiry, error, and timeout callbacks rejecting a later execution;
+- missing generation-scoped widget replacement and explicit retry/refresh options;
+- missing `unsupported-callback` behavior;
+- reuse of a pre-existing canonical script with no available client API;
+- no bounded timeout or timeout recovery for a stalled script load.
+
+### Fix-round implementation
+
+- Bound every widget callback closure to a monotonically increasing widget generation and require the active pending Invisible execution to carry that same generation.
+- Retire and explicitly re-render an Invisible widget before every execution after the first, so callbacks retained by the provider cannot target a later promise.
+- Added disposed and generation guards to all success, expiry, provider-error, timeout, and unsupported callbacks.
+- Added `unsupported-callback` with a sanitized `TurnstileChallengeError` rejection and error emission.
+- Explicitly configured provider retries and expiry/timeout refreshes as `never`; the component owns reset and re-render behavior.
+- Added a 15-second script-load bound, removal of stale canonical scripts, single-flight cleanup on every terminal outcome, and successful retry after error or timeout.
+
+### Fix-round verification
+
+```text
+Focused tests: 2 files passed, 19 tests passed
+Full suite:     256 files passed, 1,663 tests passed
+Typecheck:      pnpm typecheck, exit 0
+Targeted lint:  component/service/two focused test files, exit 0
+Diff check:     git diff --check, exit 0
+```
+
+The full suite was run once for this fix round. No Task 6 form or request integration was changed.
+
 ## Changed files
 
 - `components/security/TurnstileChallenge.client.vue`
