@@ -7,6 +7,8 @@ const defaultDirectory = realpathSync(join(dirname(fileURLToPath(import.meta.url
 const captchaProviderPairs = [
   ['NUXT_CONTACT_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_CONTACT_CAPTCHA_PROVIDER'],
   ['NUXT_GUEST_ORDER_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_GUEST_ORDER_CAPTCHA_PROVIDER'],
+  ['NUXT_NEWSLETTER_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_NEWSLETTER_CAPTCHA_PROVIDER'],
+  ['NUXT_LOGIN_CAPTCHA_PROVIDER', 'NUXT_PUBLIC_LOGIN_CAPTCHA_PROVIDER'],
 ]
 
 export function alignCaptchaProviderEnvironment(environment) {

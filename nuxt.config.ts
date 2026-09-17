@@ -22,6 +22,8 @@ const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
 const useMock = parsePublicMockFlag(process.env.NUXT_PUBLIC_USE_MOCK)
 const guestOrderCaptchaProvider = process.env.NUXT_GUEST_ORDER_CAPTCHA_PROVIDER || 'none'
 const contactCaptchaProvider = process.env.NUXT_CONTACT_CAPTCHA_PROVIDER || 'none'
+const newsletterCaptchaProvider = process.env.NUXT_NEWSLETTER_CAPTCHA_PROVIDER || 'none'
+const loginCaptchaProvider = process.env.NUXT_LOGIN_CAPTCHA_PROVIDER || 'none'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -126,8 +128,8 @@ export default defineNuxtConfig({
     },
     guestOrderCaptchaProvider,
     contactCaptchaProvider,
-    newsletterCaptchaProvider: 'none',
-    loginCaptchaProvider: 'none',
+    newsletterCaptchaProvider,
+    loginCaptchaProvider,
     turnstileManagedSecret: '',
     turnstileInvisibleSecret: '',
     turnstileHostnames: '',
@@ -166,6 +168,8 @@ export default defineNuxtConfig({
     public: {
       guestOrderCaptchaProvider,
       contactCaptchaProvider,
+      newsletterCaptchaProvider,
+      loginCaptchaProvider,
       turnstileManagedSiteKey: '',
       turnstileInvisibleSiteKey: '',
       shippingMode: 'fixed',

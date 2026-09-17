@@ -1,6 +1,12 @@
 import { beginShopifySignIn } from '~~/services/api/shopify-auth'
 
-export function useShopifyLogin() {
+interface LoginChallengeOptions {
+  captchaProvider?: () => string
+  executeChallenge?: () => Promise<string>
+  resetChallenge?: () => void
+}
+
+export function useShopifyLogin(options: LoginChallengeOptions = {}) {
   const route = useRoute()
   const localePath = useLocalePath()
   const submitting = ref(false)
@@ -16,13 +22,28 @@ export function useShopifyLogin() {
     if (submitting.value) return
     submitting.value = true
     submitFailed.value = false
+    let resetChallenge = false
     try {
+      const provider = String(options.captchaProvider?.() ?? 'none').trim()
+      let captchaToken: string | undefined
+      if (provider === 'turnstile') {
+        resetChallenge = true
+        if (!options.executeChallenge) throw new Error('Login challenge is unavailable')
+        captchaToken = await options.executeChallenge()
+      }
+      else if (provider !== 'none') {
+        throw new Error('Login challenge is unavailable')
+      }
       const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : localePath('/account/orders')
-      const result = await beginShopifySignIn(email, redirect)
+      const result = captchaToken
+        ? await beginShopifySignIn(email, redirect, captchaToken)
+        : await beginShopifySignIn(email, redirect)
       await navigateTo(result.url, { external: true })
     } catch {
       submitFailed.value = true
       submitting.value = false
+    } finally {
+      if (resetChallenge) options.resetChallenge?.()
     }
   }
   return { submitting, failed, continueWithEmail }

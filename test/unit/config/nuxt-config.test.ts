@@ -17,10 +17,14 @@ async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 
       contactClientIpHeader: string
       contactCaptchaProvider: string
       guestOrderCaptchaProvider: string
+      newsletterCaptchaProvider: string
+      loginCaptchaProvider: string
       public: {
         siteUrl: string
         contactCaptchaProvider: string
         guestOrderCaptchaProvider: string
+        newsletterCaptchaProvider: string
+        loginCaptchaProvider: string
       }
     }
     site: { url: string, indexable: boolean }
@@ -82,17 +86,34 @@ describe('production deployment origin configuration', () => {
     expect(config.runtimeConfig.contactClientIpHeader).toBe('')
   })
 
-  it('mirrors the Task 4 Managed provider flags into public client config', async () => {
+  it('mirrors every server captcha provider flag into public client config', async () => {
     vi.stubEnv('NUXT_CONTACT_CAPTCHA_PROVIDER', 'turnstile')
     vi.stubEnv('NUXT_GUEST_ORDER_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_NEWSLETTER_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_LOGIN_CAPTCHA_PROVIDER', 'turnstile')
 
     const config = await loadConfig(undefined, 'development')
 
     expect(config.runtimeConfig.contactCaptchaProvider).toBe('turnstile')
     expect(config.runtimeConfig.guestOrderCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.newsletterCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.loginCaptchaProvider).toBe('turnstile')
     expect(config.runtimeConfig.public).toMatchObject({
       contactCaptchaProvider: 'turnstile',
       guestOrderCaptchaProvider: 'turnstile',
+      newsletterCaptchaProvider: 'turnstile',
+      loginCaptchaProvider: 'turnstile',
+    })
+  })
+
+  it('defaults every public captcha provider to none', async () => {
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.public).toMatchObject({
+      contactCaptchaProvider: 'none',
+      guestOrderCaptchaProvider: 'none',
+      newsletterCaptchaProvider: 'none',
+      loginCaptchaProvider: 'none',
     })
   })
 })

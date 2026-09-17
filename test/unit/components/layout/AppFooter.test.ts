@@ -1,11 +1,32 @@
 // @vitest-environment nuxt
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { defineComponent, h } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AppFooter from '~~/components/layout/AppFooter.vue'
 
-const api = vi.hoisted(() => ({ subscribeNewsletter: vi.fn() }))
+const api = vi.hoisted(() => ({
+  subscribeNewsletter: vi.fn(),
+  runtime: {
+    public: { newsletterCaptchaProvider: 'none', turnstileInvisibleSiteKey: '', 'seo-utils': {} },
+    app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' },
+  },
+}))
 vi.mock('~~/services/api/newsletter', () => api)
+mockNuxtImport('useRuntimeConfig', () => () => api.runtime)
+
+const challengeInstances: Array<{ props: Record<string, unknown>; execute: ReturnType<typeof vi.fn>; reset: ReturnType<typeof vi.fn> }> = []
+const TurnstileChallenge = defineComponent({
+  name: 'TurnstileChallenge',
+  props: ['siteKey', 'action', 'mode'],
+  setup(props, { expose }) {
+    const instance = { props, execute: vi.fn().mockResolvedValue('footer-token'), reset: vi.fn() }
+    challengeInstances.push(instance)
+    expose({ execute: instance.execute, reset: instance.reset })
+    return () => h('div', { 'data-test': 'turnstile-challenge' })
+  },
+})
 
 const wrappers: ReturnType<typeof mount>[] = []
 function renderFooter() {
@@ -14,13 +35,18 @@ function renderFooter() {
       id: title.toLowerCase(), title,
       links: [{ id: title, label: `${title} link`, to: '/contact', external: false, children: [], accent: false }],
     })) },
-    global: { stubs: { NuxtImg: true, RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' }, UIcon: true, CookieSettingsButton: true } },
+    global: { stubs: { NuxtImg: true, RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' }, UIcon: true, CookieSettingsButton: true, TurnstileChallenge } },
   })
   wrappers.push(wrapper)
   return wrapper
 }
 
-beforeEach(() => { api.subscribeNewsletter.mockReset() })
+beforeEach(() => {
+  api.subscribeNewsletter.mockReset()
+  api.runtime.public.newsletterCaptchaProvider = 'none'
+  api.runtime.public.turnstileInvisibleSiteKey = ''
+  challengeInstances.length = 0
+})
 afterEach(() => wrappers.splice(0).forEach(wrapper => wrapper.unmount()))
 
 describe('footer interactions', () => {
@@ -81,5 +107,40 @@ describe('footer interactions', () => {
     expect(toggles.map(toggle => toggle.attributes('aria-expanded'))).toEqual(['true', 'true'])
     await toggles[0]!.trigger('click')
     expect(toggles.map(toggle => toggle.attributes('aria-expanded'))).toEqual(['false', 'true'])
+  })
+
+  it('owns its Invisible newsletter widget and resets after every request attempt', async () => {
+    api.runtime.public.newsletterCaptchaProvider = 'turnstile'
+    api.runtime.public.turnstileInvisibleSiteKey = 'public-invisible-key'
+    api.subscribeNewsletter.mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce({ message: 'Subscribed.' })
+    const wrapper = renderFooter()
+
+    expect(challengeInstances).toHaveLength(1)
+    expect(challengeInstances[0]!.props).toMatchObject({ siteKey: 'public-invisible-key', action: 'newsletter', mode: 'invisible' })
+
+    await wrapper.get('input[type="email"]').setValue('shopper@example.com')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(challengeInstances[0]!.execute).toHaveBeenCalledTimes(2)
+    expect(api.subscribeNewsletter.mock.calls).toEqual([
+      ['shopper@example.com', 'footer-token'],
+      ['shopper@example.com', 'footer-token'],
+    ])
+    expect(challengeInstances[0]!.reset).toHaveBeenCalledTimes(2)
+  })
+
+  it('renders no widget for provider none and keeps the existing request contract', async () => {
+    api.subscribeNewsletter.mockResolvedValue({ message: 'Subscribed.' })
+    const wrapper = renderFooter()
+
+    await wrapper.get('input[type="email"]').setValue('shopper@example.com')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(challengeInstances).toHaveLength(0)
+    expect(api.subscribeNewsletter).toHaveBeenCalledExactlyOnceWith('shopper@example.com')
   })
 })

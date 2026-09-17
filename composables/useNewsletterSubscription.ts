@@ -1,14 +1,34 @@
 import { subscribeNewsletter } from '~~/services/api/newsletter'
 
-export function useNewsletterSubscription() {
+interface NewsletterChallengeOptions {
+  captchaProvider?: () => string
+  executeChallenge?: () => Promise<string>
+  resetChallenge?: () => void
+}
+
+export function useNewsletterSubscription(options: NewsletterChallengeOptions = {}) {
   const submitting = ref(false)
   async function subscribe(email: string) {
     if (submitting.value) return false
     submitting.value = true
+    let resetChallenge = false
     try {
-      await subscribeNewsletter(email)
+      const provider = String(options.captchaProvider?.() ?? 'none').trim()
+      let captchaToken: string | undefined
+      if (provider === 'turnstile') {
+        resetChallenge = true
+        if (!options.executeChallenge) throw new Error('Newsletter challenge is unavailable')
+        captchaToken = await options.executeChallenge()
+      }
+      else if (provider !== 'none') {
+        throw new Error('Newsletter challenge is unavailable')
+      }
+
+      if (captchaToken) await subscribeNewsletter(email, captchaToken)
+      else await subscribeNewsletter(email)
       return true
     } finally {
+      if (resetChallenge) options.resetChallenge?.()
       submitting.value = false
     }
   }

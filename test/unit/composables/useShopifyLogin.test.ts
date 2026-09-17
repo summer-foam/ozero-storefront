@@ -41,4 +41,83 @@ describe('Shopify login handoff', () => {
     expect(mocks.navigate).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
+
+  it('executes a fresh login challenge before each POST and resets after failure or success', async () => {
+    let login!: ReturnType<typeof useShopifyLogin>
+    const events: string[] = []
+    const tokens = ['login-token-1', 'login-token-2']
+    const executeChallenge = vi.fn(async () => {
+      const token = tokens.shift()!
+      events.push(`execute:${token}`)
+      return token
+    })
+    const resetChallenge = vi.fn(() => events.push('reset'))
+    mocks.begin
+      .mockImplementationOnce(async (_email: string, _redirect: string, token: string) => {
+        events.push(`post:${token}`)
+        throw new Error('Unavailable')
+      })
+      .mockImplementationOnce(async (_email: string, _redirect: string, token: string) => {
+        events.push(`post:${token}`)
+        return { url: 'https://shopify.com/oauth/authorize' }
+      })
+    const wrapper = await mountSuspended(defineComponent({
+      setup() {
+        login = useShopifyLogin({ captchaProvider: () => 'turnstile', executeChallenge, resetChallenge })
+        return () => null
+      },
+    }), { route: '/register' })
+
+    await login.continueWithEmail('buyer@example.com')
+    await login.continueWithEmail('buyer@example.com')
+
+    expect(mocks.begin.mock.calls).toEqual([
+      ['buyer@example.com', '/account/orders', 'login-token-1'],
+      ['buyer@example.com', '/account/orders', 'login-token-2'],
+    ])
+    expect(events).toEqual([
+      'execute:login-token-1', 'post:login-token-1', 'reset',
+      'execute:login-token-2', 'post:login-token-2', 'reset',
+    ])
+    expect(mocks.navigate).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it('announces a challenge failure through the existing retryable failed state without a POST', async () => {
+    let login!: ReturnType<typeof useShopifyLogin>
+    const executeChallenge = vi.fn().mockRejectedValue(new Error('challenge unavailable'))
+    const resetChallenge = vi.fn()
+    const wrapper = await mountSuspended(defineComponent({
+      setup() {
+        login = useShopifyLogin({ captchaProvider: () => 'turnstile', executeChallenge, resetChallenge })
+        return () => null
+      },
+    }), { route: '/login' })
+
+    await login.continueWithEmail('buyer@example.com')
+
+    expect(login.failed.value).toBe(true)
+    expect(login.submitting.value).toBe(false)
+    expect(mocks.begin).not.toHaveBeenCalled()
+    expect(resetChallenge).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+
+  it('fails closed before the POST for an unknown provider', async () => {
+    let login!: ReturnType<typeof useShopifyLogin>
+    const executeChallenge = vi.fn()
+    const wrapper = await mountSuspended(defineComponent({
+      setup() {
+        login = useShopifyLogin({ captchaProvider: () => 'unexpected-provider', executeChallenge })
+        return () => null
+      },
+    }), { route: '/login' })
+
+    await login.continueWithEmail('buyer@example.com')
+
+    expect(login.failed.value).toBe(true)
+    expect(mocks.begin).not.toHaveBeenCalled()
+    expect(executeChallenge).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
 })

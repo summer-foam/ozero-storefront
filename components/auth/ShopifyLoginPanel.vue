@@ -20,17 +20,47 @@
       >
     </label>
     <p v-if="emailCompletion.suggestion.value" class="-mt-3 text-xs text-neutral-500" aria-live="polite">{{ $t('copy.pressTabToComplete_h2yivr') }} {{ emailCompletion.suggestion.value }}</p>
+    <TurnstileChallenge
+      v-if="captchaProvider === 'turnstile'"
+      ref="challengeRef"
+      :site-key="turnstileSiteKey"
+      action="login"
+      mode="invisible"
+    />
     <UButton type="submit" :loading="busy" :disabled="busy" block color="neutral" size="lg">{{ $t('commerce.wishlist.continue') }}</UButton>
     <NuxtLinkLocale to="/account/favorites" class="block text-center text-sm underline underline-offset-4">{{ $t('commerce.wishlist.continueGuest') }}</NuxtLinkLocale>
   </form>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ busy?: boolean; failed?: boolean }>()
+import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
+
+interface InvisibleChallengeHandle {
+  execute: () => Promise<string>
+  reset: () => void
+}
+
+const props = withDefaults(defineProps<{
+  busy?: boolean
+  failed?: boolean
+  captchaProvider?: string
+  turnstileSiteKey?: string
+}>(), {
+  captchaProvider: 'none',
+  turnstileSiteKey: '',
+})
 const emit = defineEmits<{ continue: [email: string] }>()
 const email = ref('')
 const emailCompletion = useEmailDomainCompletion(email)
+const challengeRef = ref<InvisibleChallengeHandle | null>(null)
 function onSubmit() {
   if (!props.busy) emit('continue', email.value.trim())
 }
+function executeChallenge() {
+  return challengeRef.value?.execute() ?? Promise.reject(new Error('Login challenge is unavailable'))
+}
+function resetChallenge() {
+  challengeRef.value?.reset()
+}
+defineExpose({ executeChallenge, resetChallenge })
 </script>
