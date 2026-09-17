@@ -15,7 +15,13 @@ async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 
     runtimeConfig: {
       security: { trustedClientIpHeader: string }
       contactClientIpHeader: string
-      public: { siteUrl: string }
+      contactCaptchaProvider: string
+      guestOrderCaptchaProvider: string
+      public: {
+        siteUrl: string
+        contactCaptchaProvider: string
+        guestOrderCaptchaProvider: string
+      }
     }
     site: { url: string, indexable: boolean }
   }
@@ -74,5 +80,19 @@ describe('production deployment origin configuration', () => {
 
     expect(config.runtimeConfig.security.trustedClientIpHeader).toBe('')
     expect(config.runtimeConfig.contactClientIpHeader).toBe('')
+  })
+
+  it('mirrors the Task 4 Managed provider flags into public client config', async () => {
+    vi.stubEnv('NUXT_CONTACT_CAPTCHA_PROVIDER', 'turnstile')
+    vi.stubEnv('NUXT_GUEST_ORDER_CAPTCHA_PROVIDER', 'turnstile')
+
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.runtimeConfig.contactCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.guestOrderCaptchaProvider).toBe('turnstile')
+    expect(config.runtimeConfig.public).toMatchObject({
+      contactCaptchaProvider: 'turnstile',
+      guestOrderCaptchaProvider: 'turnstile',
+    })
   })
 })

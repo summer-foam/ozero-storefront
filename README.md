@@ -24,6 +24,8 @@ Cart 页在移动端将 Summary、优惠码和 Checkout 提前到推荐商品之
 
 OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 
+Contact 与游客查单现已接入可配置的 Cloudflare Turnstile Managed challenge；provider 默认仍为 `none`，token 仅随 POST body 发送并在每次请求后失效。接管范围、配置契约、测试证据和剩余线上验收见 [Task 6A 实施报告](docs/task-6a-report.md)。
+
 当前分支以 **Shopify Headless** 提供商品、购物车、结账和账户能力，评价使用 Judge.me，联系表单使用服务端邮件通道。Tarbo runtime 已移除；清理范围、预览模式与历史文档边界见 [Tarbo runtime 清理](docs/tarbo-runtime-cleanup.md)。
 
 会员附属功能已补齐：`/account/history` 跨设备同步最近 50 件浏览商品，支持删除和清空；`/account/reviews` 查看本人 Judge.me 评价及状态，并从本人已付款订单提交评价，包含持久化防重复保护。“我的优惠券”不在本次范围。部署所需的客户字段定义、账本目录和验收记录见 [会员浏览记录与我的评价](docs/shopify-member-extras.md)。

@@ -1,9 +1,16 @@
 // @vitest-environment nuxt
 
-import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { defineComponent, nextTick } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ContactPage from '~~/app/pages/contact.vue'
+
+const TurnstileChallenge = defineComponent({
+  name: 'TurnstileChallenge',
+  props: ['siteKey', 'action', 'mode', 'resetKey'],
+  emits: ['verified', 'expired', 'error'],
+  template: '<div data-turnstile><button data-verify type="button" @click="$emit(\'verified\', \'contact-token\')">Verify</button></div>',
+})
 
 const stubs = {
   NuxtImg: {
@@ -26,7 +33,34 @@ const stubs = {
     props: ['name'],
     template: '<i :data-icon="name" />',
   },
+  TurnstileChallenge,
 }
+
+function setContactCaptcha(provider: 'none' | 'turnstile') {
+  const config = useRuntimeConfig().public as Record<string, unknown> & {
+    contactCaptchaProvider?: string
+    turnstileManagedSiteKey?: string
+  }
+  config.contactCaptchaProvider = provider
+  config.turnstileManagedSiteKey = 'managed-contact-site-key'
+}
+
+async function fillValidContactForm(wrapper: ReturnType<typeof mount>) {
+  await wrapper.get('#contact-name').setValue('Ada')
+  await wrapper.get('#contact-email').setValue('ada@example.com')
+  await wrapper.get('#contact-category').setValue('order-support')
+  await wrapper.get('#contact-subject').setValue('Order help')
+  await wrapper.get('#contact-message').setValue('Please help me track my winter gloves.')
+}
+
+beforeEach(() => {
+  setContactCaptcha('none')
+  vi.stubGlobal('$fetch', vi.fn().mockResolvedValue({ ok: true, message: 'Accepted' }))
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('about and contact pages', () => {
   it('renders the Contact page with support shortcuts, form fields, and honeypot control', () => {
@@ -50,6 +84,38 @@ describe('about and contact pages', () => {
     expect(wrapper.text()).toContain('10 MB')
     expect(wrapper.find('a[href="/policies/privacy"]').exists()).toBe(true)
     expect(wrapper.find('a[href="/policies/terms"]').exists()).toBe(true)
+    expect(wrapper.find('[data-turnstile]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('renders the Managed contact action and blocks submission until verification', async () => {
+    setContactCaptcha('turnstile')
+    const wrapper = mount(ContactPage, { global: { stubs } })
+    const challenge = wrapper.getComponent(TurnstileChallenge)
+    const submit = wrapper.get('button[type="submit"]')
+
+    expect(challenge.props()).toMatchObject({
+      siteKey: 'managed-contact-site-key',
+      action: 'contact',
+      mode: 'managed',
+      resetKey: 0,
+    })
+    expect(submit.attributes('disabled')).toBeDefined()
+    await fillValidContactForm(wrapper)
+    await wrapper.get('form').trigger('submit')
+    expect($fetch).not.toHaveBeenCalled()
+
+    await wrapper.get('[data-verify]').trigger('click')
+    expect(submit.attributes('disabled')).toBeUndefined()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect($fetch).toHaveBeenCalledWith('/api/contact', expect.objectContaining({
+      method: 'POST',
+      body: expect.objectContaining({ captchaToken: 'contact-token' }),
+    }))
+    expect(challenge.props('resetKey')).toBe(1)
+    expect(submit.attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
 

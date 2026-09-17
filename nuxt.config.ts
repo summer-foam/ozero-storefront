@@ -20,6 +20,8 @@ const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
 }))
 // Preview fixtures are local only; useMock=false selects Shopify services.
 const useMock = parsePublicMockFlag(process.env.NUXT_PUBLIC_USE_MOCK)
+const guestOrderCaptchaProvider = process.env.NUXT_GUEST_ORDER_CAPTCHA_PROVIDER || 'none'
+const contactCaptchaProvider = process.env.NUXT_CONTACT_CAPTCHA_PROVIDER || 'none'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -122,8 +124,8 @@ export default defineNuxtConfig({
       plunkApiKey: '',
       plunkWebhookSecret: '',
     },
-    guestOrderCaptchaProvider: 'none',
-    contactCaptchaProvider: 'none',
+    guestOrderCaptchaProvider,
+    contactCaptchaProvider,
     newsletterCaptchaProvider: 'none',
     loginCaptchaProvider: 'none',
     turnstileManagedSecret: '',
@@ -162,6 +164,8 @@ export default defineNuxtConfig({
     accountOrdersManualFulfillmentVerified: false,
     shopify: shopifyRuntime,
     public: {
+      guestOrderCaptchaProvider,
+      contactCaptchaProvider,
       turnstileManagedSiteKey: '',
       turnstileInvisibleSiteKey: '',
       shippingMode: 'fixed',

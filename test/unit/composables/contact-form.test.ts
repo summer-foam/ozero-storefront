@@ -6,6 +6,61 @@ import type { ContactSubmission, ContactSubmitResponse } from '../../../types/co
 const valid = { name: 'Ada', email: 'ada@example.com', phone: '+1 555 0100', category: 'order-support', subject: 'My order', message: 'Please help me track my winter gloves.', orderNumber: '#1001', company: '' }
 
 describe('contact submission state', () => {
+  it('blocks Turnstile submissions until a verified token exists', async () => {
+    const send = vi.fn<(body: ContactSubmission) => Promise<ContactSubmitResponse>>()
+      .mockResolvedValue({ ok: true, message: 'Accepted' })
+    const scope = effectScope()
+    const contact = scope.run(() => useContactForm(() => 'en', send, () => 'turnstile'))!
+    Object.assign(contact.form, valid)
+
+    await contact.submitContact()
+
+    expect(send).not.toHaveBeenCalled()
+    expect(contact.submitError.value).toBe('captchaRequired')
+    expect(contact.captchaReset.value).toBe(0)
+    scope.stop()
+  })
+
+  it('preserves provider-none submissions without adding an empty CAPTCHA token', async () => {
+    const submitted: ContactSubmission[] = []
+    const scope = effectScope()
+    const contact = scope.run(() => useContactForm(() => 'en', async body => {
+      submitted.push(body)
+      return { ok: true, message: 'Accepted' }
+    }, () => 'none'))!
+    Object.assign(contact.form, valid)
+
+    await contact.submitContact()
+
+    expect(submitted).toHaveLength(1)
+    expect(submitted[0]).not.toHaveProperty('captchaToken')
+    scope.stop()
+  })
+
+  it('consumes and resets every verified token after success or failure', async () => {
+    const send = vi.fn<(body: ContactSubmission) => Promise<ContactSubmitResponse>>()
+      .mockRejectedValueOnce({ data: { data: { code: 'unavailable' } } })
+      .mockResolvedValueOnce({ ok: true, message: 'Accepted' })
+    const scope = effectScope()
+    const contact = scope.run(() => useContactForm(() => 'en', send, () => 'turnstile'))!
+    Object.assign(contact.form, valid)
+    contact.captchaToken.value = 'failed-attempt-token'
+
+    await contact.submitContact()
+
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ captchaToken: 'failed-attempt-token' })
+    expect(contact.captchaToken.value).toBe('')
+    expect(contact.captchaReset.value).toBe(1)
+
+    contact.captchaToken.value = 'successful-attempt-token'
+    await contact.submitContact()
+
+    expect(send.mock.calls[1]?.[0]).toMatchObject({ captchaToken: 'successful-attempt-token' })
+    expect(contact.captchaToken.value).toBe('')
+    expect(contact.captchaReset.value).toBe(2)
+    scope.stop()
+  })
+
   it('submits the current Korean locale', async () => {
     const submitted: ContactSubmission[] = []
     const scope = effectScope()

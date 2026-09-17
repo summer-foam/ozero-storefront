@@ -1,11 +1,34 @@
 // @vitest-environment nuxt
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { defineComponent, nextTick } from 'vue'
+import { beforeEach, describe, expect, it } from 'vitest'
 import GuestOrderLookup from '~~/components/order/GuestOrderLookup.vue'
 import type { GuestOrder } from '~~/types/guest-order'
 
-const stubs = { UButton: { props: ['disabled', 'loading', 'type'], template: '<button :type="type" :disabled="disabled || loading"><slot /></button>' }, NuxtImg: true, OrderDetailSkeleton: true }
+const TurnstileChallenge = defineComponent({
+  name: 'TurnstileChallenge',
+  props: ['siteKey', 'action', 'mode', 'resetKey'],
+  emits: ['verified', 'expired', 'error'],
+  template: '<div data-turnstile><button data-verify type="button" @click="$emit(\'verified\', `guest-token-${resetKey}`)">Verify</button></div>',
+})
+const stubs = {
+  UButton: { props: ['disabled', 'loading', 'type'], template: '<button :type="type" :disabled="disabled || loading"><slot /></button>' },
+  NuxtImg: true,
+  OrderDetailSkeleton: true,
+  TurnstileChallenge,
+}
 const mountForm = (props = {}) => mount(GuestOrderLookup, { props: { initialOrderNumber: '#1001', pending: false, errorCode: '' as const, order: null, ...props }, global: { stubs } })
+
+function setGuestCaptcha(provider: 'none' | 'turnstile') {
+  const config = useRuntimeConfig().public as Record<string, unknown> & {
+    guestOrderCaptchaProvider?: string
+    turnstileManagedSiteKey?: string
+  }
+  config.guestOrderCaptchaProvider = provider
+  config.turnstileManagedSiteKey = 'managed-guest-site-key'
+}
+
+beforeEach(() => setGuestCaptcha('none'))
 
 describe('guest order form and summary', () => {
   it('requires an email and emits credentials only on submission', async () => {
@@ -17,7 +40,52 @@ describe('guest order form and summary', () => {
     await view.get('#track-order-email').setValue('shopper@example.com')
     await view.get('form').trigger('submit')
     expect(view.emitted('lookup')?.[0]?.[0]).toEqual({ orderNumber: '#1001', email: 'shopper@example.com' })
+    expect(view.find('[data-turnstile]').exists()).toBe(false)
     expect(view.text()).toContain('60 days')
+  })
+  it('renders the Managed guest lookup action and consumes one token per submission', async () => {
+    setGuestCaptcha('turnstile')
+    const view = mountForm()
+    const challenge = view.getComponent(TurnstileChallenge)
+    const submit = view.get('button[type="submit"]')
+
+    expect(challenge.props()).toMatchObject({
+      siteKey: 'managed-guest-site-key',
+      action: 'guest_order_lookup',
+      mode: 'managed',
+      resetKey: 0,
+    })
+    expect(submit.attributes('disabled')).toBeDefined()
+    await view.get('#track-order-email').setValue('shopper@example.com')
+    expect(challenge.props('resetKey')).toBe(0)
+    await view.get('form').trigger('submit')
+    expect(view.emitted('lookup')).toBeUndefined()
+
+    await view.get('[data-verify]').trigger('click')
+    await nextTick()
+    expect(submit.attributes('disabled')).toBeUndefined()
+    await view.get('form').trigger('submit')
+
+    expect(view.emitted('lookup')?.[0]?.[0]).toEqual({
+      orderNumber: '#1001',
+      email: 'shopper@example.com',
+      captchaToken: 'guest-token-0',
+    })
+    expect(challenge.props('resetKey')).toBe(1)
+    expect(submit.attributes('disabled')).toBeDefined()
+
+    await view.setProps({ errorCode: 'verification' })
+    await view.get('form').trigger('submit')
+    expect(view.emitted('lookup')).toHaveLength(1)
+
+    await view.get('[data-verify]').trigger('click')
+    await view.get('form').trigger('submit')
+    expect(view.emitted('lookup')?.[1]?.[0]).toEqual({
+      orderNumber: '#1001',
+      email: 'shopper@example.com',
+      captchaToken: 'guest-token-1',
+    })
+    expect(challenge.props('resetKey')).toBe(2)
   })
   it('clears results on edits and resets the email when changing the order route', async () => {
     const view = mountForm()

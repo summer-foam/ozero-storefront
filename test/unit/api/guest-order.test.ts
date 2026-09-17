@@ -15,6 +15,14 @@ describe('guest order browser API', () => {
     }))
     await expect(getGuestOrder({ orderNumber: '#1001', email: 'guest@example.com', captchaToken: 'single-use-token' })).resolves.toMatchObject({ number: '#1001' })
   })
+  it('omits the CAPTCHA field for the provider-none flow', async () => {
+    server.use(http.post('http://localhost:3000/api/shopify/orders/track', async ({ request }) => {
+      expect(new URL(request.url).search).toBe('')
+      expect(await request.json()).toEqual({ orderNumber: '#1001', email: 'guest@example.com' })
+      return HttpResponse.json({ number: '#1001' })
+    }))
+    await expect(getGuestOrder({ orderNumber: '#1001', email: 'guest@example.com' })).resolves.toMatchObject({ number: '#1001' })
+  })
   it('does not retry or fabricate an order when Shopify lookup fails', async () => {
     let attempts = 0
     server.use(http.post('http://localhost:3000/api/shopify/orders/track', () => { attempts++; return HttpResponse.json({}, { status: 503 }) }))
