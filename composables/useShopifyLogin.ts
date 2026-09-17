@@ -22,14 +22,20 @@ export function useShopifyLogin(options: LoginChallengeOptions = {}) {
     if (submitting.value) return
     submitting.value = true
     submitFailed.value = false
-    let resetChallenge = false
+    let challengeNeedsReset = false
+    const resetChallenge = () => {
+      if (!challengeNeedsReset) return
+      challengeNeedsReset = false
+      options.resetChallenge?.()
+    }
     try {
       const provider = String(options.captchaProvider?.() ?? 'none').trim()
       let captchaToken: string | undefined
       if (provider === 'turnstile') {
-        resetChallenge = true
+        challengeNeedsReset = true
         if (!options.executeChallenge) throw new Error('Login challenge is unavailable')
-        captchaToken = await options.executeChallenge()
+        captchaToken = (await options.executeChallenge()).trim()
+        if (!captchaToken) throw new Error('Login challenge is unavailable')
       }
       else if (provider !== 'none') {
         throw new Error('Login challenge is unavailable')
@@ -38,12 +44,12 @@ export function useShopifyLogin(options: LoginChallengeOptions = {}) {
       const result = captchaToken
         ? await beginShopifySignIn(email, redirect, captchaToken)
         : await beginShopifySignIn(email, redirect)
+      resetChallenge()
       await navigateTo(result.url, { external: true })
     } catch {
+      resetChallenge()
       submitFailed.value = true
       submitting.value = false
-    } finally {
-      if (resetChallenge) options.resetChallenge?.()
     }
   }
   return { submitting, failed, continueWithEmail }

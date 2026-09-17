@@ -11,7 +11,7 @@ beforeEach(() => vi.resetAllMocks())
 describe('newsletter challenge orchestration', () => {
   it('executes immediately before every POST and resets after success or request failure', async () => {
     const events: string[] = []
-    const tokens = ['newsletter-token-1', 'newsletter-token-2']
+    const tokens = [' newsletter-token-1 ', 'newsletter-token-2']
     const executeChallenge = vi.fn(async () => {
       const token = tokens.shift()!
       events.push(`execute:${token}`)
@@ -41,7 +41,7 @@ describe('newsletter challenge orchestration', () => {
       ['shopper@example.com', 'newsletter-token-2'],
     ])
     expect(events).toEqual([
-      'execute:newsletter-token-1', 'post:newsletter-token-1', 'reset',
+      'execute: newsletter-token-1 ', 'post:newsletter-token-1', 'reset',
       'execute:newsletter-token-2', 'post:newsletter-token-2', 'reset',
     ])
     expect(subscription.submitting.value).toBe(false)
@@ -66,6 +66,22 @@ describe('newsletter challenge orchestration', () => {
     await expect(subscription.subscribe('shopper@example.com')).resolves.toBe(true)
     expect(api.subscribeNewsletter).toHaveBeenCalledExactlyOnceWith('shopper@example.com', 'fresh-token')
     expect(resetChallenge).toHaveBeenCalledTimes(2)
+  })
+
+  it('rejects a blank newsletter challenge before the POST and resets exactly once', async () => {
+    const executeChallenge = vi.fn().mockResolvedValue('   ')
+    const resetChallenge = vi.fn()
+    const subscription = useNewsletterSubscription({
+      captchaProvider: () => 'turnstile',
+      executeChallenge,
+      resetChallenge,
+    })
+
+    await expect(subscription.subscribe('shopper@example.com')).rejects.toThrow('Newsletter challenge is unavailable')
+
+    expect(api.subscribeNewsletter).not.toHaveBeenCalled()
+    expect(resetChallenge).toHaveBeenCalledOnce()
+    expect(subscription.submitting.value).toBe(false)
   })
 
   it('preserves provider-none behavior without rendering or executing a challenge', async () => {

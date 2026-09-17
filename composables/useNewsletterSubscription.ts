@@ -18,7 +18,8 @@ export function useNewsletterSubscription(options: NewsletterChallengeOptions = 
       if (provider === 'turnstile') {
         resetChallenge = true
         if (!options.executeChallenge) throw new Error('Newsletter challenge is unavailable')
-        captchaToken = await options.executeChallenge()
+        captchaToken = (await options.executeChallenge()).trim()
+        if (!captchaToken) throw new Error('Newsletter challenge is unavailable')
       }
       else if (provider !== 'none') {
         throw new Error('Newsletter challenge is unavailable')

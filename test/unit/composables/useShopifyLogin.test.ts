@@ -45,7 +45,7 @@ describe('Shopify login handoff', () => {
   it('executes a fresh login challenge before each POST and resets after failure or success', async () => {
     let login!: ReturnType<typeof useShopifyLogin>
     const events: string[] = []
-    const tokens = ['login-token-1', 'login-token-2']
+    const tokens = [' login-token-1 ', 'login-token-2']
     const executeChallenge = vi.fn(async () => {
       const token = tokens.shift()!
       events.push(`execute:${token}`)
@@ -61,6 +61,7 @@ describe('Shopify login handoff', () => {
         events.push(`post:${token}`)
         return { url: 'https://shopify.com/oauth/authorize' }
       })
+    mocks.navigate.mockImplementation(async () => { events.push('navigate') })
     const wrapper = await mountSuspended(defineComponent({
       setup() {
         login = useShopifyLogin({ captchaProvider: () => 'turnstile', executeChallenge, resetChallenge })
@@ -76,9 +77,10 @@ describe('Shopify login handoff', () => {
       ['buyer@example.com', '/account/orders', 'login-token-2'],
     ])
     expect(events).toEqual([
-      'execute:login-token-1', 'post:login-token-1', 'reset',
-      'execute:login-token-2', 'post:login-token-2', 'reset',
+      'execute: login-token-1 ', 'post:login-token-1', 'reset',
+      'execute:login-token-2', 'post:login-token-2', 'reset', 'navigate',
     ])
+    expect(resetChallenge).toHaveBeenCalledTimes(2)
     expect(mocks.navigate).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
@@ -99,6 +101,27 @@ describe('Shopify login handoff', () => {
     expect(login.failed.value).toBe(true)
     expect(login.submitting.value).toBe(false)
     expect(mocks.begin).not.toHaveBeenCalled()
+    expect(resetChallenge).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+
+  it('rejects a blank login challenge before the POST and resets exactly once', async () => {
+    let login!: ReturnType<typeof useShopifyLogin>
+    const executeChallenge = vi.fn().mockResolvedValue('   ')
+    const resetChallenge = vi.fn()
+    const wrapper = await mountSuspended(defineComponent({
+      setup() {
+        login = useShopifyLogin({ captchaProvider: () => 'turnstile', executeChallenge, resetChallenge })
+        return () => null
+      },
+    }), { route: '/login' })
+
+    await login.continueWithEmail('buyer@example.com')
+
+    expect(login.failed.value).toBe(true)
+    expect(login.submitting.value).toBe(false)
+    expect(mocks.begin).not.toHaveBeenCalled()
+    expect(mocks.navigate).not.toHaveBeenCalled()
     expect(resetChallenge).toHaveBeenCalledOnce()
     wrapper.unmount()
   })
