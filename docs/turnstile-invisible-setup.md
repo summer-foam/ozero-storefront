@@ -1,5 +1,7 @@
 # Invisible Turnstile 接入
 
+> 最新状态（2026-09-18）：相关代码已推送为 `29e8457`；线上登录页已确认对应 Site key 与 provider 生效。管理员纠正 Dashboard Widget Mode 为 Invisible 后，原代码已无验证码占位或可见面板。下方“配置预置”部分为此前历史记录；真实业务接口放行与重放验收仍待完成。
+
 ## 范围与现有实现
 
 复用管理员已创建的 Invisible widget，公开 Site key 为 `0x4AAAAAAE6FzLKp2DTgHLdB`。管理员已确认 Dashboard 模式为 Invisible、允许域名为 `ozero.com` 和 `ozero.cc`；尚未通过 Cloudflare 管理 API 核验 widget 元数据。
@@ -77,3 +79,11 @@ NUXT_TURNSTILE_HOSTNAMES=ozero.cc
 - 已向 `/srv/ozero/shared/storefront.env` 仅追加公开 Invisible Site key、`NUXT_LOGIN_CAPTCHA_PROVIDER=turnstile`、`NUXT_NEWSLETTER_CAPTCHA_PROVIDER=turnstile`。追加前检查无重复项、无冲突的 public provider，Invisible Secret 已存在，hostname 仍为 `ozero.cc`。
 - 写入后逐字节核验所有既有配置保持不变（包括两个 Secret 和 Managed 设置）；文件权限保持 `0640`。`/srv/ozero/current.json` 及当前 release 的 `runtime.env` 均未变化，因此线上 Invisible 仍未生效。
 - 下一次新 release 会读取这些预置值，必须与本地隐私披露代码一起发布；此时还需进行真实 token 放行、重放拒绝和业务入口验收。若决定继续部署旧代码，应先移除本轮新增的三项配置，避免提前启用。
+
+### 登录页占位与可见面板排查
+
+- 浏览器确认线上 key 为 `0x4AAAAAAE6FzLKp2DTgHLdB`，`loginCaptchaProvider=turnstile`，不存在 Managed/Invisible key 串用。模式纠正前控件高度为 71px，输入框至按钮间距为 119px。
+- 管理员确认之前 Dashboard 模式设错，已改为 Invisible。新隔离浏览器重新加载后，原代码控件及子容器高度均为 0，输入框至按钮间距恢复为正常的 24px；直接调用该 widget 的 `execute()` 后测量仍相同。
+- `mode="invisible"` 是本项目组件参数，仅用于选择 `execution: 'execute'`。真正是否可见由 Cloudflare Dashboard 的 Widget Mode 决定。`execution` 控制执行时机，不能将可见 widget 转成 Invisible；参见 [官方控件配置](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/)。
+- 曾试验让包装层 `display: contents`，纠正前只能减少 24px，无法解决 Cloudflare 自身的 71px。模式纠正后原代码已正常，故撤回本轮样式及对应试验测试，未保留任何生产代码修改，也未推送新修复。
+- 本次仅验证显示问题：没有提交邮箱、调用登录业务接口或发起订阅。未取得可确认的真实 token 成功结果，不能将视觉验收表述为完整登录验证通过。若旧标签仍显示面板，重新加载页面获取新的 widget 配置。

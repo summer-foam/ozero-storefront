@@ -163,7 +163,7 @@ Shopify 结账的 `NUXT_SHOPIFY_BUYER_IP_HEADER` 配置方法见 [买家 IP 配�
 
 Managed 控件的本地代码已移除额外“重试”按钮，保留验证码内部交互与现有 token 重置逻辑；脚本完全加载失败时需刷新页面。本次按钮调整尚未发布，详见上述接入文档。
 
-登录/注册发起与 Newsletter 已具备独立的 Invisible Turnstile 验证链路，公开 Site key 已填入生产模板；服务器 Secret 已确认配置。Nuxt 隐私页已补充英、日、韩 Turnstile 披露，保留 Shopify 政策原文及自动管理。服务器共享配置已预置 Invisible Site key 和两个 provider，但当前发布快照未变、线上仍未启用；代码仅保留本地，后续发布必须包含隐私披露。配置与验收条件见 [Invisible Turnstile 接入](docs/turnstile-invisible-setup.md)。
+登录/注册发起与 Newsletter 已具备独立的 Invisible Turnstile 验证链路，公开 Site key 已填入生产模板；服务器 Secret 已确认配置。Nuxt 隐私页已补充英、日、韩 Turnstile 披露，保留 Shopify 政策原文及自动管理。相关代码已推送；线上登录页已确认使用对应 Site key 和 `turnstile` provider。2026-09-18 管理员修正 Dashboard 的 Widget Mode 为 Invisible 后，登录页加载及触发挑战时控件高度均为 0，不需要 CSS 隐藏修复；真实登录接口放行与重放验收仍待完成。配置与验收条件见 [Invisible Turnstile 接入](docs/turnstile-invisible-setup.md)。
 
 项目按环境拆分配置：
 
