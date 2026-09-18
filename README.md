@@ -710,6 +710,8 @@ PR 检查建议：
 
 ## 店面安全
 
+Turnstile 的 `refresh-timeout` 仅在 Managed 模式传入，避免 Invisible 控件出现参数被忽略的控制台警告。说明和发布后检查见 [Invisible Turnstile 接入](docs/turnstile-invisible-setup.md#控制台-refresh-timeout-警告)。
+
 生产上线要求的目标保护链为 Cloudflare 边缘防护 → Cloudflare-only 源站入口与 Authenticated Origin Pulls → OpenResty 默认拒绝未知 Host、仅精确站点反代并归一化可信真实 IP → Nuxt 精确 Origin/JSON/字节上限/应用限流 → 选定表单的 Turnstile → Shopify 或邮件服务。仓库已实现 Nuxt 侧 guard/header；Cloudflare、防火墙、AOP 与 OpenResty 的线上状态必须以操作记录和验证证据为准，不能仅凭本文视为已启用。`X-Forwarded-For` 永不作为客户端身份；只有源站锁定并确认 OpenResty 覆盖头之后，才启用 `cf-connecting-ip`。
 
 Managed Turnstile 仅保护联系表单 `contact` 与游客查单 `guest_order_lookup`；Invisible Turnstile 仅保护 newsletter `newsletter` 与登录/注册发起 `login`。购物车、运费、结账准备、已登录账户、商家页面、OAuth 回调和 webhooks 不加 Turnstile。Shopify 托管结账负责支付和卡数据，但本站 `POST /api/shopify/checkout` 仍有精确 Origin、8,192 字节、IP/cart/session 限流与会话绑定保护；Cloudflare 不得对该路由添加 blanket challenge。

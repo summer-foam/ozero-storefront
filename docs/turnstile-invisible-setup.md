@@ -19,6 +19,16 @@
 
 ## 配置及生效方式
 
+### 控制台 `refresh-timeout` 警告
+
+`refresh-timeout` 只适用于 Managed 模式的交互挑战超时。Invisible 模式收到该参数时，Cloudflare 会记录 `setting refresh-timeout has no effect on an invisible/non-interactive widget and will be ignored`；这表示参数被忽略，本身不代表验证失败。参见 [Cloudflare 控件参数说明](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/#complete-configuration-reference)。
+
+共享组件仅在 `mode="managed"` 时传入 `'refresh-timeout': 'never'`，Invisible 模式省略该字段。`refresh-expired`、提交时执行与 token 生命周期逻辑保持原有行为。发布后检查登录或订阅入口的控制台不再出现上述警告，并确认验证和提交正常；联系表单与游客查单继续使用 Managed 模式。
+
+2026-09-18 本地验证：4 个相关测试文件、67 项测试及修改文件的 ESLint 检查通过。标准 `pnpm build:dev` 在清理旧 `.output` 时遇到原生模块文件占用；使用相同 `.env.development`、进程级 `NUXT_PUBLIC_SITE_URL=https://ozero.com` 和独立 build/output 目录完成完整 Nuxt 构建。该参数修正尚未发布，线上控制台复验待发布后执行。
+
+### 环境配置
+
 Secret 仅由管理员在服务器 `/srv/ozero/shared/storefront.env` 填写；不得发送到聊天、提交到 Git 或写进 `NUXT_PUBLIC_*`。
 
 以下配置已按管理员要求预置在当前 `ozero.cc` 的服务器共享文件中，但**当前不可变发布快照仍未启用 Invisible**。下一次发布必须包含隐私披露；不要发布不含披露的旧代码：

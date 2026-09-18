@@ -10,7 +10,7 @@ interface RenderOptions {
   execution?: 'render' | 'execute'
   retry: 'never'
   'refresh-expired': 'never'
-  'refresh-timeout': 'never'
+  'refresh-timeout'?: 'never'
   callback: (token: string) => void
   'expired-callback': () => void
   'error-callback': (code?: string) => void
@@ -90,13 +90,15 @@ describe('TurnstileChallenge', () => {
       execution: 'execute',
       retry: 'never',
       'refresh-expired': 'never',
-      'refresh-timeout': 'never',
     })
     expect(optionsByWidget.get('widget-2')).toMatchObject({
       sitekey: 'popup-key',
       action: 'login',
       execution: 'execute',
     })
+
+    expect(optionsByWidget.get('widget-1')).not.toHaveProperty('refresh-timeout')
+    expect(optionsByWidget.get('widget-2')).not.toHaveProperty('refresh-timeout')
 
     const footerToken = exposed(footer).execute()
     const popupToken = exposed(popup).execute()
@@ -117,6 +119,7 @@ describe('TurnstileChallenge', () => {
     expect(optionsByWidget.get('widget-1')).toMatchObject({
       action: 'contact',
       execution: 'render',
+      'refresh-timeout': 'never',
     })
     optionsByWidget.get('widget-1')?.callback('managed-token')
 

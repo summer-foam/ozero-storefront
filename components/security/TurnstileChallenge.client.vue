@@ -167,13 +167,14 @@ function renderWidget(expectedGeneration: number) {
     execution: props.mode === 'invisible' ? 'execute' : 'render',
     retry: 'never',
     'refresh-expired': 'never',
-    'refresh-timeout': 'never',
     callback: token => handleVerified(expectedGeneration, token),
     'expired-callback': () => handleExpired(expectedGeneration),
     'error-callback': code => handleError(expectedGeneration, code),
     'timeout-callback': () => handleTimeout(expectedGeneration),
     'unsupported-callback': () => handleUnsupported(expectedGeneration),
   }
+  // Interactive timeout refresh only applies to Managed widgets.
+  if (props.mode === 'managed') options['refresh-timeout'] = 'never'
   const renderedWidgetId = client.render(container.value, options)
   if (!renderedWidgetId) throw challengeError('Turnstile could not render the challenge')
 

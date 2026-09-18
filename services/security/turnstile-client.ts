@@ -6,7 +6,7 @@ export interface TurnstileRenderOptions {
   execution: 'render' | 'execute'
   retry: 'never'
   'refresh-expired': 'never'
-  'refresh-timeout': 'never'
+  'refresh-timeout'?: 'never'
   callback: (token: string) => void
   'expired-callback': () => void
   'error-callback': (code?: string) => void
