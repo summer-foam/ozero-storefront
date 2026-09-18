@@ -159,6 +159,8 @@ Shopify 结账的 `NUXT_SHOPIFY_BUYER_IP_HEADER` 配置方法见 [买家 IP 配�
 
 店面安全变量、精确路由限流、Turnstile action、CSP/HSTS 及密钥轮换统一见 [店面安全加固](docs/storefront-security-hardening.md)。Cloudflare/Turnstile/WAF/AOP/源站锁定按 [Cloudflare 安全运行手册](docs/cloudflare-turnstile-waf-runbook.md) 执行；`ozero.cc` 切换到 `ozero.com` 按 [域名切换运行手册](docs/domain-cutover-runbook.md) 执行。模板中的 `NUXT_*_CAPTCHA_PROVIDER` 默认均为 `none`；只有站点 key、服务端 secret、精确 hostname、隐私披露和冒烟测试齐备后才逐项改为 `turnstile`。
 
+登录/注册发起与 Newsletter 已具备独立的 Invisible Turnstile 验证链路，公开 Site key 已填入生产模板；服务器 Secret 已确认配置。Nuxt 隐私页已补充英、日、韩 Turnstile 披露，保留 Shopify 政策原文及自动管理。服务器共享配置已预置 Invisible Site key 和两个 provider，但当前发布快照未变、线上仍未启用；代码仅保留本地，后续发布必须包含隐私披露。配置与验收条件见 [Invisible Turnstile 接入](docs/turnstile-invisible-setup.md)。
+
 项目按环境拆分配置：
 
 ```text

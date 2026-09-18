@@ -1,5 +1,10 @@
 {
   "content": {
+    "turnstilePrivacy": {
+      "title": "Cloudflare Turnstile",
+      "description": "We use Cloudflare Turnstile to protect our sign-in, registration and newsletter forms from automated abuse. Turnstile processes technical signals, including IP address and browser information, to distinguish human visitors from bots and improve bot detection. For details about Cloudflare's processing, see the Cloudflare Turnstile Privacy Addendum.",
+      "link": "Cloudflare Turnstile Privacy Addendum"
+    },
     "home": {
       "bestSellers": "Best Sellers",
       "newArrivals": "New Arrivals",

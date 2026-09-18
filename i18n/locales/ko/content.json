@@ -1,5 +1,10 @@
 {
   "content": {
+    "turnstilePrivacy": {
+      "title": "Cloudflare Turnstile 안내",
+      "description": "당사는 로그인, 회원가입 및 뉴스레터 구독 양식을 자동화된 악용으로부터 보호하기 위해 Cloudflare Turnstile을 사용합니다. Turnstile은 IP 주소와 브라우저 정보 등의 기술적 신호를 처리하여 실제 방문자와 봇을 구별하고 봇 탐지 기능을 개선합니다. Cloudflare의 정보 처리에 관한 자세한 내용은 Cloudflare Turnstile 개인정보 보호 부록을 참고하세요.",
+      "link": "Cloudflare Turnstile 개인정보 보호 부록"
+    },
     "home": {
       "bestSellers": "베스트셀러",
       "newArrivals": "신상품",

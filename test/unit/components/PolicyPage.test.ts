@@ -24,4 +24,14 @@ describe('Shopify policy presentation', () => {
     expect(wrapper.emitted('retry')).toHaveLength(1)
     expect(wrapper.text()).not.toContain('Real policy.')
   })
+
+  it('appends site-owned content without replacing the Shopify policy body', () => {
+    const wrapper = mount(PolicyPage, {
+      props: { content }, global,
+      slots: { supplement: '<section>Site privacy supplement</section>' },
+    })
+    expect(wrapper.find('.policy-prose').element.innerHTML).toBe('<h2 id="policy-section-1">Delivery</h2><p>Real policy.</p>')
+    expect(wrapper.find('article').element.lastElementChild?.textContent).toBe('Site privacy supplement')
+    wrapper.unmount()
+  })
 })

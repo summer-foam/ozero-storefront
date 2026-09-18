@@ -102,6 +102,7 @@ docs/*
 !docs/agent-toolkit-for-aws.md
 !docs/github-actions.md
 !docs/cloudflare-agent-setup.md
+!docs/turnstile-invisible-setup.md
 !docs/cart-recommendations-mobile.md
 !docs/cart-focus-sync.md
 !docs/blog-visibility.md
