@@ -926,6 +926,8 @@ Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，�
 
 自建邮件平台已部署到 `mail.ozero.cc` / `mail-api.ozero.cc`，使用悉尼区 Amazon SES、SNS 事件回流、Cloudflare 代理和每日校验备份；已向用户授权的 SES 验证邮箱发送一封事务测试邮件，收到 `email.delivery` 且用户确认实际收件。SES 当前仍在沙箱，店铺线上镜像也尚未从 Resend 切换；运行状态、迁移门禁和回滚见 [docs/plunk-ses-deployment.md](docs/plunk-ses-deployment.md)。
 
+Plunk 的 `.com` 迁移配置已准备：环境模板使用 `.com` 主机，OpenResty 新增 `.com` 虚拟主机并保留 `.cc` 入口；旧入口向上游发送对应 `.com` Host。此配置提交不代表服务器邮件服务已完成迁移，实施步骤与待验收项见 [域名迁移计划](docs/superpowers/plans/2026-09-17-ozero-com-domain-migration.md)。
+
 2026-09-14 17:37（Asia/Shanghai）在线联调已再次启动：<https://lowest-connect-frontier-integration.trycloudflare.com/cart>。当前工作区独立构建、公网13项 HTTP 检查、Kit 配置及资源验证通过，临时购物车已清理；未提交订单或付款。会员登录仍需修正 Client ID 并同步新域名回调。进程、日志和配置见[本次启动记录](docs/shopify-account-development.md#再次启动在线联调2026-09-14)。
 
 2026-09-14 Customer Account Client ID 已删除误附的“未命名模板”，原地址商城已重启生效；公网登录发起接口确认使用修正后的 ID。Shopify 新域名回调白名单及完整登录仍待验证，见[修正记录](docs/shopify-account-development.md#customer-account-client-id-修正2026-09-14)。

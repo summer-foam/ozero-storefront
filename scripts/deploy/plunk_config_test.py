@@ -89,8 +89,8 @@ class PlunkDeploymentConfigTest(unittest.TestCase):
         self.assertEqual(values["AWS_SES_REGION"], "ap-southeast-2")
         self.assertEqual(values["EMAIL_RATE_LIMIT_PER_SECOND"], "1")
         self.assertEqual(values["EMAIL_WORKER_CONCURRENCY"], "1")
-        self.assertEqual(values["DASHBOARD_DOMAIN"], "mail.ozero.cc")
-        self.assertEqual(values["API_DOMAIN"], "mail-api.ozero.cc")
+        self.assertEqual(values["DASHBOARD_DOMAIN"], "mail.ozero.com")
+        self.assertEqual(values["API_DOMAIN"], "mail-api.ozero.com")
         self.assertEqual(values["MAIL_FROM_SUBDOMAIN"], "notify")
         for key in (
             "DB_PASSWORD", "JWT_SECRET", "AWS_SES_ACCESS_KEY_ID",
@@ -120,7 +120,7 @@ class PlunkDeploymentConfigTest(unittest.TestCase):
         self.assertEqual(services["plunk"]["environment"]["SMTP_ENABLED"], "false")
         self.assertEqual(
             services["plunk"]["healthcheck"]["test"],
-            ["CMD-SHELL", "curl -fsS -H 'Host: mail-api.ozero.cc' http://localhost/health >/dev/null"],
+            ["CMD-SHELL", "curl -fsS -H 'Host: mail-api.ozero.com' http://localhost/health >/dev/null"],
         )
 
     def test_compose_pins_images_and_bounds_resources_and_logs(self) -> None:
@@ -195,12 +195,17 @@ class PlunkDeploymentConfigTest(unittest.TestCase):
     def test_openresty_config_uses_wildcard_origin_cert_and_trusted_cf_ips(self) -> None:
         config = OPENRESTY_CONFIG.read_text(encoding="utf-8")
         trusted_ips = OPENRESTY_CLOUDFLARE_IPS.read_text(encoding="utf-8")
+        self.assertIn("server_name mail.ozero.com;", config)
+        self.assertIn("server_name mail-api.ozero.com;", config)
         self.assertIn("server_name mail.ozero.cc;", config)
         self.assertIn("server_name mail-api.ozero.cc;", config)
-        self.assertEqual(config.count("listen 443 ssl;"), 2)
-        self.assertEqual(config.count("return 301 https://$host$request_uri;"), 2)
+        self.assertEqual(config.count("listen 443 ssl;"), 4)
+        self.assertEqual(config.count("return 301 https://$host$request_uri;"), 4)
+        self.assertEqual(config.count("ssl_certificate /www/sites/ozero.com/ssl/fullchain.pem;"), 2)
         self.assertEqual(config.count("ssl_certificate /www/sites/ozero.cc/ssl/fullchain.pem;"), 2)
-        self.assertEqual(config.count("include /www/sites/plunk-mail/cloudflare-real-ip.conf;"), 2)
+        self.assertEqual(config.count("include /www/sites/plunk-mail/cloudflare-real-ip.conf;"), 4)
+        self.assertEqual(config.count("proxy_set_header Host mail.ozero.com;"), 1)
+        self.assertEqual(config.count("proxy_set_header Host mail-api.ozero.com;"), 2)
         self.assertIn("proxy_pass http://127.0.0.1:18080;", config)
         self.assertIn("proxy_pass http://127.0.0.1:19000;", config)
         self.assertNotIn("proxy_pass http://0.0.0.0", config)
