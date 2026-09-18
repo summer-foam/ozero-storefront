@@ -60,7 +60,7 @@ A `*.myshopify.com` checkout is cross-root and cannot share the storefront's con
 
 ### Logout URI implementation check
 
-The cutover target is one fixed Shopify-registered URI: `https://ozero.com/login?logged_out=1`, with locale restoration after return. The current server handler can emit `/ja/login?logged_out=1` or `/ko/login?logged_out=1` when its POST receives a locale query. Before removing any temporary exact logout entries, verify the deployed UI and route emit only the fixed URI. If localized destinations still occur, treat that as a release blocker or temporarily register those two exact URIs; never use a wildcard. Record the chosen resolution in the change ticket.
+The cutover target is one fixed Shopify-registered URI: `https://ozero.com/login?logged_out=1`, with locale restoration after return. The 2026-09-18 implementation returns the Shopify logout URL as JSON from an origin-checked POST, always uses the fixed URI, and restores a short-lived locale cookie to the localized homepage on return. See [logout flow](shopify-logout.md). Deploy and verify all three locales before removing temporary localized logout entries; older deployments can still emit `/ja/login?logged_out=1` or `/ko/login?logged_out=1`. Never use a wildcard. Record the deployed version and verification in the change ticket.
 
 ## Before the maintenance window
 

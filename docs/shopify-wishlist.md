@@ -82,7 +82,7 @@ Nuxt `.output/server/index.mjs` 启动时不会自动读取项目 `.env.producti
 - 会话目录由服务进程专用，建议目录权限 0700，不可作为静态资源目录。挂载持久卷，重启或重新发布时保留目录和相同密钥。删除目录或更换密钥会使原会话失效。
 - **当前支持单个 Node worker。** 刷新、OAuth 回调消费和退出使用进程内锁，防止 refresh token 轮换竞争。不要用 PM2 cluster、多副本或无持久卷的 serverless 部署；扩容需要共享会话存储及分布式锁。
 - 过期会话在访问时清理；可对超过 8 天未修改的会话文件进行定期清理。目录不保存收藏本身，账号收藏以 Shopify 为准。
-- 退出先删除本地会话，再按 OIDC 协议重定向 Shopify 退出端点。该重定向包含必需的 `id_token_hint`，响应设置 `Referrer-Policy: no-referrer`。不要记录 OAuth 查询参数或敏感响应头。
+- 退出通过异步 POST 先删除本地会话，取得 JSON 注销地址后再按 OIDC 协议整页跳转 Shopify。固定返回 `/login?logged_out=1`，本站消费短期语言 cookie 并重定向到当前语言首页。注销地址包含必需的 `id_token_hint`，响应设置 `Referrer-Policy: no-referrer`；不要记录敏感响应体、OAuth 查询参数或敏感响应头。详见 [退出流程与 403 修复](shopify-logout.md)。
 
 ## 安全与数据流
 

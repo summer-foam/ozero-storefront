@@ -878,6 +878,8 @@ Google Ads 配置按用户要求暂缓（2026-09-11），后续账户连接、AW
 
 账户中心未登录按钮、加载失败时的重试按钮及错误提示框在桌面与移动端均左对齐、按内容适配宽度；长错误信息在模块内换行，样式说明见 [`docs/shopify-account.md`](docs/shopify-account.md#分层与接口)。
 
+退出登录改为异步 POST，修复账户页 `no-referrer` 与原生表单来源校验冲突造成的 403；账户中心和收藏页退出后均返回当前语言首页。Shopify 仍使用固定退出白名单，本站通过短期语言 cookie 完成回跳。流程、配置和上线验收见 [`docs/shopify-logout.md`](docs/shopify-logout.md)。
+
 Shopify 账户中心版本 `ozero-account-20260910` 已上传并通过远端检查，尚未启用；待 HTTPS 部署地址及凭据确认后继续 release 和安装授权。详见 [`docs/shopify-account.md`](docs/shopify-account.md)。
 
 账户中心开发联调已在用户授权的临时 HTTPS 地址启动，使用独立4173构建产物服务，匿名访问与接口权限检查已通过；Resend 单封真实投递测试已通过，Shopify 登录回调和测试客户基础资料、地址、订单的 API 读取已通过；已用规范的 US/CA 数据创建一条测试地址；州全名导致的前端保存失败已定位，国家/州已改为联动下拉并自动提交代码；订单操作和邮箱变更联调仍待测试数据及发送域名。当前地址、启动方式和待补齐配置见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md)。

@@ -10,6 +10,7 @@ import { isCustomerSessionRevoked } from '~~/server/utils/account-email/revocati
 
 export const CUSTOMER_COOKIE = '__Host-ozero_customer'
 export const TRANSACTION_COOKIE = '__Host-ozero_oauth'
+export const LOGOUT_LOCALE_COOKIE = '__Host-ozero_logout_locale'
 const cookieOptions = { httpOnly: true, secure: true, sameSite: 'lax' as const, path: '/' }
 
 export function customerConfig() {

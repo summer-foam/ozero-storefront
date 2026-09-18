@@ -12,13 +12,12 @@
           <!-- Server redirect endpoint, intentionally absent from the page router and sitemap. -->
           <!-- eslint-disable-next-line link-checker/valid-route, link-checker/valid-sitemap-link -->
           <a :href="localePath('/account/settings')" class="text-sm underline">{{ $t('commerce.wishlist.manageAccount') }}</a>
-          <form method="post" :action="`/api/shopify/auth/logout?locale=${locale}`">
-            <button type="submit" class="text-sm underline">{{ $t('commerce.wishlist.signOut') }}</button>
-          </form>
+          <button type="button" class="text-sm underline disabled:opacity-50" :disabled="logout.submitting.value || saved.store.busy" :aria-busy="logout.submitting.value" @click="logout.signOut(locale)">{{ $t('commerce.wishlist.signOut') }}</button>
         </template>
         <UButton v-else :to="loginUrl" color="neutral">{{ $t('commerce.wishlist.signInToSync') }}</UButton>
       </div>
     </div>
+    <UAlert v-if="logout.failed.value" color="error" :title="$t('account.portal.error')" />
     <div v-if="saved.errorMessage.value" role="alert" class="space-y-2 border border-red-200 p-4">
       <p class="text-sm text-red-700">{{ saved.errorMessage.value }}</p>
       <UButton :loading="saved.store.busy" color="neutral" variant="outline" @click="saved.store.initialize(true)">{{ $t('commerce.wishlist.retry') }}</UButton>
@@ -53,6 +52,7 @@
 
 <script setup lang="ts">
 const { locale } = useI18n()
+const logout = useShopifyLogout()
 const saved = useSavedProducts()
 const useMock = useRuntimeConfig().public.useMock
 const localePath = useLocalePath()

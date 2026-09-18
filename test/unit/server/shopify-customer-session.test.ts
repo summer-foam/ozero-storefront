@@ -62,6 +62,8 @@ describe('persistent private customer sessions', () => {
   })
   it('rejects cookie-authenticated writes from another origin', () => {
     expect(() => assertCustomerOrigin(event('', 'https://evil.test'))).toThrow()
+    expect(() => assertCustomerOrigin(event('', 'null'))).toThrow()
+    expect(() => assertCustomerOrigin(event('', ''))).toThrow()
     expect(() => assertCustomerOrigin(event())).not.toThrow()
   })
   it('rejects a revoked customer session before refreshing its Shopify token', async () => {

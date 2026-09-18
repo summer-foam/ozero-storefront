@@ -2,8 +2,9 @@
   <AccountLayout :title="$t(`account.portal.${section === 'order' ? 'order' : section}`)" :description="$t('account.portal.description')">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p v-if="account.session.value.user" class="break-all text-sm text-neutral-600">{{ account.session.value.user.email }}</p>
-      <form v-if="account.session.value.user" method="post" :action="`/api/shopify/auth/logout?locale=${locale}`"><UButton type="submit" variant="ghost" color="neutral">{{ $t('account.portal.signOut') }}</UButton></form>
+      <UButton v-if="account.session.value.user" type="button" variant="ghost" color="neutral" :loading="logout.submitting.value" :disabled="account.busy.value" @click="logout.signOut(locale)">{{ $t('account.portal.signOut') }}</UButton>
     </div>
+    <UAlert v-if="logout.failed.value" color="error" :title="$t('account.portal.error')" class="w-fit max-w-full self-start" />
     <UAlert v-if="account.error.value" color="error" :title="account.error.value" class="w-fit max-w-full self-start" :ui="{ title: 'break-words' }" />
     <UButton v-if="account.error.value" color="neutral" variant="outline" class="self-start" @click="account.load()">{{ $t('account.portal.retry') }}</UButton>
     <UAlert v-if="account.message.value" color="success" :title="account.message.value" />
@@ -33,6 +34,7 @@
 
 <script setup lang="ts">
 const { locale } = useI18n()
+const logout = useShopifyLogout()
 const props = defineProps<{ section: 'profile' | 'addresses' | 'orders' | 'order' | 'requests'; orderId?: string }>()
 const { account, emailChallenge, editingAddress, selectedAddress, exchangeOptions, saveProfile, startEmail, verifyEmail, editAddress, saveAddress, deleteAddress, defaultAddress, loadMore, orderAction, loadExchangeOptions, buyAgain } = useCustomerAccountPage(props)
 await account.load()

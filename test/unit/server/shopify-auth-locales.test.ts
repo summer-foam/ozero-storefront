@@ -9,7 +9,7 @@ import { createAuthTransaction } from '../../../server/utils/shopify/customer-au
 const state = vi.hoisted(() => ({
   query: {} as Record<string, unknown>, record: null as unknown,
   private: vi.fn(), origin: vi.fn(), clear: vi.fn(), remove: vi.fn(),
-  discovery: vi.fn(), exchange: vi.fn(),
+  discovery: vi.fn(), exchange: vi.fn(), setCookie: vi.fn(),
 }))
 vi.mock('h3', async original => ({
   ...await original<typeof import('h3')>(),
@@ -21,8 +21,8 @@ vi.mock('../../../services/shopify/customer', () => ({ createCustomerClient: () 
 vi.mock('../../../server/utils/account-email/revocation', () => ({ isCustomerSessionRevoked: async () => false }))
 vi.mock('../../../server/utils/shopify/customer-session', () => ({
   privateCustomerResponse: state.private, assertCustomerOrigin: state.origin,
-  clearCustomerCookie: state.clear, setCustomerCookie: vi.fn(),
-  CUSTOMER_COOKIE: 'customer', TRANSACTION_COOKIE: 'transaction',
+  clearCustomerCookie: state.clear, setCustomerCookie: state.setCookie,
+  CUSTOMER_COOKIE: 'customer', TRANSACTION_COOKIE: 'transaction', LOGOUT_LOCALE_COOKIE: 'logout-locale',
   customerConfig: () => ({ siteOrigin: 'https://shop.test' }),
   customerStorage: () => ({ read: async () => state.record, remove: state.remove, write: async () => 'new-cookie' }),
   withCustomerLock: (_id: string, run: () => unknown) => run(),
@@ -42,23 +42,38 @@ describe('customer route locale continuity', () => {
     expect(await loginRoute(event)).toEqual({ location: `${prefix}/login?redirect=${encodeURIComponent(String(state.query.redirect))}`, status: 302 })
     expect(await accountRoute(event)).toEqual({ location: `${prefix}/account/orders`, status: 302 })
   })
-  it.each(['en', 'ja', 'ko'])('returns to %s after local and Shopify logout', async locale => {
-    const prefix = locale === 'en' ? '' : `/${locale}`
-    const destination = `https://shop.test${prefix}/login?logged_out=1`
+  it.each([['en', '/'], ['ja', '/ja'], ['ko', '/ko']])('returns JSON for %s logout without following Shopify in fetch', async (locale, home) => {
+    const destination = `https://shop.test${home}`
     state.query = { locale }
-    expect(await logoutRoute(event)).toEqual({ location: destination, status: 303 })
+    expect(await logoutRoute(event)).toEqual({ url: destination })
     state.record = { idToken: 'test-token' }
-    const response = await logoutRoute(event) as unknown as { location: string }
-    expect(new URL(response.location).searchParams.get('post_logout_redirect_uri')).toBe(destination)
+    const response = await logoutRoute(event) as unknown as { url: string }
+    expect(new URL(response.url).searchParams.get('post_logout_redirect_uri')).toBe('https://shop.test/login?logged_out=1')
+    expect(new URL(response.url).searchParams.get('id_token_hint')).toBe('test-token')
+    expect(state.setCookie).toHaveBeenCalledWith(event, 'logout-locale', locale, 300)
     expect(state.origin).toHaveBeenCalled()
     expect(state.clear).toHaveBeenCalledWith(event, 'customer')
+    expect(state.clear).toHaveBeenCalledWith(event, 'transaction')
+    expect(state.remove).toHaveBeenCalledWith('opaque-cookie')
   })
   it('ignores untrusted locale destinations and enforces logout origin checks', async () => {
     state.query = { locale: '//evil.test', redirect: 'https://evil.test' }
     expect(await accountRoute(event)).toEqual({ location: '/account/orders', status: 302 })
-    expect(await logoutRoute(event)).toEqual({ location: 'https://shop.test/login?logged_out=1', status: 303 })
+    expect(await logoutRoute(event)).toEqual({ url: 'https://shop.test/' })
+    state.remove.mockClear(); state.clear.mockClear(); state.setCookie.mockClear()
     state.origin.mockImplementation(() => { throw new Error('Invalid origin') })
     await expect(logoutRoute(event)).rejects.toThrow('Invalid origin')
+    expect(state.remove).not.toHaveBeenCalled()
+    expect(state.clear).not.toHaveBeenCalled()
+    expect(state.setCookie).not.toHaveBeenCalled()
+  })
+  it('returns home after revoking the local session when Shopify discovery fails', async () => {
+    state.query = { locale: 'ja' }
+    state.record = { idToken: 'test-token' }
+    state.discovery.mockRejectedValue(new Error('Unavailable'))
+    expect(await logoutRoute(event)).toEqual({ url: 'https://shop.test/ja' })
+    expect(state.remove).toHaveBeenCalledWith('opaque-cookie')
+    expect(state.clear).toHaveBeenCalledWith(event, 'customer')
   })
   it('returns a cancelled Korean sign-in to Korean login only after validating state', async () => {
     const tx = createAuthTransaction('/ko/account/favorites')
