@@ -159,6 +159,10 @@ Shopify 结账的 `NUXT_SHOPIFY_BUYER_IP_HEADER` 配置方法见 [买家 IP 配�
 
 店面安全变量、精确路由限流、Turnstile action、CSP/HSTS 及密钥轮换统一见 [店面安全加固](docs/storefront-security-hardening.md)。Cloudflare/Turnstile/WAF/AOP/源站锁定按 [Cloudflare 安全运行手册](docs/cloudflare-turnstile-waf-runbook.md) 执行；`ozero.cc` 切换到 `ozero.com` 按 [域名切换运行手册](docs/domain-cutover-runbook.md) 执行。模板中的 `NUXT_*_CAPTCHA_PROVIDER` 默认均为 `none`；只有站点 key、服务端 secret、精确 hostname、隐私披露和冒烟测试齐备后才逐项改为 `turnstile`。
 
+联系表单和游客查单复用已创建的 Managed widget，公开 Site key 已填入生产模板。2026-09-18 已在当前 `ozero.cc` 部署启用，缺失和伪造 token 的接口拦截及普通 Chrome 的真实前端挑战已验证，真实 token 的接口放行与重放验收仍待完成。具体配置、双域名切换、生效方式和验收记录见 [Managed Turnstile 接入](docs/turnstile-managed-setup.md)。Secret 仅保存在服务器；模板中的公开 key 本身不代表某个部署已启用。
+
+Managed 控件的本地代码已移除额外“重试”按钮，保留验证码内部交互与现有 token 重置逻辑；脚本完全加载失败时需刷新页面。本次按钮调整尚未发布，详见上述接入文档。
+
 登录/注册发起与 Newsletter 已具备独立的 Invisible Turnstile 验证链路，公开 Site key 已填入生产模板；服务器 Secret 已确认配置。Nuxt 隐私页已补充英、日、韩 Turnstile 披露，保留 Shopify 政策原文及自动管理。服务器共享配置已预置 Invisible Site key 和两个 provider，但当前发布快照未变、线上仍未启用；代码仅保留本地，后续发布必须包含隐私披露。配置与验收条件见 [Invisible Turnstile 接入](docs/turnstile-invisible-setup.md)。
 
 项目按环境拆分配置：

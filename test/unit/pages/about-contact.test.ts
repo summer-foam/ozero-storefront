@@ -113,13 +113,9 @@ describe('about and contact pages', () => {
 
     await wrapper.get('[data-error]').trigger('click')
     expect(wrapper.get('[role="alert"]').text()).toContain('Verification is unavailable')
-    const failedElement = challenge.element
-    await wrapper.get('[data-challenge-retry]').trigger('click')
-    challenge = wrapper.getComponent(TurnstileChallenge)
-    expect(challenge.element).not.toBe(failedElement)
-    expect(wrapper.get('[role="status"]').text()).toContain('Loading verification')
+    expect(wrapper.find('[data-challenge-retry]').exists()).toBe(false)
+    expect(submit.attributes('disabled')).toBeDefined()
 
-    await wrapper.get('[data-ready]').trigger('click')
     await fillValidContactForm(wrapper)
     await wrapper.get('form').trigger('submit')
     expect($fetch).not.toHaveBeenCalled()

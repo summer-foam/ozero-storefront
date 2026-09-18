@@ -77,13 +77,12 @@ describe('guest order form and summary', () => {
     await view.get('[data-expire]').trigger('click')
     expect(submit.attributes('disabled')).toBeDefined()
     expect(view.get('[role="alert"]').text()).toContain('Verification expired')
-    const expiredElement = challenge.element
-    await view.get('[data-challenge-retry]').trigger('click')
-    challenge = view.getComponent(TurnstileChallenge)
-    expect(challenge.element).not.toBe(expiredElement)
-    expect(view.get('[role="status"]').text()).toContain('Loading verification')
-    await view.get('[data-ready]').trigger('click')
+    expect(view.find('[data-challenge-retry]').exists()).toBe(false)
+    await view.get('form').trigger('submit')
+    expect(view.emitted('lookup')).toBeUndefined()
     await view.get('[data-verify]').trigger('click')
+    expect(view.find('[role="alert"]').exists()).toBe(false)
+    expect(submit.attributes('disabled')).toBeUndefined()
     await view.get('form').trigger('submit')
 
     expect(view.emitted('lookup')?.[0]?.[0]).toEqual({

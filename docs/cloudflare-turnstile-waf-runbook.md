@@ -22,7 +22,9 @@ Do not add Turnstile or a blanket interactive challenge to cart, shipping, check
 
 ## Turnstile widgets
 
-Create two independent widgets:
+The existing Managed widget for contact and guest order lookup is documented in [Managed Turnstile setup](turnstile-managed-setup.md), including its public sitekey and activation status. Reuse it for those two surfaces; do not create a replacement widget. The two-widget architecture below also describes the separate Invisible option, which is outside the Managed-only activation scope.
+
+When both modes are needed, use two independent widgets:
 
 | Operator label | Mode | Allowed actions | Temporary hostname allowance |
 |---|---|---|---|

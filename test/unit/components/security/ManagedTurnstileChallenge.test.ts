@@ -6,6 +6,8 @@ import ManagedTurnstileChallenge from '~~/components/security/ManagedTurnstileCh
 
 interface RenderOptions {
   callback: (token: string) => void
+  'expired-callback': () => void
+  'error-callback': (code?: string) => void
 }
 
 const client = vi.hoisted(() => ({ loadTurnstile: vi.fn() }))
@@ -18,6 +20,43 @@ function deferred<T>() {
 }
 
 describe('ManagedTurnstileChallenge', () => {
+  it.each(['expired-callback', 'error-callback'] as const)(
+    'clears the token on %s and accepts widget recovery without an extra button',
+    async (event) => {
+      let options!: RenderOptions
+      const api = {
+        render: vi.fn((_container: HTMLElement, renderedOptions: RenderOptions) => {
+          options = renderedOptions
+          return 'managed-widget'
+        }),
+        execute: vi.fn(),
+        reset: vi.fn(),
+        remove: vi.fn(),
+      }
+      client.loadTurnstile.mockReset().mockResolvedValue(api)
+      const wrapper = mount(ManagedTurnstileChallenge, {
+        props: { siteKey: 'managed-key', action: 'contact' },
+        global: { mocks: { $t: (key: string) => key } },
+      })
+      await flushPromises()
+      options.callback('first-token')
+      options[event]()
+      await flushPromises()
+
+      expect(wrapper.emitted('verified')).toEqual([['first-token'], ['']])
+      expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+      expect(wrapper.find('button').exists()).toBe(false)
+      expect(api.reset).toHaveBeenCalledWith('managed-widget')
+
+      options.callback('fresh-token')
+      await flushPromises()
+      expect(wrapper.emitted('verified')).toEqual([['first-token'], [''], ['fresh-token']])
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+      expect(wrapper.get('[role="status"]').text()).toBe('common.challenge.verified')
+      wrapper.unmount()
+    },
+  )
+
   it('remounts on post-request reset and ignores the prior widget callback generation', async () => {
     const optionsByWidget = new Map<string, RenderOptions>()
     let nextWidget = 0

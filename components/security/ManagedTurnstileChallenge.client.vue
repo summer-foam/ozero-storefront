@@ -11,14 +11,6 @@
     </p>
     <div v-else role="alert" aria-live="assertive" class="text-sm text-red-700">
       <p>{{ $t(state === 'expired' ? 'common.challenge.expired' : 'common.challenge.unavailable') }}</p>
-      <button
-        type="button"
-        data-challenge-retry
-        class="mt-2 min-h-11 border border-neutral-300 px-4 font-medium text-neutral-950 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2"
-        @click="retry"
-      >
-        {{ $t('common.actions.retry') }}
-      </button>
     </div>
 
     <TurnstileChallenge
@@ -97,10 +89,6 @@ function remountChallenge() {
   state.value = 'loading'
   emit('verified', '')
   challenge.value = createChallengeGeneration()
-}
-
-function retry() {
-  remountChallenge()
 }
 
 watch(() => props.resetKey, (value, previous) => {
