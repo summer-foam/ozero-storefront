@@ -18,11 +18,6 @@ export default defineNuxtPlugin({
       storefrontAccessToken: config.storefrontAccessToken ?? '',
       checkoutRootDomain: config.checkoutRootDomain ?? '',
       storefrontRootDomain: config.storefrontRootDomain ?? '',
-    }, {
-      getLocale: () => {
-        if (/^\/ja(?:\/|$)/.test(window.location.pathname)) return 'ja'
-        return document.documentElement.lang.split('-')[0] || 'en'
-      },
     })
     nuxtApp.provide('shopifyPrivacy', controller)
     nuxtApp.vueApp.onUnmount(() => controller.dispose())

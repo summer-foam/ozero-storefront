@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  SHOPIFY_PRIVACY_BANNER_SRC,
+  SHOPIFY_PRIVACY_API_SRC,
   createShopifyPrivacyController,
   type ShopifyCustomerPrivacyApi,
-  type ShopifyPrivacyBannerApi,
   type ShopifyPrivacyBrowser,
 } from '../../../services/analytics/shopify-privacy.client'
 
@@ -11,7 +10,6 @@ const config = {
   storefrontAccessToken: 'public-storefront-token',
   checkoutRootDomain: 'checkout.ozero.com',
   storefrontRootDomain: 'ozero.com',
-  locale: 'en',
 }
 
 function harness() {
@@ -22,7 +20,7 @@ function harness() {
   let saleOfData = false
 
   const customerPrivacy: ShopifyCustomerPrivacyApi = {
-    currentVisitorConsent: () => ({ analytics: '', marketing: '', preferences: '', sale_of_data: '' }),
+    currentVisitorConsent: () => ({ analytics: analytics ? 'yes' : 'no', marketing: marketing ? 'yes' : 'no', preferences: '', sale_of_data: '' }),
     setTrackingConsent: (_consent, callback) => callback(),
     analyticsProcessingAllowed: vi.fn(() => {
       operations.push('analytics')
@@ -37,13 +35,8 @@ function harness() {
       return saleOfData
     }),
   }
-  const privacyBanner: ShopifyPrivacyBannerApi = {
-    loadBanner: vi.fn(async () => { operations.push('banner') }),
-    showPreferences: vi.fn(async () => {}),
-  }
   const browser: ShopifyPrivacyBrowser = {
     getCustomerPrivacy: () => customerPrivacy,
-    getPrivacyBanner: () => privacyBanner,
     addEventListener: vi.fn((_name, listener) => {
       operations.push('listen')
       listeners.add(listener)
@@ -60,7 +53,6 @@ function harness() {
     listeners,
     loadScript,
     operations,
-    privacyBanner,
     setPermissions(next: { analytics: boolean, marketing: boolean, saleOfData: boolean }) {
       analytics = next.analytics
       marketing = next.marketing
@@ -86,9 +78,8 @@ describe('Shopify privacy controller', () => {
       marketing: false,
       saleOfData: false,
     })
-    expect(context.operations).toEqual(['script', 'banner', 'analytics', 'marketing', 'saleOfData', 'listen'])
-    expect(context.loadScript).toHaveBeenCalledWith(SHOPIFY_PRIVACY_BANNER_SRC, 8000)
-    expect(context.privacyBanner.loadBanner).toHaveBeenCalledWith(config)
+    expect(context.operations).toEqual(['script', 'analytics', 'marketing', 'saleOfData', 'listen'])
+    expect(context.loadScript).toHaveBeenCalledWith(SHOPIFY_PRIVACY_API_SRC, 8000)
   })
 
   it('re-reads all permissions and publishes them when Shopify reports a consent change', async () => {
@@ -141,7 +132,6 @@ describe('Shopify privacy controller', () => {
     await context.controller.initialize()
 
     expect(context.loadScript).toHaveBeenCalledOnce()
-    expect(context.privacyBanner.loadBanner).toHaveBeenCalledOnce()
   })
 
   it('removes the consent listener on dispose', async () => {
@@ -156,17 +146,17 @@ describe('Shopify privacy controller', () => {
     expect(context.controller.getPermissions()).toEqual({ ready: true, analytics: true, marketing: false, saleOfData: false })
   })
 
-  it('cannot publish permissions or attach a listener when disposed during banner initialization', async () => {
+  it('cannot publish permissions or attach a listener when disposed during script initialization', async () => {
     const context = harness()
-    let finishBanner!: () => void
-    vi.mocked(context.privacyBanner.loadBanner).mockReturnValueOnce(new Promise(resolve => {
-      finishBanner = resolve
+    let finishScript!: () => void
+    context.loadScript.mockReturnValueOnce(new Promise(resolve => {
+      finishScript = resolve
     }))
     const initialization = context.controller.initialize()
-    await vi.waitFor(() => expect(context.privacyBanner.loadBanner).toHaveBeenCalledOnce())
+    await vi.waitFor(() => expect(context.loadScript).toHaveBeenCalledOnce())
 
     context.controller.dispose()
-    finishBanner()
+    finishScript()
 
     await expect(initialization).rejects.toThrow('disposed')
     expect(context.customerPrivacy.analyticsProcessingAllowed).not.toHaveBeenCalled()
@@ -175,11 +165,11 @@ describe('Shopify privacy controller', () => {
     await expect(context.controller.initialize()).rejects.toThrow('disposed')
   })
 
-  it('times out a stalled banner initialization and permits a new attempt', async () => {
+  it('times out a stalled script initialization and permits a new attempt', async () => {
     vi.useFakeTimers()
     try {
       const context = harness()
-      vi.mocked(context.privacyBanner.loadBanner)
+      context.loadScript
         .mockReturnValueOnce(new Promise(() => {}))
         .mockResolvedValueOnce(undefined)
       const controller = createShopifyPrivacyController({ ...config, initializationTimeoutMs: 25 }, {
@@ -194,51 +184,12 @@ describe('Shopify privacy controller', () => {
       expect(controller.getPermissions()).toEqual({ ready: false, analytics: false, marketing: false, saleOfData: false })
 
       await controller.initialize()
-      expect(context.privacyBanner.loadBanner).toHaveBeenCalledTimes(2)
+      expect(context.loadScript).toHaveBeenCalledTimes(2)
       expect(controller.getPermissions().ready).toBe(true)
     }
     finally {
       vi.useRealTimers()
     }
-  })
-
-  it('opens Shopify preferences with the custom storefront configuration', async () => {
-    const context = harness()
-
-    await context.controller.showPreferences()
-
-    expect(context.privacyBanner.showPreferences).toHaveBeenCalledWith(config)
-  })
-
-  it('does not open preferences after disposal during the initialization await', async () => {
-    const context = harness()
-    await context.controller.initialize()
-    const opening = context.controller.showPreferences()
-    context.controller.dispose()
-    await expect(opening).rejects.toThrow('disposed')
-    expect(context.privacyBanner.showPreferences).not.toHaveBeenCalled()
-  })
-
-  it('uses the current locale when preferences reopen after client-side navigation', async () => {
-    const context = harness()
-    let locale = 'en'
-    const localizedConfig = { ...config, locale: undefined }
-    const controller = createShopifyPrivacyController(localizedConfig, {
-      browser: context.browser,
-      loadScript: context.loadScript,
-      getLocale: () => locale,
-    })
-    await controller.initialize()
-    locale = 'ja'
-
-    await controller.showPreferences()
-
-    expect(context.privacyBanner.showPreferences).toHaveBeenCalledWith({
-      storefrontAccessToken: config.storefrontAccessToken,
-      checkoutRootDomain: config.checkoutRootDomain,
-      storefrontRootDomain: config.storefrontRootDomain,
-      locale: 'ja',
-    })
   })
 
   it.each([
@@ -275,24 +226,13 @@ describe('Shopify privacy controller', () => {
     await expect(controller.initialize()).rejects.toThrow('NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN')
 
     expect(context.loadScript).not.toHaveBeenCalled()
-    expect(context.privacyBanner.loadBanner).not.toHaveBeenCalled()
     expect(controller.getPermissions()).toEqual({ ready: false, analytics: false, marketing: false, saleOfData: false })
-    await expect(controller.showPreferences()).rejects.toThrow('not configured')
   })
 
-  it('uses the configured myshopify hostname unchanged for both consent initialization and preferences', async () => {
+  it('accepts a configured myshopify host unchanged', async () => {
     const context = harness()
-    const options = { ...config, checkoutRootDomain: 'ozero-store.myshopify.com', storefrontRootDomain: 'ozero.cc' }
-    const controller = createShopifyPrivacyController(options, {
-      browser: context.browser,
-      loadScript: context.loadScript,
-    })
-
+    const controller = createShopifyPrivacyController({ ...config, checkoutRootDomain: 'ozero-store.myshopify.com' }, { browser: context.browser, loadScript: context.loadScript })
     await controller.initialize()
-    await controller.showPreferences()
-
-    expect(context.privacyBanner.loadBanner).toHaveBeenCalledWith(options)
-    expect(context.privacyBanner.showPreferences).toHaveBeenCalledWith(options)
     expect(controller.getPermissions().ready).toBe(true)
   })
 
@@ -308,7 +248,6 @@ describe('Shopify privacy controller', () => {
     await expect(failure).rejects.toThrow('NUXT_PUBLIC_SHOPIFY_PRIVACY_STOREFRONT_ROOT_DOMAIN')
     await expect(failure).rejects.not.toThrow(config.storefrontAccessToken)
     await expect(failure).rejects.not.toThrow('https://ozero.cc')
-    expect(context.privacyBanner.loadBanner).not.toHaveBeenCalled()
     expect(controller.getPermissions()).toEqual({ ready: false, analytics: false, marketing: false, saleOfData: false })
   })
 })

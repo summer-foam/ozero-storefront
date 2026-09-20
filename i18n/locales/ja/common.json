@@ -64,6 +64,13 @@
         "KR": "韓国"
       }
     },
+    "cookieBanner": {
+      "title": "Cookie の設定",
+      "description": "当社および Shopify を含むパートナーは、Cookie を使用して、お客様に合わせた体験の提供、サイトの利用状況の分析、関連する広告の表示を行います。必須ではない Cookie は、お客様の同意がある場合にのみ使用します。",
+      "accept": "すべて許可",
+      "reject": "任意の Cookie を拒否",
+      "customize": "設定をカスタマイズ"
+    },
     "cookiePreferences": {
       "title": "Cookie の設定",
       "description": "許可する任意の Cookie を選択してください。設定はいつでも変更できます。",
@@ -76,6 +83,7 @@
       "marketing": "マーケティング",
       "marketingDescription": "当社および Shopify を含むパートナーによる広告のパーソナライズを許可します。",
       "save": "設定を保存",
+      "savePending": "前の Cookie 設定を保存しています。しばらく待ってからもう一度お試しください。",
       "saveError": "Cookie 設定を保存できませんでした。もう一度お試しください。"
     },
     "footer": {

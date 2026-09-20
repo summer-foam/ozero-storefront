@@ -14,6 +14,8 @@ export function useNewsletterPopup() {
   const trigger = ref<NewsletterPopupTrigger | null>(null)
   const route = useRoute()
   const { track } = useAnalytics()
+  const { $shopifyPrivacy } = useNuxtApp()
+  let unsubscribePrivacy: (() => void) | undefined
   let delayTimer: number | null = null
 
   function analyticsPayload(activeTrigger: NewsletterPopupTrigger | null): NewsletterAnalyticsPayload {
@@ -55,7 +57,8 @@ export function useNewsletterPopup() {
   }
 
   function canAutoOpen() {
-    return !isBlockedRoute()
+    return $shopifyPrivacy?.hasConsent() === true
+      && !isBlockedRoute()
       && !isSubscribed()
       && !hasSeenThisSession()
       && !isInCloseCooldown()
@@ -101,14 +104,23 @@ export function useNewsletterPopup() {
     open('exit_intent')
   }
 
-  onMounted(() => {
+  function scheduleAfterConsent() {
+    if (delayTimer !== null || isOpen.value || !canAutoOpen()) return
     delayTimer = window.setTimeout(() => {
+      delayTimer = null
       open('delay')
     }, DELAY_MS)
+  }
+
+  onMounted(() => {
+    // Give the consent banner priority over automatic promotional overlays.
+    scheduleAfterConsent()
+    unsubscribePrivacy = $shopifyPrivacy?.subscribe(scheduleAfterConsent)
     document.addEventListener('mouseleave', onExitIntent)
   })
 
   onUnmounted(() => {
+    unsubscribePrivacy?.()
     if (delayTimer) window.clearTimeout(delayTimer)
     document.removeEventListener('mouseleave', onExitIntent)
   })

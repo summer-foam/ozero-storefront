@@ -64,6 +64,13 @@
         "KR": "South Korea"
       }
     },
+    "cookieBanner": {
+      "title": "Your cookie choices",
+      "description": "We and our partners, including Shopify, use cookies to personalize your experience, understand how you use our site, and show relevant ads. Optional cookies are used only with your permission.",
+      "accept": "Accept all",
+      "reject": "Reject optional cookies",
+      "customize": "Customize settings"
+    },
     "cookiePreferences": {
       "title": "Cookie preferences",
       "description": "Choose which optional cookies you allow. You can change your choices at any time.",
@@ -76,6 +83,7 @@
       "marketing": "Marketing",
       "marketingDescription": "Allow us and our partners, including Shopify, to personalize advertising.",
       "save": "Save choices",
+      "savePending": "Your previous cookie choice is still being saved. Please wait and try again.",
       "saveError": "Unable to save cookie settings. Please try again."
     },
     "footer": {

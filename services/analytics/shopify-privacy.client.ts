@@ -1,6 +1,6 @@
 import type { PrivacyPermissions, TrackingPreferences } from '../../types/analytics'
 
-export const SHOPIFY_PRIVACY_BANNER_SRC = 'https://cdn.shopify.com/shopifycloud/privacy-banner/storefront-banner.js'
+export const SHOPIFY_PRIVACY_API_SRC = 'https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js'
 
 const UNKNOWN_PERMISSIONS: PrivacyPermissions = {
   ready: false,
@@ -13,18 +13,8 @@ export interface ShopifyPrivacyConfig {
   storefrontAccessToken: string
   checkoutRootDomain: string
   storefrontRootDomain: string
-  locale?: string
-  country?: string
   scriptTimeoutMs?: number
   initializationTimeoutMs?: number
-}
-
-export interface ShopifyPrivacyBannerConfig {
-  storefrontAccessToken: string
-  checkoutRootDomain: string
-  storefrontRootDomain: string
-  locale?: string
-  country?: string
 }
 
 export interface ShopifyCustomerPrivacyApi {
@@ -38,14 +28,8 @@ export interface ShopifyCustomerPrivacyApi {
   saleOfDataAllowed(): boolean
 }
 
-export interface ShopifyPrivacyBannerApi {
-  loadBanner(config: ShopifyPrivacyBannerConfig): Promise<void>
-  showPreferences(config?: ShopifyPrivacyBannerConfig): Promise<void>
-}
-
 export interface ShopifyPrivacyBrowser {
   getCustomerPrivacy(): ShopifyCustomerPrivacyApi | undefined
-  getPrivacyBanner(): ShopifyPrivacyBannerApi | undefined
   addEventListener(name: 'visitorConsentCollected', listener: EventListener): void
   removeEventListener(name: 'visitorConsentCollected', listener: EventListener): void
 }
@@ -56,14 +40,20 @@ export interface ShopifyPrivacyController {
   subscribe(listener: (permissions: PrivacyPermissions) => void): () => void
   getPreferences(): Promise<TrackingPreferences>
   savePreferences(preferences: TrackingPreferences): Promise<void>
-  showPreferences(): Promise<void>
+  hasConsent(): boolean | null
   dispose(): void
 }
 
 export interface ShopifyPrivacyDependencies {
   browser?: ShopifyPrivacyBrowser
   loadScript?: (src: string, timeoutMs: number) => Promise<void>
-  getLocale?: () => string | undefined
+}
+
+export class ShopifyPrivacySavePendingError extends Error {
+  constructor() {
+    super('Shopify privacy save timed out or is still pending')
+    this.name = 'ShopifyPrivacySavePendingError'
+  }
 }
 
 export class ShopifyPrivacyConfigurationError extends Error {
@@ -75,13 +65,11 @@ export class ShopifyPrivacyConfigurationError extends Error {
 
 type ShopifyWindow = Window & {
   Shopify?: { customerPrivacy?: ShopifyCustomerPrivacyApi }
-  privacyBanner?: ShopifyPrivacyBannerApi
 }
 
 function browserApi(): ShopifyPrivacyBrowser {
   return {
     getCustomerPrivacy: () => (window as ShopifyWindow).Shopify?.customerPrivacy,
-    getPrivacyBanner: () => (window as ShopifyWindow).privacyBanner,
     addEventListener: (name, listener) => document.addEventListener(name, listener),
     removeEventListener: (name, listener) => document.removeEventListener(name, listener),
   }
@@ -107,12 +95,12 @@ function loadScript(src: string, timeoutMs: number): Promise<void> {
     const onError = () => {
       cleanup()
       script.remove()
-      reject(new Error('Shopify privacy banner script failed to load'))
+      reject(new Error('Shopify privacy API script failed to load'))
     }
     const timeout = window.setTimeout(() => {
       cleanup()
       script.remove()
-      reject(new Error('Shopify privacy banner script timed out'))
+      reject(new Error('Shopify privacy API script timed out'))
     }, timeoutMs)
 
     script.addEventListener('load', onLoad, { once: true })
@@ -124,16 +112,6 @@ function loadScript(src: string, timeoutMs: number): Promise<void> {
       document.head.append(script)
     }
   })
-}
-
-function bannerConfig(config: ShopifyPrivacyConfig, locale = config.locale): ShopifyPrivacyBannerConfig {
-  return {
-    storefrontAccessToken: config.storefrontAccessToken,
-    checkoutRootDomain: config.checkoutRootDomain,
-    storefrontRootDomain: config.storefrontRootDomain,
-    ...(locale ? { locale } : {}),
-    ...(config.country ? { country: config.country } : {}),
-  }
 }
 
 function canInitialize(config: ShopifyPrivacyConfig): boolean {
@@ -173,12 +151,12 @@ export function createShopifyPrivacyController(
 ): ShopifyPrivacyController {
   const browser = dependencies.browser ?? browserApi()
   const scriptLoader = dependencies.loadScript ?? loadScript
-  const currentOptions = () => bannerConfig(config, dependencies.getLocale?.() ?? config.locale)
   const enabled = canInitialize(config)
   const subscribers = new Set<(permissions: PrivacyPermissions) => void>()
   const consentListener: EventListener = () => refreshPermissions()
   let permissions = { ...UNKNOWN_PERMISSIONS }
   let initialization: Promise<void> | null = null
+  let preferenceSave: Promise<void> | null = null
   let initialized = false
   let listening = false
   let disposed = false
@@ -199,10 +177,12 @@ export function createShopifyPrivacyController(
   function readPermissions(): PrivacyPermissions {
     const api = browser.getCustomerPrivacy()
     if (!api) throw new Error('Shopify Customer Privacy API is unavailable')
+    const consent = api.currentVisitorConsent()
     return {
       ready: true,
-      analytics: api.analyticsProcessingAllowed(),
-      marketing: api.marketingAllowed(),
+      // Global opt-in: regional permission alone is not a visitor's choice.
+      analytics: api.analyticsProcessingAllowed() && consent.analytics === 'yes',
+      marketing: api.marketingAllowed() && consent.marketing === 'yes',
       saleOfData: api.saleOfDataAllowed(),
     }
   }
@@ -228,11 +208,7 @@ export function createShopifyPrivacyController(
       if (disposed || attempt !== generation) throw new Error('Shopify privacy controller is disposed')
     }
     const work = (async () => {
-      await scriptLoader(SHOPIFY_PRIVACY_BANNER_SRC, config.scriptTimeoutMs ?? 8000)
-      ensureActive()
-      const banner = browser.getPrivacyBanner()
-      if (!banner) throw new Error('Shopify privacy banner API is unavailable')
-      await banner.loadBanner(currentOptions())
+      await scriptLoader(SHOPIFY_PRIVACY_API_SRC, config.scriptTimeoutMs ?? 8000)
       ensureActive()
       const next = readPermissions()
       ensureActive()
@@ -281,7 +257,9 @@ export function createShopifyPrivacyController(
     },
     async savePreferences(preferences) {
       const api = await preferenceApi()
-      await withTimeout(new Promise<void>((resolve, reject) => {
+      // A timeout cannot cancel the SDK cookie write. Never overlap saves.
+      if (preferenceSave) throw new ShopifyPrivacySavePendingError()
+      const request = new Promise<void>((resolve, reject) => {
         api.setTrackingConsent({
           analytics: preferences.analytics,
           marketing: preferences.marketing,
@@ -294,22 +272,38 @@ export function createShopifyPrivacyController(
           if (result?.error) reject(new Error('Unable to save Shopify privacy preferences'))
           else resolve()
         })
-      }), 10_000, 'Shopify privacy preferences save timed out')
+      })
+      preferenceSave = request
+      const clearPending = () => { if (preferenceSave === request) preferenceSave = null }
+      void request.then(() => {
+        clearPending()
+        if (!disposed) refreshPermissions()
+      }, clearPending)
+      try {
+        await withTimeout(request, 10_000, 'Shopify privacy preferences save timed out')
+      }
+      catch (error) {
+        if (preferenceSave === request) throw new ShopifyPrivacySavePendingError()
+        throw error
+      }
       if (disposed) throw new Error('Shopify privacy controller is disposed')
-      refreshPermissions()
     },
     getPermissions: () => ({ ...permissions }),
     subscribe(listener) {
       subscribers.add(listener)
       return () => subscribers.delete(listener)
     },
-    async showPreferences() {
-      if (!enabled) throw new Error('Shopify privacy is not configured')
-      await initialize()
-      if (disposed) throw new Error('Shopify privacy controller is disposed')
-      const banner = browser.getPrivacyBanner()
-      if (!banner) throw new Error('Shopify privacy banner API is unavailable')
-      await banner.showPreferences(currentOptions())
+    hasConsent() {
+      if (disposed || !permissions.ready) return null
+      try {
+        const consent = browser.getCustomerPrivacy()?.currentVisitorConsent()
+        if (!consent) return null
+        return [consent.analytics, consent.marketing, consent.preferences]
+          .some(value => value === 'yes' || value === 'no')
+      }
+      catch {
+        return null
+      }
     },
     dispose() {
       if (disposed) return

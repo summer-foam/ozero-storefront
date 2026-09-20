@@ -29,11 +29,10 @@ window.__ozeroTestConsent = {analytics:false, marketing:false, saleOfData:false}
 window.Shopify = { customerPrivacy: {
  analyticsProcessingAllowed: () => window.__ozeroTestConsent.analytics,
  marketingAllowed: () => window.__ozeroTestConsent.marketing,
+ currentVisitorConsent: () => ({analytics: window.__ozeroTestConsent.analytics ? "yes" : "no", marketing: window.__ozeroTestConsent.marketing ? "yes" : "no", preferences: "no", sale_of_data: window.__ozeroTestConsent.saleOfData ? "yes" : "no"}),
+ setTrackingConsent: (consent, callback) => { Object.assign(window.__ozeroTestConsent, consent); document.dispatchEvent(new Event("visitorConsentCollected")); callback(); },
  saleOfDataAllowed: () => window.__ozeroTestConsent.saleOfData
 }};
-window.privacyBanner = {
- loadBanner: async () => {}, showPreferences: async () => {}
-};
 """
 
 with sync_playwright() as p:
@@ -49,7 +48,7 @@ with sync_playwright() as p:
             request = route.request
             parsed = urlparse(request.url)
             if parsed.hostname not in ['localhost', '127.0.0.1']:
-                if parsed.path.endswith('/privacy-banner/storefront-banner.js'):
+                if parsed.path.endswith('/consent-tracking-api/v0.1/consent-tracking-api.js'):
                     route.fulfill(content_type='text/javascript', body=privacy_script)
                 elif parsed.hostname == 'www.googletagmanager.com' and parsed.path == '/gtm.js':
                     gtm_requests.append('gtm.js')

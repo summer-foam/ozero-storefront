@@ -12,6 +12,15 @@
     <p v-if="error" role="alert" class="text-xs text-red-200">
       {{ $t('common.footer.cookieSettingsError') }}
     </p>
+    <CookieConsentBanner
+      v-if="bannerVisible"
+      :open="!preferencesOpen"
+      :busy="pending || saving"
+      :error="saveError ? saveErrorMessage : error ? $t('common.footer.cookieSettingsError') : undefined"
+      @accept="acceptAll"
+      @reject="rejectAll"
+      @customize="showPreferences"
+    />
     <UModal
       :open="preferencesOpen"
       :title="$t('common.cookiePreferences.title')"
@@ -52,7 +61,7 @@
           >
             {{ $t('common.footer.privacy') }}
           </NuxtLink>
-          <p v-if="saveError" role="alert" class="text-sm text-red-700">{{ $t('common.cookiePreferences.saveError') }}</p>
+          <p v-if="saveError" role="alert" class="text-sm text-red-700">{{ saveErrorMessage }}</p>
         </div>
       </template>
       <template #footer>
@@ -68,7 +77,12 @@
 </template>
 
 <script setup lang="ts">
-const { pending, error, showPreferences, preferences, preferencesOpen, saving, saveError, savePreferences } = useTrackingConsent()
+import CookieConsentBanner from './CookieConsentBanner.vue'
+const { pending, error, showPreferences, preferences, preferencesOpen, saving, saveError, savePreferences, bannerVisible, acceptAll, rejectAll } = useTrackingConsent()
+const { t } = useI18n()
+const saveErrorMessage = computed(() => t(saveError.value?.name === 'ShopifyPrivacySavePendingError'
+  ? 'common.cookiePreferences.savePending'
+  : 'common.cookiePreferences.saveError'))
 const localePath = useLocalePath()
 const route = useRoute()
 let scrollToPolicyTop = false

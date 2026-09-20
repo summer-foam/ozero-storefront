@@ -2,9 +2,9 @@
 
 The Nuxt storefront treats Shopify Customer Privacy as the source of truth. Until Shopify reports a ready permission state, the application keeps all four Google consent signals denied and does not load GTM. A `visitorConsentCollected` event causes the application to re-read Shopify's granular permissions; newsletter email opt-in never changes tracking consent.
 
-Shopify's current custom-storefront integration loads `https://cdn.shopify.com/shopifycloud/privacy-banner/storefront-banner.js`, then calls `privacyBanner.loadBanner` with a **public** Storefront API token, the checkout host, and the shared storefront root domain. The checkout and storefront must share that root domain for checkout to read the consent cookie. See [Shopify Customer Privacy API](https://shopify.dev/docs/api/customer-privacy).
+This custom-storefront integration loads Shopify's standalone `https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js`, without rendering the native banner or writing consent on startup. User-initiated saves pass a **public** Storefront API token, the checkout host, the shared storefront root domain and `headlessStorefront: true` to `setTrackingConsent`. The checkout and storefront must share that root domain for checkout to read the consent cookie. See [Shopify Customer Privacy API](https://shopify.dev/docs/api/customer-privacy).
 
-The footer **Cookie settings** action opens a storefront-owned preference modal and reads/writes choices through Shopify Customer Privacy. It does not depend on the native banner being enabled for the visitor. Shopify's automatic banner remains configured as before. See [Cookie settings](../cookie-settings.md) for the SDK rendering issue and regression coverage.
+The footer **Cookie settings** action opens a storefront-owned preference modal and reads/writes choices through Shopify Customer Privacy. It does not depend on the native banner being enabled for the visitor. A matching storefront-owned banner appears globally when no explicit Cookie choice exists; the Nuxt app does not load Shopify's bundled banner. Backend checkout privacy settings are unchanged. See [Cookie settings](../cookie-settings.md) for the SDK rendering issue and regression coverage.
 
 ## Runtime configuration
 
@@ -16,7 +16,7 @@ Configure the three `runtimeConfig.public.shopifyPrivacy` strings supplied by de
 | `NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN` | `checkoutRootDomain` | The exact verified checkout hostname, without a scheme or path. Depending on the final Shopify domain setup this might be `ozero.com` or a subdomain such as `checkout.ozero.com`; verify it in Shopify Admin rather than assuming either. |
 | `NUXT_PUBLIC_SHOPIFY_PRIVACY_STOREFRONT_ROOT_DOMAIN` | `storefrontRootDomain` | The shared top-level cookie domain, `ozero.com` in production. |
 
-All three values default to empty. Missing values or a token with a recognized private Shopify prefix keep the banner disabled and permissions unknown. The privacy script has an eight-second load timeout, and the complete initialization has a ten-second deadline that also covers Shopify's `loadBanner` promise. A later click on **Cookie settings** retries a failed initialization.
+All three values default to empty. Missing values or a token with a recognized private Shopify prefix keep the SDK disabled and permissions unknown; the custom UI remains available and shows an error when a user action cannot complete. The privacy script has an eight-second load timeout, and the complete initialization has a ten-second deadline for SDK initialization. A later click on **Cookie settings** retries a failed initialization.
 
 Local and staging environments must use their own public token and checkout configuration. If the storefront and checkout do not share a root domain, browser tests can verify the Nuxt consent gate and banner interaction, but cannot prove that checkout honors the storefront cookie.
 
@@ -74,11 +74,11 @@ The Nuxt mapping is:
 
 | Shopify permission | Google consent |
 | --- | --- |
-| `analyticsProcessingAllowed()` | `analytics_storage` |
-| `marketingAllowed()` | `ad_storage` |
-| `marketingAllowed() && saleOfDataAllowed()` | `ad_user_data`, `ad_personalization` |
+| `consent.analytics === "yes" && analyticsProcessingAllowed()` | `analytics_storage` |
+| `consent.marketing === "yes" && marketingAllowed()` | `ad_storage` |
+| `consent.marketing === "yes" && marketingAllowed() && saleOfDataAllowed()` | `ad_user_data`, `ad_personalization` |
 
-This means analytics-only consent does not enable Ads. Marketing permission without sale-of-data permission does not enable advertising user data or personalization.
+Here `consent` is returned by `currentVisitorConsent()`. The storefront applies explicit opt-in globally, including regions where Shopify would otherwise allow processing by default. This means analytics-only consent does not enable Ads. Marketing permission without sale-of-data permission does not enable advertising user data or personalization.
 
 ## Template tests
 
@@ -100,7 +100,7 @@ Record the exported `.tpl` template version and GTM container version here after
 
 Keep real reporting disabled until the GTM container and GA4 property exist. In a non-production browser configured with test credentials:
 
-1. Open both English and Japanese routes and confirm the Shopify banner language.
+1. Open English, Japanese and Korean routes and confirm the custom banner language.
 2. Grant analytics only; verify `analytics_storage=granted` and all Ads fields remain denied.
 3. Grant marketing while sale of data remains blocked; verify `ad_storage=granted`, with `ad_user_data` and `ad_personalization` denied.
 4. Reopen preferences from the footer, withdraw consent, and confirm both Shopify's allowed methods and the `ozero_consent_update` event return to denied.

@@ -11,7 +11,8 @@ mockNuxtImport('useRoute', () => () => currentRoute)
 const privacy = vi.hoisted(() => ({
   initialize: vi.fn(async () => {}),
   getPermissions: vi.fn(() => ({ ready: false, analytics: false, marketing: false, saleOfData: false })),
-  subscribe: vi.fn(() => () => {}),
+  subscribe: vi.fn<(listener: { (permissions: { ready: boolean; analytics: boolean; marketing: boolean; saleOfData: boolean }): void }) => () => void>(() => () => {}),
+  hasConsent: vi.fn<() => boolean | null>(() => true),
   showPreferences: vi.fn(async () => {}),
   getPreferences: vi.fn<() => Promise<{ analytics: boolean; marketing: boolean; preferences: boolean }>>(),
   savePreferences: vi.fn<() => Promise<void>>(),
@@ -27,7 +28,9 @@ afterEach(() => { for (const wrapper of wrappers.splice(0)) wrapper.unmount() })
 
 function mountButton() {
   const wrapper = mount(CookieSettingsButton, {
+    attachTo: document.body,
     global: { stubs: {
+      teleport: true,
       NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
       UModal: { name: 'UModal', props: ['open', 'content'], template: '<div v-if="open"><slot name="body" /><slot name="footer" /></div>' },
       UButton: { props: ['disabled', 'loading'], template: '<button :disabled="disabled || loading"><slot /></button>' },
@@ -41,6 +44,8 @@ describe('CookieSettingsButton', () => {
   beforeEach(() => {
     currentRoute.path = '/'
     vi.restoreAllMocks()
+    privacy.initialize.mockReset().mockResolvedValue(undefined)
+    privacy.hasConsent.mockReset().mockReturnValue(true)
     privacy.getPermissions.mockClear()
     privacy.subscribe.mockClear()
     privacy.showPreferences.mockClear()
@@ -172,4 +177,130 @@ describe('CookieSettingsButton', () => {
     expect(wrapper.find('input[name="analytics"]').exists()).toBe(false)
   })
 
+})
+
+describe('First-visit Cookie banner', () => {
+  beforeEach(() => {
+    privacy.initialize.mockReset().mockResolvedValue(undefined)
+    privacy.hasConsent.mockReset().mockReturnValue(false)
+    privacy.subscribe.mockReset().mockReturnValue(() => {})
+    privacy.getPreferences.mockReset().mockResolvedValue({ analytics: false, marketing: false, preferences: false })
+    privacy.savePreferences.mockReset().mockResolvedValue(undefined)
+  })
+
+  it('automatically shows actions without writing a choice', async () => {
+    const wrapper = mountButton()
+    await flushPromises()
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(true)
+    expect(wrapper.get('[data-test="cookie-accept"]').text()).toBe('Accept all')
+    expect(wrapper.get('[data-test="cookie-reject"]').text()).toBe('Reject optional cookies')
+    expect(privacy.savePreferences).not.toHaveBeenCalled()
+  })
+
+  it('does not flash a banner while checking a returning visitor', async () => {
+    let finish!: () => void
+    privacy.initialize.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+    privacy.hasConsent.mockReturnValue(true)
+    const wrapper = mountButton()
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
+    finish()
+    await flushPromises()
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
+  })
+
+  it.each([['accept', true], ['reject', false]] as const)('saves %s and hides only after confirmation', async (action, value) => {
+    let finish!: () => void
+    privacy.savePreferences.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+    const wrapper = mountButton()
+    await flushPromises()
+    await wrapper.get('[data-test="cookie-' + action + '"]').trigger('click')
+    expect(wrapper.get('[data-test="cookie-accept"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-test="cookie-banner"]').exists()).toBe(true)
+    expect(privacy.savePreferences).toHaveBeenCalledWith({ analytics: value, marketing: value, preferences: value })
+    finish()
+    await flushPromises()
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
+  })
+
+  it('restores the banner when customization is canceled without saving', async () => {
+    const wrapper = mountButton()
+    await flushPromises()
+    await wrapper.get('[data-test="cookie-customize"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-test="cookie-banner"]').isVisible()).toBe(false)
+    expect(wrapper.find('input[name="analytics"]').exists()).toBe(true)
+    await wrapper.get('[data-test="cookie-cancel"]').trigger('click')
+    expect(wrapper.get('[data-test="cookie-banner"]').isVisible()).toBe(true)
+    expect(privacy.savePreferences).not.toHaveBeenCalled()
+  })
+
+  it('hides the banner after saving custom preferences', async () => {
+    const wrapper = mountButton()
+    await flushPromises()
+    await wrapper.get('[data-test="cookie-customize"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('input[name="preferences"]').setValue(true)
+    await wrapper.get('[data-test="cookie-save"]').trigger('click')
+    await flushPromises()
+    expect(privacy.savePreferences).toHaveBeenCalledWith({ analytics: false, marketing: false, preferences: true })
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
+  })
+
+  it('keeps a failed save retryable and does not dismiss the prompt', async () => {
+    privacy.savePreferences.mockRejectedValueOnce(new Error('network unavailable'))
+    const wrapper = mountButton()
+    await flushPromises()
+    await wrapper.get('[data-test="cookie-reject"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-test="cookie-banner"] [role="alert"]').text()).toContain('Unable to save')
+    expect(wrapper.get('[data-test="cookie-reject"]').attributes('disabled')).toBeUndefined()
+    await wrapper.get('[data-test="cookie-reject"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
+  })
+
+  it('offers retryable actions if SDK initialization fails', async () => {
+    privacy.initialize.mockRejectedValueOnce(new Error('blocked'))
+    privacy.hasConsent.mockReturnValue(null)
+    const wrapper = mountButton()
+    await flushPromises()
+    expect(wrapper.get('[data-test="cookie-banner"]').exists()).toBe(true)
+    await wrapper.get('[data-test="cookie-customize"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('input[name="analytics"]').exists()).toBe(true)
+  })
+
+  it('rechecks Shopify rather than a persistent UI dismissal flag after cookies are cleared', async () => {
+    privacy.hasConsent.mockReturnValue(true)
+    const returning = mountButton()
+    await flushPromises()
+    expect(returning.find('[data-test="cookie-banner"]').exists()).toBe(false)
+    returning.unmount()
+    privacy.hasConsent.mockReturnValue(false)
+    const fresh = mountButton()
+    await flushPromises()
+    expect(fresh.find('[data-test="cookie-banner"]').exists()).toBe(true)
+  })
+
+  it('updates the prompt when another consent consumer publishes a change', async () => {
+    let notify!: (permissions: { ready: boolean; analytics: boolean; marketing: boolean; saleOfData: boolean }) => void
+    privacy.subscribe.mockImplementationOnce(listener => { notify = listener; return () => {} })
+    const wrapper = mountButton()
+    await flushPromises()
+    privacy.hasConsent.mockReturnValue(true)
+    notify({ ready: true, analytics: false, marketing: false, saleOfData: false })
+    await flushPromises()
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
+  })
+
+  it('does not update an unmounted view after initialization completes', async () => {
+    let finish!: () => void
+    privacy.initialize.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+    const wrapper = mountButton()
+    wrapper.unmount()
+    privacy.hasConsent.mockClear()
+    finish()
+    await flushPromises()
+    expect(privacy.hasConsent).not.toHaveBeenCalled()
+  })
 })

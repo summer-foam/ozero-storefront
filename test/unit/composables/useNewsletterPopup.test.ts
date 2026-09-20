@@ -20,6 +20,17 @@ const routeMock = vi.hoisted(() => ({
 
 mockNuxtImport('useRoute', () => () => routeMock)
 
+const privacy = vi.hoisted(() => ({
+  initialize: vi.fn(async () => {}),
+  getPermissions: vi.fn(() => ({ ready: false, analytics: false, marketing: false, saleOfData: false })),
+  hasConsent: vi.fn<() => boolean | null>(() => true),
+  subscribe: vi.fn<(listener: () => void) => () => void>(() => () => {}),
+  dispose: vi.fn(),
+}))
+vi.mock('~~/services/analytics/shopify-privacy.client', () => ({
+  createShopifyPrivacyController: () => privacy,
+}))
+
 type NewsletterPopupState = ReturnType<typeof useNewsletterPopup>
 
 async function mountPopup() {
@@ -35,6 +46,8 @@ async function mountPopup() {
 
 describe('useNewsletterPopup', () => {
   beforeEach(async () => {
+    privacy.hasConsent.mockReset().mockReturnValue(true)
+    privacy.subscribe.mockClear()
     localStorage.clear()
     sessionStorage.clear()
     routeMock.path = '/'
@@ -169,6 +182,22 @@ describe('useNewsletterPopup', () => {
 
     expect(localStorage.getItem('newsletter_popup_subscribed')).toBe('true')
     expect(localStorage.getItem('newsletter_coupon_copied')).toBe('true')
+    wrapper.unmount()
+  })
+
+  it.each([false, null])('waits for a cookie decision (%s) before automatic promotions', async (consent) => {
+    privacy.hasConsent.mockReturnValue(consent)
+    const { popup, wrapper } = await mountPopup()
+    await vi.advanceTimersByTimeAsync(8000)
+    document.dispatchEvent(new MouseEvent('mouseleave', { clientY: -1 }))
+    expect(popup.isOpen.value).toBe(false)
+    expect(sessionStorage.getItem('newsletter_popup_seen_session')).toBeNull()
+    privacy.hasConsent.mockReturnValue(true)
+    for (const [listener] of privacy.subscribe.mock.calls) listener()
+    await vi.advanceTimersByTimeAsync(7999)
+    expect(popup.isOpen.value).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(popup.isOpen.value).toBe(true)
     wrapper.unmount()
   })
 })

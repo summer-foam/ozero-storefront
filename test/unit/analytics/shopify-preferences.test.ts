@@ -16,24 +16,22 @@ function harness(options = config) {
     currentVisitorConsent: vi.fn(() => ({ analytics: 'yes', marketing: 'no', preferences: '', sale_of_data: 'no' })),
     setTrackingConsent: vi.fn((_consent: unknown, callback: (result?: { error?: string }) => void) => callback()),
   }
-  const banner = { loadBanner: vi.fn(async () => {}), showPreferences: vi.fn(async () => {}) }
+  const loadScript = vi.fn(async (_src: string, _timeoutMs: number) => {})
   const controller = createShopifyPrivacyController(options, {
     browser: {
       getCustomerPrivacy: () => api,
-      getPrivacyBanner: () => banner,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     },
-    loadScript: vi.fn(async () => {}),
+    loadScript,
   })
-  return { api, banner, controller }
+  return { api, loadScript, controller }
 }
 
 describe('Shopify preference persistence', () => {
   it('reads choices without a rendered banner and without writing consent', async () => {
-    const { api, banner, controller } = harness()
+    const { api, controller } = harness()
     expect(await controller.getPreferences()).toEqual({ analytics: true, marketing: false, preferences: false })
-    expect(banner.showPreferences).not.toHaveBeenCalled()
     expect(api.setTrackingConsent).not.toHaveBeenCalled()
   })
 
@@ -41,7 +39,7 @@ describe('Shopify preference persistence', () => {
     const { api, controller } = harness()
     api.currentVisitorConsent.mockReturnValue({ analytics: '', marketing: '', preferences: '', sale_of_data: '' })
     expect(await controller.getPreferences()).toEqual({ analytics: false, marketing: false, preferences: false })
-    expect(controller.getPermissions().analytics).toBe(true)
+    expect(controller.getPermissions().analytics).toBe(false)
   })
 
   it('saves headless choices and refreshes permissions after Shopify confirms success', async () => {
@@ -60,6 +58,7 @@ describe('Shopify preference persistence', () => {
     expect(controller.getPermissions().analytics).toBe(true)
     api.analyticsProcessingAllowed.mockReturnValue(false)
     api.marketingAllowed.mockReturnValue(true)
+    api.currentVisitorConsent.mockReturnValue({ analytics: 'no', marketing: 'yes', preferences: 'yes', sale_of_data: 'no' })
     complete()
     await saving
     expect(controller.getPermissions()).toEqual({ ready: true, analytics: false, marketing: true, saleOfData: false })
@@ -105,5 +104,77 @@ describe('Shopify preference persistence', () => {
     complete()
     await expect(saving).rejects.toThrow('disposed')
     expect(controller.getPermissions().analytics).toBe(true)
+  })
+})
+
+describe('First-visit consent decisions', () => {
+  it.each([
+    ['', '', '', '', false],
+    ['', '', '', 'no', false],
+    ['no', 'no', 'no', '', true],
+    ['yes', 'yes', 'yes', '', true],
+    ['no', 'yes', 'no', 'no', true],
+    ['', 'yes', '', '', true],
+  ])('distinguishes explicit choices (%s/%s/%s, sale=%s)', async (analytics, marketing, preferences, sale_of_data, expected) => {
+    const { api, controller } = harness()
+    api.currentVisitorConsent.mockReturnValue({ analytics, marketing, preferences, sale_of_data })
+    expect(controller.hasConsent()).toBeNull()
+    await controller.initialize()
+    expect(controller.hasConsent()).toBe(expected)
+    expect(api.setTrackingConsent).not.toHaveBeenCalled()
+  })
+
+  it('prompts again when the SDK reports cleared cookies on the next visit', async () => {
+    const { api, controller } = harness()
+    await controller.initialize()
+    expect(controller.hasConsent()).toBe(true)
+    api.currentVisitorConsent.mockReturnValue({ analytics: '', marketing: '', preferences: '', sale_of_data: '' })
+    expect(controller.hasConsent()).toBe(false)
+  })
+
+  it('denies optional tracking before explicit choice even when regional permissions allow it', async () => {
+    const { api, controller } = harness()
+    api.currentVisitorConsent.mockReturnValue({ analytics: '', marketing: '', preferences: '', sale_of_data: '' })
+    api.marketingAllowed.mockReturnValue(true)
+    await controller.initialize()
+    expect(controller.getPermissions()).toEqual({ ready: true, analytics: false, marketing: false, saleOfData: false })
+  })
+
+  it('initializes without rendering the native banner or writing consent', async () => {
+    const { api, loadScript, controller } = harness()
+    await controller.initialize()
+    expect(loadScript).toHaveBeenCalledWith('https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js', 8000)
+    expect(api.setTrackingConsent).not.toHaveBeenCalled()
+  })
+
+  it('reports unavailable status if the SDK can no longer read choices', async () => {
+    const { api, controller } = harness()
+    await controller.initialize()
+    api.currentVisitorConsent.mockImplementation(() => { throw new Error('unavailable') })
+    expect(controller.hasConsent()).toBeNull()
+  })
+})
+
+describe('Shopify save ordering', () => {
+  it('blocks an overlapping opposite choice until a timed-out SDK request actually settles', async () => {
+    vi.useFakeTimers()
+    try {
+      const { api, controller } = harness()
+      let finish!: (result?: { error?: string }) => void
+      api.setTrackingConsent.mockImplementationOnce((_consent, callback) => { finish = callback })
+      const first = controller.savePreferences({ analytics: true, marketing: true, preferences: true })
+      const timeout = expect(first).rejects.toMatchObject({ name: 'ShopifyPrivacySavePendingError' })
+      await vi.advanceTimersByTimeAsync(10_000)
+      await timeout
+      await expect(controller.savePreferences({ analytics: false, marketing: false, preferences: false }))
+        .rejects.toMatchObject({ name: 'ShopifyPrivacySavePendingError' })
+      expect(api.setTrackingConsent).toHaveBeenCalledTimes(1)
+      finish()
+      await Promise.resolve()
+      await controller.savePreferences({ analytics: false, marketing: false, preferences: false })
+      expect(api.setTrackingConsent).toHaveBeenCalledTimes(2)
+      expect(api.setTrackingConsent).toHaveBeenLastCalledWith(expect.objectContaining({ analytics: false, marketing: false, preferences: false }), expect.any(Function))
+    }
+    finally { vi.useRealTimers() }
   })
 })
