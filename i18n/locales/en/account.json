@@ -67,7 +67,7 @@
       "emailAddress": "Email address",
       "password": "Password",
       "confirmPassword": "Confirm password",
-      "rememberMe": "Remember me",
+      "rememberMe": "Remember me for 7 days",
       "forgotPassword": "Forgot password?",
       "continue": "CONTINUE",
       "cancel": "Cancel"

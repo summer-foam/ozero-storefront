@@ -18,7 +18,7 @@ export function useShopifyLogin(options: LoginChallengeOptions = {}) {
   }
   onMounted(() => window.addEventListener('pageshow', restoreForm))
   onBeforeUnmount(() => window.removeEventListener('pageshow', restoreForm))
-  async function continueWithEmail(email: string) {
+  async function continueWithEmail(email: string, rememberMe = false) {
     if (submitting.value) return
     submitting.value = true
     submitFailed.value = false
@@ -41,9 +41,7 @@ export function useShopifyLogin(options: LoginChallengeOptions = {}) {
         throw new Error('Login challenge is unavailable')
       }
       const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : localePath('/account/orders')
-      const result = captchaToken
-        ? await beginShopifySignIn(email, redirect, captchaToken)
-        : await beginShopifySignIn(email, redirect)
+      const result = await beginShopifySignIn(email, redirect, captchaToken, rememberMe)
       resetChallenge()
       await navigateTo(result.url, { external: true })
     } catch {

@@ -84,4 +84,19 @@ describe('persistent private customer sessions', () => {
     await expect(requireBoundCustomerSession(request)).resolves.toMatchObject({ sessionKey: 'session-binding' })
     await expect(requireWishlistSession(request)).resolves.toMatchObject({ sessionKey: 'session-binding' })
   })
+  it.each([undefined, 604800])('issues a secure cookie with persistence %s', maxAge => {
+    const request = event()
+    setCustomerCookie(request, CUSTOMER_COOKIE, 'opaque-id', maxAge)
+    const cookie = String(request.node.res.getHeader('set-cookie'))
+    expect(cookie).toContain('HttpOnly')
+    expect(cookie).toContain('Secure')
+    expect(cookie).toContain('SameSite=Lax')
+    expect(cookie).toContain('Path=/')
+    if (maxAge === undefined) {
+      expect(cookie).not.toMatch(/Max-Age|Expires/i)
+    } else {
+      expect(cookie).toContain('Max-Age=604800')
+    }
+  })
+
 })

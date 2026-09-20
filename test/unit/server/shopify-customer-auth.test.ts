@@ -56,4 +56,13 @@ describe('Shopify customer authentication boundaries', () => {
     expect(decryptSession(encryptSession({ expiresAt: 1 }, secret), secret)).toBeNull()
     expect(() => encryptSession(record, '')).toThrow()
   })
+  it.each([undefined, false, true])('normalizes persistence %s and stores it in the login transaction', (rememberMe) => {
+    const input = parseSignInInput({ email: 'buyer@example.com', rememberMe })
+    expect(input.rememberMe).toBe(rememberMe === true)
+    expect(createAuthTransaction('/account', input.rememberMe).rememberMe).toBe(rememberMe === true)
+  })
+  it.each(['true', 'false', 1, null, [], {}])('rejects a non-boolean rememberMe: %j', rememberMe => {
+    expect(() => parseSignInInput({ email: 'buyer@example.com', rememberMe })).toThrow()
+  })
+
 })

@@ -1,6 +1,6 @@
-export function beginShopifySignIn(email: string, redirect: string, captchaToken?: string) {
+export function beginShopifySignIn(email: string, redirect: string, captchaToken?: string, rememberMe = false) {
   return $fetch<{ url: string }>('/api/shopify/auth/login', {
-    method: 'POST', body: { email, redirect, ...(captchaToken ? { captchaToken } : {}) }, retry: 0,
+    method: 'POST', body: { email, redirect, rememberMe, ...(captchaToken ? { captchaToken } : {}) }, retry: 0,
   })
 }
 

@@ -26,7 +26,8 @@ export default defineEventHandler(async (event) => {
     const oldId = getCookie(event, CUSTOMER_COOKIE)
     if (oldId) await withCustomerLock(oldId, () => storage.remove(oldId))
     const sessionId = await storage.write(session)
-    setCustomerCookie(event, CUSTOMER_COOKIE, sessionId, 7 * 86400)
+    // The private transaction carries the explicit persistence choice through OAuth.
+    setCustomerCookie(event, CUSTOMER_COOKIE, sessionId, tx.rememberMe === true ? 7 * 86400 : undefined)
     return sendRedirect(event, returnTo, 303)
   } catch {
     clearCustomerCookie(event, TRANSACTION_COOKIE)

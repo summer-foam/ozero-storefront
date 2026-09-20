@@ -5,7 +5,7 @@ export class CustomerAuthError extends Error {
 }
 
 export interface AuthTransaction {
-  state: string; nonce: string; verifier: string; returnTo: string; expiresAt: number; issuedAt?: number
+  state: string; nonce: string; verifier: string; returnTo: string; expiresAt: number; issuedAt?: number; rememberMe?: boolean
 }
 
 export function customerLocale(value: unknown): 'en' | 'ja' | 'ko' {
@@ -33,17 +33,20 @@ export function safeReturnPath(value: unknown): string {
   } catch { return fallback }
 }
 
-export function createAuthTransaction(returnTo: unknown): AuthTransaction {
-  return { state: randomBytes(32).toString('base64url'), nonce: randomBytes(32).toString('base64url'), verifier: randomBytes(48).toString('base64url'), returnTo: safeReturnPath(returnTo), expiresAt: Date.now() + 10 * 60_000, issuedAt: Date.now() }
+export function createAuthTransaction(returnTo: unknown, rememberMe = false): AuthTransaction {
+  return { state: randomBytes(32).toString('base64url'), nonce: randomBytes(32).toString('base64url'), verifier: randomBytes(48).toString('base64url'), returnTo: safeReturnPath(returnTo), rememberMe, expiresAt: Date.now() + 10 * 60_000, issuedAt: Date.now() }
 }
 
-export function parseSignInInput(value: unknown): { email: string; redirect: string } {
+export function parseSignInInput(value: unknown): { email: string; redirect: string; rememberMe: boolean } {
   const body = value && typeof value === 'object' ? value as Record<string, unknown> : {}
   const email = typeof body.email === 'string' ? body.email.trim() : ''
   if (!email || email.length > 254 || /[\r\n]/.test(String(body.email)) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new CustomerAuthError(400, 'Please enter a valid email address.')
   }
-  return { email, redirect: safeReturnPath(body.redirect) }
+  if (body.rememberMe !== undefined && typeof body.rememberMe !== 'boolean') {
+    throw new CustomerAuthError(400, 'Invalid sign-in request.')
+  }
+  return { email, redirect: safeReturnPath(body.redirect), rememberMe: body.rememberMe === true }
 }
 
 export function authorizationUrl(endpoint: string, clientId: string, callback: string, tx: AuthTransaction, email?: string): string {

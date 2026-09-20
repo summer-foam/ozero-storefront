@@ -224,4 +224,13 @@ describe('email-first Shopify login route', () => {
     discovery.mockRejectedValue(new Error('private upstream detail'))
     await expect(login(event({ email: 'retry@example.com' }, 'https://shop.test', {}, '203.0.113.90').event)).rejects.toMatchObject({ statusCode: 502, statusMessage: 'Your account is temporarily unavailable. Please retry.' })
   })
+  it.each([false, true])('stores rememberMe=%s privately for the callback', async rememberMe => {
+    const request = event({ email: `remember-${rememberMe}@example.com`, redirect: '/account', rememberMe })
+    const response = await login(request.event)
+    const cookie = String(request.event.node.res.getHeader('set-cookie'))
+    const id = cookie.match(/__Host-ozero_oauth=([^;]+)/)![1]
+    expect((await customerStorage().read<AuthTransaction>(id))?.rememberMe).toBe(rememberMe)
+    expect(new URL(response.url).searchParams.has('rememberMe')).toBe(false)
+  })
+
 })

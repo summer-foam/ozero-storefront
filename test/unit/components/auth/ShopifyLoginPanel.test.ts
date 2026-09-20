@@ -5,16 +5,16 @@ import { describe, expect, it, vi } from 'vitest'
 import ShopifyLoginPanel from '~~/components/auth/ShopifyLoginPanel.vue'
 
 describe('Shopify email entry', () => {
-  it('collects only email, emits the trimmed address, and blocks resubmission while redirecting', async () => {
+  it('emits the trimmed email and default persistence, and blocks resubmission while redirecting', async () => {
     const wrapper = mount(ShopifyLoginPanel, { global: { stubs: { UButton: { template: '<button><slot /></button>' }, NuxtLinkLocale: true } } })
     const email = wrapper.get('input[type="email"]')
     expect(email.attributes('required')).toBeDefined()
     expect(wrapper.find('input[type="password"]').exists()).toBe(false)
     await email.setValue(' Shopper+saved@example.com ')
     await wrapper.get('form').trigger('submit')
-    expect(wrapper.emitted('continue')).toEqual([['Shopper+saved@example.com']])
+    expect(wrapper.emitted('continue')).toEqual([['Shopper+saved@example.com', false]])
     await wrapper.setProps({ busy: true })
-    expect(wrapper.get('button').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
     await wrapper.get('form').trigger('submit')
     expect(wrapper.emitted('continue')).toHaveLength(1)
     await wrapper.setProps({ busy: false, failed: true })
@@ -60,4 +60,22 @@ describe('Shopify email entry', () => {
     expect(wrapper.findComponent({ name: 'TurnstileChallenge' }).exists()).toBe(false)
     wrapper.unmount()
   })
+  it('starts unchecked, retains the choice on failure, and submits both remember states', async () => {
+    const wrapper = mount(ShopifyLoginPanel, { global: { stubs: { UButton: { template: '<button><slot /></button>' }, NuxtLinkLocale: true } } })
+    const checkbox = wrapper.get('[role="checkbox"]')
+    expect(checkbox.attributes('aria-checked')).toBe('false')
+    await wrapper.get('input[type="email"]').setValue('buyer@example.com')
+    await checkbox.trigger('click')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('continue')?.[0]).toEqual(['buyer@example.com', true])
+    await wrapper.setProps({ busy: true })
+    expect(checkbox.attributes('disabled')).toBeDefined()
+    await wrapper.setProps({ busy: false, failed: true })
+    expect(checkbox.attributes('aria-checked')).toBe('true')
+    await checkbox.trigger('click')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('continue')?.[1]).toEqual(['buyer@example.com', false])
+    wrapper.unmount()
+  })
+
 })

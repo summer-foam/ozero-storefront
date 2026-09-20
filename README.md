@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+用户中心现已统一校验登录状态：游客点击顶栏账户入口或直接访问账户子页面，会先进入当前语言的登录页，登录后返回原目标；已登录用户直接进入用户中心。登录页新增默认不勾选的“记住登录 7 天”：勾选时保持原有 7 天登录，未勾选时使用浏览器会话 Cookie。实现范围与验证见 [用户中心登录跳转](docs/account-login-routing.md)。
+
 页脚 **Cookie settings** 使用独立偏好面板，可重新打开并通过 Shopify 保存个性化、分析和营销选择，点击面板内的 Privacy Policy 会关闭面板并跳转，已在隐私政策页时回到页顶；修复原因、配置及验证见 [Cookie 设置](docs/cookie-settings.md)。
 
 商城与 Plunk 已迁移到 `.com`，Shopify 应用新版本已发布，旧商城及 www 已跳转到正式域名。Plunk 后台现使用 `marketmail.ozero.com`，API 使用 `marketmail-api.ozero.com`；`mail.ozero.com` 留给企业邮箱，部署与验收见 [Mailu 运维文档](docs/mailu-deployment.md)。SES 转生产已获批，模拟器与真实 iCloud 收件箱验收通过；商城账户事务邮件和联系表单通知已切换至 Plunk，发件人为 `notify@ozero.com`。原 `.com` 迁移验证与回滚信息见 [2026-09-18 域名迁移记录](docs/domain-migration-2026-09-18.md)。

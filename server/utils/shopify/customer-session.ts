@@ -65,7 +65,7 @@ export function assertCustomerOrigin(event: H3Event) {
   if (getHeader(event, 'origin') !== customerConfig().siteOrigin) throw new CustomerAuthError(403, 'Invalid request origin.')
 }
 
-export function setCustomerCookie(event: H3Event, name: string, id: string, maxAge: number) { setCookie(event, name, id, { ...cookieOptions, maxAge }) }
+export function setCustomerCookie(event: H3Event, name: string, id: string, maxAge?: number) { setCookie(event, name, id, { ...cookieOptions, ...(maxAge === undefined ? {} : { maxAge }) }) }
 export function clearCustomerCookie(event: H3Event, name: string) { deleteCookie(event, name, cookieOptions) }
 
 export async function getCustomerSession(event: H3Event): Promise<CustomerServerSession | null> {

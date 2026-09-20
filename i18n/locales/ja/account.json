@@ -67,7 +67,7 @@
       "emailAddress": "メールアドレス",
       "password": "パスワード",
       "confirmPassword": "パスワードを確認",
-      "rememberMe": "ログイン情報を保存",
+      "rememberMe": "ログイン状態を7日間保持する",
       "forgotPassword": "パスワードをお忘れですか？",
       "continue": "続ける",
       "cancel": "キャンセル"

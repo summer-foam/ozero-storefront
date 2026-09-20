@@ -84,4 +84,14 @@ describe('customer route locale continuity', () => {
     expect(await callbackRoute(event)).toEqual({ location: '/login?error=signin&redirect=%2Faccount%2Ffavorites', status: 303 })
     expect(state.exchange).not.toHaveBeenCalled()
   })
+  it.each([undefined, false, true])('sets callback cookie persistence from the stored choice %s', async rememberMe => {
+    const tx = { ...createAuthTransaction('/ja/account/settings'), rememberMe }
+    state.record = tx
+    // Query parameters must not override the private transaction's choice.
+    state.query = { state: tx.state, code: 'code', rememberMe: String(!rememberMe) }
+    state.exchange.mockResolvedValue({ expiresAt: Date.now() + 604800000 })
+    expect(await callbackRoute(event)).toEqual({ location: '/ja/account/settings', status: 303 })
+    expect(state.setCookie).toHaveBeenCalledWith(event, 'customer', 'new-cookie', rememberMe === true ? 604800 : undefined)
+  })
+
 })

@@ -15,7 +15,7 @@ describe('Shopify login handoff', () => {
     const wrapper = await mountSuspended(defineComponent({ setup() { login = useShopifyLogin(); return () => null } }), { route: '/login?redirect=%2Fproduct%2Fgloves' })
     mocks.begin.mockResolvedValue({ url: 'https://shopify.com/oauth/authorize?login_hint=buyer%40example.com' })
     await login.continueWithEmail('buyer@example.com')
-    expect(mocks.begin).toHaveBeenCalledWith('buyer@example.com', '/product/gloves')
+    expect(mocks.begin).toHaveBeenCalledWith('buyer@example.com', '/product/gloves', undefined, false)
     expect(mocks.navigate).toHaveBeenCalledWith('https://shopify.com/oauth/authorize?login_hint=buyer%40example.com', { external: true })
     await login.continueWithEmail('buyer@example.com')
     expect(mocks.begin).toHaveBeenCalledTimes(1)
@@ -73,8 +73,8 @@ describe('Shopify login handoff', () => {
     await login.continueWithEmail('buyer@example.com')
 
     expect(mocks.begin.mock.calls).toEqual([
-      ['buyer@example.com', '/account/orders', 'login-token-1'],
-      ['buyer@example.com', '/account/orders', 'login-token-2'],
+      ['buyer@example.com', '/account/orders', 'login-token-1', false],
+      ['buyer@example.com', '/account/orders', 'login-token-2', false],
     ])
     expect(events).toEqual([
       'execute: login-token-1 ', 'post:login-token-1', 'reset',
@@ -143,4 +143,13 @@ describe('Shopify login handoff', () => {
     expect(executeChallenge).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+  it('forwards the chosen persistence with the login challenge and return path', async () => {
+    let login!: ReturnType<typeof useShopifyLogin>
+    const wrapper = await mountSuspended(defineComponent({ setup() { login = useShopifyLogin({ captchaProvider: () => 'turnstile', executeChallenge: async () => 'token' }); return () => null } }), { route: '/login?redirect=%2Faccount%2Fsettings' })
+    mocks.begin.mockResolvedValue({ url: 'https://shopify.com/oauth/authorize' })
+    await login.continueWithEmail('buyer@example.com', true)
+    expect(mocks.begin).toHaveBeenCalledWith('buyer@example.com', '/account/settings', 'token', true)
+    wrapper.unmount()
+  })
+
 })

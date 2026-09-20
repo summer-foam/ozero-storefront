@@ -20,6 +20,12 @@
       >
     </label>
     <p v-if="emailCompletion.suggestion.value" class="-mt-3 text-xs text-neutral-500" aria-live="polite">{{ $t('copy.pressTabToComplete_h2yivr') }} {{ emailCompletion.suggestion.value }}</p>
+    <UCheckbox
+      v-model="rememberMe"
+      :label="$t('account.auth.rememberMe')"
+      :disabled="busy"
+      color="neutral"
+    />
     <TurnstileChallenge
       v-if="captchaProvider === 'turnstile'"
       ref="challengeRef"
@@ -49,12 +55,13 @@ const props = withDefaults(defineProps<{
   captchaProvider: 'none',
   turnstileSiteKey: '',
 })
-const emit = defineEmits<{ continue: [email: string] }>()
+const emit = defineEmits<{ continue: [email: string, rememberMe: boolean] }>()
 const email = ref('')
+const rememberMe = ref(false)
 const emailCompletion = useEmailDomainCompletion(email)
 const challengeRef = ref<InvisibleChallengeHandle | null>(null)
 function onSubmit() {
-  if (!props.busy) emit('continue', email.value.trim())
+  if (!props.busy) emit('continue', email.value.trim(), rememberMe.value)
 }
 function executeChallenge() {
   return challengeRef.value?.execute() ?? Promise.reject(new Error('Login challenge is unavailable'))

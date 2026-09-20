@@ -73,7 +73,7 @@ export default defineEventHandler(async (event) => {
       const config = customerConfig()
       const client = createCustomerClient(config)
       const endpoints = await client.discovery()
-      const tx = createAuthTransaction(input!.redirect)
+      const tx = createAuthTransaction(input!.redirect, input!.rememberMe)
       const storage = customerStorage()
       await storage.remove(getCookie(event, TRANSACTION_COOKIE))
       const id = await storage.write(tx)

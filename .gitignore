@@ -123,6 +123,7 @@ docs/*
 !docs/newsletter-discount-popup.md
 !docs/shopify-newsletter.md
 !docs/shopify-wishlist.md
+!docs/account-login-routing.md
 !docs/guest-order-lookup.md
 !docs/app-header-search.md
 !docs/collection-plp.md

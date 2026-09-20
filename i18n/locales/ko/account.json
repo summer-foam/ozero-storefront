@@ -67,7 +67,7 @@
       "emailAddress": "이메일 주소",
       "password": "비밀번호",
       "confirmPassword": "비밀번호 확인",
-      "rememberMe": "로그인 정보 저장",
+      "rememberMe": "7일 동안 로그인 상태 유지",
       "forgotPassword": "비밀번호를 잊으셨나요?",
       "continue": "계속",
       "cancel": "취소"
