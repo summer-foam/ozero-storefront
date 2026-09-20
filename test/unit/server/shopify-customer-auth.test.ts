@@ -3,6 +3,15 @@ import { createHash } from 'node:crypto'
 import { safeReturnPath, createAuthTransaction, authorizationUrl, verifyAuthState, encryptSession, decryptSession, parseSignInInput } from '~~/server/utils/shopify/customer-auth'
 
 describe('Shopify customer authentication boundaries', () => {
+  it.each([undefined, false, true])('requests reauthentication for a new login regardless of persistence: %s', rememberMe => {
+    const tx = { ...createAuthTransaction('/account'), rememberMe }
+    const url = new URL(authorizationUrl('https://shopify.com/oauth/authorize?prompt=none', 'client', 'https://shop.test/api/shopify/auth/callback', tx, 'buyer@example.com'))
+    expect(url.searchParams.getAll('prompt')).toEqual(['login'])
+    expect(url.searchParams.get('login_hint')).toBe('buyer@example.com')
+    expect(url.searchParams.get('state')).toBe(tx.state)
+    expect(url.searchParams.get('nonce')).toBe(tx.nonce)
+  })
+
   it.each(['/ko', '/ko?source=email', '/ko/account/settings#email'])('keeps Korean OAuth language for %s', path => {
     const tx = createAuthTransaction(path)
     const url = new URL(authorizationUrl('https://shopify.com/oauth/authorize', 'client', 'https://shop.test/api/shopify/auth/callback', tx))

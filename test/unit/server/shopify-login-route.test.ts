@@ -231,6 +231,7 @@ describe('email-first Shopify login route', () => {
     const id = cookie.match(/__Host-ozero_oauth=([^;]+)/)![1]
     expect((await customerStorage().read<AuthTransaction>(id))?.rememberMe).toBe(rememberMe)
     expect(new URL(response.url).searchParams.has('rememberMe')).toBe(false)
+    expect(new URL(response.url).searchParams.get('prompt')).toBe('login')
   })
 
 })

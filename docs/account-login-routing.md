@@ -53,3 +53,21 @@
 相关测试：`ShopifyLoginPanel.test.ts`、`useShopifyLogin.test.ts`、`api/shopify-auth.test.ts`、`shopify-customer-auth.test.ts`、`shopify-login-route.test.ts`、`shopify-auth-locales.test.ts`、`shopify-customer-session.test.ts`。覆盖默认选择、切换／重试、请求字段、私有事务、回调不可通过查询参数篡改，以及真实 Cookie 序列化的 7 天／会话差异。
 
 本次记住登录功能验证结果：7 组针对性测试共 80 项通过；完整测试 267 个文件、1806 项通过；`pnpm i18n:check` 和 `pnpm build:dev` 通过（构建进程使用正式站点 URL）。浏览器验收覆盖英文桌面 1440px、日文和韩文移动端 390px：默认不勾选，未勾选／勾选／再次取消分别提交 false／true／false，失败重试保留选择，页面无横向溢出。浏览器登录 POST 使用拦截响应，没有发送真实登录邮件；Cookie 持久化由回调与真实 Cookie 序列化测试验证。
+
+
+## Shopify 会话复用与重新验证
+
+本站 `__Host-ozero_customer` Cookie 和 Shopify 自己的登录会话具有独立生命周期。本站会话 Cookie 消失后，Shopify 仍可能使用自己的会话直接返回授权码；原回调会验证该授权码及 ID token 并建立新的本站会话。因此，邮箱只是 `login_hint`，不是本站单凭邮箱查询并恢复旧 token；只改本站 Cookie 有效期不足以保证再次收验证码。
+
+所有新的 OAuth 登录请求现在设置 `prompt=login`，包括这次新勾选“记住登录”的请求。复选框只决定成功后的本站 Cookie 是否保留 7 天。已有有效本站会话沿用原读取／刷新逻辑，不触发新的 OAuth 请求。
+
+### 验证范围
+
+- 回归覆盖缺省、未勾选、勾选三种选择，以及授权端点原带 `prompt=none` 时的覆盖；保持 state、nonce、PKCE、邮箱提示和回调地址。
+- 完整 `pnpm test`：267 个文件、1809 项通过。
+- `pnpm build:dev` 通过（仅构建进程设置 `NUXT_PUBLIC_SITE_URL=https://ozero.com`）；`git diff --check` 通过。
+- 测试浏览器中的首次真实登录被 Cloudflare 拦截；按用户要求，已有 Shopify 会话的最终验收改由用户手动执行。
+- 对实际店铺认证端点的匿名请求确认 `prompt=login` 返回 Shopify 登录跳转；`prompt=none` 在无会话时返回 `login_required`。
+- **匿名跳转与本地测试不能证明已有 Shopify 会话被强制重新验证。Shopify 当前[公开认证文档](https://shopify.dev/docs/api/customer/latest#authorization)只列出 `prompt=none`，因此必须用已有 Shopify 会话完成真实验收；在此之前，这项修复仍属待验证，不能宣称安全问题已解决。**
+
+真实验收：先完成一次 Shopify 登录，保留 Shopify Cookie，只让本站会话失效，再分别以未勾选和新勾选状态发起登录。两者都必须出现新的身份验证，不能只输入邮箱便进入账户。已勾选且本站会话仍在 7 天有效期内时，应直接进入账户。验证码由测试者自行输入。

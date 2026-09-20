@@ -54,6 +54,8 @@ export function authorizationUrl(endpoint: string, clientId: string, callback: s
   url.search = new URLSearchParams({
     client_id: clientId, response_type: 'code', redirect_uri: callback,
     scope: 'openid email customer-account-api:full', state: tx.state, nonce: tx.nonce,
+    // Persistence only controls our cookie. Every new OAuth login requests fresh authentication.
+    prompt: 'login',
     code_challenge: createHash('sha256').update(tx.verifier).digest('base64url'), code_challenge_method: 'S256',
     locale: customerReturnLocale(tx.returnTo),
   }).toString()
