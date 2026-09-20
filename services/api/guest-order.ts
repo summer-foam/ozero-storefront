@@ -6,6 +6,7 @@ export function getGuestOrder(input: GuestOrderLookupInput): Promise<GuestOrder>
     body: {
       orderNumber: input.orderNumber,
       email: input.email,
+      ...(input.orderId ? { orderId: input.orderId } : {}),
       ...(input.captchaToken ? { captchaToken: input.captchaToken } : {}),
     },
     retry: 0, cache: 'no-store',

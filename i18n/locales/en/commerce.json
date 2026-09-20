@@ -105,6 +105,12 @@
       }
     },
     "guestLookup": {
+      "sessionDescription": "Your recent order is available in this tab. Closing the tab ends this session.",
+      "refresh": "Refresh order status",
+      "retry": "Try again",
+      "findAnother": "Find another order",
+      "loadingOrder": "Loading your order",
+      "automaticHelp": "Your checkout details are ready. Complete verification if prompted to view your order.",
       "description": "Enter your order number and checkout email to view orders placed in the last 60 days.",
       "email": "Checkout email",
       "invalidNumber": "Please enter your order number.",

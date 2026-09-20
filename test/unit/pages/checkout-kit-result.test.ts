@@ -40,6 +40,7 @@ describe('Kit completion page', () => {
     expect(page.text()).toContain('commerce.checkoutKit.thanks')
     expect(page.text()).toContain('commerce.checkoutKit.paymentNote')
     expect(page.text()).toContain('#1001')
-    expect(page.find('a[href="https://store.myshopify.com/orders/1"]').exists()).toBe(true)
+    expect(page.find('a[href="/orders/track"]').exists()).toBe(true)
+    expect(page.find('a[href="https://store.myshopify.com/orders/1"]').exists()).toBe(false)
   })
 })

@@ -44,7 +44,7 @@ NUXT_PUBLIC_CHECKOUT_KIT_DEBUG=false
 - SDK 只动态加载到浏览器。官方默认消息来源和窗口校验保持开启；不使用 `allowed-origins="*"`。
 - 诊断区默认隐藏，显式开启 debug 时最多显示 20 条事件名称，不记录完整事件载荷、客户邮箱、地址或付款信息。
 - 订单状态链接仅接受与服务端结账 URL 相同的 HTTPS origin；感谢页使用 `no-store`、`noindex` 和 `no-referrer`。
-- 回执只保存在当前 Nuxt 内存中，不放进 URL、localStorage 或 sessionStorage。刷新/直接进入感谢页时显示中性查询提示。
+- 2026-09-20 起，最小结账回执和已验证的只读订单快照保存在当前标签页的 sessionStorage，支持刷新及返回；状态页特权链接仍不持久化。查看订单进入 OZERO 站内详情，详见 [付款后游客订单会话](./guest-order-checkout-session.md)。无有效回执时保留手动查询。
 
 ## 代码入口
 

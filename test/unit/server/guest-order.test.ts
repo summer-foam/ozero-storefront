@@ -81,3 +81,21 @@ describe('Shopify guest lookup', () => {
     expect(() => mapShopifyGuestOrder(value)).toThrow()
   })
 })
+
+describe('checkout receipt order identity', () => {
+  const receipt = { orderNumber: 'CONFIRMATION', orderId: 'gid://shopify/Order/1', email: 'shopper@example.com' }
+  it('uses the exact checkout order ID and still verifies the order email', async () => {
+    const admin = { request: vi.fn().mockResolvedValue({ order: order() }) }
+    const result = await lookupGuestOrder(receipt, admin, now)
+    expect(result.number).toBe('#1001')
+    expect(admin.request.mock.calls[0]?.[1]).toEqual({ id: 'gid://shopify/Order/1' })
+  })
+  it.each([{ email: 'wrong@example.com' }, { id: 'gid://shopify/Order/2' }, { createdAt: '2020-01-01T00:00:00Z' }])('refuses a mismatched receipt identity %j', async change => {
+    const admin = { request: vi.fn().mockResolvedValue({ order: { ...order(), ...change } }) }
+    await expect(lookupGuestOrder(receipt, admin, now)).rejects.toMatchObject({ statusCode: 404 })
+  })
+  it('rejects missing email and malformed IDs before accessing Shopify', async () => {
+    expect(() => parseGuestOrderInput({ ...receipt, email: '' })).toThrow()
+    expect(() => parseGuestOrderInput({ ...receipt, orderId: 'gid://shopify/Customer/1' })).toThrow()
+  })
+})

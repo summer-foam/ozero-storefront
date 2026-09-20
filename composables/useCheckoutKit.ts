@@ -1,3 +1,4 @@
+import { browserGuestOrderSession } from '~~/utils/guest-order-session'
 import type { useCart } from './useCart'
 import type { CheckoutKitReceipt, CheckoutKitResult, CheckoutKitState } from '~~/types/checkout-kit'
 import { createCheckoutKitSession } from '~~/services/shopify/checkout-kit'
@@ -28,6 +29,7 @@ export function useCheckoutKit(cart: Pick<ReturnType<typeof useCart>, 'proceedTo
 
   async function run(target: string) {
     receipt.value = null
+    browserGuestOrderSession().clear()
     trace.value = []
     state.value = { status: 'preparing', events: [] }
     let outcome: CheckoutKitResult | undefined
@@ -66,6 +68,7 @@ export function useCheckoutKit(cart: Pick<ReturnType<typeof useCart>, 'proceedTo
       else if (!popup) state.value = { status: 'idle', events: [] }
       if (outcome?.status === 'completed') {
         receipt.value = outcome.receipt ?? {}
+        browserGuestOrderSession().saveReceipt(receipt.value)
         // Query Shopify before clearing any cart; a null cart is not proof of payment.
         if (cart.cartStore.cartId === sourceCart) await cart.cartStore.syncRemoteCart(sourceCart)
         if (!disposed) await router.push(localePath('/checkout/complete'))

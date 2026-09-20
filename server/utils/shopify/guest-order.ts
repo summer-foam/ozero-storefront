@@ -18,11 +18,16 @@ export function parseGuestOrderInput(value: unknown): GuestOrderLookupInput {
   if (typeof raw.orderNumber !== 'string' || typeof raw.email !== 'string') throw new GuestOrderError(400)
   const orderNumber = raw.orderNumber.trim()
   const email = raw.email.trim().toLowerCase()
-  if (!nameKey(orderNumber) || orderNumber.length > 64 || CONTROL_CHARACTERS.test(orderNumber)
+  if (raw.orderId !== undefined && (typeof raw.orderId !== 'string' || !/^gid:\/\/shopify\/Order\/\d{1,20}$/.test(raw.orderId))) throw new GuestOrderError(400)
+  if ((!raw.orderId && !nameKey(orderNumber)) || orderNumber.length > 64 || CONTROL_CHARACTERS.test(orderNumber)
     || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || CONTROL_CHARACTERS.test(email)
     || (raw.captchaToken !== undefined && (typeof raw.captchaToken !== 'string' || raw.captchaToken.length > 2048))) throw new GuestOrderError(400)
-  return { orderNumber, email, ...(typeof raw.captchaToken === 'string' ? { captchaToken: raw.captchaToken } : {}) }
+  return { orderNumber, email, ...(typeof raw.orderId === 'string' ? { orderId: raw.orderId } : {}), ...(typeof raw.captchaToken === 'string' ? { captchaToken: raw.captchaToken } : {}) }
 }
+
+export const GUEST_ORDER_IDENTITY = `query GuestOrderIdentity($id: ID!) {
+  order(id: $id) { id name email createdAt }
+}`
 
 export const GUEST_ORDER_SEARCH = `query GuestOrderSearch($query: String!) {
   orders(first: 10, query: $query) {
@@ -50,17 +55,24 @@ export const GUEST_ORDER_DETAIL = `query GuestOrderDetail($id: ID!, $after: Stri
 function matches(order: ShopifyGuestOrderIdentity | null, input: GuestOrderLookupInput, now: number): order is ShopifyGuestOrderIdentity {
   if (!order || typeof order.name !== 'string' || typeof order.email !== 'string') return false
   const created = Date.parse(order.createdAt)
-  return /^gid:\/\/shopify\/Order\/\d+$/.test(order.id) && nameKey(order.name) === nameKey(input.orderNumber)
+  return /^gid:\/\/shopify\/Order\/\d+$/.test(order.id) && (input.orderId ? order.id === input.orderId : nameKey(order.name) === nameKey(input.orderNumber))
     && order.email.trim().toLowerCase() === input.email && created >= now - GUEST_ORDER_WINDOW_MS && created <= now
 }
 
 export async function lookupGuestOrder(value: unknown, admin: ShopifyAdminClient, now = Date.now()) {
   const input = parseGuestOrderInput(value)
-  const query = `name:${quote(input.orderNumber.replace(/^#/, ''))} AND email:${quote(input.email)} AND created_at:>=${quote(new Date(now - GUEST_ORDER_WINDOW_MS).toISOString())}`
-  const search = await admin.request<{ orders: { nodes: ShopifyGuestOrderIdentity[]; pageInfo: { hasNextPage: boolean } } }>(GUEST_ORDER_SEARCH, { query })
-  const candidates = search.orders.nodes.filter(order => matches(order, input, now))
-  if (search.orders.pageInfo.hasNextPage || candidates.length !== 1) throw new GuestOrderError(404)
-  const id = candidates[0]!.id
+  let id: string
+  if (input.orderId) {
+    const result = await admin.request<{ order: ShopifyGuestOrderIdentity | null }>(GUEST_ORDER_IDENTITY, { id: input.orderId })
+    if (!matches(result.order, input, now)) throw new GuestOrderError(404)
+    id = result.order.id
+  } else {
+    const query = `name:${quote(input.orderNumber.replace(/^#/, ''))} AND email:${quote(input.email)} AND created_at:>=${quote(new Date(now - GUEST_ORDER_WINDOW_MS).toISOString())}`
+    const search = await admin.request<{ orders: { nodes: ShopifyGuestOrderIdentity[]; pageInfo: { hasNextPage: boolean } } }>(GUEST_ORDER_SEARCH, { query })
+    const candidates = search.orders.nodes.filter(order => matches(order, input, now))
+    if (search.orders.pageInfo.hasNextPage || candidates.length !== 1) throw new GuestOrderError(404)
+    id = candidates[0]!.id
+  }
   const lines: ShopifyGuestOrder['lineItems']['nodes'] = []
   const cursors = new Set<string>()
   let after: string | null = null

@@ -289,6 +289,12 @@
       }
     },
     "guestLookup": {
+      "sessionDescription": "이 탭에서 최근 주문을 확인할 수 있습니다. 탭을 닫으면 세션이 종료됩니다.",
+      "refresh": "주문 상태 새로고침",
+      "retry": "다시 시도",
+      "findAnother": "다른 주문 찾기",
+      "loadingOrder": "주문 불러오는 중",
+      "automaticHelp": "결제 정보가 준비되었습니다. 인증이 표시되면 완료하여 주문을 확인하세요.",
       "description": "주문 번호와 결제 시 사용한 이메일을 입력하면 최근 60일 이내의 주문을 확인할 수 있습니다.",
       "email": "결제 시 사용한 이메일",
       "invalidNumber": "주문 번호를 입력해 주세요.",

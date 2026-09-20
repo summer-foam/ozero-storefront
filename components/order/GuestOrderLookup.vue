@@ -3,10 +3,18 @@
     <div class="mb-6 border-b border-neutral-200 pb-6">
       <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">{{ $t('commerce.order.guestTracking') }}</p>
       <h1 class="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">{{ $t('commerce.order.trackOrder') }}</h1>
-      <p class="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">{{ $t('commerce.guestLookup.description') }}</p>
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">{{ $t(automaticInput ? 'commerce.guestLookup.sessionDescription' : 'commerce.guestLookup.description') }}</p>
     </div>
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
-      <form class="border border-neutral-200 bg-white p-5 sm:p-6" novalidate @submit.prevent="submit">
+    <div v-if="automaticInput" class="mb-6 space-y-4">
+      <div class="flex flex-wrap gap-3">
+        <UButton v-if="order" color="neutral" variant="outline" :disabled="pending" @click="emit('refresh')">{{ $t('commerce.guestLookup.refresh') }}</UButton>
+        <UButton v-if="errorCode" color="neutral" :disabled="pending" @click="retryAutomatic">{{ $t('commerce.guestLookup.retry') }}</UButton>
+        <UButton color="neutral" variant="ghost" @click="emit('manual')">{{ $t('commerce.guestLookup.findAnother') }}</UButton>
+      </div>
+      <ManagedTurnstileChallenge v-if="!order && !pending && captchaProvider === 'turnstile'" :site-key="turnstileManagedSiteKey" action="guest_order_lookup" :reset-key="captchaReset" @verified="setCaptchaToken" />
+    </div>
+    <div class="grid gap-6 lg:items-start" :class="{ 'lg:grid-cols-[minmax(0,420px)_1fr]': !automaticInput }">
+      <form v-if="!automaticInput" class="border border-neutral-200 bg-white p-5 sm:p-6" novalidate @submit.prevent="submit">
         <h2 class="text-xl font-semibold text-neutral-950">{{ $t('commerce.order.findOrder') }}</h2>
         <div class="mt-6 space-y-4">
           <div>
@@ -50,8 +58,8 @@
         </div>
         <GuestOrderDetail v-else-if="order" :order="order" />
         <div v-else class="border border-neutral-200 bg-white p-6">
-          <h2 class="font-semibold">{{ $t('commerce.guestLookup.emptyTitle') }}</h2>
-          <p class="mt-2 text-sm leading-6 text-neutral-600">{{ $t('commerce.guestLookup.emptyDescription') }}</p>
+          <h2 class="font-semibold">{{ $t(automaticInput ? 'commerce.guestLookup.loadingOrder' : 'commerce.guestLookup.emptyTitle') }}</h2>
+          <p class="mt-2 text-sm leading-6 text-neutral-600">{{ $t(automaticInput ? 'commerce.guestLookup.automaticHelp' : 'commerce.guestLookup.emptyDescription') }}</p>
         </div>
       </div>
     </div>
@@ -62,8 +70,8 @@
 import type { GuestOrder, GuestOrderErrorCode, GuestOrderLookupInput } from '~~/types/guest-order'
 import ManagedTurnstileChallenge from '~~/components/security/ManagedTurnstileChallenge.client.vue'
 import GuestOrderDetail from './GuestOrderDetail.vue'
-const props = defineProps<{ initialOrderNumber: string; order: GuestOrder | null; pending: boolean; errorCode: GuestOrderErrorCode }>()
-const emit = defineEmits<{ lookup: [input: GuestOrderLookupInput]; clear: [] }>()
+const props = defineProps<{ initialOrderNumber: string; order: GuestOrder | null; pending: boolean; errorCode: GuestOrderErrorCode; automaticInput?: GuestOrderLookupInput | null }>()
+const emit = defineEmits<{ lookup: [input: GuestOrderLookupInput]; clear: []; manual: []; refresh: [] }>()
 const form = reactive({ orderNumber: props.initialOrderNumber, email: '' })
 const errors = reactive({ orderNumber: false, email: false })
 const captchaToken = ref('')
@@ -75,8 +83,21 @@ const publicConfig = useRuntimeConfig().public as Record<string, unknown> & {
 const captchaProvider = String(publicConfig.guestOrderCaptchaProvider ?? 'none').trim()
 const captchaRequired = captchaProvider !== 'none'
 const turnstileManagedSiteKey = String(publicConfig.turnstileManagedSiteKey ?? '')
-function setCaptchaToken(token: string) { captchaToken.value = token }
+let automaticAttempted = false
+let mounted = false
+function setCaptchaToken(token: string) { captchaToken.value = token; submitAutomatic() }
+function submitAutomatic() {
+  if (!mounted || !props.automaticInput || props.order || props.pending || automaticAttempted || (captchaRequired && !captchaToken.value)) return
+  automaticAttempted = true
+  emit('lookup', { ...props.automaticInput, ...(captchaToken.value ? { captchaToken: captchaToken.value } : {}) })
+  captchaToken.value = ''; captchaReset.value++
+}
+function retryAutomatic() { automaticAttempted = false; submitAutomatic() }
+watch(() => props.automaticInput, () => { automaticAttempted = false; captchaToken.value = ''; captchaReset.value++; submitAutomatic() })
+onMounted(() => { mounted = true; submitAutomatic() })
 function invalidate() {
+  // Automatic identity is owned by the page; hidden manual fields must not clear it.
+  if (props.automaticInput) return
   if (captchaToken.value) {
     captchaToken.value = ''
     captchaReset.value++

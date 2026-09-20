@@ -9,7 +9,7 @@ interface CheckoutElement extends EventTarget {
 }
 
 function receiptFrom(detail: unknown, checkoutUrl: string): CheckoutKitReceipt | null {
-  const checkout = (detail as { checkout?: { status?: unknown; order?: { id?: unknown; label?: unknown; permalinkUrl?: unknown } } } | null)?.checkout
+  const checkout = (detail as { checkout?: { status?: unknown; buyer?: { email?: unknown }; order?: { id?: unknown; label?: unknown; permalinkUrl?: unknown } } } | null)?.checkout
   if (checkout?.status !== 'completed' || typeof checkout.order?.id !== 'string' || !checkout.order.id) return null
   const receipt: CheckoutKitReceipt = {}
   if (typeof checkout.order.label === 'string') receipt.label = checkout.order.label.slice(0, 100)
@@ -18,6 +18,12 @@ function receiptFrom(detail: unknown, checkoutUrl: string): CheckoutKitReceipt |
     // A status link can carry order access credentials. Never send it to another origin.
     if (url.origin === new URL(checkoutUrl).origin && url.protocol === 'https:' && !url.username && !url.password && !url.port) receipt.orderUrl = url.href
   } catch { /* The local thank-you page can link to order lookup instead. */ }
+  const id = checkout.order.id
+  const orderId = /^gid:\/\/shopify\/Order\/\d+$/.test(id) ? id : /^\d+$/.test(id) ? `gid://shopify/Order/${id}` : ''
+  const email = typeof checkout.buyer?.email === 'string' ? checkout.buyer.email.trim().toLowerCase() : ''
+  if (orderId && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    receipt.guestLookup = { orderNumber: (receipt.label ?? '').slice(0, 64), orderId, email }
+  }
   return receipt
 }
 

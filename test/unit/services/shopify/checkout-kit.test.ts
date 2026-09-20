@@ -98,3 +98,21 @@ describe('Checkout Kit lifecycle', () => {
     expect(element.remove).toHaveBeenCalledTimes(1)
   })
 })
+
+it('retains checkout identity for an automatic verified guest lookup', async () => {
+  const element = new CheckoutElement()
+  const session = createCheckoutKitSession(element)
+  element.emit('ec.complete', { checkout: { ...checkout, buyer: { email: ' Buyer@Example.com ', firstName: 'Private' }, order: { ...checkout.order, id: 'gid://shopify/Order/123' } } })
+  const receipt = (await session.result).receipt
+  expect(receipt).toMatchObject({ guestLookup: { orderNumber: '#1001', orderId: 'gid://shopify/Order/123', email: 'buyer@example.com' } })
+  expect(JSON.stringify(receipt)).not.toContain('Private')
+  session.dispose()
+})
+
+it('normalizes a numeric Shopify order ID without using the confirmation label as the order number', async () => {
+  const element = new CheckoutElement()
+  const session = createCheckoutKitSession(element)
+  element.emit('ec.complete', { checkout: { ...checkout, buyer: { email: 'buyer@example.com' }, order: { ...checkout.order, id: '6375027310727', label: 'CONFIRMATION' } } })
+  expect((await session.result).receipt?.guestLookup).toEqual({ orderId: 'gid://shopify/Order/6375027310727', orderNumber: 'CONFIRMATION', email: 'buyer@example.com' })
+  session.dispose()
+})

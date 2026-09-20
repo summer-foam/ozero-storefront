@@ -423,7 +423,7 @@ ozero-storefront/
 
 - `layout`：Header、Footer、导航、站点框架（账户入口已接通真实登录/账户中心，见 [`docs/account-system.md`](docs/account-system.md)）；桌面端与移动端顶栏均使用单个搜索图标按钮，统一打开全局右侧 `SearchModal` 搜索侧栏（桌面最大 560px、移动端全宽），见 [`docs/app-header-search.md`](docs/app-header-search.md)；桌面端地区选择器使用与其他操作按钮一致的单个地球图标，点击展开语言／币种下拉菜单；主导航使用等宽外轨三栏布局保持绝对居中，见 [`docs/app-header-navigation.md`](docs/app-header-navigation.md)
 - `auth`：登录、注册、找回/重置密码表单与账户入口壳层；注册页仅收集邮箱与密码；认证页使用独立 `auth` layout，不显示全站 Header/Footer；邮箱输入支持 Tab 域名补全，见 [`docs/account-system.md`](docs/account-system.md)
-- `account`：通过 Shopify Customer Account 提供资料、地址、订单及账户设置，Wishlist 使用现有 Shopify 会话同步；游客订单通过订单号 + 下单邮箱只读查询，见 [游客查单](docs/guest-order-lookup.md)。旧 Tarbo 账户、密码表单和本地账户 mock 已移除。
+- `account`：通过 Shopify Customer Account 提供资料、地址、订单及账户设置，Wishlist 使用现有 Shopify 会话同步；游客订单支持结账后在当前标签页自动查看，普通访问通过订单号 + 下单邮箱只读查询，见 [游客查单](docs/guest-order-lookup.md)。旧 Tarbo 账户、密码表单和本地账户 mock 已移除。
 - `product`：商品卡片、图册、价格、规格选择（PDP 图册：多图轮播 + 缩略图 + 圆点 + 全屏缩放灯箱；关闭状态按需挂载灯箱，避免首屏重复轮播和全尺寸图片开销；Shopify 主图及灯箱使用 Nuxt Image breakpoint `sizes` 生成足够分辨率的代理图，见 [`docs/product-gallery-carousel.md`](docs/product-gallery-carousel.md)；PDP 移动端标题/价格上移 + 底部常驻 Add to Bag，见 [`docs/pdp-mobile-purchase.md`](docs/pdp-mobile-purchase.md)；PDP 缺货态：颜色/尺码划线置灰 + Sold out online 提示 + `Sold Out`（暂时隐藏 Notify Me 文案），见 [`docs/pdp-sold-out-state.md`](docs/pdp-sold-out-state.md)；颜色选择器选择框：与色块留 5px 间隙的偏移环（hover 淡灰预选 / 选中黑环）+ 缺货半透明遮罩 + 黑色划线贯穿两头（缺货可点击，选中态黑环与划线叠加），见 [`docs/color-selector-frame.md`](docs/color-selector-frame.md)；PDP Details 功能区：购买面板 Details 列表点击联动下方 Details 折叠区展开+滚动，见 [`docs/pdp-details-feature.md`](docs/pdp-details-feature.md)；PDP SEO 强化：Product 富结果（aggregateRating/brand/sku）+ og:type=product + sitemap 动态源 + 未知 slug 真 404 + `Home / 分类 / 商品` 面包屑，见 [`docs/pdp-seo.md`](docs/pdp-seo.md)；PDP 价格/划线价/折扣标签：原价高于现价时按 SKU 联动展示删除线原价 + 折扣百分比，见 [`docs/pdp-pricing-discount.md`](docs/pdp-pricing-discount.md)；PDP Review Highlights：读取产品评论、规则化摘要、Fit 信号、23px #FFA300 评分星星、Nuxt UI USelect 筛选/排序和 Load more，见 [`docs/pdp-review-highlights.md`](docs/pdp-review-highlights.md)；PDP 变体/价格/库存的后续代办清单（接真实后端、折扣口径、活动促销等）见 [`docs/pdp-todo.md`](docs/pdp-todo.md)）
 - `cart`：侧滑 `CartDrawer` 保持 mini cart / 快速查看形态，独立 `/cart` 为 lululemon 式 My Bag 详情页，点击 Summary 的 `CHECKOUT` 后刷新 Shopify Cart 并直接进入 Shopify Hosted Checkout；商品行、订单汇总、对账提示与静态 Saved Items 提示见 [`docs/cart-page-plan.md`](docs/cart-page-plan.md)（购物车行项目结构化规格、旧数据 Color/Size 补标签、材质过滤、小计价格与紧凑 Qty 间距见 [`docs/cart-line-item-redesign.md`](docs/cart-line-item-redesign.md)；CartLineItem 数量选择器使用 Nuxt UI `USelect`，见 [`docs/cart-quantity-uselect.md`](docs/cart-quantity-uselect.md)；首次进入整页骨架 + 后续局部骨架策略见 [`docs/cart-skeleton-loading.md`](docs/cart-skeleton-loading.md)）
 - `checkout`：本站 `/checkout` 页面和假 PayPal 入口已删除；购物车直接进入 Shopify Hosted Checkout。三个旧模拟交易 API 永久返回 410，旧结果页只提供中性引导；订单中心查询 Shopify 真实财务状态。详见 [支付边界](docs/shopify-checkout-payment.md) 与 [验收清单](docs/shopify-checkout-payment-testing.md)。
@@ -505,7 +505,7 @@ URL 约定：
 - 分类索引：`/collections/all` 展示全部顶级分类及子分类；`/collections` 精确路径仍重定向到首页 `/`
 - 搜索页：`/search`、`/search/{keyword}`
 - 账户页：`/login`、`/register`、`/forgot-password`、`/account`、`/account/orders`、`/account/orders/{orderNumber}`、`/orders/{orderNumber}`、`/orders/track`、`/account/favorites`、`/account/address-book`、`/account/settings`
-  - Shopify 会员订单详情使用 `/account/orders/{ShopifyOrderId}`；独立 `/orders/{orderNumber}` 为游客查单表单，仍需输入下单邮箱。2026-09-10 已验证店铺安装授予 `read_orders`，新令牌可查询订单；真实订单与包裹展示仍待最近 60 天的测试订单验收。
+  - Shopify 会员订单详情使用 `/account/orders/{ShopifyOrderId}`；独立 `/orders/{orderNumber}` 支持当前标签页结账会话恢复，无匹配回执时需输入下单邮箱。2026-09-10 已验证店铺安装授予 `read_orders`，新令牌可查询订单；真实订单与包裹展示仍待最近 60 天的测试订单验收。
   - 游客可通过 `/orders/track` 或 `/orders/{orderNumber}` 输入订单号 + 下单邮箱，查询 Shopify 最近 60 天的订单、金额和物流（只读，含限流及可扩展人机验证边界），见 [`docs/guest-order-lookup.md`](docs/guest-order-lookup.md)。
 - Blog 详情：`/blog/{article-slug}`
 - 政策页：`/policies/{policy-type}`
@@ -923,6 +923,8 @@ Shopify 账户中心版本 `ozero-account-20260910` 已上传并通过远端检�
 2026-09-14 临时联调新入口：<https://happened-erp-fleet-tune.trycloudflare.com>。独立构建和公网结账准备检查通过；会员登录仍需修正 Client ID 并同步新域名回调。当前进程、日志及配置见[启动记录](docs/shopify-account-development.md#启动联调2026-09-14)。
 
 Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，固定使用官方 `4.0.0-alpha.4`。点击一次 Checkout 即打开结账窗口，校验后自动载入 Shopify，完成后关闭并返回 Nuxt 感谢页；已删除中间的测试面板和第二次打开按钮。直接关窗后恢复原 Checkout 按钮，弹窗被拦截则自动回退到当前页面结账。感谢页调试事件默认隐藏，可用 `NUXT_PUBLIC_CHECKOUT_KIT_DEBUG=true` 临时开启；设置 `NUXT_PUBLIC_CHECKOUT_KIT_ENABLED=false` 并重新构建、重启可回退为常规结账。感谢页表示客户端结账完成，付款状态以 Shopify 为准。配置、验证与兼容性限制见 [Kit Web 业务接入文档](docs/shopify-checkout-kit-web.md)。
+
+2026-09-20：游客结账后的 **View order** 改为 OZERO 站内订单详情，自动使用结账回执中的订单 ID 与邮箱进行服务端校验。同一标签页刷新、前进后退可恢复结果；正常关闭标签页后重新打开需要手动查询。人机验证仍保留，状态可主动刷新。边界、浏览器会话恢复限制与验证见 [付款后游客订单会话](docs/guest-order-checkout-session.md)。
 
 2026-09-14 单击结账版本已通过 Playwright CLI 真实页面验证：SDK 版本与启动事件确认、直接关窗恢复、重新结账、拒付后同窗口换卡成功、自动关闭返回感谢页和购物车清空。桌面及移动宽度截图已保存；移动真机及其他支付方式兼容性仍待验收。证据见 [单击 Kit 实测](docs/shopify-checkout-kit-web.md#解锁店铺后的-kit-实测结果)。
 

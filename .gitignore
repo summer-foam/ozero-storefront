@@ -125,6 +125,7 @@ docs/*
 !docs/shopify-wishlist.md
 !docs/account-login-routing.md
 !docs/guest-order-lookup.md
+!docs/guest-order-checkout-session.md
 !docs/app-header-search.md
 !docs/collection-plp.md
 !docs/shopify-collection-filters.md

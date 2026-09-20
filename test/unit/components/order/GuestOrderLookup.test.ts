@@ -145,3 +145,28 @@ describe('guest order form and summary', () => {
     expect(view.text()).not.toContain('Continue payment')
   })
 })
+
+it('automatically submits checkout identity once and hides the manual inputs', async () => {
+  const automaticInput = { orderNumber: '#1001', orderId: 'gid://shopify/Order/1', email: 'shopper@example.com' }
+  const view = mountForm({ automaticInput })
+  await nextTick()
+  expect(view.find('form').exists()).toBe(false)
+  expect(view.emitted('lookup')).toEqual([[automaticInput]])
+  await view.setProps({ pending: true })
+  await view.setProps({ pending: false, errorCode: 'unavailable' })
+  expect(view.emitted('lookup')).toHaveLength(1)
+  view.unmount()
+})
+it('waits for a fresh challenge before automatic lookup and never loops on errors', async () => {
+  setGuestCaptcha('turnstile')
+  const automaticInput = { orderNumber: '#1001', email: 'shopper@example.com' }
+  const view = mountForm({ automaticInput })
+  await nextTick()
+  expect(view.emitted('lookup')).toBeUndefined()
+  await view.get('[data-verify]').trigger('click')
+  expect(view.emitted('lookup')?.[0]?.[0]).toEqual({ ...automaticInput, captchaToken: 'guest-token-0' })
+  await view.setProps({ errorCode: 'unavailable' })
+  await view.get('[data-verify]').trigger('click')
+  expect(view.emitted('lookup')).toHaveLength(1)
+  view.unmount()
+})

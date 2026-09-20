@@ -1,5 +1,7 @@
 export interface GuestOrderLookupInput {
   orderNumber: string
+  /** Checkout receipt identity; email verification remains mandatory. */
+  orderId?: string
   email: string
   captchaToken?: string
 }

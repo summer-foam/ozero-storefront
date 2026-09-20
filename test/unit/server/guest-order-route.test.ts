@@ -91,6 +91,14 @@ describe('guest lookup HTTP endpoint', () => {
     expect(verifications).toBe(1)
     expect(mocks.request).toHaveBeenCalledTimes(1)
   })
+  it('requires fresh CAPTCHA for checkout ID lookups too', async () => {
+    mocks.config.guestOrderCaptchaProvider = 'turnstile'
+    mocks.config.turnstileManagedSecret = 'managed-guest-secret'
+    const response = await post(url, { orderNumber: '', orderId: 'gid://shopify/Order/1', email: 'receipt@example.com' })
+    expect(response.status).toBe(403)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(mocks.request).not.toHaveBeenCalled()
+  })
   it('rejects cross-origin and malformed input before reading Shopify', async () => {
     expect((await post(url, body, { origin: 'https://evil.test' })).status).toBe(403)
     expect((await post(url, { orderNumber: '1001' })).status).toBe(400)

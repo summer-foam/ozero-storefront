@@ -1,6 +1,6 @@
 # Shopify guest order lookup
 
-Guests can query Shopify orders without signing in at `/orders/track` or `/orders/:orderNumber` (and their `/ja` equivalents). Both routes require the order number and the email saved on that order. Only orders created in the preceding 60 days are available. This flow has no Tarbo or mock fallback and performs no order/payment mutations.
+Guests can query Shopify orders without signing in at `/orders/track` or `/orders/:orderNumber` (and their `/ja` equivalents). Manual lookup requires the order number and the email saved on that order. Checkout Kit can provide an order ID plus checkout email for automatic lookup in the same tab; see [checkout tab sessions](guest-order-checkout-session.md). Only orders created in the preceding 60 days are available. This flow has no Tarbo or mock fallback and performs no order/payment mutations.
 
 ## Data flow
 
@@ -43,7 +43,7 @@ Error codes: 400 invalid input; 403 rejected origin/verification; 404 no exact a
 
 ## Privacy and rate limits
 
-Credentials travel in the POST body only. Pages never read or auto-submit a URL email, and both server and client middleware strip legacy email query parameters. Order-number prefills support `?orderNumber=1001` and `?order=1001`; `/orders/1001` prefills the same form. Refreshing requires the email again. Emails are not written to cookies, local storage or query history by this feature.
+Credentials travel in the POST body only. Pages never read or auto-submit a URL email, and both server and client middleware strip legacy email query parameters. Order-number prefills support `?orderNumber=1001` and `?order=1001`; `/orders/1001` prefills the same form. Manual lookups still require the email again after refresh. Checkout-derived identity and verified results are retained only in the current tab’s sessionStorage, so completed-checkout lookups survive refresh/back navigation; normal tab close ends that session. Emails are not written to cookies, localStorage or query history. Browser session restoration exceptions and fresh-status behavior are documented in [checkout tab sessions](guest-order-checkout-session.md).
 
 Pages/API responses, including failures and redirects, use `Cache-Control: private, no-store`, `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer`. Guest route rules also set `robots: false`: otherwise the installed robots module can overwrite a manually configured header. Pages also emit noindex/referrer metadata. Deployment logging must not record request bodies or legacy email query strings; a URL already sent to an ingress server cannot be retroactively removed by the application redirect.
 
