@@ -234,3 +234,10 @@ docs/assets/*
 
 # Native shipment tracking documentation
 !docs/seventeen-track.md
+
+# Aramco VIP HTML design preview and documentation
+!docs/aramco-vip-preview.md
+!docs/previews/
+docs/previews/*
+!docs/previews/aramco-vip/
+!docs/previews/aramco-vip/**

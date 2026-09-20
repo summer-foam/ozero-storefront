@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+Aramco Korea Championship 贵宾活动页已有[独立 HTML 视觉示例](docs/previews/aramco-vip/index.html)，使用真实黑色手套图片，支持韩英系统语言检测、手动切换、正反面查看和商品预览弹窗。打开方式、验证与接入边界见 [VIP 活动页示例说明](docs/aramco-vip-preview.md)。
+
 用户中心现已统一校验登录状态：游客点击顶栏账户入口或直接访问账户子页面，会先进入当前语言的登录页，登录后返回原目标；已登录用户直接进入用户中心。登录页新增默认不勾选的“记住登录 7 天”：勾选时保持原有 7 天登录，未勾选时使用浏览器会话 Cookie。新 OAuth 登录已添加重新验证请求，已有 Shopify 会话下的验证码行为仍待真实账号验收。实现范围与验证见 [用户中心登录跳转](docs/account-login-routing.md)。
 
 首次访问或清除本站 Cookie 后，所有地区访客会看到 Cookie 横幅，可全部接受、拒绝可选 Cookie 或自定义；保存选择后不重复提示。授权由 Shopify Customer Privacy API 持久化，统计和营销采用显式 opt-in。页脚 **Cookie settings** 使用独立偏好面板，可重新打开并通过 Shopify 保存个性化、分析和营销选择，点击面板内的 Privacy Policy 会关闭面板并跳转，已在隐私政策页时回到页顶；修复原因、配置及验证见 [Cookie 设置](docs/cookie-settings.md)。
