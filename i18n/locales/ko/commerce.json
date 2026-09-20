@@ -414,6 +414,27 @@
       "unavailable": "선택한 지역에서는 이 상품을 구매할 수 없습니다.",
       "checkoutUnavailable": "이 지역에서는 아직 결제할 수 없습니다.",
       "currencyMismatch": "장바구니 통화가 USD인지 확인하지 못했습니다. 결제 전에 장바구니를 새로고침해 주세요."
+    },
+    "tracking": {
+      "title": "배송 이력",
+      "pending": "배송 정보를 확인하고 있습니다. 몇 분 후 다시 확인해 주세요.",
+      "unavailable": "현재 배송 정보를 확인할 수 없습니다. 나중에 다시 시도하거나 위의 배송사 링크를 이용해 주세요.",
+      "needs_info": "배송 조회에 추가 정보가 필요합니다. 고객센터에 문의하거나 위의 배송사 링크를 이용해 주세요.",
+      "timezone": "시간은 UTC로 표시됩니다. 시간대가 없는 날짜는 배송사에서 제공한 대로 표시됩니다.",
+      "timeUnknown": "시간 정보 없음",
+      "updated": "배송사 최종 확인: {date}",
+      "status": {
+        "Unknown": "상태 확인 불가",
+        "NotFound": "배송 정보 대기 중",
+        "InfoReceived": "배송 정보 접수",
+        "InTransit": "운송 중",
+        "Expired": "배송 지연",
+        "AvailableForPickup": "수령 가능",
+        "OutForDelivery": "배달 중",
+        "DeliveryFailure": "배달 시도",
+        "Delivered": "배달 완료",
+        "Exception": "배송 문제"
+      }
     }
   }
 }

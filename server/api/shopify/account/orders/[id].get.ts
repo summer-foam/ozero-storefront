@@ -1,3 +1,5 @@
+import { shipmentQueryContext } from '~~/server/utils/seventeen-track/context'
+import { enrichOrderShipments } from '~~/server/utils/seventeen-track/runtime'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { requireBoundCustomerSession, privateCustomerResponse, customerRouteError } from '~~/server/utils/shopify/customer-session'
 import { readCustomerOrder } from '~~/services/shopify/customer-orders'
@@ -21,6 +23,7 @@ export default defineEventHandler(async event => {
     } catch { /* Unknown Admin eligibility stays review-only; Customer API history remains available. */ }
     order.requests = (await ledger.list(session.user.id, order.id)).map(publicOrderRequest)
     for (const parcel of order.fulfillments) parcel.receivedAt = order.requests.find(item => item.action === 'confirm_receipt' && item.status === 'completed' && item.payload.fulfillmentId === parcel.id)?.createdAt || null
+    await enrichOrderShipments(order.fulfillments, useRuntimeConfig(event).seventeenTrack, undefined, shipmentQueryContext(order.shippingAddress))
     return order
   } catch (error) { return customerRouteError(error) }
 })

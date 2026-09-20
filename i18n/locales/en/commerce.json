@@ -414,6 +414,27 @@
       "unavailable": "This item is unavailable in the selected region.",
       "checkoutUnavailable": "Checkout is not yet available for this region.",
       "currencyMismatch": "Your cart currency could not be confirmed as USD. Refresh your cart before checkout."
+    },
+    "tracking": {
+      "title": "Shipment history",
+      "pending": "Tracking information is being collected. Please check again in a few minutes.",
+      "unavailable": "Tracking is temporarily unavailable. Please try again later or use the carrier link above.",
+      "needs_info": "More shipping details are needed to retrieve tracking. Please contact us or use the carrier link above.",
+      "timezone": "Times shown in UTC. Dates without a timezone are shown as provided by the carrier.",
+      "timeUnknown": "Time unavailable",
+      "updated": "Carrier last checked: {date}",
+      "status": {
+        "Unknown": "Status unavailable",
+        "NotFound": "Awaiting tracking details",
+        "InfoReceived": "Shipping information received",
+        "InTransit": "In transit",
+        "Expired": "Taking longer than expected",
+        "AvailableForPickup": "Ready for pickup",
+        "OutForDelivery": "Out for delivery",
+        "DeliveryFailure": "Delivery attempted",
+        "Delivered": "Delivered",
+        "Exception": "Shipping exception"
+      }
     }
   }
 }

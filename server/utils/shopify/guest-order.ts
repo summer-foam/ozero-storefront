@@ -1,4 +1,5 @@
-import type { GuestOrderLookupInput } from '~~/types/guest-order'
+import { shipmentQueryContext, type ShipmentQueryContext } from '../seventeen-track/context'
+import type { GuestOrder, GuestOrderLookupInput } from '~~/types/guest-order'
 import { mapShopifyGuestOrder, type ShopifyGuestOrder, type ShopifyGuestOrderIdentity } from '~~/services/adapters/shopify-guest-order.adapter'
 import type { ShopifyAdminClient } from './admin'
 
@@ -52,6 +53,8 @@ export const GUEST_ORDER_DETAIL = `query GuestOrderDetail($id: ID!, $after: Stri
   }
 }`
 
+const GUEST_ORDER_TRACKING_DETAIL = GUEST_ORDER_DETAIL.replace('id name email createdAt cancelledAt', 'shippingAddress { zip countryCodeV2 phone } id name email createdAt cancelledAt')
+
 function matches(order: ShopifyGuestOrderIdentity | null, input: GuestOrderLookupInput, now: number): order is ShopifyGuestOrderIdentity {
   if (!order || typeof order.name !== 'string' || typeof order.email !== 'string') return false
   const created = Date.parse(order.createdAt)
@@ -59,7 +62,7 @@ function matches(order: ShopifyGuestOrderIdentity | null, input: GuestOrderLooku
     && order.email.trim().toLowerCase() === input.email && created >= now - GUEST_ORDER_WINDOW_MS && created <= now
 }
 
-export async function lookupGuestOrder(value: unknown, admin: ShopifyAdminClient, now = Date.now()) {
+export async function lookupGuestOrder(value: unknown, admin: ShopifyAdminClient, now = Date.now(), enrich?: (order: GuestOrder, context: ShipmentQueryContext) => Promise<void>) {
   const input = parseGuestOrderInput(value)
   let id: string
   if (input.orderId) {
@@ -77,7 +80,7 @@ export async function lookupGuestOrder(value: unknown, admin: ShopifyAdminClient
   const cursors = new Set<string>()
   let after: string | null = null
   for (let page = 0; page < 10; page++) {
-    const result: { order: ShopifyGuestOrder | null } = await admin.request(GUEST_ORDER_DETAIL, { id, after })
+    const result: { order: (ShopifyGuestOrder & { shippingAddress?: { zip: string | null; countryCodeV2: string | null; phone: string | null } | null }) | null } = await admin.request(enrich ? GUEST_ORDER_TRACKING_DETAIL : GUEST_ORDER_DETAIL, { id, after })
     const order = result.order
     if (!order || !matches(order, input, now) || order.id !== id) throw new GuestOrderError(404)
     if (!order.fulfillmentsCount || order.fulfillmentsCount.precision !== 'EXACT' || order.fulfillmentsCount.count !== order.fulfillments.length) throw new GuestOrderError(502)
@@ -85,7 +88,9 @@ export async function lookupGuestOrder(value: unknown, admin: ShopifyAdminClient
     const info = order.lineItems.pageInfo
     if (!info.hasNextPage) {
       if (new Set(lines.map(line => line.id)).size !== lines.length) throw new GuestOrderError(502)
-      return mapShopifyGuestOrder({ ...order, lineItems: { nodes: lines, pageInfo: info } })
+      const summary = mapShopifyGuestOrder({ ...order, lineItems: { nodes: lines, pageInfo: info } })
+      if (enrich) await enrich(summary, shipmentQueryContext({ zip: order.shippingAddress?.zip, countryCode: order.shippingAddress?.countryCodeV2, phone: order.shippingAddress?.phone }))
+      return summary
     }
     if (!info.endCursor || cursors.has(info.endCursor)) throw new GuestOrderError(502)
     cursors.add(info.endCursor)

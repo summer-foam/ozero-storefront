@@ -1,3 +1,4 @@
+import type { ShipmentTracking } from './shipment-tracking'
 import type { CustomerAddressInput } from './customer-profile'
 
 export type OrderAction = 'cancel' | 'change_address' | 'return' | 'refund' | 'exchange' | 'confirm_receipt'
@@ -30,7 +31,7 @@ export interface CustomerOrderLine {
 }
 export interface CustomerOrderFulfillment {
   id: string; status: string; createdAt: string; estimatedDeliveryAt: string | null
-  tracking: { number: string; url: string; company: string }[]
+  tracking: ShipmentTracking[]
   lines: { lineItemId: string; quantity: number }[]
   receivedAt: string | null
 }

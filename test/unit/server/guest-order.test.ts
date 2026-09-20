@@ -22,6 +22,17 @@ function client(candidates = [order()], detail = order(), hasNextPage = false) {
 }
 
 describe('Shopify guest lookup', () => {
+  it('does not expose shipping context or contact data in the public order', async () => {
+    const raw = { ...order(), shippingAddress: { zip: '100-0001', countryCodeV2: 'JP', phone: '+81 90 1234 5678' } }
+    const enrich = vi.fn()
+    const result = await lookupGuestOrder(input, client([raw], raw), now, enrich)
+    expect(enrich).toHaveBeenCalledWith(result, { postalCode: '100-0001', countryCode: 'JP', phoneLast4: '5678' })
+    expect(JSON.stringify(result)).not.toContain('+81 90 1234 5678')
+    expect(JSON.stringify(result)).not.toContain('100-0001')
+    enrich.mockClear()
+    await expect(lookupGuestOrder({ ...input, email: 'wrong@example.com' }, client([raw], raw), now, enrich)).rejects.toMatchObject({ statusCode: 404 })
+    expect(enrich).not.toHaveBeenCalled()
+  })
   it('normalizes credentials and maps only the public read-only summary in presentment currency', async () => {
     const admin = client()
     const result = await lookupGuestOrder(input, admin, now)

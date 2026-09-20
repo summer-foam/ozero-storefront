@@ -949,3 +949,5 @@ Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转�
 2026-09-18 已调整 `ozero.com` / `www.ozero.com` 的 Cloudflare WAF：保留用户停用的 ASN 规则，移除主站泛化质询和已验证爬虫误拦截，保留明确扫描器拦截；五条表达式均低于 4000 字符，Bot Fight Mode 未改动。验证及回滚见 [海外访问 WAF 调整记录](docs/waf-overseas-access-2026-09-18.md)。
 
 2026-09-16 页脚改为炭灰色，采用左侧邮件订阅、右侧后台导航分栏，手机端支持多组独立折叠。邮箱输入栏聚焦时仅高亮下划线，不显示矩形外框；空邮箱不报错，订阅按钮保持禁用并使用普通光标；Cookie 设置按钮仅在悬停时显示下划线。复用现有 Shopify 订阅流程，保留多语言链接与 Cookie 设置。布局、交互和验收说明见 [炭灰色页脚](docs/footer-design.md)。
+
+17TRACK API 已接入游客与会员订单详情：在现有订单身份校验后按需注册 Shopify 运单，并在站内展示多包裹运输轨迹。通过服务端 `NUXT_SEVENTEEN_TRACK_API_KEY` 启用；配置、额度行为、缓存与验收见 [17TRACK 物流追踪](docs/seventeen-track.md)。

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   unboundSession: vi.fn(),
   listOrders: vi.fn(),
   readOrder: vi.fn(),
+  enrich: vi.fn(),
 }))
 
 vi.mock('../../../server/utils/shopify/customer-session', () => ({
@@ -21,6 +22,7 @@ vi.mock('../../../server/utils/account-orders/runtime', () => ({ orderRuntime: (
 vi.mock('../../../server/utils/account-orders/ledger', () => ({ publicOrderRequest: vi.fn() }))
 vi.mock('../../../server/utils/account-orders/eligibility', () => ({ automaticCancellation: () => false }))
 vi.mock('../../../server/utils/shopify/admin', () => ({ createShopifyAdminClient: () => ({}) }))
+vi.mock('../../../server/utils/seventeen-track/runtime', () => ({ enrichOrderShipments: mocks.enrich }))
 vi.mock('nitropack/runtime', () => ({ useRuntimeConfig: () => ({ accountOrdersManualFulfillmentVerified: false }) }))
 
 function event(sessionKey?: string) {
@@ -53,8 +55,10 @@ describe('account order route session binding', () => {
 
   it('binds detail reads before loading the requested customer order', async () => {
     mocks.boundSession.mockResolvedValue({ accessToken: 'bound-access', sessionKey: 'current-account', user: { id: 'gid://shopify/Customer/1' } })
-    mocks.readOrder.mockResolvedValue({ id: 'gid://shopify/Order/1', actions: {}, fulfillments: [] })
+    mocks.readOrder.mockResolvedValue({ id: 'gid://shopify/Order/1', actions: {}, fulfillments: [], shippingAddress: { zip: '100-0001', countryCode: 'JP', phone: '+81 90 1234 5678' } })
     await detailHandler(detailEvent('current-account'))
+    expect(mocks.enrich).toHaveBeenCalledWith([], undefined, undefined, { postalCode: '100-0001', countryCode: 'JP', phoneLast4: '5678' })
+    expect(mocks.readOrder.mock.invocationCallOrder[0]).toBeLessThan(mocks.enrich.mock.invocationCallOrder[0]!)
     expect(mocks.readOrder).toHaveBeenCalledWith('bound-access', 'gid://shopify/Customer/1', 'gid://shopify/Order/1')
     expect(mocks.unboundSession).not.toHaveBeenCalled()
   })

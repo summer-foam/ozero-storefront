@@ -1,3 +1,4 @@
+import { enrichOrderShipments } from '~~/server/utils/seventeen-track/runtime'
 import { defineEventHandler, getResponseHeader, isError, send, setResponseHeader, setResponseStatus } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
 import { createShopifyAdminClient, type ShopifyAdminClient } from '~~/server/utils/shopify/admin'
@@ -67,7 +68,10 @@ export default defineEventHandler(async event => {
       if (!client || next !== signature) {
         try { client = createShopifyAdminClient(config.shopify); signature = next } catch { throw new GuestOrderError(503) }
       }
-      return await lookupGuestOrder(input, client)
+      const order = await lookupGuestOrder(input, client, Date.now(), config.seventeenTrack?.apiKey?.trim() ? async (summary, context) => {
+        await enrichOrderShipments(summary.shipments, config.seventeenTrack, undefined, context)
+      } : undefined)
+      return order
     })
   } catch (error) {
     const statusCode = error instanceof GuestOrderError ? error.statusCode : isError(error) ? error.statusCode : 502

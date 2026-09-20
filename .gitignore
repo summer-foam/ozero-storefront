@@ -231,3 +231,6 @@ docs/assets/*
 # PDP replica specification, sources, and verification
 !docs/pdp-vuori-replica.md
 !docs/pdp-reviews-implementation.md
+
+# Native shipment tracking documentation
+!docs/seventeen-track.md

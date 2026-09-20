@@ -414,6 +414,27 @@
       "unavailable": "選択した地域ではこの商品をご購入いただけません。",
       "checkoutUnavailable": "この地域ではまだ決済をご利用いただけません。",
       "currencyMismatch": "カートの通貨がUSDであることを確認できませんでした。決済前にカートを更新してください。"
+    },
+    "tracking": {
+      "title": "配送履歴",
+      "pending": "配送情報を取得しています。数分後にもう一度ご確認ください。",
+      "unavailable": "現在、配送情報を取得できません。時間をおいて再度お試しいただくか、上の配送会社のリンクをご利用ください。",
+      "needs_info": "追跡には追加の配送情報が必要です。お問い合わせいただくか、上の配送会社のリンクをご利用ください。",
+      "timezone": "時刻は UTC 表示です。タイムゾーン不明の日時は配送会社の表記のまま表示します。",
+      "timeUnknown": "時刻不明",
+      "updated": "配送会社の最終確認：{date}",
+      "status": {
+        "Unknown": "状況不明",
+        "NotFound": "配送情報待ち",
+        "InfoReceived": "配送情報を受信",
+        "InTransit": "輸送中",
+        "Expired": "配送に時間がかかっています",
+        "AvailableForPickup": "受け取り可能",
+        "OutForDelivery": "配達中",
+        "DeliveryFailure": "配達を試行",
+        "Delivered": "配達完了",
+        "Exception": "配送上の問題"
+      }
     }
   }
 }

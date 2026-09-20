@@ -1,3 +1,4 @@
+import type { ShipmentTracking } from './shipment-tracking'
 export interface GuestOrderLookupInput {
   orderNumber: string
   /** Checkout receipt identity; email verification remains mandatory. */
@@ -22,7 +23,7 @@ export interface GuestOrder {
     status: string
     createdAt: string
     estimatedDeliveryAt: string | null
-    tracking: { company: string; number: string; url: string }[]
+    tracking: ShipmentTracking[]
   }[]
 }
 

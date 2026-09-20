@@ -43,6 +43,7 @@
             <span v-if="tracking.company">{{ tracking.company }} · </span>
             <a v-if="tracking.url" :href="tracking.url" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="underline underline-offset-4">{{ tracking.number || $t('commerce.guestLookup.trackShipment') }}</a>
             <span v-else>{{ tracking.number || $t('commerce.guestLookup.trackingPending') }}</span>
+            <ShipmentTimeline v-if="tracking.timeline" :timeline="tracking.timeline" />
           </li>
         </ul>
         <p v-else class="mt-2 text-neutral-600">{{ $t('commerce.guestLookup.trackingPending') }}</p>
@@ -52,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import ShipmentTimeline from './ShipmentTimeline.vue'
 import type { GuestOrder } from '~~/types/guest-order'
 const props = defineProps<{ order: GuestOrder }>()
 const { t, te, locale } = useI18n()
