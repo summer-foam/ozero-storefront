@@ -212,6 +212,8 @@ docs/assets/*
 
 # Plunk + Amazon SES deployment design, plan, and operations guide
 !docs/plunk-ses-deployment.md
+!docs/mailu-deployment.md
+!docs/domain-migration-2026-09-18.md
 !docs/superpowers/specs/2026-09-16-plunk-ses-deployment-design.md
 !docs/superpowers/plans/2026-09-16-plunk-ses-deployment.md
 

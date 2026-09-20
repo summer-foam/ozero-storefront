@@ -2,6 +2,8 @@
 
 页脚 **Cookie settings** 使用独立偏好面板，可重新打开并通过 Shopify 保存个性化、分析和营销选择，点击面板内的 Privacy Policy 会关闭面板并跳转，已在隐私政策页时回到页顶；修复原因、配置及验证见 [Cookie 设置](docs/cookie-settings.md)。
 
+商城与 Plunk 已迁移到 `.com`，Shopify 应用新版本已发布，旧商城及 www 已跳转到正式域名。Plunk 后台现使用 `marketmail.ozero.com`，API 使用 `marketmail-api.ozero.com`；`mail.ozero.com` 留给企业邮箱，部署与验收见 [Mailu 运维文档](docs/mailu-deployment.md)。SES 转生产已获批，模拟器与真实 iCloud 收件箱验收通过；商城账户事务邮件和联系表单通知已切换至 Plunk，发件人为 `notify@ozero.com`。原 `.com` 迁移验证与回滚信息见 [2026-09-18 域名迁移记录](docs/domain-migration-2026-09-18.md)。
+
 商品详情页已接入 Vuori 风格的桌面双列图库、手机横滑/全屏预览、吸附购买、详情折叠、推荐快加购和评价筛选；颜色选项已恢复原纯色圆点实现，保留原尺码向导与购物袋抽屉。免费摄影演示用 `?pdpPreview=coastal` 开启，范围、素材授权和验收记录见 [PDP 复刻说明](docs/pdp-vuori-replica.md)。
 
 Codex 已接入 Agent Toolkit for AWS，使用 `BML-Ozero` profile 和项目区域 `ap-southeast-2`。安装、续期、验证及故障处理见 [Agent Toolkit for AWS 配置](docs/agent-toolkit-for-aws.md)。
@@ -928,9 +930,9 @@ Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，�
 
 会员到货提醒已实现：仅登录会员按商品规格订阅，订阅与发送记录保存在 Shopify，可通过自建 Plunk + SES 发送并接收认证回调；webhook 合并约30秒触发、每两小时补查，支持取消、90天有效期及重复发送防护，不改变营销订阅状态。Shopify 配置版本 `ozero-restock-20260914` 已发布并确认 active。功能与发送默认关闭，启用仍需发布本轮镜像、核验 Plunk workflows 及单 Node 进程部署。配置、恢复与验收见 [docs/back-in-stock.md](docs/back-in-stock.md)。
 
-自建邮件平台已部署到 `mail.ozero.cc` / `mail-api.ozero.cc`，使用悉尼区 Amazon SES、SNS 事件回流、Cloudflare 代理和每日校验备份；已向用户授权的 SES 验证邮箱发送一封事务测试邮件，收到 `email.delivery` 且用户确认实际收件。SES 当前仍在沙箱，店铺线上镜像也尚未从 Resend 切换；运行状态、迁移门禁和回滚见 [docs/plunk-ses-deployment.md](docs/plunk-ses-deployment.md)。
+自建邮件平台现使用 `marketmail.ozero.com` / `marketmail-api.ozero.com`、悉尼区 Amazon SES、SNS 事件回流、Cloudflare 代理和每日校验备份。SES 已退出沙盒，用户确认唯一一封正式域名测试邮件进入 iCloud 收件箱；商城账户事务邮件和联系表单通知已从 Resend 切换至 Plunk。营销自动化和到货提醒仍未启用；运行状态与回滚见 [docs/plunk-ses-deployment.md](docs/plunk-ses-deployment.md)。
 
-Plunk 的 `.com` 迁移配置已准备：环境模板使用 `.com` 主机，OpenResty 新增 `.com` 虚拟主机并保留 `.cc` 入口；旧入口向上游发送对应 `.com` Host。此配置提交不代表服务器邮件服务已完成迁移，实施步骤与待验收项见 [域名迁移计划](docs/superpowers/plans/2026-09-17-ozero-com-domain-migration.md)。
+Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转发到新 API 上游，继续支持旧邮件中的跟踪/资源链接及尚未迁移的调用；`.cc` 入口继续向上游发送对应 `marketmail` Host。landing/wiki 仍为 `mail-www.ozero.com` / `mail-docs.ozero.com`。`mail.ozero.com` 不再配置 Plunk 入口，企业邮箱使用 Mailu；部署、资源限制、证书和恢复说明见 [docs/mailu-deployment.md](docs/mailu-deployment.md)。
 
 2026-09-14 17:37（Asia/Shanghai）在线联调已再次启动：<https://lowest-connect-frontier-integration.trycloudflare.com/cart>。当前工作区独立构建、公网13项 HTTP 检查、Kit 配置及资源验证通过，临时购物车已清理；未提交订单或付款。会员登录仍需修正 Client ID 并同步新域名回调。进程、日志和配置见[本次启动记录](docs/shopify-account-development.md#再次启动在线联调2026-09-14)。
 

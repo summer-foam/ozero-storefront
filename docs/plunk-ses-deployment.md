@@ -1,5 +1,13 @@
 # Plunk + Amazon SES 部署与运维
 
+**2026-09-18 企业邮箱共存迁移：** Plunk 当前后台入口改为 `https://marketmail.ozero.com`，API 改为 `https://marketmail-api.ozero.com`；`mail.ozero.com` 交给 Mailu 企业邮箱，不能再添加 Plunk 虚拟主机或跳转。landing/wiki 保持 `mail-www.ozero.com` / `mail-docs.ozero.com`。环境模板及主 OpenResty 配置已对应新入口；旧 `mail-api.ozero.com` 由 `deploy/plunk/openresty-legacy-api.conf` 独立兼容代理承接，HTTPS 不重定向 POST，`/uploads/` 仍转发 MinIO，API 上游 Host 改为 `marketmail-api.ozero.com`。旧 `.cc` 入口也使用新上游 Host。更新服务端 Plunk API URL、SES/SNS 回调和资源地址时保留此兼容代理，待旧调用和邮件链接确认不再依赖后再评估下线。企业邮箱部署及本次现场验收以 [Mailu 部署与运维](mailu-deployment.md) 为准。
+
+当前 SNS 签名回调使用 `https://marketmail-events.ozero.com/webhooks/sns`（DNS only、仅开放该 POST 路径、公开 TLS），已确认订阅并实测事件 HTTP 200。原因是 Cloudflare Bot Fight Mode 拦截 SNS，且不受普通 WAF skip 控制；没有关闭全区防护。新 API 使用独立站现有凭证向自有 support 邮箱发信并成功入箱。详细配置见上述 Mailu 运维文档。
+
+以下两段及正文保留原迁移/部署时间点的状态，旧 `mail.ozero.com` / `mail-api.ozero.com` 不再是当前 Plunk 主入口。
+
+**2026-09-18 更新：** Plunk 运行域名已迁至 `mail.ozero.com` / `mail-api.ozero.com`，新增 landing/wiki 入口，发件 identity 为 `ozero.com`，SNS 仅向新 API 回传且模拟器三项通过。SES 转生产已获批，配额 50,000/24h、14/s；用户确认真实验收邮件进入 iCloud 收件箱，商城账户事务邮件及联系表单通知已切换到 Plunk，发件人为 `OZERO <notify@ozero.com>`。当前状态及恢复记录以 [正式域名迁移现场记录](domain-migration-2026-09-18.md) 为准；以下 2026-09-16 内容保留为历史部署基线。
+
 状态日期：2026-09-16。Plunk 管理平台和 SES 中继已在 VPS `138.197.105.78` 上线，管理入口为 `https://mail.ozero.cc`，API 为 `https://mail-api.ozero.cc`。当前 SES 位于 `ap-southeast-2`（悉尼）沙箱；只允许已验证地址和 Amazon 邮箱模拟器，尚不可向普通客户群发。
 
 ## 当前状态

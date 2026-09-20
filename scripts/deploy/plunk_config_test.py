@@ -10,6 +10,7 @@ PLUNK_DIR = ROOT / "deploy" / "plunk"
 COMPOSE = PLUNK_DIR / "docker-compose.yml"
 ENV_EXAMPLE = PLUNK_DIR / "plunk.env.example"
 OPENRESTY_CONFIG = PLUNK_DIR / "openresty-mail.conf"
+OPENRESTY_LEGACY_API = PLUNK_DIR / "openresty-legacy-api.conf"
 OPENRESTY_CLOUDFLARE_IPS = PLUNK_DIR / "openresty-cloudflare-real-ip.conf"
 SES_POLICY = PLUNK_DIR / "aws" / "plunk-ses-policy.json"
 SNS_TOPIC_POLICY = PLUNK_DIR / "aws" / "plunk-sns-topic-policy.json"
@@ -77,6 +78,7 @@ class PlunkDeploymentConfigTest(unittest.TestCase):
             COMPOSE,
             ENV_EXAMPLE,
             OPENRESTY_CONFIG,
+            OPENRESTY_LEGACY_API,
             OPENRESTY_CLOUDFLARE_IPS,
             PLUNK_DIR / "backup.sh",
             BACKUP_SERVICE,
@@ -89,8 +91,8 @@ class PlunkDeploymentConfigTest(unittest.TestCase):
         self.assertEqual(values["AWS_SES_REGION"], "ap-southeast-2")
         self.assertEqual(values["EMAIL_RATE_LIMIT_PER_SECOND"], "1")
         self.assertEqual(values["EMAIL_WORKER_CONCURRENCY"], "1")
-        self.assertEqual(values["DASHBOARD_DOMAIN"], "mail.ozero.com")
-        self.assertEqual(values["API_DOMAIN"], "mail-api.ozero.com")
+        self.assertEqual(values["DASHBOARD_DOMAIN"], "marketmail.ozero.com")
+        self.assertEqual(values["API_DOMAIN"], "marketmail-api.ozero.com")
         self.assertEqual(values["MAIL_FROM_SUBDOMAIN"], "notify")
         for key in (
             "DB_PASSWORD", "JWT_SECRET", "AWS_SES_ACCESS_KEY_ID",
@@ -120,7 +122,7 @@ class PlunkDeploymentConfigTest(unittest.TestCase):
         self.assertEqual(services["plunk"]["environment"]["SMTP_ENABLED"], "false")
         self.assertEqual(
             services["plunk"]["healthcheck"]["test"],
-            ["CMD-SHELL", "curl -fsS -H 'Host: mail-api.ozero.com' http://localhost/health >/dev/null"],
+            ["CMD-SHELL", "curl -fsS -H 'Host: marketmail-api.ozero.com' http://localhost/health >/dev/null"],
         )
 
     def test_compose_pins_images_and_bounds_resources_and_logs(self) -> None:
@@ -195,23 +197,38 @@ class PlunkDeploymentConfigTest(unittest.TestCase):
     def test_openresty_config_uses_wildcard_origin_cert_and_trusted_cf_ips(self) -> None:
         config = OPENRESTY_CONFIG.read_text(encoding="utf-8")
         trusted_ips = OPENRESTY_CLOUDFLARE_IPS.read_text(encoding="utf-8")
-        self.assertIn("server_name mail.ozero.com;", config)
-        self.assertIn("server_name mail-api.ozero.com;", config)
+        self.assertIn("server_name marketmail.ozero.com;", config)
+        self.assertIn("server_name marketmail-api.ozero.com;", config)
         self.assertIn("server_name mail.ozero.cc;", config)
         self.assertIn("server_name mail-api.ozero.cc;", config)
-        self.assertEqual(config.count("listen 443 ssl;"), 4)
-        self.assertEqual(config.count("return 301 https://$host$request_uri;"), 4)
-        self.assertEqual(config.count("ssl_certificate /www/sites/ozero.com/ssl/fullchain.pem;"), 2)
+        self.assertIn("server_name mail-www.ozero.com;", config)
+        self.assertIn("server_name mail-docs.ozero.com;", config)
+        self.assertEqual(config.count("listen 443 ssl;"), 6)
+        self.assertEqual(config.count("return 301 https://$host$request_uri;"), 6)
+        self.assertEqual(config.count("ssl_certificate /www/sites/ozero.com/ssl/fullchain.pem;"), 4)
         self.assertEqual(config.count("ssl_certificate /www/sites/ozero.cc/ssl/fullchain.pem;"), 2)
-        self.assertEqual(config.count("include /www/sites/plunk-mail/cloudflare-real-ip.conf;"), 4)
-        self.assertEqual(config.count("proxy_set_header Host mail.ozero.com;"), 1)
-        self.assertEqual(config.count("proxy_set_header Host mail-api.ozero.com;"), 2)
+        self.assertEqual(config.count("include /www/sites/plunk-mail/cloudflare-real-ip.conf;"), 6)
+        self.assertEqual(config.count("proxy_set_header Host marketmail.ozero.com;"), 1)
+        self.assertEqual(config.count("proxy_set_header Host marketmail-api.ozero.com;"), 2)
         self.assertIn("proxy_pass http://127.0.0.1:18080;", config)
         self.assertIn("proxy_pass http://127.0.0.1:19000;", config)
         self.assertNotIn("proxy_pass http://0.0.0.0", config)
         self.assertIn("real_ip_header CF-Connecting-IP;", trusted_ips)
         self.assertIn("set_real_ip_from 173.245.48.0/20;", trusted_ips)
         self.assertIn("set_real_ip_from 2c0f:f248::/32;", trusted_ips)
+
+    def test_old_api_keeps_post_and_upload_routes_without_occupying_mailbox_host(self) -> None:
+        legacy = OPENRESTY_LEGACY_API.read_text(encoding="utf-8")
+        primary = OPENRESTY_CONFIG.read_text(encoding="utf-8")
+        self.assertEqual(legacy.count("server_name mail-api.ozero.com;"), 2)
+        https = legacy.split("listen 443 ssl;", 1)[1]
+        self.assertNotIn("return 301", https)
+        self.assertNotIn("return 302", https)
+        self.assertIn("location ^~ /uploads/", https)
+        self.assertIn("proxy_pass http://127.0.0.1:19000;", https)
+        self.assertIn("proxy_pass http://127.0.0.1:18080;", https)
+        self.assertEqual(https.count("proxy_set_header Host marketmail-api.ozero.com;"), 2)
+        self.assertNotIn("server_name mail.ozero.com;", primary + legacy)
 
     def test_backup_timer_is_persistent_and_runs_the_reviewed_script(self) -> None:
         service = BACKUP_SERVICE.read_text(encoding="utf-8")

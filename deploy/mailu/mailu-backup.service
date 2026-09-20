@@ -1,0 +1,16 @@
+[Unit]
+Description=Consistent Mailu local backup and isolated SQLite restore verification
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+ExecStart=/usr/bin/python3 /srv/mailu/compose/backup.py
+ExecStopPost=/usr/bin/python3 /srv/mailu/compose/backup.py --recover
+TimeoutStartSec=30min
+TimeoutStopSec=10min

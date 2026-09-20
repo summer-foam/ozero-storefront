@@ -1,0 +1,12 @@
+[Unit]
+Description=Renew and deploy Mailu public SAN certificate
+Requires=docker.service
+Wants=network-online.target
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /srv/mailu/compose/renew_cert.py
+TimeoutStartSec=30min
