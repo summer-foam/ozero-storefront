@@ -4,6 +4,8 @@ The Nuxt storefront treats Shopify Customer Privacy as the source of truth. Unti
 
 Shopify's current custom-storefront integration loads `https://cdn.shopify.com/shopifycloud/privacy-banner/storefront-banner.js`, then calls `privacyBanner.loadBanner` with a **public** Storefront API token, the checkout host, and the shared storefront root domain. The checkout and storefront must share that root domain for checkout to read the consent cookie. See [Shopify Customer Privacy API](https://shopify.dev/docs/api/customer-privacy).
 
+The footer **Cookie settings** action opens a storefront-owned preference modal and reads/writes choices through Shopify Customer Privacy. It does not depend on the native banner being enabled for the visitor. Shopify's automatic banner remains configured as before. See [Cookie settings](../cookie-settings.md) for the SDK rendering issue and regression coverage.
+
 ## Runtime configuration
 
 Configure the three `runtimeConfig.public.shopifyPrivacy` strings supplied by deployment. Nuxt maps these environment variables automatically:

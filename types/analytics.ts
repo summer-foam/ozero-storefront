@@ -36,6 +36,13 @@ export interface AnalyticsContext {
   navigationId: number
 }
 
+/** Explicit visitor choices; separate from region-dependent processing permissions. */
+export interface TrackingPreferences {
+  analytics: boolean
+  marketing: boolean
+  preferences: boolean
+}
+
 export interface PrivacyPermissions {
   ready: boolean
   analytics: boolean

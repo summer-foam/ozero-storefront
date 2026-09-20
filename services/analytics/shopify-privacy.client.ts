@@ -1,4 +1,4 @@
-import type { PrivacyPermissions } from '../../types/analytics'
+import type { PrivacyPermissions, TrackingPreferences } from '../../types/analytics'
 
 export const SHOPIFY_PRIVACY_BANNER_SRC = 'https://cdn.shopify.com/shopifycloud/privacy-banner/storefront-banner.js'
 
@@ -28,6 +28,11 @@ export interface ShopifyPrivacyBannerConfig {
 }
 
 export interface ShopifyCustomerPrivacyApi {
+  currentVisitorConsent(): { analytics: string; marketing: string; preferences: string; sale_of_data: string }
+  setTrackingConsent(
+    consent: TrackingPreferences & Pick<ShopifyPrivacyConfig, 'storefrontAccessToken' | 'checkoutRootDomain' | 'storefrontRootDomain'> & { headlessStorefront: true },
+    callback: (result?: { error?: string }) => void,
+  ): void
   analyticsProcessingAllowed(): boolean
   marketingAllowed(): boolean
   saleOfDataAllowed(): boolean
@@ -49,6 +54,8 @@ export interface ShopifyPrivacyController {
   initialize(): Promise<void>
   getPermissions(): PrivacyPermissions
   subscribe(listener: (permissions: PrivacyPermissions) => void): () => void
+  getPreferences(): Promise<TrackingPreferences>
+  savePreferences(preferences: TrackingPreferences): Promise<void>
   showPreferences(): Promise<void>
   dispose(): void
 }
@@ -251,8 +258,46 @@ export function createShopifyPrivacyController(
     }
   }
 
+  async function preferenceApi() {
+    if (!enabled) throw new Error('Shopify privacy is not configured')
+    await initialize()
+    if (disposed) throw new Error('Shopify privacy controller is disposed')
+    const api = browser.getCustomerPrivacy()
+    if (!api) throw new Error('Shopify Customer Privacy API is unavailable')
+    return api
+  }
+
   return {
     initialize,
+    async getPreferences() {
+      const api = await preferenceApi()
+      const consent = api.currentVisitorConsent()
+      // Allowed processing can be true without explicit consent in some regions.
+      return {
+        analytics: consent.analytics === 'yes',
+        marketing: consent.marketing === 'yes',
+        preferences: consent.preferences === 'yes',
+      }
+    },
+    async savePreferences(preferences) {
+      const api = await preferenceApi()
+      await withTimeout(new Promise<void>((resolve, reject) => {
+        api.setTrackingConsent({
+          analytics: preferences.analytics,
+          marketing: preferences.marketing,
+          preferences: preferences.preferences,
+          headlessStorefront: true,
+          storefrontAccessToken: config.storefrontAccessToken,
+          checkoutRootDomain: config.checkoutRootDomain,
+          storefrontRootDomain: config.storefrontRootDomain,
+        }, (result) => {
+          if (result?.error) reject(new Error('Unable to save Shopify privacy preferences'))
+          else resolve()
+        })
+      }), 10_000, 'Shopify privacy preferences save timed out')
+      if (disposed) throw new Error('Shopify privacy controller is disposed')
+      refreshPermissions()
+    },
     getPermissions: () => ({ ...permissions }),
     subscribe(listener) {
       subscribers.add(listener)

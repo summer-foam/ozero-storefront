@@ -177,6 +177,7 @@ shopify/newsletter/shopify.app.account-dev.toml
 # Analytics implementation and operating runbooks
 !docs/analytics/
 !docs/analytics/**
+!docs/cookie-settings.md
 
 # Size guide documentation and the owner-provided measurement chart
 !docs/size-guide.md

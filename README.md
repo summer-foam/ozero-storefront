@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+页脚 **Cookie settings** 使用独立偏好面板，可重新打开并通过 Shopify 保存个性化、分析和营销选择，点击面板内的 Privacy Policy 会关闭面板并跳转，已在隐私政策页时回到页顶；修复原因、配置及验证见 [Cookie 设置](docs/cookie-settings.md)。
+
 商品详情页已接入 Vuori 风格的桌面双列图库、手机横滑/全屏预览、吸附购买、详情折叠、推荐快加购和评价筛选；颜色选项已恢复原纯色圆点实现，保留原尺码向导与购物袋抽屉。免费摄影演示用 `?pdpPreview=coastal` 开启，范围、素材授权和验收记录见 [PDP 复刻说明](docs/pdp-vuori-replica.md)。
 
 Codex 已接入 Agent Toolkit for AWS，使用 `BML-Ozero` profile 和项目区域 `ap-southeast-2`。安装、续期、验证及故障处理见 [Agent Toolkit for AWS 配置](docs/agent-toolkit-for-aws.md)。

@@ -22,6 +22,8 @@ function harness() {
   let saleOfData = false
 
   const customerPrivacy: ShopifyCustomerPrivacyApi = {
+    currentVisitorConsent: () => ({ analytics: '', marketing: '', preferences: '', sale_of_data: '' }),
+    setTrackingConsent: (_consent, callback) => callback(),
     analyticsProcessingAllowed: vi.fn(() => {
       operations.push('analytics')
       return analytics

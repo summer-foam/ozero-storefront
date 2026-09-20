@@ -64,6 +64,20 @@
         "KR": "South Korea"
       }
     },
+    "cookiePreferences": {
+      "title": "Cookie preferences",
+      "description": "Choose which optional cookies you allow. You can change your choices at any time.",
+      "necessary": "Essential — always active",
+      "necessaryDescription": "Required for core features such as your shopping bag, checkout, and saving your cookie choices.",
+      "preferences": "Personalization",
+      "preferencesDescription": "Remember your preferences to personalize future visits.",
+      "analytics": "Analytics",
+      "analyticsDescription": "Help us understand how visitors use the store so we can improve it.",
+      "marketing": "Marketing",
+      "marketingDescription": "Allow us and our partners, including Shopify, to personalize advertising.",
+      "save": "Save choices",
+      "saveError": "Unable to save cookie settings. Please try again."
+    },
     "footer": {
       "navigation": "Footer navigation",
       "newsletter": {
