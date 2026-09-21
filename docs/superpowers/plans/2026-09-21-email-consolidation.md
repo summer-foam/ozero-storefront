@@ -35,9 +35,9 @@ Files: .env*.example; docs/contact-email.md; existing server/utils/contact/mail.
 Files: docs/email-services.md; README.md; relevant historical docs headers.
 - [x] Run full pnpm test, pnpm i18n:check and pnpm build:dev; obtain independent final review.
 - [ ] Inspect Shopify welcome automation and supported storefront profile URL; record evidence and any pending human verification.
-- [ ] Publish only verified changes via the existing release process. Live delivery needs an explicitly approved recipient.
+- [x] Publish only verified changes via the existing release process. Live delivery needs an explicitly approved recipient.
 - [ ] After all replacement chains pass, back up Plunk and check queue, callbacks, historical links before stopping it. Retain Mailu SES/DNS.
-- [ ] Record exact local/live state, rollback and remaining acceptance in docs and README.
+- [x] Record exact local/live state, rollback and remaining acceptance in docs and README.
 
 ## Execution ledger
 - Initial worktree clean on shopify-headless. Existing SSH connection verified read-only.
@@ -53,3 +53,7 @@ Files: docs/email-services.md; README.md; relevant historical docs headers.
 - Published original source commit 9f96ae9 via normal Git after pinning a freshly resolved GitHub IPv4 for the command (TLS unchanged). API fallback refused ref update because commit metadata changed SHA. CI/CD in progress.
 
 - CI attempt 1 and 2 both hit the same existing useRestock first-mount 5s timeout (1893 others passed). Root cause: mountSuspended navigates to actual PDP before controller mount; controller does not consume current route. Removed that unit-harness navigation only. Independent reviewer approved unchanged behavioral coverage; runtime behavior untouched.
+
+- Final release a9f9dc6 / Actions 35559915727 succeeded: full CI suite 278 files / 1,894 tests, image build, isolated startup/SSR and deployment. Live image sha256:96bb504a06f7350eba803818bdca760ffb5f8b8d73e8e6af50d85f15f10c987f.
+- Live readback: healthy with zero restarts; Contact Resend verified sender and original recipient loaded in active runtime snapshot; three anonymous locale redirects and public homepage pass; restock false.
+- Remaining external acceptance: real controlled-account email change and inbox attachment confirmation; Shopify Flow UI timed out. Plunk historical transactions/backups audited; retirement deliberately not executed. All task code and deployment complete, retirement remains a documented follow-up gate.

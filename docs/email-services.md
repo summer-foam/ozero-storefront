@@ -1,5 +1,7 @@
 # 邮件职责与收敛方案
 
+**已上线（2026-09-21）**：提交 `a9f9dc6`，发布 [35559915727](https://github.com/summer-foam/ozero-storefront/actions/runs/35559915727) 全阶段成功。生产 Contact 已显式使用 Resend / `notify@updates.ozero.com`，账户邮箱入口已改为 Shopify 原生 Profile。Plunk 保留回滚，Mailu/SES 保留，到货提醒关闭。
+
 2026-09-21：保持 Shopify Basic，降低低邮件量阶段的成本和维护负担。
 
 | 场景 | 负责服务 | 说明 |
@@ -67,3 +69,17 @@ Plunk 只读统计：12 封历史邮件均为 TRANSACTIONAL（7 DELIVERED、2 OP
 首次 CI 的 1,894 项测试中，未改动的 useRestock 首次 Nuxt 挂载测试超过默认 5 秒；其余 1,893 项通过，部署自动停止。未放宽断言或改动到货提醒业务；正在针对性复测并重跑失败阶段。
 
 同一个 CI 挂载超时在原样重跑中复现。定位到 Nuxt mountSuspended 会先 router.replace 到真实商品页，造成此 composable 单元测试加载完整 PDP。测试主体无需当前路由，商品路径/variant 都作为方法参数传入，因此测试助手改用 route 空字符串跳过无关导航，保留全部行为断言和独立 return-intent 测试。独立复核确认没有实质覆盖损失，运行时代码没有因此修改。
+
+修正提交 a9f9dc6 的 [CI 35559915727](https://github.com/summer-foam/ozero-storefront/actions/runs/35559915727) 已通过完整质量检查，进入生产镜像构建。到货提醒测试隔离后本地 20 项通过，首次挂载约 888ms。
+
+### 上线回读结果
+
+- 运行版本：a9f9dc6d8b1b0a0bfb36d38c11a803af36c8d4d9-35559915727-1。
+- 镜像摘要：sha256:96bb504a06f7350eba803818bdca760ffb5f8b8d73e8e6af50d85f15f10c987f。
+- 容器 running / healthy，重启次数 0；正式站公网和源站首页均 200。
+- 实际挂载环境快照确认 Contact provider=resend、From=OZERO <notify@updates.ozero.com>、原收件人保持不变，独立 Contact key 非空。
+- 英/日/韩匿名 Profile 入口均 302 到对应语言登录页，保留账户设置返回路径，响应 private/no-store；公网日语入口也已验证。
+- 匿名 session 返回空用户和空 sessionKey；restock/config 返回 enabled=false，两个生产开关仍为 false。
+- CI 全量 278 文件 / 1,894 测试通过；镜像构建、无外网启动检查及部署成功。
+
+仍待人工/后台验收：受控客户真实换绑、各浏览器旧会话失效与新邮箱登录；Shopify Flow/Messaging 欢迎和退订链路（浏览器连接超时，未修改流程）；iCloud 收件箱及附件可见性。唯一实投是授权的 Resend provider 层测试，未再提交一份真实 Contact 表单以免额外发信。上述待验收项不阻止用户已明确授权的先上线，但继续阻止 Plunk 停机/删除。

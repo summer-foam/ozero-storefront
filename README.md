@@ -1,6 +1,6 @@
 # OZERO 独立站前端
 
-> 2026-09-21 邮件收敛：Shopify 负责认证、换绑、订单通知和营销；Contact 改用已验证的 Resend updates.ozero.com。当前发布与验收进度见 [邮件服务收敛记录](docs/email-services.md)，下文旧日期的 Plunk 状态是历史记录。Mailu 和共用 SES 保留，到货提醒继续关闭。
+> 2026-09-21 邮件收敛已上线（`a9f9dc6`）：Shopify 负责认证、原生邮箱换绑和订单通知，营销继续使用 Flow + Messaging；Contact 已切换到 Resend `updates.ozero.com`。验收与回滚见 [邮件服务收敛记录](docs/email-services.md)。Plunk 暂保留回滚，Mailu 和共用 SES 保留，到货提醒继续关闭。
 
 Aramco Korea Championship 贵宾活动页已有[独立 HTML 视觉示例](docs/previews/aramco-vip/index.html)，使用真实黑色手套图片，支持韩英系统语言检测、手动切换、正反面查看和商品预览弹窗。打开方式、验证与接入边界见 [VIP 活动页示例说明](docs/aramco-vip-preview.md)。
 
@@ -8,7 +8,7 @@ Aramco Korea Championship 贵宾活动页已有[独立 HTML 视觉示例](docs/p
 
 首次访问或清除本站 Cookie 后，所有地区访客会看到 Cookie 横幅，可全部接受、拒绝可选 Cookie 或自定义；保存选择后不重复提示。授权由 Shopify Customer Privacy API 持久化，统计和营销采用显式 opt-in。页脚 **Cookie settings** 使用独立偏好面板，可重新打开并通过 Shopify 保存个性化、分析和营销选择，点击面板内的 Privacy Policy 会关闭面板并跳转，已在隐私政策页时回到页顶；修复原因、配置及验证见 [Cookie 设置](docs/cookie-settings.md)。
 
-商城与 Plunk 已迁移到 `.com`，Shopify 应用新版本已发布，旧商城及 www 已跳转到正式域名。Plunk 后台现使用 `marketmail.ozero.com`，API 使用 `marketmail-api.ozero.com`；`mail.ozero.com` 留给企业邮箱，部署与验收见 [Mailu 运维文档](docs/mailu-deployment.md)。SES 转生产已获批，模拟器与真实 iCloud 收件箱验收通过；商城账户事务邮件和联系表单通知已切换至 Plunk，发件人为 `notify@ozero.com`。原 `.com` 迁移验证与回滚信息见 [2026-09-18 域名迁移记录](docs/domain-migration-2026-09-18.md)。
+商城与 Plunk 已迁移到 `.com`，Shopify 应用新版本已发布，旧商城及 www 已跳转到正式域名。Plunk 后台现使用 `marketmail.ozero.com`，API 使用 `marketmail-api.ozero.com`；`mail.ozero.com` 留给企业邮箱，部署与验收见 [Mailu 运维文档](docs/mailu-deployment.md)。SES 转生产已获批，模拟器与真实 iCloud 收件箱验收通过；此前账户事务邮件和 Contact 使用 Plunk；2026-09-21 起邮箱换绑改由 Shopify 原生账户处理，Contact 已切换为 Resend `notify@updates.ozero.com`，Plunk 暂保留回滚。原 `.com` 迁移验证与回滚信息见 [2026-09-18 域名迁移记录](docs/domain-migration-2026-09-18.md)。
 
 商品详情页已接入 Vuori 风格的桌面双列图库、手机横滑/全屏预览、吸附购买、详情折叠、推荐快加购和评价筛选；颜色选项已恢复原纯色圆点实现，保留原尺码向导与购物袋抽屉。免费摄影演示用 `?pdpPreview=coastal` 开启，范围、素材授权和验收记录见 [PDP 复刻说明](docs/pdp-vuori-replica.md)。
 
@@ -515,7 +515,7 @@ URL 约定：
 - 政策页：`/policies/{policy-type}`
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 Shopify Metaobjects；`data/support.ts` 保留原始示例）
 - 品牌页：`/about`
-- 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；支持自建 Plunk、Resend 或私有 HTTPS bridge。发信、共享可信客户端 IP 配置及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
+- 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；当前使用 Resend，兼容 Plunk 或私有 HTTPS bridge 作为回滚选项。发信、共享可信客户端 IP 配置及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
 - 国际化前缀：日文在上述路径前加 `/ja`，韩文加 `/ko`；slug 本身保持不变。
 
 ### Newsletter 订阅折扣弹窗
@@ -936,9 +936,9 @@ Checkout Kit Web 已接入默认分支 `shopify-headless` 的购物车业务，�
 
 2026-09-14 后续使用 Playwright CLI 完成 Chrome 桌面及 Pixel 7 移动模拟实测：信用卡拒付、同窗口改卡成功、完成后购物车清空、商城按钮取消通过；Shop Pay 登录页返回通过，成功与拒付由用户后续自测；Google Pay 停滞且取消提示未退出。另记录无头环境直接关窗后状态未恢复和移动商品页溢出。完整矩阵、截图位置与限制见 [CLI 实测报告](docs/shopify-checkout-kit-web.md#playwright-cli-实测2026-09-14)。
 
-会员到货提醒已实现：仅登录会员按商品规格订阅，订阅与发送记录保存在 Shopify，可通过自建 Plunk + SES 发送并接收认证回调；webhook 合并约30秒触发、每两小时补查，支持取消、90天有效期及重复发送防护，不改变营销订阅状态。Shopify 配置版本 `ozero-restock-20260914` 已发布并确认 active。功能与发送默认关闭，启用仍需发布本轮镜像、核验 Plunk workflows 及单 Node 进程部署。配置、恢复与验收见 [docs/back-in-stock.md](docs/back-in-stock.md)。
+会员到货提醒已实现：仅登录会员按商品规格订阅，订阅与发送记录保存在 Shopify，可通过自建 Plunk + SES 发送并接收认证回调；webhook 合并约30秒触发、每两小时补查，支持取消、90天有效期及重复发送防护，不改变营销订阅状态。Shopify 配置版本 `ozero-restock-20260914` 已发布并确认 active。功能与发送本轮继续关闭，后续单独验收 Resend 路径及单 Node 进程部署后再启用。配置、恢复与验收见 [docs/back-in-stock.md](docs/back-in-stock.md)。
 
-自建邮件平台现使用 `marketmail.ozero.com` / `marketmail-api.ozero.com`、悉尼区 Amazon SES、SNS 事件回流、Cloudflare 代理和每日校验备份。SES 已退出沙盒，用户确认唯一一封正式域名测试邮件进入 iCloud 收件箱；商城账户事务邮件和联系表单通知已从 Resend 切换至 Plunk。营销自动化和到货提醒仍未启用；运行状态与回滚见 [docs/plunk-ses-deployment.md](docs/plunk-ses-deployment.md)。
+自建邮件平台现使用 `marketmail.ozero.com` / `marketmail-api.ozero.com`、悉尼区 Amazon SES、SNS 事件回流、Cloudflare 代理和每日校验备份。SES 已退出沙盒，用户确认唯一一封正式域名测试邮件进入 iCloud 收件箱；此前账户事务邮件和联系表单通知使用 Plunk；当前职责已按 [邮件服务收敛](docs/email-services.md) 转为 Shopify 原生账户与 Resend Contact。营销自动化和到货提醒仍未启用；运行状态与回滚见 [docs/plunk-ses-deployment.md](docs/plunk-ses-deployment.md)。
 
 Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转发到新 API 上游，继续支持旧邮件中的跟踪/资源链接及尚未迁移的调用；`.cc` 入口继续向上游发送对应 `marketmail` Host。landing/wiki 仍为 `mail-www.ozero.com` / `mail-docs.ozero.com`。`mail.ozero.com` 不再配置 Plunk 入口，企业邮箱使用 Mailu；部署、资源限制、证书和恢复说明见 [docs/mailu-deployment.md](docs/mailu-deployment.md)。
 
