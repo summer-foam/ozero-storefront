@@ -29,11 +29,13 @@ const subscription = {
 }
 const wrappers: Array<{ exists: () => boolean; unmount: () => void }> = []
 
-async function setup(route = '/product/winter-glove') {
+async function setup() {
   let restock!: ReturnType<typeof useRestock>
   const wrapper = await mountSuspended(defineComponent({
     setup() { restock = useRestock(); return () => null },
-  }), { route })
+  // The controller receives product paths explicitly. Avoid loading the real PDP
+  // through mountSuspended's router.replace inside the first test's time budget.
+  }), { route: '' })
   wrappers.push(wrapper)
   return { restock, wrapper }
 }
@@ -74,7 +76,7 @@ describe('member restock flow', () => {
   it('opens confirmation after login without subscribing and blocks duplicate confirmation while pending', async () => {
     let finish!: (value: { subscription: typeof subscription }) => void
     mocks.subscribe.mockReturnValue(new Promise(resolve => { finish = resolve }))
-    const { restock, wrapper } = await setup('/product/winter-glove?variant=gid://shopify/ProductVariant/7')
+    const { restock, wrapper } = await setup()
     await restock.initialize()
     await restock.request({ variantId: subscription.variantId, title: subscription.title, variantTitle: subscription.variantTitle }, '/product/winter-glove')
 

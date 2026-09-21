@@ -8,7 +8,7 @@
 
 账户入口默认进入 `/account/orders`；英文和日语均保留站内导航。资料 `/account/settings`、地址 `/account/address-book`、订单详情 `/account/orders/:encodedId`、售后 `/account/requests` 和收藏 `/account/favorites` 都在 Nuxt。Shopify 负责邮箱验证码登录及付款。忘记密码旧链接跳回登录；线上账户页面不提供密码修改。
 
-资料支持姓名、昵称、生日、性别、营销订阅；生日可清空，性别可不填写。姓名、地址和营销偏好使用 Customer Account API，昵称/生日/性别写入应用私有 Customer metafields，未公开到 Storefront。邮箱采用 Resend 向旧、新邮箱分别发送验证码，两个验证码通过后才更新 Shopify Customer email。沿用 Customer ID，订单和收藏仍关联原客户；已存在的本地会话失效，新邮箱重新登录。邮件网关和恢复细节见 [邮箱服务文档](shopify-account-email.md)。
+资料支持姓名、昵称、生日、性别、营销订阅；生日可清空，性别可不填写。姓名、地址和营销偏好使用 Customer Account API，昵称/生日/性别写入应用私有 Customer metafields，未公开到 Storefront。邮箱管理打开 Shopify 原生账户 Profile，由 Shopify 完成验证与更改。商城每次读取登录会话都会核对当前客户身份和邮箱；变化后旧会话失效，需用新邮箱重新登录。新入口、Contact Resend 配置与实际发布状态见 [邮件服务收敛](email-services.md)；旧双验证码实现仅保留作历史恢复资料。
 
 地址支持新增、编辑、删除和默认地址。修改地址簿不自动更改既有订单；订单收货地址通过订单操作单独处理。
 
@@ -46,9 +46,9 @@
 4. 配置至少 32 字符的稳定会话密钥和持久化目录。邮件 `NUXT_ACCOUNT_EMAIL_*` 和订单 `NUXT_ACCOUNT_ORDERS_*` 已列入三个 example env。自建 Plunk 选择 `plunk` 并配置私有 API URL、`sk_*` 和已验证 From；Resend 与通用 `http` 保留兼容。SMTP 仅预留工厂接口，注册适配器后才能选择。
 5. 会话、邮件事务和订单账本当前采用加密文件持久化及进程内锁，要求**单个 Node worker、持久卷**。不可直接多实例或临时文件系统部署。扩容前接入支持事务与分布式锁的共享存储；备份数据和密钥，按隐私保留策略清理。
 6. `NUXT_ACCOUNT_ORDERS_MANUAL_FULFILLMENT_VERIFIED` 默认 false。确认没有不可见的外部仓库锁定后才设 true 启用符合规则的自动处理。审核本身不依赖开启此开关。
-7. 在测试客户和测试订单验收：新旧邮箱验证与重新登录、旧会话失效、全部资料/地址操作、未付款取消、允许的改地址、已付款取消退款、部分退货/退款、换货、分包裹收货声明、员工权限、Webhook 重复/乱序和服务重启恢复。
+7. 在测试客户和测试订单验收：Shopify 原生 Profile 邮箱换绑与重新登录、各浏览器旧会话失效、全部资料/地址操作、未付款取消、允许的改地址、已付款取消退款、部分退货/退款、换货、分包裹收货声明、员工权限、Webhook 重复/乱序和服务重启恢复。
 
-Shopify 标准订单通知继续由 Shopify 处理。自定义邮箱变更验证码由 Resend/网关发送；不能把 Shopify Messaging 营销邮件能力当成任意验证码接口。自助申请的自定义通知目前通过账户状态展示，商家在嵌入待办查看；没有把所有自定义申请自动套入 Shopify 标准通知。
+Shopify 标准订单通知继续由 Shopify 处理。邮箱变更验证码也由 Shopify 原生 Profile 处理；商城旧双验证码接口返回 410，不再自建发信。Shopify Messaging 用于营销邮件。自助申请的自定义通知目前通过账户状态展示，商家在嵌入待办查看；没有把所有自定义申请自动套入 Shopify 标准通知。
 
 ## 验证记录
 

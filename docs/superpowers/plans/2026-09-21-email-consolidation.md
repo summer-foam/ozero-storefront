@@ -48,3 +48,8 @@ Files: docs/email-services.md; README.md; relevant historical docs headers.
 - Independent reviewer found no blockers. Added suggested 401 invalidation, 502 preservation and normalized email tests; 23 affected tests passed. Declined external acceptance items are retained as pending below, not waived.
 - Resend domain verified; user authorized one Contact smoke to existing recipient. Provider accepted it. Production Contact config staged with private backup; takes effect on next release.
 - Browser access to existing Shopify Flow/Messaging tab timed out twice. Do not treat welcome automation as verified. Native real email-change acceptance also still pending. Plunk retirement remains gated.
+
+- Provider status advanced to delivered; user initially did not see the message and then explicitly instructed to deploy first. This waives waiting for inbox confirmation for deployment, not the Plunk retirement gate.
+- Published original source commit 9f96ae9 via normal Git after pinning a freshly resolved GitHub IPv4 for the command (TLS unchanged). API fallback refused ref update because commit metadata changed SHA. CI/CD in progress.
+
+- CI attempt 1 and 2 both hit the same existing useRestock first-mount 5s timeout (1893 others passed). Root cause: mountSuspended navigates to actual PDP before controller mount; controller does not consume current route. Removed that unit-harness navigation only. Independent reviewer approved unchanged behavioral coverage; runtime behavior untouched.

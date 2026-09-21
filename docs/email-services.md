@@ -55,3 +55,15 @@ Shopify 页面完成邮箱变更后，用户返回商城。账户页已有的 fo
 ### 发布准备
 
 2026-09-21 已向用户明确批准的现有 iCloud 地址发送唯一一封 Resend 迁移测试（含 PNG 附件及 Reply-To），API 返回非空回执。暂不等同实际收件。生产 shared/storefront.env 已备份到 /srv/ozero/backups/email-consolidation-20260921-storefront.env，并显式配置 Contact Resend、notify@updates.ozero.com 和现有私钥。收件地址未改；设置在下次正常发布时生效。Plunk 继续运行，Mailu/SES 未变。
+
+### 实投和退役审计补充
+
+Resend 记录已更新为 delivered（iCloud 服务器接收），From、To 和 Reply-To 回读正确；初次查询 404 随后消失。用户尚未确认收件箱及附件，但明确要求先上线、有问题再修。本次没有再次发送测试邮件。
+
+Plunk 只读统计：12 封历史邮件均为 TRANSACTIONAL（7 DELIVERED、2 OPENED、3 BOUNCED），没有待发送状态；workflows 与 workflow_executions 均为空。备份服务最近执行成功，2026-09-21 存在当日备份目录。仅检查到备份存在及任务成功，未执行恢复演练。历史链接仍有兼容代理依赖，原生真实换绑与营销后台核查仍未完成，因此本次保留所有 Plunk 容器和数据作为回滚通道；不据此宣称 Plunk 已退役。
+
+代码提交 9f96ae9 已通过正常 Git 推送到 shopify-headless，触发现有 CI/CD。两次普通推送连接超时后，使用实时解析的 GitHub IPv4 完成正常 TLS 推送。曾尝试官方 Git Data API 备用通道，但因提交哈希不匹配，保护检查未更新分支；最终发布仍是原始本地提交。
+
+首次 CI 的 1,894 项测试中，未改动的 useRestock 首次 Nuxt 挂载测试超过默认 5 秒；其余 1,893 项通过，部署自动停止。未放宽断言或改动到货提醒业务；正在针对性复测并重跑失败阶段。
+
+同一个 CI 挂载超时在原样重跑中复现。定位到 Nuxt mountSuspended 会先 router.replace 到真实商品页，造成此 composable 单元测试加载完整 PDP。测试主体无需当前路由，商品路径/variant 都作为方法参数传入，因此测试助手改用 route 空字符串跳过无关导航，保留全部行为断言和独立 return-intent 测试。独立复核确认没有实质覆盖损失，运行时代码没有因此修改。
