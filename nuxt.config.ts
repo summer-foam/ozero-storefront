@@ -114,6 +114,12 @@ export default defineNuxtConfig({
     seventeenTrack: {
       apiKey: '',
       carrierCodes: '',
+      syncEnabled: false,
+      syncSingleProcess: false,
+      syncDirectory: './.data/tracking-sync',
+      syncSecret: '',
+      syncSince: '',
+      syncFulfillmentIds: '',
     },
     security: {
       rateLimitKey: '',

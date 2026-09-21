@@ -1,5 +1,5 @@
 import type { ShipmentQueryContext } from './context'
-import { createSeventeenTrackClient } from './client'
+import { sharedSeventeenTrackClient } from './shared'
 import { createSeventeenTrackService } from './service'
 import { emptyShipmentTimeline } from '~~/services/adapters/seventeen-track.adapter'
 import type { ShipmentTracking } from '~~/types/shipment-tracking'
@@ -14,7 +14,7 @@ function runtime(config: TrackingConfig) {
     // Nitro parses JSON environment values before exposing runtimeConfig.
     const codes: unknown = typeof config.carrierCodes === 'string' ? JSON.parse(config.carrierCodes || '{}') : config.carrierCodes ?? {}
     if (!codes || typeof codes !== 'object' || Array.isArray(codes) || Object.values(codes).some(code => !Number.isSafeInteger(code) || Number(code) <= 0)) throw new Error('Invalid carrier configuration')
-    service = createSeventeenTrackService(createSeventeenTrackClient(String(config.apiKey)), { carrierCodes: codes as Record<string, number> })
+    service = createSeventeenTrackService(sharedSeventeenTrackClient(String(config.apiKey)), { carrierCodes: codes as Record<string, number> })
     signature = next
   }
   return service

@@ -24,6 +24,7 @@ export async function startStorefront(options = {}) {
     NUXT_CUSTOMER_SESSION_DIR: '/app/.data/customer-sessions',
     NUXT_ACCOUNT_EMAIL_STORAGE_DIR: '/app/.data/account-email',
     NUXT_ACCOUNT_ORDERS_DIR: '/app/.data/account-orders',
+    NUXT_SEVENTEEN_TRACK_SYNC_DIRECTORY: '/app/.data/tracking-sync',
   })
   alignCaptchaProviderEnvironment(environment)
   changeDirectory(directory)

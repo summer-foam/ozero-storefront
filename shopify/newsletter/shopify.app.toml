@@ -6,7 +6,7 @@ application_url = "https://ozero.com/shopify/account-requests"
 embedded = true
 
 [access_scopes]
-scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders,read_metaobjects,write_metaobjects"
+scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,write_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders,read_metaobjects,write_metaobjects"
 
 [auth]
 redirect_urls = ["https://ozero.com/shopify/account-requests"]
@@ -104,3 +104,7 @@ capabilities.admin_filterable = true
 [metaobjects.app.restock_record.fields.payload]
 name = "Payload"
 type = "json"
+
+[[webhooks.subscriptions]]
+topics = ["fulfillments/create", "fulfillments/update"]
+uri = "/api/shopify/webhooks/tracking"

@@ -22,6 +22,9 @@ export class NewsletterServiceError extends Error {
   }
 }
 
+/** Shopify explicitly rejected the request before execution, or authentication failed before submission. */
+export class ShopifyAdminRequestRejected extends NewsletterServiceError {}
+
 export interface ShopifyAdminClient {
   request<T>(query: string, variables?: Record<string, unknown>): Promise<T>
 }
@@ -68,18 +71,24 @@ export function createShopifyAdminClient(
 
   return {
     async request<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+      let submitted = false
       try {
+        const requestToken = await accessToken()
+        submitted = true
         const response = await fetcher<{ data?: T; errors?: unknown[] }>(
           `https://${domain}/admin/api/${version}/graphql.json`,
           {
             method: 'POST', retry: 0, timeout: 10_000,
-            headers: { 'X-Shopify-Access-Token': await accessToken() },
+            headers: { 'X-Shopify-Access-Token': requestToken },
             body: { query, variables },
           },
         )
+        if (!response.data && response.errors?.length && response.errors.every(error => ['THROTTLED', 'ACCESS_DENIED'].includes(String((error as { extensions?: { code?: string } }).extensions?.code)))) throw new ShopifyAdminRequestRejected()
         if (response.errors?.length || !response.data) throw new NewsletterServiceError()
         return response.data
-      } catch {
+      } catch (error) {
+        const status = (error as { statusCode?: number; status?: number }).statusCode ?? (error as { status?: number }).status
+        if (!submitted || error instanceof ShopifyAdminRequestRejected || [401, 403, 429].includes(Number(status))) throw new ShopifyAdminRequestRejected()
         // Never propagate fetch errors: they can contain headers, email, and tokens.
         throw new NewsletterServiceError()
       }

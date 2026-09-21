@@ -45,7 +45,7 @@ Within each Node process: successful timelines are cached for five minutes; pend
 
 This matches the current single-process Node deployment. Multiple workers/instances or other applications using the same API key need a shared rate limiter/cache, or dedicated keys, before scaling. A server restart clears local caches; querying gettrackinfo before registration prevents an existing remote registration from being recreated. Avoid deleting API records: registering deleted numbers again consumes quota.
 
-This version retrieves the provider's stored tracking information on authorized order reads. It does not install a 17TRACK webhook or bulk-import old orders. 17TRACK's carrier refresh cadence is independent of the storefront cache; refreshing the page does not force a fresh carrier fetch.
+The storefront read path retrieves the provider's stored tracking information on authorized order reads. Optional background synchronization is described below; it is disabled by default and does not implicitly bulk-import old orders. 17TRACK's carrier refresh cadence is independent of the storefront cache; refreshing the page does not force a fresh carrier fetch.
 
 ## Verification
 
@@ -66,3 +66,53 @@ The live acceptance server is loopback-only and temporarily disables interactive
 - [17TRACK v2.4 API, registration, error codes, rate limits and tracking schema](https://api.17track.net/zh-cn/doc)
 - [17TRACK carrier code directory](https://res.17track.net/asset/carrier/info/apicarrier.all.json)
 - [17TRACK: querying gettrackinfo without a webhook](https://help.17track.net/hc/en-us/articles/37470032453529-What-is-a-webhook-How-to-configure-it)
+
+## Optional 17TRACK → Shopify background synchronization
+
+The implementation is separate from the existing guest/customer timeline. It automatically registers Shopify tracking records and writes supported carrier milestones to the current Shopify fulfillment. See the [design](superpowers/specs/2026-09-21-tracking-sync-design.md) and [implementation plan](superpowers/plans/2026-09-21-tracking-sync.md).
+
+### Private configuration and deployment
+
+| Variable | Purpose |
+| --- | --- |
+| `NUXT_SEVENTEEN_TRACK_SYNC_ENABLED` | `false` by default. Enables both webhook ingestion and the background worker. |
+| `NUXT_SEVENTEEN_TRACK_SYNC_SINGLE_PROCESS` | Must be `true` after confirming exactly one Node process owns the persistent directory. Multiple containers, worker processes and overlapping deployments are unsupported. |
+| `NUXT_SEVENTEEN_TRACK_SYNC_DIRECTORY` | Persistent encrypted queue/association directory. Local default `./.data/tracking-sync`; the deployment wrapper pins `/app/.data/tracking-sync` under the existing data volume. |
+| `NUXT_SEVENTEEN_TRACK_SYNC_SECRET` | Dedicated random secret, at least 32 characters. Back it up separately; do not rotate it without migrating the encrypted records. |
+| `NUXT_SEVENTEEN_TRACK_SYNC_FULFILLMENT_IDS` | Optional comma-separated `gid://shopify/Fulfillment/...` allowlist. While set, only these records can be registered or written; historical discovery is disabled. Recommended for initial acceptance. |
+| `NUXT_SEVENTEEN_TRACK_SYNC_SINCE` | Required when the allowlist is empty. Exact UTC timestamp, e.g. `2026-09-21T00:00:00Z`. Only fulfillments created at or after this boundary are enrolled. Choose the intended rollout start, not an arbitrary historical date. |
+
+Also configure the existing private 17TRACK API key, carrier mapping, Shopify domain/credentials and Shopify app client secret. Never put credentials in public runtime config. An enabled incomplete configuration fails startup. Mock storefront mode disables synchronization. App permissions declared in the repository are not evidence that a running installation has been granted them.
+
+### Activation sequence
+
+1. Obtain the actual test fulfillment GID from the designated Shopify order. Confirm its current tracking number and carrier. Do not use an unrelated recent order as a test.
+2. Install/update the existing OZERO Shopify app configuration: `shopify/newsletter/shopify.app.toml` adds `write_fulfillments` and a dedicated `fulfillments/create` / `fulfillments/update` subscription at `/api/shopify/webhooks/tracking`. Retain the separate account-order subscription. Validate with `shopify app config validate --json`; deploy the app config and approve the requested scope in the store as required. Existing static access tokens may need reauthorization/replacement.
+3. Deploy the Nuxt code with persistent `.data` mounted, one worker process, a generated sync secret, and the test fulfillment allowlist. Enable the sync flag. Restart after changes. No extra database or external queue is required for this deployment size.
+4. In the 17TRACK API dashboard set the Webhook URL to `https://ozero.com/api/webhooks/seventeen-track` (use the actual deployed storefront origin for another environment). There must be no interactive CAPTCHA, browser challenge, or login requirement on either webhook route. Keep HTTPS and the application signature checks. Run the dashboard test; it must send a supported signed v2.4 notification to pass application validation.
+5. The worker recovers on startup and checks work every 30 seconds. It enrolls the allowlisted fulfillment, queries `gettrackinfo`, and registers only explicitly missing numbers. Registration uses API quota. It does not send 17TRACK email or enable paid real-time/translation calls.
+6. Use a real provider update or 17TRACK's `/push` operation for the registered test number. Observe HTTP 200 ingestion, then the corresponding Shopify shipment event with an `OZERO 17TRACK ...` marker. The marker contains a deterministic hash, not the tracking number. A NotFound response or a shipment without a timestamped milestone cannot prove live status propagation; wait for actual data. Do not fabricate delivery on a real order.
+7. Re-send the same notification and verify no duplicate event. Check partial delivery for a multi-number fulfillment and failure/restart recovery in automated tests.
+8. After test acceptance, remove the allowlist and set the intended UTC start time. New/updated fulfillment notifications enqueue work immediately; hourly overlapping, paginated order discovery repairs missed Shopify callbacks. Only orders accessible under the app's installed permissions are discoverable (normally the recent 60-day order window without `read_all_orders`).
+
+### Processing rules
+
+- Raw webhook bodies are verified before parsing. 17TRACK uses SHA256 of exact raw body bytes + `/` + API key; Shopify uses its HMAC header and the configured shop domain. Both routes cap bodies at 2 MB while reading and acknowledge only after encrypted durable enqueue. Disabled routes return 503. Missing/invalid signatures return 401.
+- Callback payloads are signals. Only number/carrier or a fulfillment GID is retained; provider tags never select an order. Unknown signals wait up to seven days for an association. Shopify records and 17TRACK stored results are re-read before any mutation, making duplicate/out-of-order callbacks harmless.
+- Valid explicit carrier bindings are retained. Ambiguous carriers, rejected registration, missing tracking parameters and missing event timestamps block the affected aggregate state; the existing storefront can still show its richer raw timeline. Private postal/country/phone-last-four registration context is never stored in the queue.
+- Mapped milestones: InfoReceived → CONFIRMED, InTransit (including PickedUp/Departure/Arrival) → IN_TRANSIT, OutForDelivery → OUT_FOR_DELIVERY, AvailableForPickup → READY_FOR_PICKUP, timestamped DeliveryFailure → ATTEMPTED_DELIVERY, Delivered → DELIVERED. Unsupported/unknown/expired/stopped states do not become delivery events. A milestone needs compatible real timestamp evidence; no server-receipt timestamp is substituted.
+- Every current parcel must be known before publishing a fulfillment-level milestone. All must be delivered before DELIVERED. Equal-time forward aggregate transitions are permitted; older events and delivered-state regression are blocked. The worker rechecks Shopify cancellation, current tracking identities and latest events immediately before writing. There remains a narrow cross-system race if an external actor changes a fulfillment after that final read; Shopify provides no conditional compare-and-set for this mutation.
+- At most 20 active jobs are processed sequentially per tick. Pending/no-data results refresh in five minutes, healthy active results in six hours. Errors back off from one minute to one hour. Finished/inactive records are retained for 90 days; designated test records remain available. This file-backed queue is for the existing single-process deployment, not a horizontally scaled fleet.
+
+### Unknown outcomes, monitoring and rollback
+
+The worker persists an outgoing intent before calling Shopify. It distinguishes explicit rejection (including HTTP 429 / GraphQL THROTTLED and mutation userErrors) from a timeout/unknown response. Explicit rejections retry with backoff. An uncertain write searches paginated Shopify event history for the deterministic marker. If found, it is acknowledged without another mutation. If absent, it stays `uncertain_write` for manual investigation instead of risking duplicate events. Never delete queue files to retry an unknown write; preserve the intent and inspect the corresponding Shopify event first. Recovery that requires declaring a write definitively not applied needs a deliberate operator/developer intervention; no public retry endpoint is exposed.
+
+Sanitized `[tracking-sync]` warnings report background failures without payloads or credentials. The encrypted records contain `problem`, `attempts`, `dueAt`, last event and pending intent for operational inspection. Back up the directory and encryption secret together; do not copy ciphertext between stores (each store has a hashed subdirectory). Existing provider and Shopify rate limits still apply.
+
+To pause or roll back, set `NUXT_SEVENTEEN_TRACK_SYNC_ENABLED=false` and restart. Keep durable records and credentials for recovery. This pauses background registration and Shopify writes; existing authorized storefront queries remain available. Paused endpoints return 503, so disable the external subscriptions too for a prolonged shutdown. Existing Shopify events are not undone by disabling the feature. Shopify or installed apps may react to these fulfillment events through their configured notifications/automation; this integration adds no email sender of its own.
+### 2026-09-21 verification
+
+The background-sync implementation passed the full unit suite (283 files / 1,923 tests), typecheck, changed-file ESLint, deployment tests and `pnpm build:dev`. Four GraphQL operations passed the bundled local schema validator with telemetry disabled. An independent code review was completed and its important findings were fixed with regression tests.
+
+The user-designated test order #1008 was checked read-only: one active 4PX fulfillment, registered API tracking number with carrier 190094, provider status NotFound and no timestamped event. Installed Shopify application scopes do not yet include write_fulfillments. Consequently no live event was written and no production activation is claimed. Live acceptance needs the installed scope updated and a genuine timestamped carrier result. Shopify app configuration validation passed on retry with valid=true and no issues after an initial transient socket hang up. Direct read-only Shopify/17TRACK API checks also succeeded.
