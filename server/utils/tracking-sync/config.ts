@@ -4,6 +4,8 @@ export function resolveTrackingSyncConfig(raw: Record<string, unknown>) {
   const directory = String(raw.syncDirectory || ''), secret = String(raw.syncSecret || '')
   const fulfillmentIds = [...new Set(String(raw.syncFulfillmentIds || '').split(',').map(id => id.trim()).filter(Boolean))]
   const since = String(raw.syncSince || '')
+  const webhookShopDomain = String(raw.syncWebhookShopDomain || '').trim().toLowerCase()
+  if (webhookShopDomain && !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(webhookShopDomain)) throw new Error('Invalid tracking webhook shop domain')
   let carrierCodes: Record<string, number> = {}
   try {
     const codes: unknown = typeof raw.carrierCodes === 'string' ? JSON.parse(raw.carrierCodes || '{}') : raw.carrierCodes || {}
@@ -13,6 +15,6 @@ export function resolveTrackingSyncConfig(raw: Record<string, unknown>) {
   if (enabled && (!truth(raw.syncSingleProcess) || !directory || secret.length < 32 || !String(raw.apiKey || '').trim()
     || fulfillmentIds.some(id => !/^gid:\/\/shopify\/Fulfillment\/\d+$/.test(id)) || fulfillmentIds.length > 100
     || (!fulfillmentIds.length && (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(since) || !Number.isFinite(Date.parse(since)))))) throw new Error('Tracking sync requires persistent storage, a secret, single-process confirmation and an explicit rollout boundary')
-  return { enabled, directory, secret, fulfillmentIds, since, carrierCodes }
+  return { enabled, directory, secret, fulfillmentIds, since, carrierCodes, webhookShopDomain }
 }
 export type TrackingSyncConfig = ReturnType<typeof resolveTrackingSyncConfig>

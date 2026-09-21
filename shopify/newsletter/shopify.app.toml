@@ -107,4 +107,4 @@ type = "json"
 
 [[webhooks.subscriptions]]
 topics = ["fulfillments/create", "fulfillments/update"]
-uri = "/api/shopify/webhooks/tracking"
+uri = "https://ozero.com/api/shopify/webhooks/tracking"

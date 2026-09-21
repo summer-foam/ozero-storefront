@@ -956,4 +956,4 @@ Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转�
 
 17TRACK API 已接入游客与会员订单详情：在现有订单身份校验后按需注册 Shopify 运单，并在站内展示多包裹运输轨迹。通过服务端 `NUXT_SEVENTEEN_TRACK_API_KEY` 启用；配置、额度行为、缓存与验收见 [17TRACK 物流追踪](docs/seventeen-track.md)。
 
-17TRACK 可选后台同步已实现：Shopify 发货事件触发运单注册，17TRACK Webhook 触发物流状态回写；支持加密持久化队列、去重、重试、多包裹汇总及测试发货记录白名单。2026-09-21 已部署并授予发货写入权限，生产当前仅启用测试订单 #1008；该运单尚无可回写的真实物流节点。其他环境默认关闭，回调地址、持久化配置与验收记录见 [17TRACK 后台同步](docs/seventeen-track.md#optional-17track--shopify-background-synchronization)。
+17TRACK 可选后台同步已实现：Shopify 发货事件触发运单注册，17TRACK Webhook 触发物流状态回写；支持加密持久化队列、去重、重试、多包裹汇总及测试发货记录白名单。2026-09-21 已部署并授予发货写入权限，生产当前仅启用测试订单 #1008；官方测试单号已验证真实回调 HTTP 200，正在完成 #1008 的状态回写验收。其他环境默认关闭，回调地址、持久化配置与验收记录见 [17TRACK 后台同步](docs/seventeen-track.md#optional-17track--shopify-background-synchronization)。

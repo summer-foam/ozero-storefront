@@ -29,8 +29,9 @@ let singleton: ReturnType<typeof createRuntime> | undefined
 export function trackingSyncRuntime() { return singleton ??= createRuntime() }
 export const trackingWebhookHandlers = createTrackingWebhookHandlers(() => {
   const raw = useRuntimeConfig(), enabled = trackingSyncEnabled()
+  const config = resolveTrackingSyncConfig(raw.seventeenTrack as unknown as Record<string, unknown>)
   return {
-    enabled, apiKey: raw.seventeenTrack.apiKey, shopDomain: raw.shopify.storeDomain, shopSecret: raw.shopify.adminClientSecret,
+    enabled, apiKey: raw.seventeenTrack.apiKey, shopDomain: config.webhookShopDomain || raw.shopify.storeDomain, shopSecret: raw.shopify.adminClientSecret,
     enqueueFulfillment: (id: string) => trackingSyncRuntime().service.enqueueFulfillment(id),
     enqueueSignal: (signal) => trackingSyncRuntime().service.enqueueSignal(signal),
   }

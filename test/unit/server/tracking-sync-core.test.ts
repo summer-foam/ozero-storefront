@@ -23,6 +23,27 @@ describe('tracking synchronization boundaries', () => {
     const mismatched = row('Delivered'); mismatched.track_info.latest_event.stage = 'InTransit'
     expect(trackingObservation(mismatched)).toBeNull()
   })
+  it('uses an event sub-status only when its stage is absent and matches the current status', () => {
+    const value = { number: '123456', carrier: 100786, track_info: {
+      latest_status: { status: 'InTransit', sub_status: 'InTransit_Other' },
+      latest_event: { stage: null as string | null, sub_status: 'InTransit_Other', time_utc: '2026-09-21T05:25:30Z' },
+    } }
+    expect(trackingObservation(value)).toEqual({ number: '123456', carrier: 100786, status: 'IN_TRANSIT', happenedAt: '2026-09-21T05:25:30.000Z' })
+    value.track_info.latest_event.sub_status = 'Delivered_Other'
+    expect(trackingObservation(value)).toBeNull()
+    value.track_info.latest_event.sub_status = 'InTransit_Other'
+    value.track_info.latest_event.stage = 'Delivered'
+    expect(trackingObservation(value)).toBeNull()
+    value.track_info.latest_event.stage = null
+    value.track_info.latest_event.time_utc = ''
+    expect(trackingObservation(value)).toBeNull()
+  })
+  it('validates an optional canonical webhook domain without changing the API hostname', () => {
+    expect(resolveTrackingSyncConfig({ syncWebhookShopDomain: 'original.myshopify.com' }).webhookShopDomain).toBe('original.myshopify.com')
+    expect(resolveTrackingSyncConfig({}).webhookShopDomain).toBe('')
+    expect(() => resolveTrackingSyncConfig({ syncWebhookShopDomain: 'https://example.com/path' })).toThrow()
+    expect(() => resolveTrackingSyncConfig({ syncWebhookShopDomain: 'evil.myshopify.com.attacker.test' })).toThrow()
+  })
   it('requires every parcel for delivery and conservatively aggregates partial progress', () => {
     const delivered = trackingObservation(row('Delivered'))!
     const moving = trackingObservation(row('InTransit', 'TRACK456'))!

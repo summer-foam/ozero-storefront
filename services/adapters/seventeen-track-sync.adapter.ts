@@ -16,7 +16,8 @@ export function trackingObservation(value: unknown): Observation | null {
   const stage = String(object(info.latest_status).status), status = mappings[stage]
   if (!status || typeof raw.number !== 'string' || !/^[a-zA-Z0-9-]{5,50}$/.test(raw.number) || !Number.isSafeInteger(raw.carrier) || Number(raw.carrier) <= 0) return null
   const compatible = (value: unknown) => value === stage || (stage === 'InTransit' && ['PickedUp', 'Departure', 'Arrival'].includes(String(value)))
-  let happenedAt = compatible(latest.stage) ? isoDate(latest.time_utc) || isoDate(latest.time_iso) : null
+  const eventStage = latest.stage ?? (typeof latest.sub_status === 'string' ? latest.sub_status.split('_')[0] : null)
+  let happenedAt = compatible(eventStage) ? isoDate(latest.time_utc) || isoDate(latest.time_iso) : null
   if (!happenedAt && Array.isArray(info.milestone)) {
     happenedAt = info.milestone.map(object).filter(item => compatible(item.key_stage)).map(item => isoDate(item.time_utc) || isoDate(item.time_iso)).filter((time): time is string => !!time).sort().at(-1) || null
   }

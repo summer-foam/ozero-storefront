@@ -120,6 +120,7 @@ export default defineNuxtConfig({
       syncSecret: '',
       syncSince: '',
       syncFulfillmentIds: '',
+      syncWebhookShopDomain: '',
     },
     security: {
       rateLimitKey: '',
