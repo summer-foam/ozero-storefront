@@ -3,7 +3,6 @@ import type { CustomerOrder, CustomerOrderPage, OrderActionInput, OrderRequest }
 interface PageData { profile?: CustomerProfile; addresses?: CustomerAddress[]; orders?: CustomerOrderPage; order?: CustomerOrder; requests?: OrderRequest[] }
 export function useCustomerAccountPage(props: { section: 'profile' | 'addresses' | 'orders' | 'order' | 'requests'; orderId?: string }) {
 const { t, locale } = useI18n()
-const localePath = useLocalePath()
 const cart = useCartStore()
 const market = useStorefrontMarket()
 const account = useCustomerAccount<PageData>(async (api) => {
@@ -13,28 +12,17 @@ const account = useCustomerAccount<PageData>(async (api) => {
   if (props.section === 'order') return { order: await api.request<CustomerOrder>(`/orders/${encodeURIComponent(props.orderId || '')}`) }
   return { orders: await api.request<CustomerOrderPage>('/orders') }
 })
-const emailChallenge = ref<{ requestId: string; expiresAt: number; resendAt: number; newEmail: string } | null>(null)
+const emailManagementUrl = computed(() => `/api/shopify/auth/profile?locale=${encodeURIComponent(locale.value)}`)
 const editingAddress = ref(false)
 const selectedAddress = ref<CustomerAddress | null>(null)
 const exchangeOptions = ref<Record<string, { id: string; title: string; available: boolean }[]>>({})
-watch(() => account.session.value.sessionKey, () => { emailChallenge.value = null; editingAddress.value = false; exchangeOptions.value = {} })
+watch(() => account.session.value.sessionKey, () => { editingAddress.value = false; exchangeOptions.value = {} })
 watch(() => props.orderId, () => { void account.load() })
 useSeoMeta({ title: () => t(`account.portal.${props.section === 'order' ? 'order' : props.section}`), description: () => t('account.portal.description'), robots: 'noindex,nofollow' })
 
 async function saveProfile(input: CustomerProfileInput) {
   const result = await account.submit(api => api.request<CustomerProfile>('/profile', { method: 'PATCH', body: input }))
   if (result) account.message.value = t('account.portal.saved')
-}
-async function startEmail(newEmail: string) {
-  const result = await account.submit(api => api.request<{ requestId: string; expiresAt: number; resendAt: number }>('/email/start', { method: 'POST', body: { newEmail, locale: locale.value } }), false)
-  if (result) emailChallenge.value = { ...result, newEmail }
-}
-async function verifyEmail(input: { requestId: string; oldCode: string; newCode: string }) {
-  const result = await account.submit(api => api.request<{ ok: boolean }>('/email/verify', { method: 'POST', body: input }), false)
-  if (result?.ok) {
-    account.data.value = null; account.session.value = { user: null, sessionKey: null }
-    await navigateTo(localePath({ path: '/login', query: { changed: 'email', redirect: localePath('/account/settings') } }))
-  }
 }
 function editAddress(address: CustomerAddress | null) { selectedAddress.value = address; editingAddress.value = true }
 async function saveAddress(input: CustomerAddressInput) {
@@ -82,5 +70,5 @@ async function buyAgain() {
   } finally { account.busy.value = false }
 }
 
-return { account, emailChallenge, editingAddress, selectedAddress, exchangeOptions, saveProfile, startEmail, verifyEmail, editAddress, saveAddress, deleteAddress, defaultAddress, loadMore, orderAction, loadExchangeOptions, buyAgain }
+return { account, emailManagementUrl, editingAddress, selectedAddress, exchangeOptions, saveProfile, editAddress, saveAddress, deleteAddress, defaultAddress, loadMore, orderAction, loadExchangeOptions, buyAgain }
 }

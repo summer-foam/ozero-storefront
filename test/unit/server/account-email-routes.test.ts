@@ -21,9 +21,11 @@ describe('private email route boundaries', () => {
     await expect(route(event)).rejects.toMatchObject({ statusCode: 409 })
     expect(mocks.body).not.toHaveBeenCalled(); expect(mocks.start).not.toHaveBeenCalled(); expect(mocks.verify).not.toHaveBeenCalled()
   })
-  it('clears the customer cookie after confirmed verification', async () => {
-    mocks.verify.mockResolvedValue({ ok: true, requiresLogin: true })
-    expect(await verifyRoute(event)).toEqual({ ok: true, requiresLogin: true })
-    expect(mocks.clear).toHaveBeenCalledWith(event, 'customer')
+  it.each([startRoute, verifyRoute])('retires OTP endpoints without reading codes, sending mail or mutating customers', async route => {
+    await expect(route(event)).rejects.toMatchObject({ statusCode: 410 })
+    expect(mocks.body).not.toHaveBeenCalled()
+    expect(mocks.start).not.toHaveBeenCalled()
+    expect(mocks.verify).not.toHaveBeenCalled()
+    expect(mocks.clear).not.toHaveBeenCalled()
   })
 })

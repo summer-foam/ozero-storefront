@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+> 2026-09-21 邮件收敛：Shopify 负责认证、换绑、订单通知和营销；Contact 改用已验证的 Resend updates.ozero.com。当前发布与验收进度见 [邮件服务收敛记录](docs/email-services.md)，下文旧日期的 Plunk 状态是历史记录。Mailu 和共用 SES 保留，到货提醒继续关闭。
+
 Aramco Korea Championship 贵宾活动页已有[独立 HTML 视觉示例](docs/previews/aramco-vip/index.html)，使用真实黑色手套图片，支持韩英系统语言检测、手动切换、正反面查看和商品预览弹窗。打开方式、验证与接入边界见 [VIP 活动页示例说明](docs/aramco-vip-preview.md)。
 
 用户中心现已统一校验登录状态：游客点击顶栏账户入口或直接访问账户子页面，会先进入当前语言的登录页，登录后返回原目标；已登录用户直接进入用户中心。登录页新增默认不勾选的“记住登录 7 天”：勾选时保持原有 7 天登录，未勾选时使用浏览器会话 Cookie。新 OAuth 登录已添加重新验证请求，已有 Shopify 会话下的验证码行为仍待真实账号验收。实现范围与验证见 [用户中心登录跳转](docs/account-login-routing.md)。
@@ -888,7 +890,7 @@ GTM 后台工作区配置已合并保存，尚未发布；备份、配置源文�
 Google Ads 配置按用户要求暂缓（2026-09-11），后续账户连接、AW ID、标签与转化验收见 [Google Ads 配置待办](docs/tasks/google-ads-setup.md)；当前继续处理 GA4 与 Shopify 隐私配置。
 
 
-账户中心现已接入站内资料、邮箱双验证码、地址、订单自助操作及 Shopify 后台嵌入审核。完整执行计划见 [`docs/superpowers/plans/2026-09-10-shopify-account.md`](docs/superpowers/plans/2026-09-10-shopify-account.md)，配置和上线验收见 [`docs/shopify-account.md`](docs/shopify-account.md)，邮件服务见 [`docs/shopify-account-email.md`](docs/shopify-account-email.md)，订单规则见 [`docs/shopify-order-self-service.md`](docs/shopify-order-self-service.md)。应用配置/真实店铺验收尚待部署配置后执行。
+账户中心现已接入站内资料、Shopify 原生邮箱管理入口、地址、订单自助操作及 Shopify 后台嵌入审核。完整执行计划见 [`docs/superpowers/plans/2026-09-10-shopify-account.md`](docs/superpowers/plans/2026-09-10-shopify-account.md)，配置和上线验收见 [`docs/shopify-account.md`](docs/shopify-account.md)，邮件服务见 [`docs/shopify-account-email.md`](docs/shopify-account-email.md)，订单规则见 [`docs/shopify-order-self-service.md`](docs/shopify-order-self-service.md)。应用配置/真实店铺验收尚待部署配置后执行。
 
 账户中心未登录按钮、加载失败时的重试按钮及错误提示框在桌面与移动端均左对齐、按内容适配宽度；长错误信息在模块内换行，样式说明见 [`docs/shopify-account.md`](docs/shopify-account.md#分层与接口)。
 
@@ -906,7 +908,7 @@ Shopify 账户中心版本 `ozero-account-20260910` 已上传并通过远端检�
 
 2026-09-10 临时联调构建已更新至 Shopify 游客查单版本，沿用当前 HTTPS 地址；公网只读查询与隐私响应头复测通过，记录见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md)。
 
-邮箱更改通过统一私有邮件传输层发送，支持自建 Plunk；仍会预先拦截 Resend 测试发件域名，避免只发送一侧验证码。必须验证自有发送域名才能完成双邮箱验证。配置与限制见 [`docs/shopify-account-email.md`](docs/shopify-account-email.md)。
+邮箱更改由 Shopify 原生账户 Profile 完成；返回商城会重新核验邮箱并让旧会话失效。旧双验证码接口返回 410，历史撤销数据继续保留。邮件职责、Resend 配置、上线状态与 Plunk 退役条件见 [邮件服务收敛](docs/email-services.md)。
 
 邮箱更改真实联调按用户决定暂缓，等待已购买域名转让完成后恢复；待办记录见 [`docs/shopify-account-development.md`](docs/shopify-account-development.md)。
 

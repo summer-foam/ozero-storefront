@@ -26,11 +26,11 @@ Contact page → useContactForm / useContactImages → sendContactMessage
 
 The server sends a plain-text and HTML email containing the submitted fields and images. The configured address is the sole recipient; the sender is the configured verified domain address. The customer's address is `Reply-To`, so support can reply in its normal email client. Dynamic HTML is escaped, and image filenames are sanitized with an extension matching their verified type.
 
-The existing account-mail transport handles Plunk, Resend or a private HTTPS mail bridge. Contact adds optional Reply-To and attachments; account verification mail retains its existing behavior. Provider calls have a 10-second timeout and no automatic retry/failover. Success requires a nonempty provider receipt; this means the provider accepted the message, not that inbox delivery is guaranteed. Contact does not persist messages or images locally. Mail providers and the recipient mailbox have their own retention.
+Contact uses the existing private mail transport with explicit Resend configuration. The transport retains Plunk and private HTTPS bridge adapters for rollback. Account email changes now use Shopify’s native profile and do not send custom verification mail. Provider calls have a 10-second timeout and no automatic retry/failover. Success requires a nonempty provider receipt; this means the provider accepted the message, not that inbox delivery is guaranteed. Contact does not persist messages or images locally. Mail providers and the recipient mailbox have their own retention.
 
 ## Environment configuration
 
-Configure these only on the server; example files contain blank values and no secrets.
+Configure these only on the server. Example files select Resend and the verified sender; recipient and credentials remain blank.
 
 | Variable | Purpose |
 | --- | --- |
@@ -46,7 +46,16 @@ Configure these only on the server; example files contain blank values and no se
 | `NUXT_SECURITY_TRUSTED_CLIENT_IP_HEADER` | Shared trusted client-IP header for guarded public mutations: `cf-connecting-ip`, `x-real-ip`, or empty for a direct Node connection |
 | `NUXT_PUBLIC_SITE_URL` | Must match the public origin of the form; used for cross-origin request rejection |
 
-If account-mail delivery is already configured, only `NUXT_CONTACT_EMAIL_TO` is required for mail routing. Otherwise configure Contact provider, sender and credential explicitly. The deployed self-hosted choice is Plunk at `https://mail-api.ozero.cc`; verify the sending domain in Plunk/SES before testing. Plunk receives HTML as `body`, Reply-To as `reply`, and attachments with `contentType`; transactional sends deliberately omit `subscribed`, so a support request never opts a customer into marketing. See [Plunk + SES 运维](plunk-ses-deployment.md).
+Use explicit Contact settings for the consolidated configuration:
+
+```dotenv
+NUXT_CONTACT_EMAIL_PROVIDER=resend
+NUXT_CONTACT_EMAIL_FROM="OZERO <notify@updates.ozero.com>"
+NUXT_CONTACT_EMAIL_TO=<existing support mailbox>
+NUXT_CONTACT_EMAIL_RESEND_API_KEY=<private sending key>
+```
+
+Keep the current production recipient when migrating. Blank fields still support the legacy account-mail fallback for rollback, but new deployments should not depend on it. Resend sends attachments and Reply-To using the existing tested contract. See [email service ownership and rollout status](email-services.md).
 
 An HTTP bridge receives the existing mail envelope with optional `reply_to` and `attachments: [{ filename, content, content_type }]`; attachment content is Base64. It must durably accept delivery, return `{ "id": "receipt" }`, and enforce `Idempotency-Key`. Do not log authorization or message contents. Native SMTP remains an extension point, not a bundled Contact transport.
 

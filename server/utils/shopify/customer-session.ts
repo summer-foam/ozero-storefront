@@ -89,6 +89,20 @@ export async function getCustomerSession(event: H3Event): Promise<CustomerServer
         throw error
       }
     }
+    // Native Shopify profile edits happen outside our historical OTP journal.
+    // Check even unexpired tokens, so every tab and bound API sees the new identity.
+    try {
+      const current = await createCustomerClient(customerConfig()).identity(session.accessToken)
+      if (current.id !== session.user.id || current.email.trim().toLowerCase() !== session.user.email.trim().toLowerCase()) {
+        await storage.remove(id); clearCustomerCookie(event, CUSTOMER_COOKIE); return null
+      }
+    } catch (error) {
+      if (error instanceof CustomerAuthError && error.statusCode === 401) {
+        await storage.remove(id); clearCustomerCookie(event, CUSTOMER_COOKIE); return null
+      }
+      // Keep a rotated refresh token persisted if identity lookup is temporarily unavailable.
+      throw error
+    }
     return session
   })
 }

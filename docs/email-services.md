@@ -1,0 +1,57 @@
+# 邮件职责与收敛方案
+
+2026-09-21：保持 Shopify Basic，降低低邮件量阶段的成本和维护负担。
+
+| 场景 | 负责服务 | 说明 |
+|---|---|---|
+| 登录 / 注册验证码 | Shopify Customer Accounts | Shopify 托管认证 |
+| 账户邮箱换绑 | Shopify 原生 Profile | 账户设置在新标签页打开；Shopify 验证新邮箱 |
+| 订单 / 发货 / 退款通知 | Shopify 原生通知 | 保留现有通知配置 |
+| Newsletter / WELCOME15 / 营销 | Shopify Flow + Messaging | 保留欢迎标签，不给历史订阅者补发 |
+| Contact 联系表单 | Resend | 独立配置，From 为 OZERO <notify@updates.ozero.com>；保留现有收件人、Reply-To、附件和幂等键 |
+| 到货提醒 | 暂不启用 | 两个开关继续 false；以后单独验收 Resend 路径 |
+| 人工收发企业邮件 | Mailu + 现有 SES 中继 | 不改变 MX、SES 身份、DKIM 或共享资源 |
+| Plunk | 过渡期保留 | 验收并审计历史依赖后才可停机 |
+
+## 账户行为
+
+账户设置不再收集新邮箱与两侧验证码。`GET /api/shopify/auth/profile?locale=en|ja|ko` 要求本地有效登录；未登录时返回对应语言的登录页。服务端从配置的 myshopify.com 域名查询官方 Customer Account API discovery，仅将严格匹配的 https://shopify.com/<shop-id>/account/customer/api/<version>/graphql 转换为原生 Profile 地址。配置、发现异常返回安全的 503，不接受客户端提供的重定向目标。
+
+Shopify 页面完成邮箱变更后，用户返回商城。账户页已有的 focus 检查会重新请求 session；服务端对每次有登录态的请求核对 Shopify 当前客户 ID / 邮箱，发现变化就删除当前旧会话并要求重新登录。其他浏览器会话在下次请求时分别失效。短暂 Shopify 故障保留已轮换的 refresh token 并返回错误，不当作正常匿名状态。
+
+旧 POST /api/shopify/account/email/start 和 /verify 保留来源和会话绑定检查，然后返回 410；不会读取验证码请求体、发信或更新客户。旧前端应刷新。历史 account-email journal、revocation 和 epoch 数据继续保留，不清理共享 .data。旧业务实现暂作回滚兼容，不再由公开换绑接口调用。
+
+## 发布与回滚
+
+1. 验证 Resend 域名、生产密钥及显式 Contact 配置；保留现有收件人。修改 shared/storefront.env 前保存权限受限的备份。
+2. 运行测试、i18n 检查和 build:dev，完成独立审查。
+3. 使用现有 GitHub Actions shopify-headless 发布流程；按镜像摘要与环境快照发布，不在容器内手工替换源码。
+4. 检查公开站点、匿名账户入口和旧 API；仅向授权邮箱发一封迁移测试，核对附件与 Reply-To，区分 API accepted / delivered / 人工确认收件。
+5. 用受控客户完成原生换绑、重新登录、旧会话拒绝；后台核查 Flow 本次新增标签条件、SUBSCRIBED 条件及唯一欢迎流程。验证取消订阅与重复提交不重发。
+6. 所有替代链路完成后，备份 Plunk 数据库/对象/配置，确认队列为空、无活动 workflows/回调依赖，并评估历史跟踪/退订/资源链接。确认后再停止 Plunk 专属容器，先保留卷、备份和兼容入口；不删除 Mailu 共用 SES/DNS。
+
+应用回滚使用现有发布脚本恢复旧镜像及其环境快照。Contact 可恢复原来的 Plunk 配置，因此 Plunk 在验收期间保持运行。不要删除历史撤销记录，也不要将旧备份覆盖到现有账户状态。
+
+## 验证记录
+
+- 已只读确认生产店铺为 ozero-store.myshopify.com；官方发现接口对应 shop ID 76464029831。代码不硬编码店铺 ID。
+- 已只读确认服务器现有 Resend 密钥能查询 updates.ozero.com，状态 verified。
+- 初始线上 Contact 通过 accountEmail 回落到 Plunk；现有收件人为已配置的 iCloud 邮箱，迁移保持不变。两个到货提醒开关均为 false。
+- 本地定向测试 31 项通过；全量 278 个测试文件 / 1,891 项通过；i18n 完整一致。
+- build:dev 已通过（仅构建进程指定 NUXT_PUBLIC_SITE_URL=https://ozero.com，保留原开发环境文件）；完整 TypeScript 检查通过。独立审查无阻断问题；补充 401/502/邮箱标准化会话测试后，相关 23 项通过。
+- Shopify 后台浏览器读取两次超时，未能核验 Flow；没有修改或重新启用流程。
+- 发布、实投、原生换绑与 Flow 后台核查的结果在实际完成后补录；以上配置目标不等于已上线或已收件。
+
+## 官方参考
+
+- [Shopify 客户账户与邮箱编辑](https://help.shopify.com/en/manual/customers/customer-accounts)
+- [账户 Profile 链接](https://shopify.dev/docs/storefronts/themes/sign-in)
+- [Shopify Flow](https://help.shopify.com/en/manual/shopify-flow)
+- [Contact 实现与限制](contact-email.md)
+- [Newsletter 标签和优惠码规则](shopify-newsletter.md)
+- [Plunk 历史运维与兼容入口](plunk-ses-deployment.md)
+- [Mailu 运维](mailu-deployment.md)
+
+### 发布准备
+
+2026-09-21 已向用户明确批准的现有 iCloud 地址发送唯一一封 Resend 迁移测试（含 PNG 附件及 Reply-To），API 返回非空回执。暂不等同实际收件。生产 shared/storefront.env 已备份到 /srv/ozero/backups/email-consolidation-20260921-storefront.env，并显式配置 Contact Resend、notify@updates.ozero.com 和现有私钥。收件地址未改；设置在下次正常发布时生效。Plunk 继续运行，Mailu/SES 未变。

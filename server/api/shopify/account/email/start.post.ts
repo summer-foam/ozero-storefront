@@ -1,12 +1,13 @@
-import { defineEventHandler, readBody } from 'h3'
+import { defineEventHandler } from 'h3'
 import { assertCustomerOrigin, customerRouteError, privateCustomerResponse, requireWishlistSession } from '~~/server/utils/shopify/customer-session'
-import { accountEmailService } from '~~/server/utils/account-email/runtime'
+import { CustomerAuthError } from '~~/server/utils/shopify/customer-auth'
 
+// Kept as an explicit tombstone for old tabs; never read OTPs or perform a mutation.
 export default defineEventHandler(async (event) => {
   privateCustomerResponse(event)
   try {
     assertCustomerOrigin(event)
-    const session = await requireWishlistSession(event)
-    return await accountEmailService().start(session, await readBody(event))
+    await requireWishlistSession(event)
+    throw new CustomerAuthError(410, 'Email changes have moved to your secure account profile. Reload account settings to continue.')
   } catch (error) { customerRouteError(error) }
 })

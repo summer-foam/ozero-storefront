@@ -109,7 +109,7 @@
       "marketing": "商品情報やキャンペーンをメールで受け取る",
       "saveProfile": "登録情報を保存",
       "changeEmail": "メールアドレスを変更",
-      "emailHelp": "現在と新しいメールアドレスの両方を確認します。変更後は新しいメールアドレスでログインしてください。",
+      "emailHelp": "新しいタブで開く安全なアカウントプロフィールでメールアドレスを変更できます。変更後はこのページに戻り、新しいメールアドレスでログインしてください。",
       "newEmail": "新しいメールアドレス",
       "sendCodes": "確認コードを送信",
       "resendCodes": "確認コードを再送信",
@@ -244,7 +244,8 @@
       "selectCountryFirst": "先に国・地域を選択してください",
       "provinceNotRequired": "該当なし",
       "selectValidRegion": "保存する前に国・地域と都道府県・州を選択してください。",
-      "shopifyOrderStatus": "Shopifyで注文状況を確認"
+      "shopifyOrderStatus": "Shopifyで注文状況を確認",
+      "manageEmail": "メールアドレスを管理（新しいタブ）"
     }
   }
 }

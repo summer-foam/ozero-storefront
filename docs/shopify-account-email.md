@@ -1,5 +1,7 @@
 # Customer email changes
 
+> 2026-09-21 收敛说明：本篇保留历史实现和回滚资料。新版本账户换绑改用 Shopify 原生 Profile，Contact 目标改用 Resend；上线与验收状态以 [邮件职责与收敛记录](email-services.md) 为准。Plunk 未完成替代验收前继续保留；Mailu 共用的 SES/DNS 不得随 Plunk 清理。
+
 The Nuxt account verifies both the current and proposed mailboxes before changing the **existing Shopify Customer ID**. It never creates/merges customers or rewrites historical order contact addresses. Shopify Admin `read_customers` and `write_customers` access, including protected customer email access, is required. The GraphQL documents in `server/utils/account-email/customer.ts` were validated against the Shopify schema on 2026-09-10.
 
 ## Private configuration

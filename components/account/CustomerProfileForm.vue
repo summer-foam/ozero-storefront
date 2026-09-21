@@ -10,74 +10,33 @@
       </div>
       <label for="customer-marketing" class="flex items-center gap-3"><input id="customer-marketing" v-model="form.acceptsMarketing" type="checkbox">{{ $t('account.portal.marketing') }}</label>
       <UAlert v-if="validationError" color="error" :title="$t(validationError)" />
-      <UButton type="submit" color="neutral" :loading="busy && activeAction === 'save'" :disabled="busy">{{ $t('account.portal.saveProfile') }}</UButton>
+      <UButton type="submit" color="neutral" :loading="busy" :disabled="busy">{{ $t('account.portal.saveProfile') }}</UButton>
     </form>
 
     <section class="account-form max-w-2xl border-t border-neutral-200 pt-7">
       <h2 class="text-lg font-semibold">{{ $t('account.portal.changeEmail') }}</h2>
       <p class="mt-2 text-sm text-neutral-600">{{ profile.email }}</p>
       <p class="mt-2 text-sm text-neutral-600">{{ $t('account.portal.emailHelp') }}</p>
-      <form class="mt-5 space-y-4" @submit.prevent="startEmail">
-        <label for="customer-new-email">{{ $t('account.portal.newEmail') }}<input id="customer-new-email" v-model="newEmail" required type="email" maxlength="254" autocomplete="email" :disabled="Boolean(emailChallenge)"></label>
-        <UButton type="submit" color="neutral" variant="outline" :loading="busy && activeAction === 'send'" :disabled="busy || Boolean(emailChallenge && now < emailChallenge.resendAt)">{{ $t(emailChallenge ? 'account.portal.resendCodes' : 'account.portal.sendCodes') }}</UButton>
-      </form>
-      <UButton v-if="emailChallenge" class="mt-3" type="button" color="neutral" variant="ghost" :disabled="busy" @click="$emit('resetEmail')">{{ $t('account.portal.changeEmailTarget') }}</UButton>
-      <form v-if="emailChallenge" data-test="email-verify" class="mt-5 space-y-4" @submit.prevent="verifyEmail">
-        <p class="text-sm text-neutral-600" role="status">{{ $t(now >= emailChallenge.expiresAt ? 'account.portal.codesExpired' : 'account.portal.codesSent') }}</p>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label for="customer-old-code">{{ $t('account.portal.oldCode') }}<input id="customer-old-code" v-model="oldCode" inputmode="numeric" autocomplete="off" maxlength="6"></label>
-          <label for="customer-new-code">{{ $t('account.portal.newCode') }}<input id="customer-new-code" v-model="newCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-        </div>
-        <UAlert v-if="emailError" color="error" :title="$t('account.portal.codeValidation')" />
-        <UButton type="submit" color="neutral" :loading="busy && activeAction === 'verify'" :disabled="busy || now >= emailChallenge.expiresAt">{{ $t('account.portal.verifyEmail') }}</UButton>
-      </form>
+      <a :href="emailManagementUrl" data-test="manage-email" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex min-h-11 items-center rounded border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2">{{ $t('account.portal.manageEmail') }}</a>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { CustomerProfile, CustomerProfileInput } from '~~/types/customer-profile'
-const props = defineProps<{ profile: CustomerProfile; busy?: boolean; emailChallenge?: { requestId: string; expiresAt: number; resendAt: number; newEmail?: string } | null }>()
-const emit = defineEmits<{
-  resetEmail: []
-  save: [input: CustomerProfileInput]
-  startEmail: [email: string]
-  verifyEmail: [input: { requestId: string; oldCode: string; newCode: string }]
-}>()
+const props = defineProps<{ profile: CustomerProfile; busy?: boolean; emailManagementUrl: string }>()
+const emit = defineEmits<{ save: [input: CustomerProfileInput] }>()
 const genders = ['', 'female', 'male', 'non_binary', 'prefer_not_to_say'] as const
 const fields = (profile: CustomerProfile): CustomerProfileInput => ({ firstName: profile.firstName, lastName: profile.lastName, nickname: profile.nickname, birthday: profile.birthday, gender: profile.gender, acceptsMarketing: profile.acceptsMarketing })
 const form = reactive(fields(props.profile))
 watch(() => props.profile, value => Object.assign(form, fields(value)))
 const today = new Date().toISOString().slice(0, 10)
 const validationError = ref('')
-const activeAction = ref<'save' | 'send' | 'verify' | null>(null)
-const newEmail = ref(props.emailChallenge?.newEmail || '')
-const oldCode = ref('')
-const newCode = ref('')
-const emailError = ref(false)
-const now = ref(Date.now())
-let clock: ReturnType<typeof setInterval> | undefined
-onMounted(() => { clock = setInterval(() => { now.value = Date.now() }, 1000) })
-onBeforeUnmount(() => { if (clock) clearInterval(clock) })
-watch(() => props.emailChallenge?.requestId, () => { if (props.emailChallenge?.newEmail) newEmail.value = props.emailChallenge.newEmail; oldCode.value = ''; newCode.value = ''; emailError.value = false })
 function save() {
   if (props.busy) return
   validationError.value = ''
   if (form.birthday && (form.birthday > today || !/^\d{4}-\d{2}-\d{2}$/.test(form.birthday))) { validationError.value = 'account.portal.invalidBirthday'; return }
-  activeAction.value = 'save'
   emit('save', { ...form })
-}
-function startEmail() {
-  if (props.busy || !newEmail.value.trim()) return
-  activeAction.value = 'send'
-  emit('startEmail', newEmail.value.trim())
-}
-function verifyEmail() {
-  emailError.value = !/^\d{6}$/.test(oldCode.value) || !/^\d{6}$/.test(newCode.value)
-  if (!props.busy && !emailError.value && props.emailChallenge && now.value < props.emailChallenge.expiresAt) {
-    activeAction.value = 'verify'
-    emit('verifyEmail', { requestId: props.emailChallenge.requestId, oldCode: oldCode.value, newCode: newCode.value })
-  }
 }
 </script>
 

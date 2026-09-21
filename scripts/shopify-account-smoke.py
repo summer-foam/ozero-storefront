@@ -38,8 +38,6 @@ with sync_playwright() as p:
     if path.endswith('/profile'):
      if method=='PATCH': saved.update(data)
      return route.fulfill(json=saved)
-    if path.endswith('/email/start'): return route.fulfill(json=dict(requestId='challenge1',expiresAt=int(time.time()*1000)+600000,resendAt=int(time.time()*1000)+60000))
-    if path.endswith('/email/verify'): return route.fulfill(json=dict(ok=True,requiresLogin=True))
     if '/addresses' in path:
      if method=='GET': return route.fulfill(json=addresses)
      if method=='PATCH':
@@ -87,15 +85,14 @@ with sync_playwright() as p:
    assert requests[-1]['payload']['lines'][0]['exchangeVariantId']=='gid://shopify/ProductVariant/2'
    page.screenshot(path=str(artifact/f'order-{locale}-{width}.png'),full_page=True)
    page.locator(f'nav a[href="{prefix}/account/settings"]').click();settle(page)
-   page.locator('#customer-new-email').fill('new@example.com')
-   page.locator('#customer-new-email').locator('xpath=ancestor::form').locator('button[type=submit]').click()
-   page.locator('#customer-old-code').fill('123456');page.locator('#customer-new-code').fill('654321')
-   page.locator('[data-test=email-verify] button[type=submit]').click()
-   page.wait_for_url('**/login?**')
-   assert 'changed=email' in page.url
+   email_link = page.locator('[data-test=manage-email]')
+   expect(email_link).to_have_attribute('href', f'/api/shopify/auth/profile?locale={locale}')
+   expect(email_link).to_have_attribute('target', '_blank')
+   expect(page.locator('#customer-new-email')).to_have_count(0)
+   assert not any('/email/start' in str(write) or '/email/verify' in str(write) for write in writes)
    assert not errors, errors
    context.close()
-   print(f'PASS {locale} {width}px: profile, address edit, encoded order link, exchange, dual-code email redirect; {len(writes)} intercepted writes')
+   print(f'PASS {locale} {width}px: profile, address edit, encoded order link, exchange, native email profile link; {len(writes)} intercepted writes')
   # Empty, failed and expired-session states use the same real page orchestration.
   context=browser.new_context();page=context.new_page();state={'fail':True,'signed':True}
   context.add_init_script("sessionStorage.setItem('newsletter_popup_seen_session','true')")

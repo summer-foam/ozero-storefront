@@ -11,7 +11,7 @@
     <p v-if="account.pending.value" role="status" class="py-8 text-neutral-500">{{ $t('account.portal.loading') }}</p>
     <UButton v-else-if="!account.session.value.user" :to="account.loginUrl.value" color="neutral" class="self-start">{{ $t('account.portal.signIn') }}</UButton>
     <template v-if="account.data.value && account.session.value.user">
-      <CustomerProfileForm v-if="account.data.value.profile" :key="account.session.value.sessionKey || ''" :profile="account.data.value.profile" :busy="account.busy.value" :email-challenge="emailChallenge" @save="saveProfile" @start-email="startEmail" @verify-email="verifyEmail" @reset-email="emailChallenge = null" />
+      <CustomerProfileForm v-if="account.data.value.profile" :key="account.session.value.sessionKey || ''" :profile="account.data.value.profile" :busy="account.busy.value" :email-management-url="emailManagementUrl" @save="saveProfile" />
       <section v-if="account.data.value.addresses" class="space-y-5">
         <p class="text-sm text-neutral-600">{{ $t('account.portal.addressHelp') }}</p>
         <UButton color="neutral" icon="i-lucide-plus" @click="editAddress(null)">{{ $t('account.portal.addAddress') }}</UButton>
@@ -36,6 +36,6 @@
 const { locale } = useI18n()
 const logout = useShopifyLogout()
 const props = defineProps<{ section: 'profile' | 'addresses' | 'orders' | 'order' | 'requests'; orderId?: string }>()
-const { account, emailChallenge, editingAddress, selectedAddress, exchangeOptions, saveProfile, startEmail, verifyEmail, editAddress, saveAddress, deleteAddress, defaultAddress, loadMore, orderAction, loadExchangeOptions, buyAgain } = useCustomerAccountPage(props)
+const { account, emailManagementUrl, editingAddress, selectedAddress, exchangeOptions, saveProfile, editAddress, saveAddress, deleteAddress, defaultAddress, loadMore, orderAction, loadExchangeOptions, buyAgain } = useCustomerAccountPage(props)
 await account.load()
 </script>

@@ -109,7 +109,7 @@
       "marketing": "Send me product news and offers by email",
       "saveProfile": "Save personal details",
       "changeEmail": "Change email address",
-      "emailHelp": "Verify your current and new email addresses to keep your account secure. After the change, sign in again with your new email.",
+      "emailHelp": "Manage your email in your secure account profile, which opens in a new tab. After changing it, return here and sign in with your new email.",
       "newEmail": "New email address",
       "sendCodes": "Send verification codes",
       "resendCodes": "Resend verification codes",
@@ -244,7 +244,8 @@
       "selectCountryFirst": "Select a country first",
       "provinceNotRequired": "Not applicable",
       "selectValidRegion": "Select a country and its state / province before saving.",
-      "shopifyOrderStatus": "View order status in Shopify"
+      "shopifyOrderStatus": "View order status in Shopify",
+      "manageEmail": "Manage email (opens in a new tab)"
     }
   }
 }

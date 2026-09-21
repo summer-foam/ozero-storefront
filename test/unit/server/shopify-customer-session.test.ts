@@ -1,4 +1,5 @@
 import { createEvent } from 'h3'
+import { CustomerAuthError } from '~~/server/utils/shopify/customer-auth'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { customerStorage, getCustomerSession, withCustomerLock, assertCustomerOrigin, CUSTOMER_COOKIE, setCustomerCookie, requireBoundCustomerSession, requireWishlistSession } from '~~/server/utils/shopify/customer-session'
 import type { CustomerServerSession } from '~~/services/shopify/customer'
 
-const client = vi.hoisted(() => ({ refresh: vi.fn() }))
+const client = vi.hoisted(() => ({ refresh: vi.fn(), identity: vi.fn() }))
 const revocation = vi.hoisted(() => ({ isCustomerSessionRevoked: vi.fn().mockResolvedValue(false) }))
 vi.mock('~~/server/utils/account-email/revocation', () => revocation)
 vi.mock('nitropack/runtime', () => ({ useRuntimeConfig: () => globalThis.useRuntimeConfig() }))
@@ -28,6 +29,7 @@ describe('persistent private customer sessions', () => {
     vi.stubGlobal('useRuntimeConfig', () => ({ public: { siteUrl: 'https://shop.test' }, shopify: {}, customerSessionSecret: 's'.repeat(48), customerSessionDir: directory }))
     vi.resetAllMocks()
     revocation.isCustomerSessionRevoked.mockResolvedValue(false)
+    client.identity.mockResolvedValue(session().user)
   })
   afterEach(async () => { vi.unstubAllGlobals(); await rm(directory, { recursive: true, force: true }) })
   it('persists encrypted records and exposes only an HttpOnly secure opaque cookie', async () => {
@@ -73,6 +75,49 @@ describe('persistent private customer sessions', () => {
     expect(await getCustomerSession(event(`${CUSTOMER_COOKIE}=${id}`))).toBeNull()
     expect(client.refresh).not.toHaveBeenCalled()
     expect(await customerStorage().read(id)).toBeNull()
+  })
+  it('invalidates an unexpired session when Shopify changes its email externally', async () => {
+    const id = await customerStorage().write({ ...session(), tokenExpiresAt: Date.now() + 120000 })
+    client.identity.mockResolvedValue({ ...session().user, email: 'new@example.test' })
+    expect(await getCustomerSession(event(`${CUSTOMER_COOKIE}=${id}`))).toBeNull()
+    expect(await customerStorage().read(id)).toBeNull()
+    expect(client.refresh).not.toHaveBeenCalled()
+  })
+  it('invalidates sessions if the current Shopify customer ID differs', async () => {
+    const id = await customerStorage().write({ ...session(), tokenExpiresAt: Date.now() + 120000 })
+    client.identity.mockResolvedValue({ ...session().user, id: 'gid://shopify/Customer/2' })
+    expect(await getCustomerSession(event(`${CUSTOMER_COOKIE}=${id}`))).toBeNull()
+  })
+  it('preserves rotated credentials and reports an identity outage without logging out', async () => {
+    const original = session()
+    const id = await customerStorage().write(original)
+    client.refresh.mockResolvedValue({ ...original, refreshToken: 'rotated', tokenExpiresAt: Date.now() + 120000 })
+    client.identity.mockRejectedValue(new Error('Identity unavailable'))
+    await expect(getCustomerSession(event(`${CUSTOMER_COOKIE}=${id}`))).rejects.toThrow('Identity unavailable')
+    expect(await customerStorage().read(id)).toMatchObject({ refreshToken: 'rotated' })
+  })
+  it('removes stored session and cookie when Shopify rejects the access token', async () => {
+    const id = await customerStorage().write({ ...session(), tokenExpiresAt: Date.now() + 120000 })
+    const request = event(`${CUSTOMER_COOKIE}=${id}`)
+    client.identity.mockRejectedValue(new CustomerAuthError(401, 'Expired'))
+    expect(await getCustomerSession(request)).toBeNull()
+    expect(await customerStorage().read(id)).toBeNull()
+    expect(String(request.node.res.getHeader('set-cookie'))).toContain('Max-Age=0')
+  })
+  it('preserves the session and cookie during a Shopify 502', async () => {
+    const original = { ...session(), tokenExpiresAt: Date.now() + 120000 }
+    const id = await customerStorage().write(original)
+    const request = event(`${CUSTOMER_COOKIE}=${id}`)
+    client.identity.mockRejectedValue(new CustomerAuthError(502, 'Unavailable'))
+    await expect(getCustomerSession(request)).rejects.toMatchObject({ statusCode: 502 })
+    expect(await customerStorage().read(id)).toEqual(original)
+    expect(request.node.res.getHeader('set-cookie')).toBeUndefined()
+  })
+  it('keeps a session for a normalized equivalent email address', async () => {
+    const original = { ...session(), tokenExpiresAt: Date.now() + 120000 }
+    const id = await customerStorage().write(original)
+    client.identity.mockResolvedValue({ ...original.user, email: ' BUYER@EXAMPLE.TEST ' })
+    expect(await getCustomerSession(event(`${CUSTOMER_COOKIE}=${id}`))).toEqual(original)
   })
   it('requires the current client binding for cookie-authenticated account requests', async () => {
     const id = await customerStorage().write({ ...session(), tokenExpiresAt: Date.now() + 120000 })

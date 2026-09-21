@@ -1,5 +1,7 @@
 # Plunk + Amazon SES 部署与运维
 
+> 2026-09-21 收敛说明：本篇保留历史实现和回滚资料。新版本账户换绑改用 Shopify 原生 Profile，Contact 目标改用 Resend；上线与验收状态以 [邮件职责与收敛记录](email-services.md) 为准。Plunk 未完成替代验收前继续保留；Mailu 共用的 SES/DNS 不得随 Plunk 清理。
+
 **2026-09-18 企业邮箱共存迁移：** Plunk 当前后台入口改为 `https://marketmail.ozero.com`，API 改为 `https://marketmail-api.ozero.com`；`mail.ozero.com` 交给 Mailu 企业邮箱，不能再添加 Plunk 虚拟主机或跳转。landing/wiki 保持 `mail-www.ozero.com` / `mail-docs.ozero.com`。环境模板及主 OpenResty 配置已对应新入口；旧 `mail-api.ozero.com` 由 `deploy/plunk/openresty-legacy-api.conf` 独立兼容代理承接，HTTPS 不重定向 POST，`/uploads/` 仍转发 MinIO，API 上游 Host 改为 `marketmail-api.ozero.com`。旧 `.cc` 入口也使用新上游 Host。更新服务端 Plunk API URL、SES/SNS 回调和资源地址时保留此兼容代理，待旧调用和邮件链接确认不再依赖后再评估下线。企业邮箱部署及本次现场验收以 [Mailu 部署与运维](mailu-deployment.md) 为准。
 
 当前 SNS 签名回调使用 `https://marketmail-events.ozero.com/webhooks/sns`（DNS only、仅开放该 POST 路径、公开 TLS），已确认订阅并实测事件 HTTP 200。原因是 Cloudflare Bot Fight Mode 拦截 SNS，且不受普通 WAF skip 控制；没有关闭全区防护。新 API 使用独立站现有凭证向自有 support 邮箱发信并成功入箱。详细配置见上述 Mailu 运维文档。

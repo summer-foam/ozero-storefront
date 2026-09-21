@@ -241,3 +241,6 @@ docs/assets/*
 docs/previews/*
 !docs/previews/aramco-vip/
 !docs/previews/aramco-vip/**
+
+# Email service ownership and migration verification
+!docs/email-services.md
