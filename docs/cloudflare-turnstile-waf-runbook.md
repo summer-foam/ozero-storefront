@@ -109,8 +109,9 @@ Generic custom WAF/challenge rules and catch-all API rate rules must exclude the
 
 - Customer Account discovery/session routes: `/api/shopify/auth/account` (GET) and `/api/shopify/auth/session` (GET).
 - Customer Account logout and callback: `/api/shopify/auth/logout` (POST) and `/api/shopify/auth/callback` (GET).
-- Shopify signed webhooks: `/api/shopify/webhooks/account-orders` and `/api/shopify/webhooks/restock`.
+- Shopify signed webhooks: `/api/shopify/webhooks/account-orders`, `/api/shopify/webhooks/restock`, and `/api/shopify/webhooks/tracking`.
 - Mail provider signed webhooks: `/api/webhooks/restock-plunk` and `/api/webhooks/restock-resend`.
+- 17TRACK signed webhook: `/api/webhooks/seventeen-track` (POST only).
 - Embedded merchant page: `/shopify/account-requests`, `/ja/shopify/account-requests`, `/ko/shopify/account-requests`.
 - Merchant APIs: `/api/shopify/merchant/requests` and every descendant path.
 - Authenticated account APIs: `/api/shopify/account/**` (every descendant of `/api/shopify/account/`).
@@ -361,3 +362,6 @@ Incident checks, in order:
 7. Preserve request IDs, timestamps, route, status, Cloudflare Ray ID, and hashed application identifiers; never retain tokens, secrets, cookies, authorization headers, complete emails, or complete order numbers.
 
 Related runbooks: [security architecture](storefront-security-hardening.md), [domain cutover](domain-cutover-runbook.md), and [DigitalOcean deployment](digitalocean-deployment.md).
+
+
+2026-09-21: with explicit user approval, the existing production `ozero.com` machine-endpoint rule added exactly `POST /api/shopify/webhooks/tracking` and `POST /api/webhooks/seventeen-track` (custom ruleset version 19). Other rules and skip parameters were verified unchanged; managed WAF and rate limits remain. Application checks reject unsigned callbacks with HTTP 401. Release and acceptance details: [17TRACK production rollout](seventeen-track.md#2026-09-21-production-rollout).
