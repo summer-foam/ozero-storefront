@@ -43,7 +43,7 @@ describe('ProductCard', () => {
     expect(wrapper.get('img').attributes()).toMatchObject({
       loading: 'lazy',
       decoding: 'async',
-      sizes: 'xs:100vw sm:50vw md:33vw lg:25vw xl:20vw',
+      sizes: 'sm:100vw md:50vw lg:33vw xl:25vw 2xl:20vw',
       width: '900',
       height: '1200',
       'data-format': 'webp',
