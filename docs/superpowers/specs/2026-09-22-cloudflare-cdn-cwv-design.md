@@ -1,7 +1,7 @@
 # OZERO Cloudflare CDN and Core Web Vitals Design
 
-**Date:** 2026-09-22  
-**Status:** Approved for implementation by the user's `begin` instruction  
+**Date:** 2026-09-22
+**Status:** Approved for implementation by the user's `begin` instruction
 **Scope:** `ozero.com`, Cloudflare Free, Nuxt 4 storefront in Docker behind OpenResty
 
 ## Objective
@@ -90,4 +90,3 @@ Before mutation, export the existing ruleset/settings state. After mutation, ver
 - PDP, private routes, APIs, and `latest.json` remain DYNAMIC/BYPASS and expose no-store where required.
 - Mobile lab LCP does not regress; target is at or below 1.5 seconds under the same synthetic profile.
 - Field targets remain p75 LCP < 2.5 s, INP < 200 ms, CLS < 0.1 once RUM has enough traffic.
-
