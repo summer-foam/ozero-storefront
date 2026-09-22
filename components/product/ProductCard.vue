@@ -1,5 +1,10 @@
 <template>
-  <article ref="analyticsElement" class="group block">
+  <article
+    ref="analyticsElement"
+    class="group block"
+    @pointerenter="prepareHoverImage"
+    @focusin="prepareHoverImage"
+  >
     <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
       <NuxtLinkLocale
         :to="productUrl"
@@ -11,13 +16,27 @@
           v-if="product.image"
           :src="product.image"
           :alt="product.title"
+          loading="lazy"
+          decoding="async"
+          sizes="xs:100vw sm:50vw md:33vw lg:25vw xl:20vw"
+          width="900"
+          height="1200"
+          format="webp"
+          quality="76"
           class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
           :class="product.hoverImage ? 'group-hover:opacity-0' : ''"
         />
         <NuxtImg
-          v-if="product.hoverImage"
+          v-if="product.hoverImage && hoverImageReady"
           :src="product.hoverImage"
           :alt="`${product.title} alternate view`"
+          loading="lazy"
+          decoding="async"
+          sizes="xs:100vw sm:50vw md:33vw lg:25vw xl:20vw"
+          width="900"
+          height="1200"
+          format="webp"
+          quality="76"
           class="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:scale-105 group-hover:opacity-100 motion-reduce:transition-none"
         />
       </NuxtLinkLocale>
@@ -77,6 +96,13 @@ const { select } = useAnalyticsList({ element: analyticsElement, product: () => 
 const { format } = useCurrency()
 const cartStore = useCartStore()
 const productUrl = computed(() => `/product/${props.product.slug}`)
+const hoverImageReady = ref(false)
+
+function prepareHoverImage() {
+  if (!props.product.hoverImage || hoverImageReady.value) return
+  if (typeof window.matchMedia === 'function' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  hoverImageReady.value = true
+}
 
 function quickAdd() {
   const option = props.product.quickAdd

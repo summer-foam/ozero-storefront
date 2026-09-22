@@ -30,6 +30,12 @@
           aria-hidden="true"
           :loading="i === 0 ? 'eager' : 'lazy'"
           :preload="i === 0"
+          :fetchpriority="i === 0 ? 'high' : 'low'"
+          sizes="100vw"
+          width="1920"
+          height="1080"
+          format="webp"
+          quality="78"
           class="absolute inset-0 h-full w-full object-cover"
         />
         <!-- Readability scrims for the vertically-centred, left-aligned content.

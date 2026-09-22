@@ -25,7 +25,10 @@ const slides: HomeHero[] = [
 ]
 
 const stubs = {
-  NuxtImg: { props: ['src'], template: '<img :src="src" />' },
+  NuxtImg: {
+    props: ['src', 'loading', 'preload', 'fetchpriority', 'sizes', 'width', 'height', 'format', 'quality'],
+    template: '<img :src="src" :loading="loading" :data-preload="preload" :fetchpriority="fetchpriority" :sizes="sizes" :width="width" :height="height" :data-format="format" :data-quality="quality" />',
+  },
   NuxtLinkLocale: { props: ['to'], template: '<a :href="to"><slot /></a>' },
   UIcon: true,
 }
@@ -53,6 +56,25 @@ describe('HeroSection', () => {
 
   it('renders nothing when Shopify has no usable banners', () => {
     expect(mountHero([]).find('section').exists()).toBe(false)
+  })
+
+  it('prioritizes only the first responsive hero image with stable dimensions', () => {
+    const images = mountHero().findAll('img')
+
+    expect(images[0]?.attributes()).toMatchObject({
+      loading: 'eager',
+      'data-preload': 'true',
+      fetchpriority: 'high',
+      sizes: '100vw',
+      width: '1920',
+      height: '1080',
+      'data-format': 'webp',
+      'data-quality': '78',
+    })
+    expect(images[1]?.attributes()).toMatchObject({
+      loading: 'lazy',
+      fetchpriority: 'low',
+    })
   })
 
   it('shows slide dots and selects a slide from a dot', async () => {

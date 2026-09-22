@@ -2,7 +2,7 @@
 
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ProductCard from '~~/components/product/ProductCard.vue'
 import { useCartStore } from '~~/stores/cart'
 import type { ProductCard as ProductCardModel } from '~~/types/product'
@@ -23,19 +23,40 @@ const product: ProductCardModel = {
 const stubs = {
   NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
   NuxtLinkLocale: { props: ['to'], template: '<a :href="to"><slot /></a>' },
-  NuxtImg: { props: ['src', 'alt'], template: '<img :src="src" :alt="alt" />' },
+  NuxtImg: {
+    props: ['src', 'alt', 'loading', 'decoding', 'sizes', 'width', 'height', 'format', 'quality'],
+    template: '<img :src="src" :alt="alt" :loading="loading" :decoding="decoding" :sizes="sizes" :width="width" :height="height" :data-format="format" :data-quality="quality" />',
+  },
 }
 
 describe('ProductCard', () => {
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
   })
 
-  it('renders the alternate hover image and adds a safe single SKU to the cart', async () => {
+  it('loads a responsive primary image lazily and defers the alternate image until hover intent', async () => {
     const wrapper = mount(ProductCard, { props: { product }, global: { stubs } })
 
+    expect(wrapper.findAll('img').map(image => image.attributes('src'))).toEqual(['/primary.jpg'])
+    expect(wrapper.get('img').attributes()).toMatchObject({
+      loading: 'lazy',
+      decoding: 'async',
+      sizes: 'xs:100vw sm:50vw md:33vw lg:25vw xl:20vw',
+      width: '900',
+      height: '1200',
+      'data-format': 'webp',
+      'data-quality': '76',
+    })
+
+    await wrapper.get('article').trigger('pointerenter')
     expect(wrapper.findAll('img').map(image => image.attributes('src'))).toEqual(['/primary.jpg', '/alternate.jpg'])
+  })
+
+  it('adds a safe single SKU to the cart', async () => {
+    const wrapper = mount(ProductCard, { props: { product }, global: { stubs } })
+
     await wrapper.get('button[aria-label="Quick add Winter Glove to bag"]').trigger('click')
 
     expect(useCartStore().items).toEqual([expect.objectContaining({
