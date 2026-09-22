@@ -16,7 +16,8 @@
 - OpenResty：配置测试通过后 reload；备份为 `ozero-assets.conf.bak-cdn-20260922`。
 - 已定向 purge：首页、日语首页、韩语首页；没有执行 Purge Everything。
 - 线上边界验证：主页 `HIT` 且 `Age < 300`；Nuxt/IPX 资源 `HIT`；PDP、API、`latest.json`、会话 Cookie 和 Authorization 请求均为 `DYNAMIC`。
-- 同条件实验室复测（390×844、DPR 3、Slow 4G、4× CPU）：TTFB 从 702 ms 降至 131 ms，LCP 从 1,566 ms 降至 1,356 ms，CLS 保持 0。该结果是单次受控实验室数据，不替代长期 RUM。
+- 同条件稳态实验室复测（390×844、DPR 3、Slow 4G、4× CPU）：TTFB 从 702 ms 降至 134 ms，LCP 从 1,566 ms 降至 1,311 ms，CLS 保持 0。purge 后首个冷边缘样本曾为 TTFB 2,343 ms / LCP 2,998 ms，随后命中缓存即恢复；这些数据不替代长期 RUM。
+- 手机首屏实际选择 1280×720 WebP（115,688 bytes），保持 `loading=eager` / `fetchpriority=high`；未生成会强制下载 3072px 图片的错误 preload，首页初始请求也未加载 Turnstile。
 
 ## 缓存矩阵
 
