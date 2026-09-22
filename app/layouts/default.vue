@@ -9,18 +9,16 @@
     <main id="main-content" tabindex="-1" class="flex-1 outline-none">
       <slot />
     </main>
-    <AppFooter :groups="footerGroups" @subscribed="markSubscribed" />
-    <SearchModal />
-    <CartDrawer />
-    <NewsletterPopup
-      :model-value="isOpen"
-      image-url="https://images.unsplash.com/photo-1480358074177-c2f76f7e00d3?w=1200&q=80&fit=crop&auto=format"
-      @update:model-value="(v: boolean) => { if (!v) close() }"
-    />
+    <AppFooter :groups="footerGroups" @subscribed="markNewsletterSubscribed" />
+    <LazySearchModal v-if="ui.isSearchOpen" />
+    <LazyCartDrawer v-if="cart.isOpen" />
   </div>
 </template>
 
 <script setup lang="ts">
-const { isOpen, close, markSubscribed } = useNewsletterPopup()
+import { markNewsletterSubscribed } from '~~/composables/useNewsletterPopup'
+
+const ui = useUiStore()
+const cart = useCartStore()
 const { announcements, headerLinks, footerGroups } = await useSiteChrome()
 </script>

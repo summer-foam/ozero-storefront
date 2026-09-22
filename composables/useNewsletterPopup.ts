@@ -9,6 +9,11 @@ const DELAY_MS = 8000
 const CLOSE_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000
 const DESKTOP_MIN_WIDTH = 1024
 
+export function markNewsletterSubscribed() {
+  if (!import.meta.client) return
+  localStorage.setItem(SUBSCRIBED_KEY, 'true')
+}
+
 export function useNewsletterPopup() {
   const isOpen = ref(false)
   const trigger = ref<NewsletterPopupTrigger | null>(null)
@@ -89,8 +94,7 @@ export function useNewsletterPopup() {
   }
 
   function markSubscribed() {
-    if (!import.meta.client) return
-    localStorage.setItem(SUBSCRIBED_KEY, 'true')
+    markNewsletterSubscribed()
   }
 
   function markCouponCopied() {

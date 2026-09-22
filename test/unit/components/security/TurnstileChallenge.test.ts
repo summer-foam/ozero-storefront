@@ -76,9 +76,28 @@ afterEach(() => {
 })
 
 describe('TurnstileChallenge', () => {
+  it('defers loading an Invisible challenge until its first execution', async () => {
+    const wrapper = renderChallenge()
+    await flushPromises()
+
+    expect(client.loadTurnstile).not.toHaveBeenCalled()
+    expect(api.render).not.toHaveBeenCalled()
+
+    const token = exposed(wrapper).execute()
+    await flushPromises()
+
+    expect(client.loadTurnstile).toHaveBeenCalledOnce()
+    expect(api.render).toHaveBeenCalledOnce()
+    expect(api.execute).toHaveBeenCalledWith('widget-1')
+    optionsByWidget.get('widget-1')?.callback('deferred-token')
+    await expect(token).resolves.toBe('deferred-token')
+  })
+
   it('explicitly renders independent widget IDs for multiple instances', async () => {
     const footer = renderChallenge({ siteKey: 'footer-key', action: 'newsletter' })
     const popup = renderChallenge({ siteKey: 'popup-key', action: 'login' })
+    const footerToken = exposed(footer).execute()
+    const popupToken = exposed(popup).execute()
     await flushPromises()
 
     expect(api.render).toHaveBeenCalledTimes(2)
@@ -100,8 +119,6 @@ describe('TurnstileChallenge', () => {
     expect(optionsByWidget.get('widget-1')).not.toHaveProperty('refresh-timeout')
     expect(optionsByWidget.get('widget-2')).not.toHaveProperty('refresh-timeout')
 
-    const footerToken = exposed(footer).execute()
-    const popupToken = exposed(popup).execute()
     expect(api.execute).toHaveBeenNthCalledWith(1, 'widget-1')
     expect(api.execute).toHaveBeenNthCalledWith(2, 'widget-2')
 
@@ -154,9 +171,9 @@ describe('TurnstileChallenge', () => {
 
   it('executes for a fresh Invisible token and resets after each use', async () => {
     const wrapper = renderChallenge()
-    await flushPromises()
 
     const first = exposed(wrapper).execute()
+    await flushPromises()
     expect(api.execute).toHaveBeenLastCalledWith('widget-1')
     optionsByWidget.get('widget-1')?.callback('first-token')
     await expect(first).resolves.toBe('first-token')
@@ -173,10 +190,10 @@ describe('TurnstileChallenge', () => {
 
   it('ignores a success callback captured by a prior Invisible execution', async () => {
     const wrapper = renderChallenge()
+    const first = exposed(wrapper).execute()
     await flushPromises()
     const firstOptions = optionsByWidget.get('widget-1')!
 
-    const first = exposed(wrapper).execute()
     firstOptions.callback('first-token')
     await expect(first).resolves.toBe('first-token')
 
@@ -205,10 +222,10 @@ describe('TurnstileChallenge', () => {
     ['unsupported', (options: RenderOptions) => options['unsupported-callback']?.()],
   ])('ignores a stale %s callback from a prior Invisible execution', async (_event, fail) => {
     const wrapper = renderChallenge()
+    const first = exposed(wrapper).execute()
     await flushPromises()
     const firstOptions = optionsByWidget.get('widget-1')!
 
-    const first = exposed(wrapper).execute()
     firstOptions.callback('first-token')
     await expect(first).resolves.toBe('first-token')
 
@@ -238,8 +255,8 @@ describe('TurnstileChallenge', () => {
     ['timeout', (options: RenderOptions) => options['timeout-callback'](), 'error'],
   ])('rejects a pending Invisible execution on %s', async (_event, fail, emittedEvent) => {
     const wrapper = renderChallenge()
-    await flushPromises()
     const pending = exposed(wrapper).execute()
+    await flushPromises()
     const rejection = expect(pending).rejects.toBeInstanceOf(Error)
 
     fail(optionsByWidget.get('widget-1')!)
@@ -251,8 +268,8 @@ describe('TurnstileChallenge', () => {
 
   it('rejects unsupported Invisible clients through the sanitized error path', async () => {
     const wrapper = renderChallenge()
-    await flushPromises()
     const pending = exposed(wrapper).execute()
+    await flushPromises()
     const observed = pending.then(() => undefined, error => error as Error)
     const unsupported = optionsByWidget.get('widget-1')!['unsupported-callback']
 
@@ -283,8 +300,8 @@ describe('TurnstileChallenge', () => {
 
   it('removes its widget and rejects pending execution when unmounted', async () => {
     const wrapper = renderChallenge()
-    await flushPromises()
     const pending = exposed(wrapper).execute()
+    await flushPromises()
     const rejection = expect(pending).rejects.toBeInstanceOf(Error)
 
     wrapper.unmount()

@@ -191,6 +191,19 @@ async function initialize() {
   renderWidget(++generation)
 }
 
+function ensureInitialized() {
+  if (!ready) {
+    ready = initialize()
+    void ready.catch((reason: unknown) => {
+      if (disposed) return
+      const error = reason instanceof Error ? reason : challengeError('Turnstile challenge failed')
+      emit('error', error)
+      rejectPending(error)
+    })
+  }
+  return ready
+}
+
 function startExecution(execution: PendingExecution) {
   if (pending !== execution || disposed) return
   if (!client || !container.value) {
@@ -234,12 +247,7 @@ function execute(): Promise<string> {
       return
     }
 
-    if (!ready) {
-      rejectPending(challengeError('Turnstile challenge is not ready'))
-      return
-    }
-
-    void ready
+    void ensureInitialized()
       .then(() => startExecution(current))
       .catch((reason: unknown) => {
         if (pending !== current) return
@@ -260,13 +268,7 @@ watch(() => props.resetKey, (value, previous) => {
 })
 
 onMounted(() => {
-  ready = initialize()
-  void ready.catch((reason: unknown) => {
-    if (disposed) return
-    const error = reason instanceof Error ? reason : challengeError('Turnstile challenge failed')
-    emit('error', error)
-    rejectPending(error)
-  })
+  if (props.mode === 'managed') ensureInitialized()
 })
 
 onUnmounted(() => {

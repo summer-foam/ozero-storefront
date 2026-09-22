@@ -91,7 +91,7 @@ const {
 
 watch(() => ui.isSearchOpen, (isOpen) => {
   if (isOpen) void loadDiscovery()
-})
+}, { immediate: true })
 
 async function submitSearch() {
   const path = buildSearchPath(keyword.value)

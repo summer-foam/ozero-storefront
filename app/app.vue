@@ -6,8 +6,8 @@
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
-    <NewsletterPopup
-      v-if="!isMerchantPage"
+    <LazyNewsletterPopup
+      v-if="!isMerchantPage && isNewsletterOpen"
       :model-value="isNewsletterOpen"
       :trigger="newsletterTrigger"
       @update:model-value="handleNewsletterModelUpdate"

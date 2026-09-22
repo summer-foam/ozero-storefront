@@ -10,19 +10,36 @@ const ui = reactive({
   isSearchOpen: true,
   closeSearch: vi.fn(),
 })
+const loadDiscovery = vi.hoisted(() => vi.fn())
 
 mockNuxtImport('useUiStore', () => () => ui)
 mockNuxtImport('useSearchDiscovery', () => () => ({
   data: ref({ words: [], products: [] }),
   pending: ref(false),
   error: ref(''),
-  load: vi.fn(),
+  load: loadDiscovery,
   refresh: vi.fn(),
 }))
 
 describe('SearchModal', () => {
   beforeEach(() => {
     ui.closeSearch.mockClear()
+    loadDiscovery.mockClear()
+  })
+
+  it('loads discovery data when lazily mounted into an already-open search state', () => {
+    mount(SearchModal, {
+      global: {
+        stubs: {
+          USlideover: true,
+          UInput: true,
+          UButton: true,
+          SearchDiscovery: true,
+        },
+      },
+    })
+
+    expect(loadDiscovery).toHaveBeenCalledOnce()
   })
 
   it('renders the search surface as a right-side drawer', () => {
