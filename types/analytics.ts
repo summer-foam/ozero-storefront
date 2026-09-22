@@ -62,7 +62,7 @@ export interface AnalyticsEventMap {
   add_to_cart: EcommercePayload
   remove_from_cart: EcommercePayload
   view_cart: EcommercePayload
-  checkout_redirect: EcommercePayload
+  begin_checkout: EcommercePayload
   search: { searchTerm: string; resultsCount?: number }
   newsletter_popup_view: NewsletterEventPayload
   newsletter_popup_close: NewsletterEventPayload

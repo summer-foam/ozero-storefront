@@ -1,7 +1,7 @@
 import type { AnalyticsContext, AnalyticsEvent, AnalyticsItem, Ga4Event } from '../../types/analytics'
 import { safeAnalyticsText, sanitizePage, sanitizeSearchTerm } from '../analytics/privacy'
 
-export const ECOMMERCE_EVENTS = new Set(['view_item_list', 'select_item', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'checkout_redirect'])
+export const ECOMMERCE_EVENTS = new Set(['view_item_list', 'select_item', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'begin_checkout'])
 const NEWSLETTER_EVENTS = new Set(['newsletter_popup_view', 'newsletter_popup_close', 'newsletter_popup_submit', 'newsletter_popup_success', 'newsletter_popup_error', 'newsletter_coupon_copy'])
 
 /** Canonical storefront product identity. Checkout matching still requires a real app sample. */

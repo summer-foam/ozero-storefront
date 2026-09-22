@@ -7,7 +7,7 @@
 | 视图 | 维度与指标 | 用途 |
 |---|---|---|
 | 获客 | session source/medium/campaign，sessions、engaged sessions、purchase | 比较不同流量来源；不拿 event source 替代 session acquisition |
-| 商店漏斗 | view_item → add_to_cart → begin_checkout → purchase | 结合 GA4 user/session 口径解释流失；checkout_redirect 只作跳转诊断 |
+| 商店漏斗 | view_item → add_to_cart → begin_checkout → purchase | 结合 GA4 user/session 口径解释流失；purchase 以 Shopify 官方链路为唯一来源 |
 | 商品 | item_id/name、items viewed/added/purchased、item revenue | 只有官方 ID 契约一致后才比较全漏斗 |
 | 地区/设备 | locale、country、device category、currency | US/JP、桌面/移动差异，不混币种金额直接求和 |
 | 订阅 | popup_view → submit → success，错误与复制 | success 可设 GA4 key event，不设 Ads 主要购买目标 |

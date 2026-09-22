@@ -35,7 +35,7 @@
 | 搜索成功、空结果、失败重试、分页 | 一个语义搜索成功一次，无原始 keyword URL/title 泄漏 |
 | 购物车重复点击、连续改量、失败、换规格、切市场 | 只发当前有效后端确认意图的差量，失败与 reconciliation 不发 |
 | 抽屉反复打开、一直打开继续加购 | 每次打开一次 view_cart，一直打开刷新不重复 |
-| 结账跳转 | 成功只发 checkout_redirect；Nuxt 不发 begin_checkout/purchase；Google 阻止不影响跳转 |
+| 结账跳转 | 成功只发一次 begin_checkout；Nuxt 不发 purchase；Google 阻止不影响跳转 |
 | /contact、/search/email、/account、/orders、/login、/payment | 标签自动事件 dl/dr/dt 与自定义参数无邮箱、token、订单/客户 ID；表单自动采集关闭 |
 | GTM 被拦、超时、断网 | 无未处理错误、购物和 newsletter 仍可用 |
 | en/US/USD 与 ja/JP/JPY | locale/country/currency 正确；JP 结账禁用维持原状 |

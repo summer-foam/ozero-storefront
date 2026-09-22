@@ -50,9 +50,9 @@ Nuxt 4 使用 `runtimeConfig.public.analytics` 自动映射上述环境变量。
 | GA4 search | `ozero_search` | search_term/results_count + 页面字段；要求 analytics_storage |
 | GA4 newsletter | 六个具体 ozero_newsletter… 名称 | trigger/offer_code/offer_label + 页面字段；要求 analytics_storage |
 
-电商 allowlist：`ozero_view_item_list`、`ozero_select_item`、`ozero_view_item`、`ozero_add_to_cart`、`ozero_remove_from_cart`、`ozero_view_cart`、`ozero_checkout_redirect`。使用精确匹配 Lookup Table 对应移除前缀后的七个名称。newsletter 同理参考[事件目录](event-catalog.md)，最后一个是 `ozero_newsletter_coupon_copy`。未匹配值不得触发标签。不要使用 `ozero_.*` 全转发，否则会错误发送 consent/ready 控制事件。
+电商 allowlist：`ozero_view_item_list`、`ozero_select_item`、`ozero_view_item`、`ozero_add_to_cart`、`ozero_remove_from_cart`、`ozero_view_cart`、`ozero_begin_checkout`。使用精确匹配 Lookup Table 对应移除前缀后的七个名称。newsletter 同理参考[事件目录](event-catalog.md)，最后一个是 `ozero_newsletter_coupon_copy`。未匹配值不得触发标签。不要使用 `ozero_.*` 全转发，否则会错误发送 consent/ready 控制事件。
 
-GA4 enhanced measurement 关闭 History page changes 的 pageview、站内搜索、表单互动；排查其他自动采集（outbound click、download、video）是否会读取私密路径，测试阶段可全部关闭。Google tag 关闭店面表单的 automatic user-provided data detection，不增加邮箱 DOM 选择器。店面不配置 Ads purchase 标签、不把 newsletter/add_to_cart/checkout_redirect 设为主要购买转化。
+GA4 enhanced measurement 关闭 History page changes 的 pageview、站内搜索、表单互动；排查其他自动采集（outbound click、download、video）是否会读取私密路径，测试阶段可全部关闭。Google tag 关闭店面表单的 automatic user-provided data detection，不增加邮箱 DOM 选择器。店面不配置 Ads purchase 标签，不把 newsletter、add_to_cart 或 begin_checkout 设为主要购买转化。
 
 标签加载后从公开页面跳入 `/account`、`/orders`、`/login`、`/payment` 等私密路由是必须验收的场景。插件在导航前设置清理后的全局 page fields，但 Google 自动事件行为取决于实际容器；须检查 Google 请求中的 dl/dr/dt 等字段及 consent，未通过前保持生产关闭。
 
