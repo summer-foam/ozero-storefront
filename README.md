@@ -732,6 +732,8 @@ Managed Turnstile 仅保护联系表单 `contact` 与游客查单 `guest_order_l
 
 当前采用 **DigitalOcean NYC3 / Ubuntu 24.04 / 1Panel 2.3.0 + Cloudflare + GitHub Actions**：推送 `shopify-headless` 后，CI 按质量检查、镜像构建、隔离 smoke、服务器部署四个 job 串行执行；失败 job 可单独重跑，服务器始终按已验证的不可变镜像摘要更新单个 Nuxt 容器。工作流结构、缓存与重跑方式见 [GitHub Actions 质量检查与部署](docs/github-actions.md)；面板设置、仓库凭据和备份见 [1Panel 2.3.0 容器部署中文指南](docs/digitalocean-deployment.md)，边缘和源站保护见 [Cloudflare 安全运行手册](docs/cloudflare-turnstile-waf-runbook.md)，正式域名迁移见 [域名切换运行手册](docs/domain-cutover-runbook.md)。测试域名为 `ozero.cc`，正式主域名为 `ozero.com`。
 
+Cloudflare Free 的静态资源、IPX 图片、五分钟公开 HTML 白名单、动态页面绕过、定向 purge、CWV 验证和回滚流程见 [Cloudflare CDN 与 Core Web Vitals 运维手册](docs/cloudflare-cdn-cwv.md)。
+
 **2026-09-15 测试站已部署：** [https://ozero.cc](https://ozero.cc)。[GitHub Actions 运行 34947878659](https://github.com/summer-foam/ozero-storefront/actions/runs/34947878659) 的 attempt 6 全部成功，部署提交 `8af9fd2`；容器健康、无重启。公网页面、商品 API、静态资源、登录发起、临时购物车及结账地址准备验收通过，测试购物车已清空；页面 noindex 与公网 robots 禁抓取规则已验证。完整会员登录、邮件、真实支付及浏览器交互仍需业务验收，联系表单邮件配置尚未补齐。本次服务器配置修复、备份、精确版本与检查记录见[部署指南第 13 节](docs/digitalocean-deployment.md#13-服务器现场记录2026-09-15)。
 
 **2026-09-15 结账复测通过：** 初次窗口自动关闭已定位为 Shopify 店铺密码保护。用户关闭保护、确认开启支付测试模式并授权测试订单后，Playwright CLI 验证打开结账、直接关窗后重试、官方测试卡付款、真实 `ec.complete / completed`、窗口自动关闭、返回感谢页及购物车清空均通过。测试订单标识 `LZJIF8JYV`，总额 USD39.00；未验收真实扣款或 Shopify Admin 财务状态。证据见 [ozero.cc 测试付款复测](docs/shopify-checkout-kit-web.md#ozerocc-测试付款复测2026-09-15)。
