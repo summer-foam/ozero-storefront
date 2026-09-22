@@ -19,6 +19,9 @@ describe('Google transport lifecycle', () => {
     expect(order).toEqual(['ozero_consent_update', 'ozero_analytics_ready', 'ozero_ads_ready', 'business'])
     transport.update(permissions)
     expect(order.filter(value => value === 'ozero_analytics_ready')).toHaveLength(1)
+    expect(order.filter(value => value === 'ozero_consent_update')).toHaveLength(1)
+    transport.update({ ...permissions, marketing: false })
+    expect(order.filter(value => value === 'ozero_consent_update')).toHaveLength(2)
   })
   it('uses latest permissions when loading finishes and never loads for unknown consent', async () => {
     const push = vi.fn(); let resolve!: () => void
