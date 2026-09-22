@@ -65,7 +65,7 @@ describe('HeroSection', () => {
       loading: 'eager',
       'data-preload': 'true',
       fetchpriority: 'high',
-      sizes: 'xs:100vw',
+      sizes: 'sm:100vw md:100vw lg:100vw xl:100vw 2xl:100vw',
       width: '1920',
       height: '1080',
       'data-format': 'webp',

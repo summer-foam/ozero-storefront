@@ -9,6 +9,15 @@
 
 设计依据与验收目标见 [CDN/CWV 设计](superpowers/specs/2026-09-22-cloudflare-cdn-cwv-design.md)。本手册记录生产配置、发布检查、清缓存和回滚步骤。
 
+## 生产实施记录（2026-09-22）
+
+- Cache Rules ruleset：`OZERO CDN cache policy`，ID `9c05c06ffd284e5294a0fc9c74c9870d`，当前版本 2；四条规则均已启用。
+- Early Hints：已开启；HTTP/2、HTTP/3、Brotli、Strict SSL 和 Web Analytics/RUM 保持开启。
+- OpenResty：配置测试通过后 reload；备份为 `ozero-assets.conf.bak-cdn-20260922`。
+- 已定向 purge：首页、日语首页、韩语首页；没有执行 Purge Everything。
+- 线上边界验证：主页 `HIT` 且 `Age < 300`；Nuxt/IPX 资源 `HIT`；PDP、API、`latest.json`、会话 Cookie 和 Authorization 请求均为 `DYNAMIC`。
+- 同条件实验室复测（390×844、DPR 3、Slow 4G、4× CPU）：TTFB 从 702 ms 降至 131 ms，LCP 从 1,566 ms 降至 1,356 ms，CLS 保持 0。该结果是单次受控实验室数据，不替代长期 RUM。
+
 ## 缓存矩阵
 
 | 请求类 | 浏览器 | Cloudflare Edge | 必须验证 |
