@@ -53,3 +53,6 @@
 - 生产共享环境的启用开关、环境和允许域名已修正，但要等下一次 release 才会进入容器；GTM 工作区仍未发布。
 - Google Ads 当前无可用项目，Ads 侧配置和服务端转化继续受外部前置条件阻塞。
 - 验证通过：完整 Vitest 283 个文件、1945 项；`NUXT_PUBLIC_SITE_URL=https://ozero.com` 下 `pnpm build:dev` 成功。
+- 生产 release `1ef9c910417c0642781f59da8ce9e7f4eee3489e-35711639939-1` 已上线；相同 Consent Mode 状态在 transport 边界去重，真实权限变化仍继续上报。
+- GTM 已发布版本 2 `2026-09-22 GA4 consent + pageview`。Tag Assistant 验证 Consent Default/Update 各 1 次、SPA page_view 2 次、控制台 0 错误；GA4 Realtime 显示主页与 PDP 各 1 次浏览。
+- 无 Preview 的全新浏览器验证确认：同意前 Google 请求为 0；同意后 `gtm.js` / `gtag.js` 为 200，GA4 主页与 PDP page_view 均返回 204；电商事件因 `itemContractVerified=false` 继续不发送。

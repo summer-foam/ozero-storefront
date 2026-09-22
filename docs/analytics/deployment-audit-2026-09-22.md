@@ -1,8 +1,29 @@
 # Google Analytics / Google Ads 部署审计（2026-09-22）
 
-## 结论
+## 最终状态
 
-当前线上 `https://ozero.com` **没有实际启用 Google Analytics 或 Google Ads 数据采集**。
+截至 2026-09-22 22:22（Asia/Shanghai），GA4 基础采集已正式上线：生产 release 为 `1ef9c910417c0642781f59da8ce9e7f4eee3489e-35711639939-1`，GTM `GTM-NC2VH8NF` 已发布版本 2 `2026-09-22 GA4 consent + pageview`。
+
+- [x] GA4 基础采集：同意后加载 GTM/gtag，发送 `page_view`、search 与 Newsletter 事件；GA4 Measurement ID 为 `G-91VYTDNK7B`。
+- [ ] Google Ads：当前登录 Google 账号下没有可用 Ads 项目，尚未配置 Ads 关联、转化、再营销、增强型转化或服务端 conversion。
+- [~] 标准电商事件：`view_item`、`add_to_cart`、`remove_from_cart`、`view_cart`、`begin_checkout` 的应用接线和 GTM 标签已准备，但生产继续以 `itemContractVerified=false` 阻止；`purchase` 仍由 Shopify 官方结账链路承担，尚未通过真实订单验收。
+- [ ] 服务端转化追踪：Meta CAPI / Google Ads server conversion 尚未实现。
+- [~] `useAnalytics` 页面接线：PDP、列表、搜索、Cart、Newsletter 和结账跳转已接；购买闭环仍待 Shopify/Google 官方链路与真实订单验收。
+- [~] Consent Mode v2：四项 Google consent 与 Shopify Customer Privacy 联动已在 Tag Assistant 验证；同意前不加载 Google，全部同意后四项均为 granted。仅分析、拒绝后重新授权和撤回的完整组合仍建议作为后续回归矩阵保留。
+
+最终无 Preview 的全新浏览器验证结果：
+
+| 阶段 | `ozero_consent_update` | `ozero_page_view` | Google 网络请求 |
+|---|---:|---:|---|
+| 同意前 | 0 | 0 | 0 |
+| 接受全部后 | 1 | 1 | `gtm.js` 200、`gtag/js` 200、GA4 `page_view` 204 |
+| SPA 导航至 PDP 后 | 1 | 2 | 第二个 GA4 204 批次包含 `page_view`；GTM 脚本仍仅 1 个 |
+
+Tag Assistant 最终预览找到 `GTM-NC2VH8NF` 和 `G-91VYTDNK7B` 两个 Google 代码；Consent Default / Update 各触发 1 次，GA4 page_view 触发 2 次，控制台 0 错误。PDP 的四项 Consent Mode v2 状态均为页内默认 denied、页内更新 granted、当前 granted，数据层只包含清洗后的页面 URL、标题、referrer、locale 和 country，没有 PII。GA4 Realtime 显示 1 个活跃用户、主页和 PDP 各 1 次浏览、`page_view=2`。
+
+## 初始审计结论（补齐前）
+
+初始检查时，线上 `https://ozero.com` **没有实际启用 Google Analytics 或 Google Ads 数据采集**。上述 GA4 基础链路已在同日后续实施中修复并发布；本节保留当时快照用于追溯。
 
 代码仓库已经具备一套由 Shopify Customer Privacy 驱动、通过 GTM 分发的客户端分析框架，也接入了部分浏览和购物车事件；但生产 runtime 配置关闭、正式域名不在允许名单、电商商品契约未放行，并且 GTM 工作区仍未发布。因此不能把当前状态标记为“GA4 / Google Ads 已接入”。
 
@@ -166,3 +187,6 @@ Enhanced Measurement 当前设置存在未来重复或隐私噪声风险：本�
 - 当前登录 Google 账号下未发现可用 Google Ads 项目，因此 Ads 关联、转化、再营销、增强型转化及服务端 conversion 暂不能配置；未创建新广告项目。
 - `purchase` 仍由 Shopify 官方 checkout completion 链路承担唯一来源，Nuxt 不发送。真实订单联调尚未执行。
 - 本地质量门槛：完整 Vitest 283 个文件、1945 项通过；以 `NUXT_PUBLIC_SITE_URL=https://ozero.com` 运行 `pnpm build:dev` 构建通过。
+- 生产分支补齐提交为 `ac4f9c6`，Consent 去重修复为 `1ef9c91`；对应 GitHub Actions 运行 `35701768769` 与 `35711639939` 均成功，正式健康端点确认当前 release 为 `1ef9c910417c0642781f59da8ce9e7f4eee3489e-35711639939-1`。
+- 相同 Shopify 权限重复通知已在 Google transport 边界去重：同一四项 Google consent 状态只发送一次，真实权限变化仍会发送新 update。目标测试、完整测试和构建均通过，正式站同意、SPA 导航及原样保存选择后均只保留 1 次 `ozero_consent_update`。
+- GTM 已于 2026-09-22 22:22 发布版本 2 `2026-09-22 GA4 consent + pageview`，包含 18 个标签、17 个触发器和 25 个变量；Tag Assistant、GA4 Realtime 与无 Preview 网络请求验证均通过。

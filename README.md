@@ -881,15 +881,15 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 
 第一阶段的 GA4 + Google Ads 店面代码已接入：Nuxt 通过 `@nuxt/scripts` 手动加载 GTM，Shopify Customer Privacy 控制同意状态；页面、列表、商品、确认后的购物车、结账跳转与 newsletter 经过统一脱敏和去重。Shopify 托管结账及 purchase 由 Google & YouTube 官方应用负责，Nuxt 不重复发送购买事件。
 
-**默认配置关闭真实上报。** 用户已提供 GTM/GA4 ID，本地开发环境已填写测试 GTM 配置，但隐私配置为空，暂不加载 GTM。生产电商还需要核对官方商品 ID 样本。账号连接、正式域名跨域归因、订单/Ads 验收与发布仍待完成，不能视为已经接通 Google。配置步骤见 [GTM/GA4/Ads](docs/analytics/google-tag-manager.md)、[隐私同意](docs/analytics/google-tag-manager-consent.md)，字段与业务口径见[事件目录](docs/analytics/event-catalog.md)，上线流程见[验收记录](docs/analytics/verification.md)和[运维说明](docs/analytics/operations.md)。
+生产 GA4 基础采集已通过 GTM 版本 2 上线，并由 Shopify Customer Privacy 显式同意门控；同意前不加载 Google，同意后 page_view、search 与 Newsletter 事件进入 GA4。生产电商仍需核对官方商品 ID 样本，`itemContractVerified=false` 继续阻止电商事件；真实订单、跨域 purchase 与 Google Ads 尚未完成。配置步骤见 [GTM/GA4/Ads](docs/analytics/google-tag-manager.md)、[隐私同意](docs/analytics/google-tag-manager-consent.md)，字段与业务口径见[事件目录](docs/analytics/event-catalog.md)，上线流程见[验收记录](docs/analytics/verification.md)和[运维说明](docs/analytics/operations.md)。
 
 完整范围与数据口径见[设计说明](docs/superpowers/specs/2026-09-11-headless-google-analytics-design.md)，文件清单、分阶段任务、后台配置与验收关卡见[实现计划](docs/superpowers/plans/2026-09-11-headless-google-analytics.md)。正式店面 canonical 固定为 `https://ozero.com`，`www.ozero.com` 仅作为重定向来源；实际 Shopify checkout hostname、绑定与生效情况需在实施时核验。
 
 本次代码范围、验证结果和剩余外部依赖见[实施记录](docs/analytics/implementation-report.md)。
 
-2026-09-22 正式站审计确认当时生产分析关闭、GTM 未发布且 GA4 无数据；后续已修正共享生产环境、GA4 Enhanced Measurement，并将站内结账事件统一为 `begin_checkout`。生产 release、GTM 发布、真实订单和 Google Ads 仍待完成，详见 [Google Analytics / Google Ads 部署审计与补齐进度](docs/analytics/deployment-audit-2026-09-22.md)。
+2026-09-22 正式站审计确认初始生产分析关闭、GTM 未发布且 GA4 无数据；同日已修正共享生产环境与 GA4 Enhanced Measurement，将结账事件统一为 `begin_checkout`，部署 Consent 去重并发布 GTM 版本 2。Tag Assistant、GA4 Realtime 和无 Preview 请求均已通过；真实电商订单和 Google Ads 仍待完成，详见 [Google Analytics / Google Ads 部署审计与补齐进度](docs/analytics/deployment-audit-2026-09-22.md)。
 
-GTM 后台工作区配置已合并保存，尚未发布；备份、配置源文件和剩余联调项见[容器配置交接](docs/analytics/gtm/README.md)。
+GTM 后台工作区配置已发布为版本 2 `2026-09-22 GA4 consent + pageview`；备份、配置源文件、回滚点和剩余联调项见[容器配置交接](docs/analytics/gtm/README.md)。
 
 Google Ads 配置按用户要求暂缓（2026-09-11），后续账户连接、AW ID、标签与转化验收见 [Google Ads 配置待办](docs/tasks/google-ads-setup.md)；当前继续处理 GA4 与 Shopify 隐私配置。
 
