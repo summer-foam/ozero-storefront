@@ -31,7 +31,8 @@
 ### 1. Immutable Nuxt assets
 
 ```text
-(http.request.method in {"GET" "HEAD"}
+(http.host eq "ozero.com"
+ and http.request.method in {"GET" "HEAD"}
  and starts_with(http.request.uri.path, "/_nuxt/")
  and http.request.uri.path ne "/_nuxt/builds/latest.json")
 ```
@@ -43,7 +44,8 @@
 ### 2. Nuxt IPX images
 
 ```text
-(http.request.method in {"GET" "HEAD"}
+(http.host eq "ozero.com"
+ and http.request.method in {"GET" "HEAD"}
  and starts_with(http.request.uri.path, "/_ipx/"))
 ```
 
@@ -81,17 +83,20 @@ or starts_with(http.request.uri.path, "/ko/blog/")
 or starts_with(http.request.uri.path, "/ko/policies/")
 ```
 
-最终表达式为：GET/HEAD，并且“精确页面集合”或“树形路由条件”之一成立。
+最终表达式为：Host 精确等于 `ozero.com`、方法为 GET/HEAD，并且“精确页面集合”或“树形路由条件”之一成立。
 
 - Cache eligibility: Eligible for cache
-- Edge TTL: Override origin，300 秒
+- Edge TTL: Respect origin（Nuxt 的 `s-maxage=300` 控制五分钟边缘缓存）
 - Browser TTL: Respect origin（Nuxt 为 `max-age=0`）
 - Cache key: 默认；保留查询字符串，分页不能共用缓存键
+
+Cloudflare Free 的 Cache Rule “Override origin”最小 Edge TTL 为两小时，因此公开 HTML 不能把 300 秒写成 override；必须由源站 `s-maxage=300` 配合 `respect_origin` 实现。
 
 ### 4. Sensitive/dynamic bypass
 
 ```text
-(not http.request.method in {"GET" "HEAD"})
+(http.host eq "ozero.com" and (
+not (http.request.method in {"GET" "HEAD"})
 or starts_with(http.request.uri.path, "/api/")
 or http.request.uri.path eq "/_nuxt/builds/latest.json"
 or starts_with(http.request.uri.path, "/product/")
@@ -120,6 +125,7 @@ or starts_with(http.request.uri.path, "/register")
 or starts_with(http.request.uri.path, "/forgot-password")
 or http.cookie contains "__Host-ozero_customer="
 or any(http.request.headers["authorization"][*] ne "")
+))
 ```
 
 - Cache eligibility: Bypass cache
@@ -203,4 +209,3 @@ docker exec openresty openresty -s reload
 ### Storefront
 
 使用现有发布脚本回滚到上一个健康镜像摘要。回滚后 `/_nuxt/builds/latest.json` 必须仍为 `no-store`，旧哈希资源保留在共享目录供在途页面使用。
-
