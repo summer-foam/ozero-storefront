@@ -16,13 +16,13 @@ Nuxt 使用 `useAnalytics` → 应用实例 runtime → GA4 adapter → GTM data
 | `add_to_cart` | Shopify 已确认的意图商品数量增加 | 发送增加量，非整个购物车数量 |
 | `remove_from_cart` | Shopify 已确认的意图商品数量减少 | 发送减少量；换规格先移除旧规格再加入新规格 |
 | `view_cart` | 非空购物车稳定后 | 购物车页当前导航一次；抽屉每次打开一次，后台刷新不重复 |
-| `checkout_redirect` | 完成全部结账校验，准备外跳 Shopify | 自定义诊断事件，不替代 `begin_checkout`，不等待 Google 回调 |
+| `begin_checkout` | 完成全部购物车与结账地址校验，准备打开 Shopify Hosted Checkout | 标准 GA4 电商事件；Google 失败不得阻塞结账 |
 | `newsletter_popup_view` / `newsletter_popup_close` | 弹窗实际打开 / 关闭 | 保留原有时机 |
 | `newsletter_popup_submit` | 邮箱格式有效，开始提交 | 不含邮箱 |
 | `newsletter_popup_success` / `newsletter_popup_error` | 订阅请求成功 / 失败 | success 不是账号 `sign_up` |
 | `newsletter_coupon_copy` | 剪贴板写入成功 | 失败不计 |
 
-`begin_checkout`、`add_shipping_info`、`add_payment_info`、`purchase` 在 Nuxt adapter 和 GTM sink 均禁止。官方应用的事件触发/金额参数见 [Google & YouTube 事件文档](https://developers.google.com/tag-platform/gtagjs/reference/shopify-event-parameters)。是否收到每个事件以测试订单网络与 GA4 证据为准。
+`add_shipping_info`、`add_payment_info`、`purchase` 在 Nuxt adapter 和 GTM sink 均禁止，由 Shopify Checkout / Google & YouTube 的官方链路负责。官方应用的事件触发/金额参数见 [Google & YouTube 事件文档](https://developers.google.com/tag-platform/gtagjs/reference/shopify-event-parameters)。是否收到每个事件以测试订单网络与 GA4 证据为准。
 
 ## 字段与金额
 

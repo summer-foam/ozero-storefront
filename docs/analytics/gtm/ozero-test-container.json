@@ -799,7 +799,7 @@
       },
       {
         "triggerId": "209",
-        "name": "CE - ozero_checkout_redirect",
+        "name": "CE - ozero_begin_checkout",
         "type": "CUSTOM_EVENT",
         "customEventFilter": [
           {
@@ -813,7 +813,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "ozero_checkout_redirect"
+                "value": "ozero_begin_checkout"
               }
             ]
           }
@@ -2523,7 +2523,7 @@
       },
       {
         "tagId": "310",
-        "name": "GA4 - checkout_redirect",
+        "name": "GA4 - begin_checkout",
         "type": "gaawe",
         "parameter": [
           {
@@ -2534,7 +2534,7 @@
           {
             "type": "TEMPLATE",
             "key": "eventName",
-            "value": "checkout_redirect"
+            "value": "begin_checkout"
           },
           {
             "type": "LIST",

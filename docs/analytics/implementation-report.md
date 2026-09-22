@@ -44,3 +44,12 @@
 5. 记录部署/GTM 发布版本与负责人，完成 G4 发布监控后，才能称全链路已上线。
 
 后续配置更新：用户已提供 GTM/GA4 ID。本地 `.env.development` 的 GTM ID 已核对，启用 test、localhost、debug=true，item contract=false；三个 Shopify 隐私配置项为空，GTM 仍不会加载。GA4 ID 记录于后台配置文档，需在 GTM 和 Shopify 中设置。此更新未修改实际生产环境或默认关闭的示例文件；仍无真实 purchase 样本或正式域名验收结果，也未执行 Google 后台写入。
+
+## 2026-09-22 生产审计与补齐
+
+- 线上浏览器、请求、`dataLayer`、Tag Assistant、GA4 和 GTM 后台证据已记录在 [部署审计](deployment-audit-2026-09-22.md)。
+- 站内结账事件已由自定义 `checkout_redirect` 改为 GA4 标准 `begin_checkout`；`purchase` 仍禁止从 Nuxt 发送。
+- GA4 Enhanced Measurement 已关闭站内搜索、表单互动和浏览器历史变更自动 page view。
+- 生产共享环境的启用开关、环境和允许域名已修正，但要等下一次 release 才会进入容器；GTM 工作区仍未发布。
+- Google Ads 当前无可用项目，Ads 侧配置和服务端转化继续受外部前置条件阻塞。
+- 验证通过：完整 Vitest 283 个文件、1945 项；`NUXT_PUBLIC_SITE_URL=https://ozero.com` 下 `pnpm build:dev` 成功。

@@ -49,6 +49,7 @@ describe('analytics runtime', () => {
   it('blocks unverified production ecommerce without blocking ordinary page events', () => {
     const { runtime, sent } = setup('production'); runtime.setPermissions(allowed); runtime.setTransportReady(true)
     expect(runtime.track({ name: 'view_item', payload: { currency: 'USD', items: [{ productId: 'gid://shopify/Product/1', name: 'Gloves', price: 10, quantity: 1 }] } })).toBe('dropped')
+    expect(runtime.track({ name: 'begin_checkout', payload: { currency: 'USD', items: [{ productId: 'gid://shopify/Product/1', name: 'Gloves', price: 10, quantity: 1 }] } })).toBe('dropped')
     expect(runtime.track({ name: 'page_view', payload: {} })).toBe('sent')
     expect(sent).toHaveLength(1)
   })

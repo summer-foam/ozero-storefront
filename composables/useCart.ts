@@ -249,7 +249,7 @@ export function useCart() {
       cartStore.replaceFromShopify(result.cart)
       try {
         const payload = buildCartAnalyticsPayload(result.cart.items)
-        if (payload) analytics.track('checkout_redirect', payload)
+        if (payload) analytics.track('begin_checkout', payload)
       } catch { /* Tracking is optional; the validated checkout must still open. */ }
       if (present) await present(result.checkoutUrl, id)
       else await navigateTo(result.checkoutUrl, { external: true })

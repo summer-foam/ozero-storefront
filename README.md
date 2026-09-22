@@ -887,6 +887,8 @@ NUXT_DISABLE_REMOTE_FONT_PROVIDERS=false
 
 本次代码范围、验证结果和剩余外部依赖见[实施记录](docs/analytics/implementation-report.md)。
 
+2026-09-22 正式站审计确认当时生产分析关闭、GTM 未发布且 GA4 无数据；后续已修正共享生产环境、GA4 Enhanced Measurement，并将站内结账事件统一为 `begin_checkout`。生产 release、GTM 发布、真实订单和 Google Ads 仍待完成，详见 [Google Analytics / Google Ads 部署审计与补齐进度](docs/analytics/deployment-audit-2026-09-22.md)。
+
 GTM 后台工作区配置已合并保存，尚未发布；备份、配置源文件和剩余联调项见[容器配置交接](docs/analytics/gtm/README.md)。
 
 Google Ads 配置按用户要求暂缓（2026-09-11），后续账户连接、AW ID、标签与转化验收见 [Google Ads 配置待办](docs/tasks/google-ads-setup.md)；当前继续处理 GA4 与 Shopify 隐私配置。

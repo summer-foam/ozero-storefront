@@ -17,7 +17,16 @@ describe('GTM boundary', () => {
   it('does not accept checkout-owned or arbitrary events', () => {
     const messages: unknown[] = []
     const sink = createGtmSink(value => { messages.push(value) })
-    for (const name of ['purchase', 'begin_checkout', 'add_shipping_info', 'unknown']) sink.send({ name, params: {} })
+    for (const name of ['purchase', 'add_shipping_info', 'unknown']) sink.send({ name, params: {} })
     expect(messages).toEqual([])
+  })
+  it('forwards begin_checkout with the ecommerce payload', () => {
+    const messages: Record<string, unknown>[] = []
+    const sink = createGtmSink(value => { messages.push(value) })
+    sink.send({ name: 'begin_checkout', params: { items: [{ item_id: '10' }], value: 20, currency: 'USD', page_title: 'Cart' } })
+    expect(messages).toEqual([
+      { ecommerce: null, ozero_params: null },
+      { event: 'ozero_begin_checkout', ecommerce: { items: [{ item_id: '10' }], value: 20, currency: 'USD' }, ozero_params: { page_title: 'Cart' } },
+    ])
   })
 })

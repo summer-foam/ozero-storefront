@@ -10,6 +10,8 @@
 
 当前状态：**已成功合并到 Default Workspace（workspace 2），尚未发布**。导入预览确认 47 个新增、0 个修改、0 个删除；保存后工作区显示 56 个待发布新增项（包含原先 9 个变量）。浏览器上传权限问题已由用户开启“允许访问文件网址”解决；GTM 暂时通信失败经重新加载后恢复。
 
+2026-09-22 补齐：结账自定义事件与标签已在源文件和 GTM 工作区从 `ozero_checkout_redirect` / `checkout_redirect` 改为 `ozero_begin_checkout` / `begin_checkout`。工作区仍未发布，需先在新生产 release 上完成 Preview / Tag Assistant 验证。
+
 已在 GTM 界面核验完整 18 个标签及其触发条件、GA4 基础标签的 `G-91VYTDNK7B` / `send_page_view=false` / 清理后页面变量 / analytics_storage 额外同意要求、page_view 参数、同意更新的四个 DLV 映射和无需额外同意。模板权限显示四项 consent 均为 read=false、write=true。点击 Preview 后进入目标容器的 Tag Assistant 网站连接界面，未见编译错误；没有连接店面发送测试事件，因此不作为 Google 接收或运行时同意的验收证据。
 
 查看工作区：[GTM 配置](https://tagmanager.google.com/#/container/accounts/6376296809/containers/263842048/workspaces/2/tags)。不要在未完成下述联调前将工作区保存视作上线。

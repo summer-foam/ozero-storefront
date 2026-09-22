@@ -57,7 +57,7 @@ describe('cart to hosted checkout', () => {
     expect(request).toHaveBeenLastCalledWith('/api/shopify/checkout', { method: 'POST', body: { cartId: remote.id, country: 'US', language: 'EN' }, retry: 0, headers: { 'X-Ozero-Session': 'guest' } })
     expect(navigate).toHaveBeenCalledWith(remote.checkoutUrl, { external: true })
     expect(store.items).toHaveLength(1)
-    expect(track).toHaveBeenCalledExactlyOnceWith('checkout_redirect', { currency: 'USD', items: [{ productId: remote.items[0]!.productId, variantId: remote.items[0]!.skuId, name: 'Gloves', price: 10, quantity: 1 }] })
+    expect(track).toHaveBeenCalledExactlyOnceWith('begin_checkout', { currency: 'USD', items: [{ productId: remote.items[0]!.productId, variantId: remote.items[0]!.skuId, name: 'Gloves', price: 10, quantity: 1 }] })
     expect(track.mock.invocationCallOrder[0]).toBeLessThan(navigate.mock.invocationCallOrder[0]!)
   })
   it('does not use a cached URL or navigate after a failed fresh query', async () => {
@@ -131,7 +131,7 @@ describe('cart to hosted checkout', () => {
     expect(await flow.proceedToCheckout()).toBe(true)
     expect(navigate).toHaveBeenCalledExactlyOnceWith(remote.checkoutUrl, { external: true })
   })
-  it('does not emit checkout_redirect after a failed cart write', async () => {
+  it('does not emit begin_checkout after a failed cart write', async () => {
     const { store, flow } = setup()
     request.mockRejectedValueOnce(new Error('write failed')).mockResolvedValueOnce({ cart: remote })
     store.updateQuantity(remote.items[0]!.skuId, 2)

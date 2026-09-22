@@ -14,7 +14,14 @@ describe('GA4 event adapter', () => {
   it('does not divide JPY amounts by 100', () => {
     expect(toGa4Event({ name: 'view_cart', payload: { currency: 'JPY', items: [{ ...item, price: 2980 }] } }, context)?.params.value).toBe(5960)
   })
-  it.each(['purchase', 'begin_checkout', 'add_payment_info', 'unknown'])('never emits Shopify-owned or unknown %s events', name => {
+  it('maps begin_checkout as a standard ecommerce event', () => {
+    const result = toGa4Event({ name: 'begin_checkout', payload: { currency: 'USD', items: [item] } }, context)
+    expect(result).toEqual(expect.objectContaining({
+      name: 'begin_checkout',
+      params: expect.objectContaining({ currency: 'USD', value: 39.9 }),
+    }))
+  })
+  it.each(['purchase', 'add_payment_info', 'unknown'])('never emits Shopify-owned or unknown %s events', name => {
     expect(toGa4Event({ name, payload: {} }, context)).toBeNull()
   })
   it('rejects incomplete and nonfinite ecommerce amounts', () => {
