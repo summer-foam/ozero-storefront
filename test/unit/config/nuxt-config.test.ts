@@ -12,6 +12,10 @@ async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 
   const module = await import('../../../nuxt.config')
   return module.default as {
     devtools: { enabled: boolean }
+    routeRules: Record<string, {
+      headers?: Record<string, string>
+      robots?: string | false
+    }>
     runtimeConfig: {
       security: { trustedClientIpHeader: string }
       contactClientIpHeader: string
@@ -124,6 +128,46 @@ describe('production deployment origin configuration', () => {
 
     expect(config.runtimeConfig.guestOrderCaptchaProvider).toBe('turnstile')
     expect(config.runtimeConfig.public.guestOrderCaptchaProvider).toBe('turnstile')
+  })
+
+  it.each([
+    '/_nuxt/**',
+    '/_ipx/**',
+  ])('marks immutable generated assets for one-year browser and edge reuse: %s', async (route) => {
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.routeRules[route]?.headers?.['Cache-Control']).toBe(
+      'public, max-age=31536000, s-maxage=31536000, immutable',
+    )
+  })
+
+  it.each([
+    '/',
+    '/ja',
+    '/collections/**',
+    '/ko/search/**',
+    '/blog/**',
+    '/ja/policies/**',
+    '/contact',
+  ])('allows only reviewed public HTML routes to be cached at the edge for five minutes: %s', async (route) => {
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.routeRules[route]?.headers?.['Cache-Control']).toBe(
+      'public, max-age=0, s-maxage=300, stale-while-revalidate=60',
+    )
+  })
+
+  it.each([
+    '/product/**',
+    '/ja/product/**',
+    '/cart/**',
+    '/ko/payment/**',
+    '/api/**',
+    '/_nuxt/builds/latest.json',
+  ])('keeps dynamic and customer-sensitive routes out of shared caches: %s', async (route) => {
+    const config = await loadConfig(undefined, 'development')
+
+    expect(config.routeRules[route]?.headers?.['Cache-Control']).toBe('private, no-store')
   })
 
   it('rejects a direct Nuxt private/public provider conflict', async () => {

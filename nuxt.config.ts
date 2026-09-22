@@ -27,6 +27,52 @@ const {
   newsletterCaptchaProvider,
   loginCaptchaProvider,
 } = resolveCaptchaProviders(process.env).providers
+const immutableCacheControl = 'public, max-age=31536000, s-maxage=31536000, immutable'
+const publicAssetCacheControl = 'public, max-age=604800, s-maxage=2592000'
+const publicHtmlCacheControl = 'public, max-age=0, s-maxage=300, stale-while-revalidate=60'
+const privateNoStoreCacheControl = 'private, no-store'
+const publicStaticPages = ['about', 'contact', 'faq', 'help', 'size-guide'] as const
+const publicPageTrees = ['collections', 'search', 'blog', 'policies'] as const
+const privatePageTrees = ['cart', 'account', 'shopify', 'checkout', 'orders', 'payment', 'login', 'register', 'forgot-password'] as const
+
+const publicHtmlRouteRules = Object.fromEntries(ENABLED_STOREFRONT_MARKETS.flatMap((market) => {
+  const prefix = market.locale === 'en' ? '' : `/${market.locale}`
+  const routeRule = market.indexable
+    ? { headers: { 'Cache-Control': publicHtmlCacheControl } }
+    : {
+        robots: 'noindex, follow',
+        headers: {
+          'Cache-Control': publicHtmlCacheControl,
+          'X-Robots-Tag': 'noindex, follow',
+        },
+      }
+  return [
+    [prefix || '/', routeRule],
+    ...publicStaticPages.map(path => [`${prefix}/${path}`, routeRule]),
+    ...publicPageTrees.map(path => [`${prefix}/${path}/**`, routeRule]),
+  ]
+}))
+
+const privatePageRouteRules = Object.fromEntries(ENABLED_STOREFRONT_MARKETS.flatMap((market) => {
+  const prefix = market.locale === 'en' ? '' : `/${market.locale}`
+  return privatePageTrees.flatMap(section =>
+    [`${prefix}/${section}`, `${prefix}/${section}/**`].map(path => [path, {
+      robots: 'noindex, nofollow',
+      headers: {
+        'Cache-Control': privateNoStoreCacheControl,
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Referrer-Policy': 'no-referrer',
+      },
+    }]),
+  )
+}))
+
+const productPageRouteRules = Object.fromEntries(ENABLED_STOREFRONT_MARKETS.flatMap((market) => {
+  const prefix = market.locale === 'en' ? '' : `/${market.locale}`
+  return [`${prefix}/product`, `${prefix}/product/**`].map(path => [path, {
+    headers: { 'Cache-Control': privateNoStoreCacheControl },
+  }])
+}))
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -49,22 +95,22 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
+    '/_nuxt/**': { headers: { 'Cache-Control': immutableCacheControl } },
+    '/_nuxt/builds/latest.json': { headers: { 'Cache-Control': privateNoStoreCacheControl } },
+    '/_ipx/**': { headers: { 'Cache-Control': immutableCacheControl } },
+    '/logo/**': { headers: { 'Cache-Control': publicAssetCacheControl } },
+    '/og-image.jpg': { headers: { 'Cache-Control': publicAssetCacheControl } },
+    '/favicon.ico': { headers: { 'Cache-Control': publicAssetCacheControl } },
     // Every file in these directories has a content hash; retain old versions.
     '/fonts/noto/ja/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     '/fonts/noto/ko/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     ...Object.fromEntries(ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market =>
       [`/${market.locale}`, `/${market.locale}/**`].map(path => [path, { robots: 'noindex, follow', headers: { 'X-Robots-Tag': 'noindex, follow' } }]),
     )),
-    ...Object.fromEntries(ENABLED_STOREFRONT_MARKETS.flatMap(market => {
-      const prefix = market.locale === 'en' ? '' : `/${market.locale}`
-      return ['cart', 'account', 'shopify', 'checkout', 'orders', 'login', 'register', 'forgot-password'].flatMap(section =>
-        [`${prefix}/${section}`, `${prefix}/${section}/**`].map(path => [path, {
-          robots: 'noindex, nofollow',
-          headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' },
-        }]),
-      )
-    })),
-    '/api/shopify/orders/**': { robots: false, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
+    ...publicHtmlRouteRules,
+    ...privatePageRouteRules,
+    ...productPageRouteRules,
+    '/api/**': { robots: false, headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
     '/collections': { redirect: { to: '/', statusCode: 301 } },
     '/collections/': { redirect: { to: '/', statusCode: 301 } },
     '/ja/collections': { redirect: { to: '/ja', statusCode: 301 } },
