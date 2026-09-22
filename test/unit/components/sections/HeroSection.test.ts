@@ -63,7 +63,6 @@ describe('HeroSection', () => {
 
     expect(images[0]?.attributes()).toMatchObject({
       loading: 'eager',
-      'data-preload': 'true',
       fetchpriority: 'high',
       sizes: 'sm:100vw md:100vw lg:100vw xl:100vw 2xl:100vw',
       width: '1920',
@@ -71,6 +70,7 @@ describe('HeroSection', () => {
       'data-format': 'webp',
       'data-quality': '78',
     })
+    expect(images[0]?.attributes('data-preload')).toBeUndefined()
     expect(images[1]?.attributes()).toMatchObject({
       loading: 'lazy',
       fetchpriority: 'low',

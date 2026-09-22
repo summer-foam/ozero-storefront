@@ -29,7 +29,6 @@
           alt=""
           aria-hidden="true"
           :loading="i === 0 ? 'eager' : 'lazy'"
-          :preload="i === 0"
           :fetchpriority="i === 0 ? 'high' : 'low'"
           sizes="sm:100vw md:100vw lg:100vw xl:100vw 2xl:100vw"
           width="1920"
