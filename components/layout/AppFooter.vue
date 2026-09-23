@@ -65,6 +65,22 @@
           </section>
         </nav>
       </div>
+      <nav class="footer-social" :aria-label="$t('common.footer.socialNavigation')">
+        <ul class="footer-social-list">
+          <li v-for="channel in FOOTER_SOCIAL_LINKS" :key="channel.id">
+            <a
+              :href="channel.href"
+              :aria-label="channel.label"
+              :title="channel.label"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social-link"
+            >
+              <UIcon :name="channel.icon" class="size-[18px]" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      </nav>
       <div class="footer-bottom">
         <p>{{ $t('common.footer.copyright', { year: new Date().getFullYear() }) }}</p>
         <div class="flex flex-wrap items-start gap-x-6 gap-y-4">
@@ -81,6 +97,7 @@
 import { resolveComponent } from 'vue'
 import { useNewsletterSubscription } from '~~/composables/useNewsletterSubscription'
 import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
+import { FOOTER_SOCIAL_LINKS } from '~~/config/social-links'
 import type { FooterMenuGroup, SiteMenuLink } from '~~/types/navigation'
 
 interface InvisibleChallengeHandle {
@@ -155,7 +172,11 @@ function navigationLinkProps(link: SiteMenuLink) {
 .footer-submit { width: 100%; min-height: 48px; margin-top: 24px; padding: 12px 16px; border: 1px solid #aaa; font-size: 14px; transition: background-color 150ms, color 150ms; }
 .footer-submit:enabled:hover { background: #f5f5f5; color: #252525; }
 .footer-submit:disabled { border-color: #606060; color: #a3a3a3; cursor: default; }
-.footer-bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 80px; padding-top: 24px; border-top: 1px solid #494949; color: #c3c3c3; font-size: 12px; line-height: 1.6; }
+.footer-social { margin-top: 56px; }
+.footer-social-list { display: flex; align-items: center; gap: 4px; }
+.footer-social-link { display: grid; width: 44px; height: 44px; place-items: center; color: #c3c3c3; transition: color 150ms, transform 150ms; }
+.footer-social-link:hover { color: #fff; text-decoration: none; transform: translateY(-1px); }
+.footer-bottom { display: flex; justify-content: space-between; gap: 24px; margin-top: 24px; padding-top: 24px; border-top: 1px solid #494949; color: #c3c3c3; font-size: 12px; line-height: 1.6; }
 .site-footer :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .site-footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 
@@ -172,12 +193,14 @@ function navigationLinkProps(link: SiteMenuLink) {
   .footer-links { display: none; margin-top: 0; padding-bottom: 20px; gap: 4px; }
   .footer-links a { display: flex; align-items: center; min-height: 44px; }
   .is-expanded .footer-links { display: flex; }
-  .footer-bottom { flex-direction: column; margin-top: 48px; padding-top: 0; border-top: 0; }
+  .footer-social { margin-top: 40px; }
+  .footer-bottom { flex-direction: column; margin-top: 16px; }
 }
 @media (max-width: 480px) {
   .footer-container { padding-inline: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .footer-chevron, .footer-submit { transition: none; }
+  .footer-chevron, .footer-submit, .footer-social-link { transition: none; }
+  .footer-social-link:hover { transform: none; }
 }
 </style>

@@ -965,6 +965,8 @@ Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转�
 
 2026-09-16 页脚改为炭灰色，采用左侧邮件订阅、右侧后台导航分栏，手机端支持多组独立折叠。邮箱输入栏聚焦时仅高亮下划线，不显示矩形外框；空邮箱不报错，订阅按钮保持禁用并使用普通光标；Cookie 设置按钮仅在悬停时显示下划线。复用现有 Shopify 订阅流程，保留多语言链接与 Cookie 设置。布局、交互和验收说明见 [炭灰色页脚](docs/footer-design.md)。
 
+页脚社媒入口现由 [`config/social-links.ts`](config/social-links.ts) 统一配置，已接入 Facebook、Instagram 和 TikTok，使用 Vuori 风格的单色图标、44px 点击区域及安全外链属性；维护方法和验收要求见 [Footer 社媒链接](docs/footer-social-links.md)。
+
 17TRACK API 已接入游客与会员订单详情：在现有订单身份校验后按需注册 Shopify 运单，并在站内展示多包裹运输轨迹。通过服务端 `NUXT_SEVENTEEN_TRACK_API_KEY` 启用；配置、额度行为、缓存与验收见 [17TRACK 物流追踪](docs/seventeen-track.md)。
 
 17TRACK 可选后台同步已实现：Shopify 发货事件触发运单注册，17TRACK Webhook 触发物流状态回写；支持加密持久化队列、去重、重试、多包裹汇总及测试发货记录白名单。2026-09-22 生产已取消测试白名单，对现有可访问订单及后续订单开放，首轮补扫已完成；历史扫描起点为 2026-09-13，仍受 Shopify 默认最近 60 天的订单访问权限限制。官方测试单号 123456 已通过真实回调、Shopify“运输中”回写及重复推送去重验收。其他环境默认关闭，回调地址、持久化配置与验收记录见 [17TRACK 后台同步](docs/seventeen-track.md#optional-17track--shopify-background-synchronization)。
