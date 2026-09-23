@@ -8,6 +8,7 @@
       elevated
       :title="$t('content.home.bestSellers')"
       :products="bestSellers"
+      view-all-to="/best-sellers"
       :analytics-list="{ id: 'home_best_sellers', name: 'Home best sellers' }"
     />
     <EditorialBanner v-bind="editorial" />
@@ -17,6 +18,7 @@
       elevated
       :title="$t('content.home.newArrivals')"
       :products="newArrivals"
+      view-all-to="/new-arrivals"
       :analytics-list="{ id: 'home_new_arrivals', name: 'Home new arrivals' }"
     />
     <CategoryTiles :items="categoryTiles" />
