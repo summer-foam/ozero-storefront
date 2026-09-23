@@ -15,9 +15,15 @@ export function createGoogleTransport(options: {
   let disposed = false
   let analyticsInitialized = false
   let adsInitialized = false
+  let lastConsentKey: string | null = null
   function apply() {
     if (!loaded || disposed) return
-    options.push({ event: 'ozero_consent_update', ozero_consent: toGoogleConsent(permissions) })
+    const consent = toGoogleConsent(permissions)
+    const consentKey = [consent.analytics_storage, consent.ad_storage, consent.ad_user_data, consent.ad_personalization].join('|')
+    if (consentKey !== lastConsentKey) {
+      options.push({ event: 'ozero_consent_update', ozero_consent: consent })
+      lastConsentKey = consentKey
+    }
     const params = options.context()
     if (params && permissions.ready && permissions.analytics && !analyticsInitialized) {
       options.push({ event: 'ozero_analytics_ready', ozero_params: params })
