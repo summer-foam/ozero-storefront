@@ -104,6 +104,7 @@ docs/*
 !docs/cloudflare-agent-setup.md
 !docs/turnstile-managed-setup.md
 !docs/turnstile-invisible-setup.md
+!docs/local-nuxt-captcha-import.md
 !docs/cart-recommendations-mobile.md
 !docs/cart-focus-sync.md
 !docs/blog-visibility.md

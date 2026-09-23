@@ -820,6 +820,10 @@ pnpm preview
 
 ## 常见问题
 
+### 本地启动报错找不到 `C:\scripts\deploy\captcha-providers.mjs`
+
+该错误曾由 Nitro 在 Windows 下错误重写跨目录相对导入导致，现已改为使用 Nuxt 根别名。原因、修复方式和验证步骤见 [本地 Nuxt CAPTCHA 模块导入故障](docs/local-nuxt-captcha-import.md)。不要直接修改 `.nuxt/` 生成文件。
+
 分类页已补齐 Shopify 规格筛选链路，恢复 Color（Black / Sand / Navy）和 Size（S / M / L）的历史选项、色块与 URL，支持组合价格/可售状态筛选、三种排序和游标分页。开发店铺已在 Search & Discovery 中启用 Color、Size，并通过真实商品组合筛选与分页验证；配置、验收和可售状态边界见 [`docs/shopify-collection-filters.md`](docs/shopify-collection-filters.md)。
 
 About、FAQ 和配送、退换货、隐私、服务条款四个政策页已接入 Shopify，保留现有 Nuxt 设计。已上传原有英文示例：About 6 个分区、9 个子项目和 2 张配图，FAQ 5 个分类、17 条问答，以及配送、退换货、服务条款；隐私政策保留后台已有版本。政策读取 Shopify「设置 → 政策」。缺少内容显示“正在更新中”，接口失败可重试。配置字段、填写步骤、翻译及缓存说明见 [`docs/shopify-support-content.md`](docs/shopify-support-content.md)。
