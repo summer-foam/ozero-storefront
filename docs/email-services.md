@@ -83,3 +83,13 @@ Plunk 只读统计：12 封历史邮件均为 TRANSACTIONAL（7 DELIVERED、2 OP
 - CI 全量 278 文件 / 1,894 测试通过；镜像构建、无外网启动检查及部署成功。
 
 仍待人工/后台验收：受控客户真实换绑、各浏览器旧会话失效与新邮箱登录；Shopify Flow/Messaging 欢迎和退订链路（浏览器连接超时，未修改流程）；iCloud 收件箱及附件可见性。唯一实投是授权的 Resend provider 层测试，未再提交一份真实 Contact 表单以免额外发信。上述待验收项不阻止用户已明确授权的先上线，但继续阻止 Plunk 停机/删除。
+
+### Contact 收件地址切换与验收（2026-09-23）
+
+用户报告客服邮箱未收到联系表单。只读排查确认 2026-09-23 09:17:49（Asia/Shanghai）的最新 `[Contact]` 邮件已由 Resend 标记为 `delivered`，但生产 `NUXT_CONTACT_EMAIL_TO` 仍指向迁移期保留的 iCloud 地址，而 Mailu 客服邮箱为 `support@ozero.com`。因此表单、Turnstile 和 Resend 发送链路正常，故障点是固定收件路由与实际客服邮箱不一致。
+
+经用户确认，生产唯一收件人已替换为 `support@ozero.com`，Resend provider、`OZERO <notify@updates.ozero.com>` 发件人、API key、Reply-To、附件、幂等键和 Turnstile 配置保持不变，不抄送旧 iCloud 地址。修改前备份保存于 `/srv/ozero/backups/contact-recipient-20260923T022900Z/storefront.env`；归一化哈希确认除 `NUXT_CONTACT_EMAIL_TO` 外其余环境配置未变，原共享文件权限仍为 `0640 ozero-deploy:ozero`，备份为 `0600 root:root`。
+
+不可变发布 [35810941119](https://github.com/summer-foam/ozero-storefront/actions/runs/35810941119) 的质量检查、生产镜像构建、隔离启动/SSR 验证和部署均通过。运行版本为 `a8b8592b26a5709ce47fe2697141bad29c33201d-35810941119-1`，镜像摘要为 `sha256:f0974d8e60eabc7c76d1f4335c75e554e48912790cc78d81d235d7e1d8f28934`；容器健康、源站 `/api/health` 返回该 release，实际运行快照中的收件域为 `ozero.com`。
+
+用户随后授权并手动提交唯一主题 `Contact routing acceptance 20260923`。Resend 邮件 ID 为 `01a0cc32-8aab-70c7-ad69-a92187348db1`，Message-ID 为 `<010001a0cc328c29-0a8efa5d-5360-4e5f-81f8-2f8b9e8a0d49-000000@email.amazonses.com>`。Mailu/Rspamd 首次灰名单在 10:57 和 11:01 返回临时 `4.7.1 Try again later`；Resend 保持 `sent` 并复用同一 Message-ID 重试。11:09:21 Mailu LMTP 明确记录邮件存入 `support@ozero.com` 的 `INBOX`，随后 Resend `last_event` 更新为 `delivered`。本次端到端验收通过；首次发件人灰名单造成约 12 分钟延迟，但没有丢信、退信或重复提交。
