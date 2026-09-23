@@ -19,6 +19,11 @@ const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
   changefreq: 'weekly' as const,
   priority: 0.7 as const,
 }))
+const rankedProductSitemapUrls = ['best-sellers', 'new-arrivals'].map(path => ({
+  loc: `/${path}`,
+  changefreq: 'daily' as const,
+  priority: 0.8 as const,
+}))
 // Preview fixtures are local only; useMock=false selects Shopify services.
 const useMock = parsePublicMockFlag(process.env.NUXT_PUBLIC_USE_MOCK)
 const {
@@ -31,7 +36,7 @@ const immutableCacheControl = 'public, max-age=31536000, s-maxage=31536000, immu
 const publicAssetCacheControl = 'public, max-age=604800, s-maxage=2592000'
 const publicHtmlCacheControl = 'public, max-age=0, s-maxage=300, stale-while-revalidate=60'
 const privateNoStoreCacheControl = 'private, no-store'
-const publicStaticPages = ['about', 'contact', 'faq', 'help', 'size-guide'] as const
+const publicStaticPages = ['about', 'contact', 'faq', 'help', 'size-guide', 'best-sellers', 'new-arrivals'] as const
 const publicPageTrees = ['collections', 'search', 'blog', 'policies'] as const
 const privatePageTrees = ['cart', 'account', 'shopify', 'checkout', 'orders', 'payment', 'login', 'register', 'forgot-password'] as const
 
@@ -294,7 +299,7 @@ export default defineNuxtConfig({
     ],
     // Known collection routes stay statically visible to sitemap/link-checker;
     // the dynamic server source currently enumerates product detail URLs.
-    urls: collectionSitemapUrls,
+    urls: [...collectionSitemapUrls, ...rankedProductSitemapUrls],
     // A cold Shopify snapshot may need several cursor pages in each market.
     sources: [['/api/__sitemap__/urls', { timeout: 60000 }]],
   },

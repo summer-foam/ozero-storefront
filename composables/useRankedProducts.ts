@@ -1,0 +1,144 @@
+import type { ProductCard } from '~~/types/product'
+import type { ShopifyPageInfo } from '~~/services/shopify/catalog'
+import { getShopifyProducts } from '~~/services/api/shopify'
+import { getBestSellers, getNewArrivals } from '~~/services/mock/home-api.mock'
+import { mapProductCard } from '~~/services/adapters/product.adapter'
+import { orderMockRankedProducts, rankedProductRequest, type RankedProductKind } from '~~/utils/ranked-products'
+
+const PAGE_SIZE = 12
+
+interface RankedProductsState {
+  products: ProductCard[]
+  pageInfo: ShopifyPageInfo
+  loadedPage: number
+  totalCount?: number
+}
+
+function routePage(value: unknown): number {
+  const raw = Array.isArray(value) ? value[0] : value
+  const page = Number(raw)
+  return Number.isInteger(page) && page > 0 ? page : 1
+}
+
+function uniqueProducts(products: ProductCard[]): ProductCard[] {
+  const seen = new Set<string>()
+  return products.filter((product, index) => {
+    const key = product.id ? `id:${product.id}` : product.slug ? `slug:${product.slug}` : `index:${index}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+export async function useRankedProducts(kind: RankedProductKind) {
+  const route = useRoute()
+  const router = useRouter()
+  const storefront = useStorefrontMarket()
+  const useMock = Boolean(useRuntimeConfig().public.useMock)
+  const page = computed(() => routePage(route.query.page))
+  const requestOptions = rankedProductRequest(kind)
+  const context = () => ({
+    country: storefront.countryCode.value,
+    language: storefront.language.value,
+  })
+
+  const state = await useAsyncData<RankedProductsState>(
+    () => storefront.cacheKey('ranked-products', kind),
+    async () => {
+      if (useMock) {
+        const raw = kind === 'best-sellers' ? await getBestSellers() : await getNewArrivals()
+        const products = orderMockRankedProducts(kind, raw).map(mapProductCard)
+        return {
+          products,
+          totalCount: products.length,
+          loadedPage: Math.max(1, Math.ceil(products.length / PAGE_SIZE)),
+          pageInfo: { hasNextPage: false, hasPreviousPage: false },
+        }
+      }
+
+      const products: ProductCard[] = []
+      let after: string | undefined
+      let pageInfo: ShopifyPageInfo
+      let loadedPage = 0
+      const targetPage = page.value
+      do {
+        const result = await getShopifyProducts({
+          first: PAGE_SIZE,
+          ...(after ? { after } : {}),
+          ...requestOptions,
+        }, context())
+        products.push(...result.products)
+        pageInfo = result.pageInfo
+        loadedPage++
+        if (!pageInfo.hasNextPage) break
+        if (!pageInfo.endCursor || pageInfo.endCursor === after) {
+          throw new Error('Shopify ranking pagination did not advance')
+        }
+        after = pageInfo.endCursor
+      } while (loadedPage < targetPage)
+
+      return { products: uniqueProducts(products), pageInfo, loadedPage }
+    },
+    { watch: [storefront.market] },
+  )
+
+  const { data, pending, error, refresh } = state
+  const loadingMore = ref(false)
+  const loadMoreError = ref<string | null>(null)
+  const visiblePage = ref(page.value)
+  watch(page, value => { visiblePage.value = value })
+  const products = computed(() => (data.value?.products ?? []).slice(0, visiblePage.value * PAGE_SIZE))
+  const hasMore = computed(() => Boolean(
+    data.value && (page.value < data.value.loadedPage || data.value.pageInfo.hasNextPage),
+  ))
+  const totalCount = computed(() => {
+    if (!data.value) return undefined
+    if (data.value.totalCount != null) return data.value.totalCount
+    return data.value.pageInfo.hasNextPage ? undefined : data.value.products.length
+  })
+
+  async function loadMore() {
+    if (!data.value || !hasMore.value || loadingMore.value) return
+    loadMoreError.value = null
+    loadingMore.value = true
+    try {
+      const nextPage = page.value + 1
+      if (nextPage > data.value.loadedPage) {
+        const after = data.value.pageInfo.endCursor
+        if (!after) throw new Error('Shopify ranking cursor is missing')
+        const result = await getShopifyProducts({
+          first: PAGE_SIZE,
+          after,
+          ...requestOptions,
+        }, context())
+        if (result.pageInfo.hasNextPage && (!result.pageInfo.endCursor || result.pageInfo.endCursor === after)) {
+          throw new Error('Shopify ranking pagination did not advance')
+        }
+        data.value = {
+          ...data.value,
+          products: uniqueProducts([...data.value.products, ...result.products]),
+          pageInfo: result.pageInfo,
+          loadedPage: nextPage,
+        }
+      }
+      visiblePage.value = nextPage
+      await router.push({ query: { ...route.query, page: String(nextPage) } })
+    } catch {
+      loadMoreError.value = "We couldn't load more products. Please try again."
+    } finally {
+      loadingMore.value = false
+    }
+  }
+
+  return {
+    products,
+    totalCount,
+    hasMore,
+    pending,
+    loadingMore,
+    loadMoreError,
+    error,
+    refresh,
+    loadMore,
+  }
+}

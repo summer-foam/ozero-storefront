@@ -13,6 +13,12 @@
       "storiesGuides": "ストーリー＆ガイド",
       "allArticles": "すべての記事"
     },
+    "rankings": {
+      "bestSellersDescription": "売上順に並んだ、OZEROで人気の商品をご覧ください。",
+      "newArrivalsDescription": "OZEROの新着商品を、新しい順にご覧ください。",
+      "empty": "現在、このランキングに表示できる商品はありません。",
+      "loadError": "商品ランキングを読み込めませんでした。もう一度お試しください。"
+    },
     "pages": {
       "about": "OZEROについて",
       "blog": "ブログ",

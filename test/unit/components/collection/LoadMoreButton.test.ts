@@ -5,6 +5,15 @@ import { describe, expect, it } from 'vitest'
 import LoadMoreButton from '../../../../components/collection/LoadMoreButton.vue'
 
 describe('LoadMoreButton', () => {
+  it('shows the loaded count without inventing an unknown catalog total', () => {
+    const wrapper = mount(LoadMoreButton, {
+      props: { shown: 12, hasMore: true },
+      global: { stubs: { UButton: true } },
+    })
+
+    expect(wrapper.get('p').text()).toBe('Showing 12')
+  })
+
   it('shows an inline error and turns the load action into a retry', async () => {
     const wrapper = mount(LoadMoreButton, {
       props: {
