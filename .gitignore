@@ -105,6 +105,7 @@ docs/*
 !docs/turnstile-managed-setup.md
 !docs/turnstile-invisible-setup.md
 !docs/local-nuxt-captcha-import.md
+!docs/ranked-product-pages.md
 !docs/cart-recommendations-mobile.md
 !docs/cart-focus-sync.md
 !docs/blog-visibility.md

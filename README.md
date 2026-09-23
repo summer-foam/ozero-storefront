@@ -353,6 +353,8 @@ ozero-storefront/
 │     ├─ contact.vue          # 联系表单 / 客服支持页
 │     ├─ faq.vue              # FAQ 分类手风琴 / 帮助中心页
 │     ├─ help.vue
+│     ├─ best-sellers.vue     # Shopify 热卖榜单 PLP
+│     ├─ new-arrivals.vue     # Shopify 新品榜单 PLP
 │     ├─ login.vue             # 登录页
 │     ├─ register.vue          # 注册页
 │     ├─ forgot-password.vue   # 找回 / 重置密码页
@@ -435,6 +437,7 @@ ozero-storefront/
 - `marketing`：Newsletter 订阅折扣弹窗（1.0 使用后台预设“订阅用途”优惠券和固定兑换码；不自动生成唯一优惠码；见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
 - `blog`：文章卡片、文章内容
 - `collection`：商品列表页 PLP（`/collections/[slug]` 支持价格/规格/颜色筛选，以及与 Tarbo 线上一致的 Featured / Best Selling / Date, New to Old 三种排序；桌面与移动端排序选择器均提供可访问名称；支持精确库存聚合、可重试的增量 Load More 与分页 SEO；站内营销集合由集中注册表补齐元数据，后端分类优先，任意无效 slug 仍返回 404 且客户端导航不产生未捕获异常；超范围页码 302 到最后有效页；分类 Banner 数据已映射但视觉展示仍停用；`/collections/all` 为顶级/子分类入口；ProductCard 支持悬浮图、单 SKU 安全快速加购、多规格 Choose Options 和售罄态；精确访问 `/collections` 仍 301 回首页；详见 [`docs/collection-plp.md`](docs/collection-plp.md)，筛选项动画见 [`docs/collection-filter-animation.md`](docs/collection-filter-animation.md)）
+- `RankedProductsPage`：`/best-sellers` 与 `/new-arrivals` 复用 PLP 标题、商品网格、状态和 Load More。线上分别使用 Shopify `BEST_SELLING` 与 `CREATED_AT` 倒序；Mock 新品仅在全部日期可靠时排序。首页两个模块均提供跳转入口，分页 SEO、缓存和 sitemap 规则见 [`docs/ranked-product-pages.md`](docs/ranked-product-pages.md)。
 - `sections`：首页/专题页模块（首页 Hero 全屏轮播：手写横向滑动 + 克隆帧无缝循环 + 自动播放，已修复连续点「下一张」越界卡空白的缺陷，见 [`docs/hero-carousel.md`](docs/hero-carousel.md)）
 - `ui`：项目级基础组件（错误页 404/500、加载骨架屏、空状态、Toast 提示等通用反馈组件，见 [`docs/ui-feedback-patterns.md`](docs/ui-feedback-patterns.md)；`PolicyPage` 统一渲染政策页标题、更新日期、目录锚点和正文，见 [`docs/faq-policy-pages.md`](docs/faq-policy-pages.md)）
 
