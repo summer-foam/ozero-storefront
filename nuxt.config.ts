@@ -4,6 +4,7 @@ import { fontsConfig } from './config/nuxt-fonts'
 import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
 import { readShopifyRuntimeConfig } from './config/shopify-runtime'
+import { OZERO_SOCIAL_ICON_COLLECTION } from './config/social-icons'
 import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
 import { ENABLED_STOREFRONT_MARKETS, STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 
@@ -287,6 +288,12 @@ export default defineNuxtConfig({
   },
   image: {
     domains: ['images.unsplash.com', 'cdn.shopify.com'],
+  },
+  icon: {
+    customCollections: [OZERO_SOCIAL_ICON_COLLECTION],
+    serverBundle: {
+      collections: ['lucide'],
+    },
   },
   sitemap: {
     exclude: [

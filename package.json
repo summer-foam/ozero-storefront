@@ -50,7 +50,6 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.111",
-    "@iconify-json/simple-icons": "^1.2.97",
     "@nuxt/eslint": "^1.15.2",
     "@nuxt/test-utils": "^4.0.3",
     "@types/sanitize-html": "^2.16.1",

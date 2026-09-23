@@ -13,7 +13,7 @@
 | `id` | 稳定的平台标识，用作列表 key |
 | `label` | 外链的可访问名称和悬停提示 |
 | `href` | 完整 HTTPS 地址 |
-| `icon` | Nuxt UI / Iconify 图标名 |
+| `icon` | 项目本地 `ozero-social` Iconify 集合中的图标名 |
 
 当前配置：
 
@@ -23,7 +23,9 @@
 | Instagram | <https://www.instagram.com/ozeroglove/> | 品牌方确认 |
 | TikTok | <https://shop.tiktok.com/us/store/ozero-gloves/7496099043367225841> | TikTok Shop 的 OZERO GLOVES 店铺页及企业主体信息 |
 
-如需增加平台，只在配置数组中添加完整条目，并确保对应 Iconify 图标集合已作为本地依赖安装。不要加入空地址、搜索结果页或尚未确认归属的账号。
+社媒图标数据维护在 [`config/social-icons.ts`](../config/social-icons.ts)。该文件只包含 Footer 实际使用的三个 SVG，Nuxt 配置同时将服务端图标集合限制为 `lucide` 加这个项目内集合，避免 Nitro 把完整的 Simple Icons 数据集打入服务端 bundle 并耗尽构建内存。
+
+如需增加平台，需要同时在社媒链接数组和本地图标集合中添加对应条目。不要重新安装完整的 `@iconify-json/simple-icons` 集合，也不要加入空地址、搜索结果页或尚未确认归属的账号。
 
 ## 交互与无障碍
 
@@ -39,7 +41,7 @@
 pnpm test -- test/unit/components/layout/AppFooter.social.test.ts
 pnpm test
 pnpm typecheck
-pnpm build:dev
+pnpm build
 ```
 
-视觉验收至少检查 1440×1000 和 390×844，确认图标不挤压法律链接、点击区域足够且 Footer 无横向溢出。
+生产构建日志应显示 `ozero-social` 已加载 3 枚图标，且不再出现 `simple-icons` 本地集合。视觉验收至少检查 1440×1000 和 390×844，确认图标不挤压法律链接、点击区域足够且 Footer 无横向溢出。

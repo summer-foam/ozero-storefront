@@ -24,4 +24,19 @@ describe('AppFooter social links', () => {
       })
     }
   })
+
+  it('renders every channel from the lightweight local social icon collection', async () => {
+    const wrapper = await mountSuspended(AppFooter, {
+      props: { groups: [] },
+    })
+
+    const iconNames = wrapper.findAll('.footer-social-link span')
+      .map(icon => icon.attributes('class'))
+
+    expect(iconNames).toEqual(expect.arrayContaining([
+      expect.stringContaining('i-ozero-social:facebook'),
+      expect.stringContaining('i-ozero-social:instagram'),
+      expect.stringContaining('i-ozero-social:tiktok'),
+    ]))
+  })
 })

@@ -9,18 +9,18 @@ export const FOOTER_SOCIAL_LINKS = [
     id: 'facebook',
     label: 'Facebook',
     href: 'https://www.facebook.com/ozeroglove',
-    icon: 'i-simple-icons-facebook',
+    icon: 'i-ozero-social-facebook',
   },
   {
     id: 'instagram',
     label: 'Instagram',
     href: 'https://www.instagram.com/ozeroglove/',
-    icon: 'i-simple-icons-instagram',
+    icon: 'i-ozero-social-instagram',
   },
   {
     id: 'tiktok',
     label: 'TikTok',
     href: 'https://shop.tiktok.com/us/store/ozero-gloves/7496099043367225841',
-    icon: 'i-simple-icons-tiktok',
+    icon: 'i-ozero-social-tiktok',
   },
 ] as const satisfies readonly FooterSocialLink[]
