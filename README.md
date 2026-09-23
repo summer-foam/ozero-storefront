@@ -970,3 +970,6 @@ Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转�
 17TRACK API 已接入游客与会员订单详情：在现有订单身份校验后按需注册 Shopify 运单，并在站内展示多包裹运输轨迹。通过服务端 `NUXT_SEVENTEEN_TRACK_API_KEY` 启用；配置、额度行为、缓存与验收见 [17TRACK 物流追踪](docs/seventeen-track.md)。
 
 17TRACK 可选后台同步已实现：Shopify 发货事件触发运单注册，17TRACK Webhook 触发物流状态回写；支持加密持久化队列、去重、重试、多包裹汇总及测试发货记录白名单。2026-09-22 生产已取消测试白名单，对现有可访问订单及后续订单开放，首轮补扫已完成；历史扫描起点为 2026-09-13，仍受 Shopify 默认最近 60 天的订单访问权限限制。官方测试单号 123456 已通过真实回调、Shopify“运输中”回写及重复推送去重验收。其他环境默认关闭，回调地址、持久化配置与验收记录见 [17TRACK 后台同步](docs/seventeen-track.md#optional-17track--shopify-background-synchronization)。
+
+
+2026-09-23：VVIP 封面到邀请信的动画已修复，明确前后层级，预加载手套图，并使用动画结束事件完成切换。已增加韩英、桌面/手机、再次体验及减少动态效果的 Playwright CLI 回归脚本，见 [开场动画修复](docs/aramco-vip-preview.md#开场动画修复2026-09-23)。

@@ -262,3 +262,41 @@ Windows 本地启动发现 Nitro 错误外置 `scripts/deploy/captcha-providers.
 - 购买页 robots meta 与邀请页响应头均保留 noindex。
 - 构建版本地预览已启动，入口 <http://localhost:3100/private/aramco-korea>；购买页 <http://localhost:3100/private/aramco-korea/boutique>。启动配置沿用上一节的本地设置，日志为 `tmp/vip-restored-preview.log`。
 - 新截图：`docs/previews/aramco-vip/restored-boutique-en.png`、`restored-boutique-ko.png`。浏览器验收结果：`tmp/vip-restored-browser-results.json`。
+
+
+## 开场动画修复（2026-09-23）
+
+Playwright CLI 在线上正常动画模式复现：信笺在挂载时已经带有 `visible`，第一帧就是 opacity:1，未执行淡入；后绘制的信笺还盖住了未打开的封面。顶部配色等固定 800ms 定时器结束后才切换，冷加载时手套图也可能随后才出现。此前仅使用减少动态效果的验收不能覆盖这个时序问题。
+
+修复方式：
+
+- 信笺始终挂载，封面状态下隐藏、inert 且 aria-hidden，并限制容器高度，不增加一屏隐藏内容的滚动区域。
+- 手套图 eager 加载并 preload；封面点击后仅切换信笺显示状态，使浏览器能从 opacity:0 / translateY(14px) 过渡。
+- 封面使用固定定位及明确的 z-index:10，信笺为 z-index:1，信笺随面板打开从后方露出。
+- 仅邀请页顶部使用 difference 混合，使 Logo 和韩英语言按钮随各自下方移动的深色封面、浅色信笺保持对比；独立购买页头部保持原样。
+- 用封面面板的 transform transitionend 完成开场并转移焦点；1200ms 定时器只作动画被取消或禁用时的后备。减少动态效果模式直接切换。
+- 再次体验立即恢复隐藏初始状态，支持重复点击、印章、键盘及直接打开 `?view=invitation`。
+
+### 可复用 Playwright CLI 回归
+
+脚本：[verify-opening.cli.txt](previews/aramco-vip/verify-opening.cli.txt)。内容是 CLI `run-code` 接受的 JavaScript 回调，基于当前页面 origin 运行；不会下单、修改 Shopify 或提交付款。
+
+```powershell
+npx --yes @playwright/cli -s=vip-fix open http://localhost:3100/private/aramco-korea --browser chrome
+npx --yes @playwright/cli -s=vip-fix run-code --filename docs/previews/aramco-vip/verify-opening.cli.txt
+npx --yes @playwright/cli -s=vip-fix eval '() => window.__vipFixResults'
+npx --yes @playwright/cli -s=vip-fix close
+```
+
+覆盖韩英桌面 1440×960、手机 390×844、短屏 320×568，以及减少动态效果模式；每组均检查首次打开和再次体验，共 16 次开场。断言包含实际中间透明度、封面前后层级、顶部对比度、transitionend 收尾、焦点、无横向溢出、隐藏信笺不增加滚动，以及购买入口的直接访问。
+
+
+### 修复验收结果
+
+- 最终构建上的 16 次开场全部通过；12 次正常动画均采到连续中间透明度（本机每次约 50 帧），顶部颜色状态与封面同时切换，完成后焦点进入邀请标题。
+- 韩英各视口的手套图均在打开前加载完成，无 JavaScript 页面错误或横向溢出。
+- 另以 Playwright CLI 移动设备上下文执行真实触摸 `tap`，以及禁用 CSS 面板过渡的后备收尾检查，均通过。
+- ESLint、Nuxt typecheck、最终 `pnpm build:dev` 通过；完整单元测试重跑 290 个文件 / 1,974 项全部通过。
+- 首次构建被旧预览进程的 Windows 原生模块文件锁阻塞，停止该进程后通过；首次完整回归有一项 `tracking-sync-routes` 测试出现 `fetch failed / bad port`，单独复跑及随后完整回归均通过，未改动物流或验证码业务代码。
+- 本地构建预览：<http://localhost:3100/private/aramco-korea>。录像 `tmp/vip-fixed-final.webm`；逐项结果 `tmp/vip-motion-production-results.txt`。
+- 以上为本地最终构建的验收结果；线上版本以对应提交的自动部署结果为准。

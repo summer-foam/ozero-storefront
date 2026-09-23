@@ -1,0 +1,68 @@
+async page => {
+ const base=await page.evaluate(() => location.origin), results=[], errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const check=(ok,message)=>{if(!ok)throw new Error(message)};
+ async function cycle(name,motion,trigger) {
+  const before=await page.evaluate(()=>{
+   const l=document.querySelector('#letter'),g=document.querySelector('#glove'),c=getComputedStyle(l);
+   return {opacity:c.opacity,hidden:c.visibility==='hidden',inert:l.inert,imageReady:g.complete&&g.naturalWidth>0,height:document.documentElement.scrollHeight,viewport:innerHeight};
+  });
+  check(before.opacity==='0'&&before.hidden&&before.inert,name+': letter must be hidden and inert before opening');
+  check(before.height<=before.viewport+1,name+': hidden letter adds scrolling');
+  await page.evaluate(()=>{
+   cancelAnimationFrame(window.__fixRaf); window.__fixFrames=[];
+   const start=performance.now();
+   const frame=()=>{
+    const l=document.querySelector('#letter'),g=document.querySelector('#gate'),h=document.querySelector('.topbar');
+    window.__fixFrames.push({t:Math.round(performance.now()-start),opacity:Number(getComputedStyle(l).opacity),gate:!!g,gateZ:g?Number(getComputedStyle(g).zIndex):null,letterZ:Number(getComputedStyle(l).zIndex),headerOpen:h.classList.contains('open'),headerColor:getComputedStyle(h).color,headerBlend:getComputedStyle(h).mixBlendMode,languageColor:getComputedStyle(h.querySelector('[aria-pressed=true]')).color,focus:document.activeElement?.id,overflow:document.documentElement.scrollWidth-innerWidth});
+    if(performance.now()-start<1500)window.__fixRaf=requestAnimationFrame(frame);
+   };window.__fixRaf=requestAnimationFrame(frame);
+  });
+  if(trigger==='seal')await page.locator('#seal').click();
+  else await page.locator('#direct-open').press('Enter');
+  if(name==='desktop-en-first') {
+   await page.waitForTimeout(280);
+   await page.screenshot({path:'tmp/vip-fixed-mid.png'});
+  }
+  await page.waitForFunction(()=>!document.querySelector('#gate'));
+  await page.waitForTimeout(650);
+  const frames=await page.evaluate(()=>window.__fixFrames);
+  const animated=frames.filter(f=>f.opacity>0&&f.opacity<1);
+  const firstOpen=frames.find(f=>f.headerOpen);
+  const ended=frames.find(f=>!f.gate);
+  const final=frames.at(-1);
+  check(!!ended&&final.opacity===1&&final.focus==='letter-title',name+': completion/focus failed');
+  check(frames.every(f=>f.overflow<=0),name+': horizontal overflow');
+  check(frames.every(f=>f.headerBlend==='difference'&&f.languageColor==='rgb(255, 255, 255)'),name+': header contrast state changed');
+  if(motion==='no-preference') {
+   check(animated.length>=3,name+': fade was skipped');
+   check(animated.every(f=>f.gate&&f.gateZ>f.letterZ),name+': letter escaped above panels');
+   check(firstOpen.t<ended.t-350,name+': header changed too late');
+   check(ended.t<1150,name+': transition event did not finish opening');
+  } else check(ended.t<500,name+': reduced motion was delayed');
+  return {name,before,fadeFrames:animated.length,firstHeaderChange:firstOpen?.t,endedAt:ended?.t,errors:[...errors]};
+ }
+ for(const [name,lang,width,height,motion] of [
+  ['desktop-en','en',1440,960,'no-preference'],
+  ['desktop-ko','ko',1440,960,'no-preference'],
+  ['mobile-en','en',390,844,'no-preference'],
+  ['mobile-ko','ko',390,844,'no-preference'],
+  ['short-en','en',320,568,'no-preference'],
+  ['short-ko','ko',320,568,'no-preference'],
+  ['reduced-en','en',390,844,'reduce'],
+  ['reduced-ko','ko',390,844,'reduce']
+ ]) {
+  await page.setViewportSize({width,height});
+  await page.emulateMedia({reducedMotion:motion});
+  await page.goto(base+(lang==='ko'?'/ko':'')+'/private/aramco-korea');
+  await page.waitForLoadState('networkidle');
+  results.push(await cycle(name+'-first',motion,'seal'));
+  await page.locator('#replay').click();
+  results.push(await cycle(name+'-replay',motion,'keyboard'));
+ }
+ await page.goto(base+'/private/aramco-korea?view=invitation');await page.waitForLoadState('networkidle');
+ check(await page.locator('#gate').count()===0,'direct invitation route has a gate');
+ check(await page.locator('#purchase').isEnabled(),'purchase link is disabled');
+ check(errors.length===0,'browser errors: '+errors.join(';'));
+ await page.evaluate(r=>window.__vipFixResults=r,results);
+}

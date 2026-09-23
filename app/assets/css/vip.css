@@ -27,7 +27,7 @@
 .vip-experience .languages button{min-height:44px;min-width:43px;padding:8px;opacity:.85}
 .vip-experience .languages button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:7px}
 .vip-experience .languages .sep{width:1px;height:9px;background:currentColor;opacity:.2}
-.vip-experience .gate{min-height:100dvh;position:absolute;inset:0 0 auto;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;color:#e7e2d8;padding:115px 30px 30px;background:var(--cover)}
+.vip-experience .gate{min-height:100dvh;position:fixed;inset:0;z-index:10;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;color:#e7e2d8;padding:115px 30px 30px;background:var(--cover)}
 .vip-experience .gate:before{content:'';position:absolute;inset:24px;border:1px solid #b8ad991e;z-index:-1;pointer-events:none}
 .vip-experience .cover-panel{position:absolute;inset:0 50% 0 0;background:linear-gradient(100deg,#2a2622,#25221f);z-index:-2;transition:transform .75s cubic-bezier(.7,0,.2,1)}
 .vip-experience .cover-panel.right{inset:0 0 0 50%;background:linear-gradient(80deg,#25221f,#2a2622)}
@@ -67,7 +67,7 @@
 .vip-experience .gate.opening .gate-foot{opacity:0}
 .vip-experience .gate.opening .cover-panel.left{transform:translateX(-100%)}
 .vip-experience .gate.opening .cover-panel.right{transform:translateX(100%)}
-.vip-experience .letter{position:relative;isolation:isolate;max-width:1176px;width:calc(100% - 112px);margin:8px auto 36px;padding:32px 64px 0;min-height:calc(100dvh - 138px);display:flex;flex-direction:column;background:var(--paper);border:1px solid #c9bdab;box-shadow:0 8px 30px #46392506;opacity:0;transform:translateY(14px);transition:opacity .55s .12s,transform .55s .12s}
+.vip-experience .letter{position:relative;z-index:1;isolation:isolate;max-width:1176px;width:calc(100% - 112px);margin:8px auto 36px;padding:32px 64px 0;min-height:calc(100dvh - 138px);display:flex;flex-direction:column;background:var(--paper);border:1px solid #c9bdab;box-shadow:0 8px 30px #46392506;opacity:0;transform:translateY(14px);transition:opacity .55s .12s,transform .55s .12s}
 .vip-experience .letter:before{content:'';position:absolute;inset:7px;border:1px solid #b5a18435;pointer-events:none;z-index:-1}
 .vip-experience .letter:after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23887962' filter='url(%23n)' opacity='.2' d='M0 0h180v180H0z'/%3E%3C/svg%3E");opacity:.17;pointer-events:none;z-index:-1}
 .vip-experience .letter.visible{opacity:1;transform:none}
@@ -194,3 +194,13 @@
 .vip-experience .letter{transform:none}}
 
 .vip-experience{position:relative;isolation:isolate;box-sizing:border-box}.vip-experience .vip-header-tools{display:flex;align-items:center;gap:22px}.vip-experience .vip-bag{font-size:13px;min-height:44px}.vip-experience .vip-bag-count{margin-left:7px}.vip-experience .vip-header-tools button:disabled{opacity:.5}.vip-experience .vip-back{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:12px;min-height:44px}.vip-experience .vip-back:hover{text-decoration:underline;text-underline-offset:5px}.vip-experience .vip-error{padding:70px 24px;text-align:center}.vip-experience .vip-error h1{font:38px/1.3 var(--serif)}.vip-experience .vip-error p{margin:18px auto;max-width:480px;color:var(--muted)}
+
+/* Keep the letter ready without exposing its controls or adding a second screen below the cover. */
+.vip-experience.invitation-closed{height:100dvh;overflow:clip}
+.vip-experience.invitation-closed .letter{visibility:hidden;transition:none}
+/* Each header pixel follows the dark panels or light paper beneath it as they move. */
+.vip-experience.invitation-page .topbar{mix-blend-mode:difference;color:#fff;transition:none}
+.vip-experience.invitation-page .topbar .brand{filter:brightness(0) invert(1);transition:none}
+.vip-experience.invitation-page .topbar .topbar-center,
+.vip-experience.invitation-page .topbar .languages button,
+.vip-experience.invitation-page .topbar .languages button[aria-pressed="true"]{color:#fff;transition:none}
