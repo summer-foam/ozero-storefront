@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import { resolveCaptchaProviders } from './scripts/deploy/captcha-providers.mjs'
 import { fontsConfig } from './config/nuxt-fonts'
+import { VIP_TEST_PRODUCT_HANDLE } from './config/vip-campaign'
 import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
 import { readShopifyRuntimeConfig } from './config/shopify-runtime'
@@ -39,7 +40,7 @@ const publicHtmlCacheControl = 'public, max-age=0, s-maxage=300, stale-while-rev
 const privateNoStoreCacheControl = 'private, no-store'
 const publicStaticPages = ['about', 'contact', 'faq', 'help', 'size-guide', 'best-sellers', 'new-arrivals'] as const
 const publicPageTrees = ['collections', 'search', 'blog', 'policies'] as const
-const privatePageTrees = ['cart', 'account', 'shopify', 'checkout', 'orders', 'payment', 'login', 'register', 'forgot-password'] as const
+const privatePageTrees = ['private', 'cart', 'account', 'shopify', 'checkout', 'orders', 'payment', 'login', 'register', 'forgot-password'] as const
 
 const publicHtmlRouteRules = Object.fromEntries(ENABLED_STOREFRONT_MARKETS.flatMap((market) => {
   const prefix = market.locale === 'en' ? '' : `/${market.locale}`
@@ -261,6 +262,7 @@ export default defineNuxtConfig({
       },
       shopifyAppClientId: shopifyRuntime.adminClientId,
       defaultCurrency: shopifyRuntime.defaultCurrency,
+      vipProductHandle: VIP_TEST_PRODUCT_HANDLE,
     }
   },
   site: {
@@ -298,10 +300,11 @@ export default defineNuxtConfig({
   sitemap: {
     exclude: [
       ...BLOG_SITEMAP_EXCLUDES,
+      ...ENABLED_STOREFRONT_MARKETS.map(market => (market.locale === 'en' ? '' : '/' + market.locale) + '/product/' + VIP_TEST_PRODUCT_HANDLE),
       ...ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market => [`/${market.locale}`, `/${market.locale}/**`]),
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => {
         const prefix = market.locale === 'en' ? '' : `/${market.locale}`
-        return ['cart', 'account', 'shopify', 'checkout', 'orders', 'login', 'register', 'forgot-password'].flatMap(section => [`${prefix}/${section}`, `${prefix}/${section}/**`])
+        return ['private', 'cart', 'account', 'shopify', 'checkout', 'orders', 'login', 'register', 'forgot-password'].flatMap(section => [`${prefix}/${section}`, `${prefix}/${section}/**`])
       }),
     ],
     // Known collection routes stay statically visible to sitemap/link-checker;

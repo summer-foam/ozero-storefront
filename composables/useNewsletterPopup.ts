@@ -1,3 +1,4 @@
+import { isVipCampaignPath } from '~~/config/vip-campaign'
 import { newsletterOffer } from '~~/config/newsletter-offer'
 import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
 
@@ -33,7 +34,7 @@ export function useNewsletterPopup() {
 
   function isBlockedRoute() {
     const path = route.path || ''
-    return path === '/checkout' || path.startsWith('/checkout/') || path === '/payment' || path.startsWith('/payment/')
+    return isVipCampaignPath(path) || path === '/checkout' || path.startsWith('/checkout/') || path === '/payment' || path.startsWith('/payment/')
   }
 
   function isSubscribed() {

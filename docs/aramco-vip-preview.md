@@ -48,3 +48,217 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs/previews/aramco-vip
 - 浏览器控制台无 error / warn。
 
 本次仅添加 HTML 视觉原型与文档；浏览器检查直接验证原型，未运行与其无关的商城单元测试或 Nuxt 构建。
+
+## 第二版：私人邀请函（2026-09-22）
+
+[打开第二版](previews/aramco-vip/v2.html) · [桌面封面](previews/aramco-vip/v2-cover-desktop.png) · [桌面邀请页](previews/aramco-vip/v2-invitation-desktop.png) · [手机邀请页](previews/aramco-vip/v2-invitation-mobile.png)
+
+本地服务启动后，第二版地址为 <http://127.0.0.1:8765/v2.html>。第一版 `index.html` 保留，方便对比。
+
+### 本轮设计
+
+根据“极简视觉 + 隐藏入口 + VVIP 尊享感”“商品不需要过多展示，最后跳入独立购买页面”的反馈，第二版只保留封面与开启后的邀请函。
+
+- 封面为墨棕色 `#25221F`，中心封印支持顺时针描画、约 1.1 秒长按、直接进入按钮及键盘 Enter / Space。
+- 开启后使用暖瓷白 `#EFEDE7`、墨棕文字 `#302B27`、灰褐色点缀；移除绿色大色块、商品长介绍和图库。
+- 二级页面以居中邀请标题为核心，桌面下方采用短信正文与小幅商品图的并置排版；手机上下排列。一个主入口承接购买，页尾可以重新体验邀请。
+- 当前主入口跳转到独立的 `purchase-preview.html`，并保留语言参数。该页明确说明是未接入购买的演示；没有编造价格、尺码、库存、购买期限或官方合作身份。
+- 正式接入时替换购买链接，并由服务端校验实际资格。描画或长按仅是视觉交互，不构成安全验证。
+- 自动语言检测、手动选择持久化、存储不可用容错、减少动态效果偏好均保留。
+
+### 参考案例与适用范围
+
+这些案例的用途不同；以下借鉴方向是针对本活动的设计判断，未复制它们的文案、品牌标识或图片。
+
+| 参考 | 类型与可借鉴方向 |
+|---|---|
+| [JANAI COFFEE](https://janaicoffee.tokyo/) / [交互案例介绍](https://choooodoii.com/gallery/11868/) | 隐藏入口的体验参考。案例介绍顺时针描画 Logo 后切换隐藏页面；本示例转化为可直接进入的邀请封印。 |
+| [Loro Piana — Milan Design Week 2026](https://lu.loropiana.com/en/cm/le/milan-design-week) | 真实品牌活动专题。以展览概念与分段内容组织活动，可参考先建立主题、再引导下一步的内容节奏。本活动进一步压缩为一屏邀请。 |
+| [Aman — Owner Registration](https://www.aman.com/residence/owner/registration) | 真实客户权益入口，属于会员引导而非促销活动页。可参考面向已有身份客户的待客语气、清楚的权益说明与下一步行动。 |
+| [Ashley Estimable — Luxury Event Microsite](https://www.ashleyrichemond.com/luxury-event-microsite) | 设计师发布的私人活动项目案例，非公开品牌活动页。案例介绍邀请、移动端及克制排版；身份和活动资料已由作者脱敏。 |
+
+### 第二版验证
+
+2026-09-22 使用独立无头 Chrome / Playwright 检查：
+
+- 顺时针完整描画可打开；短按松开会复位，持续长按可打开。
+- 直接进入、键盘开启、重新体验正常；开启后焦点落到邀请标题。
+- 两种语言在 320 / 390 / 768 / 1440 像素宽度下均无横向溢出。
+- 韩语设备自动韩文，其他语言英文；手动选择刷新保留。
+- localStorage 不可用时仍能检测和切换语言。
+- 手机触摸与减少动态效果模式正常。
+- 主入口跳转独立演示购买页，韩语随链接传递。
+- 浏览器无 JavaScript 错误；已检查桌面与手机截图。
+
+本轮为独立 HTML 设计原型，没有改动商城运行时代码，未执行商城单元测试和 Nuxt 构建。
+
+### 第二版文字可读性调整（2026-09-22）
+
+- 保留墨棕封面、暖瓷白邀请页、标题层次和少量商品展示；正文改为桌面 16px / 手机 15px，行高 1.85。
+- 浅色页面的辅助文字调整为 11–13px，购买入口为桌面 15px / 手机 14px；缩小辅助文字字距。封面说明和语言切换同步放大。
+- 正文与说明色改为深灰褐色 `#60594F`，邀请标记等使用 `#6D6050`。这两种文字色与 `#EFEDE7` 背景的对比度分别为 5.9:1 和 5.22:1。
+- 手机页尾改为两列，版权另起一行，为较大的文字预留空间。
+- 重新检查韩英两版在 320 / 390 / 768 / 1440px 的布局、开封交互、语言保留和独立购买页跳转；无横向溢出或 JavaScript 错误。已更新桌面和手机截图，本地 HTTP 预览返回 200。
+
+### 手套展示尺寸调整（2026-09-22）
+
+- 按反馈将邀请页手套图片放大约三分之一：桌面 157×209 → 204×272px，手机 106×141 → 144×192px；窄屏使用 128×171px，较矮桌面使用 176×235px。
+- 保留已确认的文字大小、配色和商品数量。韩英两版在 320 / 390 / 768 / 1440px 宽度及 1280×720px 视口检查通过，无横向溢出，商品说明与购买按钮没有重叠；已更新邀请页截图。
+
+## 第三版：私人会所信笺（2026-09-22）
+
+[打开第三版](previews/aramco-vip/v3.html) · [桌面邀请页](previews/aramco-vip/v3-invitation-desktop.png) · [手机邀请页](previews/aramco-vip/v3-invitation-mobile.png)
+
+本地完整体验：<http://127.0.0.1:8765/v3.html>；直接比较二级页面：<http://127.0.0.1:8765/v3.html#invitation>。第二版完整保留。
+
+### 设计调整
+
+- 将二级页面呈现为独立信笺：暖纸白 #F3F0E8、浅灰米色外底、双层细边、低透明度程序纹理。纹理内嵌在 CSS 中，无外部图片或字体依赖。
+- 顶部使用装饰性 O. 压印，连接封面印章；赛事信息与 VVIP 邀请标记位于左右两侧。压印对辅助技术隐藏。
+- 英文标题减少斜体，仅强调 “you.”；韩文标题使用 400 字重和更简洁的断行。正文保留桌面 16px / 手机 15px，购买按钮至少 14px。
+- 桌面左侧依次为称呼、邀请说明、品牌落款与购买入口；右侧单张手套采用更轻的倾斜角度、柔和阴影与小尺寸古铜分隔线。
+- 手机使用单列阅读顺序：压印及活动信息、标题、邀请文字、手套、购买入口、页尾。较窄屏幕允许正常纵向滚动，保持文字可读。
+- 手套展示尺寸：桌面 244×326px，平板 204×272px，手机 166×221px，窄屏 154×205px。
+- 购买按钮跳转到 purchase-preview-v3.html，传递语言；该演示页返回第三版邀请函。未接入真实购买或身份验证。
+
+### 验证
+
+使用独立无头 Chrome / Playwright 验证韩英两版在 320 / 390 / 768 / 1440px 宽度下无横向溢出；查看桌面及手机截图。顺时针描画、短按复位、长按开启、直接进入、键盘开启、重新体验、语言持久化、存储不可用容错及减少动态效果均通过。购买及返回路径、直接二级页链接、图片加载和本地 HTTP 200 已确认，无 JavaScript 错误。
+
+本轮仅增加独立 HTML 对比稿及相关截图、文档，没有修改商城运行时代码，未执行商城测试或 Nuxt 构建。
+
+### Logo 衍生 OZ 徽记（2026-09-22）
+
+按反馈将第三版封面与邀请页中的 O. 替换为基于现有 OZERO Logo 生成的 OZ 组合徽记。保留页头原始完整品牌 Logo，第一、二版不变。
+
+- 工具：内置 imagegen；参考为 assets/ozero.svg 的浏览器渲染图。
+- 项目资产：assets/ozero-oz-emblem.png，1254×1254px，RGBA 透明底；原生成文件保留。
+- 展示：封面 64×64px，纸面桌面 50×50px、手机 40×40px。封面通过 CSS 提亮为浅金铜色；纸面维持深古铜色并增加轻微压印高光。图标为装饰，保留封印按钮的韩英无障碍名称。
+- 两处图标加载、透明角像素、桌面与手机截图已检查；韩英布局、描画/长按/键盘/直接进入、语言持久化和购买跳转复检通过，无 JavaScript 错误。
+
+生成提示词：
+
+> Use the OZERO logo image just shown in the conversation as the visual brand reference. Create one refined supporting emblem for an exclusive invitation. Derive a compact interlocking O/Z monogram from the logo's bold geometric forms: a flattened rounded O and angular Z with horizontal terminals. Preserve recognizable brand geometry, balanced open negative space, legibility at 36 pixels. One centered emblem filling about 85 percent of square canvas. Flat solid warm dark bronze #786347 on a truly transparent background with alpha. No words, dots, serif letters, calligraphy, crown, laurel, shield, enclosing circular border, texture, shadow, mockup or baked-in embossing. Crisp vector-like edges and restrained private-club elegance. The webpage supplies the surrounding circular seal and subtle letterpress effect.
+
+### 第一页开启易用性（2026-09-22）
+
+第三版现以单击/轻触作为首要开启方式：
+
+- 轻触印章中央或外圈即可打开。原来的文本链接改为高对比浅金色主按钮，通常至少 56px 高，小屏至少 52px。
+- 提示改为 “Tap the seal to open your invitation.” / “인장을 가볍게 눌러 초대장을 열어 보세요.”；保留长按和顺时针完整描画作为可选交互。
+- 普通开场动画从约 1.3 秒缩短至 0.8 秒；减少动态效果偏好仍直接切换，开启后焦点进入邀请标题。
+- 单击允许最多 12px 手指移动。拖动超过阈值、未完成描画、指针取消、拖出印章后松开均不会被误认成单击。长按时明显移动会取消。
+- 手机短屏采用紧凑标题和印章，隐藏重复的装饰标签与提示，确保主按钮首屏可见；其余邀请页设计保持不变。
+- 两版语言在 320×568、360×640、390×667、390×844、768×900、1440×960 视口均检查无横向溢出，主按钮无需滚动即可看到；真实触摸事件单击开启通过。
+- 鼠标单击、印章外圈点击、Enter / Space、可选长按/描画、拖动/取消防误触、再次体验和购买/返回流程通过，无 JavaScript 错误。封面桌面与手机截图已更新。
+
+本轮浏览器检查脚本为 tmp/check-vvip-opening.py；原第三版综合脚本也已同步将短按预期改为打开。
+
+### 封面视觉收敛（2026-09-22）
+
+根据“浅金色主按钮削弱高级感”的反馈，第三版撤去实心按钮背景、双边框和固定宽度，改为低调的 14px 文字入口与细下划线。印章重新成为视觉中心，提示精简为 “Tap the seal to enter.” / “인장을 터치해 초대장을 여세요.”。
+
+保留单击印章打开、约 0.8 秒开启、可选长按/描画及防误触逻辑。文字入口可点击区域仍至少 52px 高，在桌面、390px 手机和 320×568 短屏的韩英版均首屏可见。已检查印章触摸、文字入口与重新体验，更新两张封面截图。此前的浅金色主按钮记录属于已替换方案。
+
+
+## Nuxt 实际实现与 Shopify 测试商品（2026-09-22）
+
+### 页面入口
+
+- 邀请页：`/private/aramco-korea`，封面点击 OZ 印章或文字入口打开邀请信。
+- 独立购买页：`/private/aramco-korea/boutique`，可直接访问，不校验邀请卡或来源。
+- 韩语页面使用相同路径加 `/ko` 前缀。首次根据浏览器首选语言判断：韩语显示韩语，其他语言显示英语；手动选择保存在 `ozero-vvip-language` Cookie。
+- 从购买页返回使用 `?view=invitation`，直接回到邀请信，可再次体验封面。
+- 延续已确认的深咖封面、OZ 印章与暖灰信笺；购买页增加独立商品画廊、尺码、数量和购物袋，复用现有 Shopify 购物车和结账流程。
+
+### 已创建的真实测试商品
+
+| 配置 | 值 |
+| --- | --- |
+| Handle | `ozero-aramco-korea-test-glove` |
+| 商品 ID | `8834699952263` |
+| 名称 | OZERO Golf Glove — Private Selection (Test) |
+| 单价 | US$1.00 / 件 |
+| 库存 | 总计 10：S 3、M 4、L 3 |
+| 规格 ID | S 45912362090631 / M 45912362123399 / L 45912362156167 |
+| 状态 | UNLISTED |
+| 发布渠道 | Ozero Headless（207448932487） |
+| 库存地点 | 商店地点（87947214983） |
+
+使用用户提供的黑色手套照片；Shopify 商品图为原照片压缩上传版，页面使用本地原图经 Nuxt Image 输出。尺码为测试规格，并非已确认的正式 SKU。测试页面明确标注真实结账会收费 US$1 / 件；运费、税费按商店结账规则计算。
+
+[Shopify 商品管理](https://admin.shopify.com/store/gv1j1n-cf/products/8834699952263)。未创建订单或提交付款。此实现没有部署到正式站点。
+
+### 索引与访问
+
+- 私享页面 HTML 设置 `noindex, nofollow, noarchive`；响应头设置 `X-Robots-Tag: noindex, nofollow`、`Cache-Control: private, no-store`。
+- 英语、韩语和 Markdown 表示均由公共响应策略覆盖，移除私享页的 hreflang 输出并排除 sitemap。
+- 测试商品的普通 `/product/{handle}` 路径也禁止索引。
+- Shopify UNLISTED 状态使测试商品不出现在商品搜索、集合和推荐列表；按 handle 访问仍可购买。
+- 不增加密码、来源校验或购买权限限制，不在主站导航添加入口。SEO 指令不等于访问控制。
+
+依据：[Google noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing)、[Shopify ProductStatus](https://shopify.dev/docs/api/admin-graphql/latest/enums/ProductStatus)。
+
+### 实现位置与替换商品
+
+- `app/pages/private/aramco-korea/`：邀请页和购买页。
+- `components/vip/`：页面外壳、印章、OZ 图标与购买表单。
+- `app/assets/css/vip.css`：以 `.vip-experience` 限定的活动样式。
+- `composables/useVipCampaign.ts`、`useVipProduct.ts`：双语文案及现有 ProductDetail 数据接口。
+- `config/vip-campaign.ts`：路径、默认测试商品 handle、Cookie 和素材目录。
+- `app/middleware/vip-language.ts`、`utils/vip-language.ts`：语言检测与切换。
+- `public/campaigns/aramco-korea/`：三张手套图及 OZ 图标。
+
+购买数据通过现有 `useProductDetail → API → adapter → ProductDetail` 链路获取，表单使用 `useProductPurchase`。替换正式商品时设置 `NUXT_PUBLIC_VIP_PRODUCT_HANDLE`，同步商品文案、图片、实际 SKU 和测试提示，并为新商品普通 URL 添加同等索引规则；不要仅替换 handle 就发布。
+
+私享页停用普通商城布局和自动邮件订阅弹窗；购物袋和结账复用现有组件。保留键盘操作、44px 以上主要触控目标、减少动画偏好及开启后的焦点转移。
+
+### 本地验证
+
+已通过全项目 284 个测试文件 / 1,956 项测试、Nuxt typecheck、相关文件 ESLint 和 `pnpm build:dev`。最后补充普通商品 URL 索引保护后，相关 35 项测试再次通过。
+
+浏览器检查覆盖英文/韩语、桌面 1440px、手机 390px 和 320px，购买页无横向溢出或 JavaScript 错误；HTTP 200、robots meta 和响应头均符合禁止索引设置。
+
+Windows 本地启动发现 Nitro 错误外置 `scripts/deploy/captcha-providers.mjs` 路径，已在 `nuxt.config.ts` 对该文件设置精确 externals inline，保持验证码业务逻辑不变。预览端口须与 `NUXT_PUBLIC_SITE_URL` 一致，否则现有同源保护会拒绝购物车请求。
+
+
+### 构建版端到端验收与当前预览
+
+本轮最终构建成功。构建后的 Node 服务在 <http://localhost:3100/private/aramco-korea> 提供邀请页，<http://localhost:3100/private/aramco-korea/boutique> 提供购买页。
+
+- 英文桌面、韩语手机：印章触摸、Enter 键打开、再次体验、语言手动切换与记忆通过。
+- 商品画廊、尺码选择、数量增减及真实购物车加入通过（US / KR 市场，均为 USD）。
+- 两种语言的结账准备接口均返回 HTTP 200，校验后的结账域名为 `shop.ozero.com`。未提交订单或付款；最终验收购物车商品已移除。
+- 构建版邀请页、韩语购买页、测试商品普通页、Markdown 邀请页均返回 HTTP 200 与 `X-Robots-Tag: noindex, nofollow`。robots.txt 没有阻止爬虫读取这些页面的 noindex。
+- 新截图保存在 `docs/previews/aramco-vip/runtime-{cover,invitation,boutique}-{en,ko}.png`。
+
+当前预览使用构建后的 Node 服务，而非 Nuxt dev 的请求转发层。本地进程配置：`NUXT_PUBLIC_SITE_URL=http://localhost:3100`、`NITRO_PORT=3100`、`NITRO_HOST=127.0.0.1`、`NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS=shop.ozero.com`，并为本次进程生成临时限流 HMAC 密钥。其余配置从 `.env.development` 读取；没有改写环境文件或生产配置。
+
+复现时，先按项目配置执行 `pnpm build:dev`（该项目 production build 的 site URL 校验只允许正式域名），再设置上述本地运行时变量，用 `node --env-file=.env.development .output/server/index.mjs` 启动。正式部署沿用生产密钥、域名及可信代理配置，不使用本地临时值。
+
+
+## 恢复到当前分支（2026-09-23）
+
+此前活动文件保存在 GitHub Desktop 创建的 stash 中，因此当前分支缺少 Nuxt 页面文件，线上访问活动路径返回 404。本次从 stash `bc826f7` 选择性恢复活动源码、图片、设计稿与测试，并将相关路由规则、商品配置、SEO 与邮件弹窗排除逻辑合并到当前分支；原 stash 保留。
+
+没有恢复暂存中的邮件运维改动、其他商品文件或 skills-lock，也没有覆盖当前分支的排行榜、社交图标及 CAPTCHA 根别名导入修复。此前文档记录的 Nitro externals inline 方案是历史处理，当前沿用现有根别名修复。
+
+同时完成先前的图片去重请求：独立购买页去掉第一张重复的透明正面图，只保留手背和手掌两张，图片计数从数据自动读取。邀请信仍保留透明手套图；Shopify 后台唯一主图没有删除。
+
+恢复后的 Nuxt 文件自动生成以下路由，无须在 Shopify 或反向代理新增单独映射：
+
+- `/private/aramco-korea`
+- `/private/aramco-korea/boutique`
+- 韩语路由在上述路径前增加 `/ko`。
+
+这是工作区恢复，不会自动更新生产网站。正式站需要提交并部署包含这些文件的版本后才会生效。
+
+
+本次恢复验证：
+
+- `pnpm typecheck`、活动相关文件 ESLint、`pnpm build:dev` 均通过。
+- 完整回归 290 个文件、1,974 项测试通过。首次运行有一个游客订单用例因测试 HTTP 端口触发 `fetch failed / bad port`；该用例与相关 64 项测试单独复跑通过，随后完整回归再次运行全部通过，没有为此修改业务代码。
+- 浏览器实测英语 1440 / 320px、韩语 390 / 320px：邀请页 HTTP 200、自动语言识别、印章打开、进入购买页、两张图片切换、尺码选择、无横向溢出和无 JavaScript 错误。
+- 购买页 robots meta 与邀请页响应头均保留 noindex。
+- 构建版本地预览已启动，入口 <http://localhost:3100/private/aramco-korea>；购买页 <http://localhost:3100/private/aramco-korea/boutique>。启动配置沿用上一节的本地设置，日志为 `tmp/vip-restored-preview.log`。
+- 新截图：`docs/previews/aramco-vip/restored-boutique-en.png`、`restored-boutique-ko.png`。浏览器验收结果：`tmp/vip-restored-browser-results.json`。

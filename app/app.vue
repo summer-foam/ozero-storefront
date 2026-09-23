@@ -7,7 +7,7 @@
       <NuxtPage />
     </NuxtLayout>
     <LazyNewsletterPopup
-      v-if="!isMerchantPage && isNewsletterOpen"
+      v-if="!isMerchantPage && !isVipPage && isNewsletterOpen"
       :model-value="isNewsletterOpen"
       :trigger="newsletterTrigger"
       @update:model-value="handleNewsletterModelUpdate"
@@ -18,6 +18,7 @@
 </template>
 
 <script setup lang="ts">
+import { isVipCampaignPath } from '~~/config/vip-campaign'
 import { en, ja, ko } from '@nuxt/ui/locale'
 import notoFonts from '~~/config/noto-fonts.json'
 import { INDEXABLE_STOREFRONT_MARKETS } from '~~/config/storefront-markets'
@@ -28,6 +29,7 @@ import { filterStorefrontAlternatives, isIndexableStorefrontPath, type ProductAl
 // to render. og:title/og:description and canonical/og:url are inferred from
 // the page title/description and `site` config by @nuxtjs/seo.
 const currentRoute = useRoute()
+const isVipPage = computed(() => isVipCampaignPath(currentRoute.path))
 const isMerchantPage = computed(() => /^\/(?:(?:ja|ko)\/)?shopify(?:\/|$)/.test(currentRoute.path))
 const { siteUrl } = useRuntimeConfig().public
 const { t, locale } = useI18n()
@@ -98,7 +100,7 @@ useHead(() => ({
   meta: [
     ...(localeHead.value.meta ?? []).filter(meta => meta.property !== 'og:locale:alternate'
       || INDEXABLE_STOREFRONT_MARKETS.some(market => market.language.replace('-', '_') === meta.content)),
-    ...(!isIndexableStorefrontPath(currentRoute.path) ? [{ name: 'robots', content: 'noindex, follow' }] : []),
+    ...(!isIndexableStorefrontPath(currentRoute.path) ? [{ name: 'robots', content: isVipPage.value ? 'noindex, nofollow' : 'noindex, follow' }] : []),
   ],
 }))
 </script>
