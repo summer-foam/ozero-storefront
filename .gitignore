@@ -247,3 +247,7 @@ docs/previews/*
 
 # Email service ownership and migration verification
 !docs/email-services.md
+/product-upload/
+
+# VVIP formal product import record
+!docs/aramco-vip-product-import.md

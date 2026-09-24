@@ -973,3 +973,9 @@ Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转�
 
 
 2026-09-23：VVIP 封面到邀请信的动画已修复，明确前后层级，预加载手套图，并使用动画结束事件完成切换。已增加韩英、桌面/手机、再次体验及减少动态效果的 Playwright CLI 回归脚本，见 [开场动画修复](docs/aramco-vip-preview.md#开场动画修复2026-09-23)。
+
+2026-09-24：VVIP 首页中央区域按参考图重排，采用 Reserved for you 标题、放大金色圆环与 OPEN INVITAION 入口，赛事信息使用 MiSans，第二层移除右上角邀请标记，赛事名称位于中央图标下方，英文标题为 A private / viewing（两行，viewing 使用强调色），手套图注保留 OZERO Golf Glove 产品名并补充 Cabretta Leather Black 及细节说明，购买入口为衬线字体 EXPLORE，独立购买页移除缩略图，主图完整居中，采用左下角细线箭头与柔和淡化过渡切换，支持韩英及手机短屏，活动日期统一为 07 — 11 OCTOBER，详见 [活动页说明](docs/aramco-vip-preview.md)。
+
+2026-09-24：VVIP 购买页接入 TD-005 正式商品，4 个尺码各 US$15.99、初始库存各 40，保留 Unlisted 与 noindex，详见 [正式商品导入记录](docs/aramco-vip-product-import.md)。
+
+VVIP 购买页数量选择器与标签紧邻左对齐，桌面与手机统一使用 35px 间距。

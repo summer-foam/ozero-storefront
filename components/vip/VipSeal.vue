@@ -95,7 +95,7 @@ defineExpose({ focus: () => seal.value?.focus({ preventScroll: true }) })
 id="seal" ref="seal" type="button" class="seal" :class="{ 'is-pressed': pressed }" :disabled="disabled" :aria-label="label" aria-describedby="gesture-hint"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="lost" @lostpointercapture="lost"
     @click="(event) => { if (event.detail === 0) open() }" @contextmenu.prevent>
-    <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="track" cx="80" cy="80" r="76" /><circle class="progress" cx="80" cy="80" r="76" pathLength="100" :style="{ strokeDashoffset: 100 * (1 - progress) }" /><circle class="start" cx="80" cy="4" r="2" /></svg>
-    <span class="seal-type" aria-hidden="true"><small>PRIVATELY RESERVED</small><VipEmblem :size="64" /><span class="year">KOREA · 2026</span></span>
+    <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="track" cx="80" cy="80" r="76" /><circle class="progress" cx="80" cy="80" r="76" pathLength="100" :style="{ strokeDashoffset: 100 * (1 - progress) }" /><path class="direction" d="M80 4A76 76 0 0 1 146 42m-6-2 6 2 2-7" /><circle class="start" cx="80" cy="4" r="3.6" /></svg>
+    <span class="seal-type" aria-hidden="true"><VipEmblem :size="96" /></span>
   </button>
 </template>

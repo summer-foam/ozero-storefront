@@ -1,0 +1,40 @@
+async page => {
+ const base=await page.evaluate(()=>location.origin), results=[];
+ const check=(ok,message)=>{if(!ok)throw new Error(message)};
+ const activeImage=()=>page.locator('.vip-image-stage img:not([aria-hidden="true"])');
+ for(const [name,width,height,motion] of [['desktop',1440,960,'no-preference'],['mobile',390,844,'no-preference'],['short',320,568,'no-preference'],['reduced',390,844,'reduce']]) {
+  await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:motion});
+  await page.goto(base+'/private/aramco-korea/boutique');
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(()=>{const i=document.querySelector('.vip-image-stage img');return i?.complete&&i.naturalWidth>0});
+  const geometry=await page.evaluate(()=>{
+   const s=document.querySelector('.vip-image-stage').getBoundingClientRect(),i=document.querySelector('.vip-image-stage img:not([aria-hidden="true"])'),b=i.getBoundingClientRect();
+   return {dx:(b.left+b.right-s.left-s.right)/2,dy:(b.top+b.bottom-s.top-s.bottom)/2,clipped:b.top<s.top||b.bottom>s.bottom||b.left<s.left||b.right>s.right,fit:getComputedStyle(i).objectFit};
+  });
+  check(Math.abs(geometry.dx)<=1&&Math.abs(geometry.dy)<=1&&!geometry.clipped,name+': image is not centered or is clipped: '+JSON.stringify(geometry));
+  const first=await activeImage().getAttribute('src');
+  await page.evaluate(()=>{
+   window.__galleryFrames=[];const start=performance.now();
+   const frame=()=>{window.__galleryFrames.push([...document.querySelectorAll('.vip-image-stage img')].map(i=>({opacity:Number(getComputedStyle(i).opacity),ready:i.complete&&i.naturalWidth>0})));if(performance.now()-start<1000)requestAnimationFrame(frame)};
+   requestAnimationFrame(frame);
+  });
+  await page.locator('.vip-image-next').click();
+  await page.waitForFunction(src=>document.querySelector('.vip-image-stage img:not([aria-hidden="true"])')?.getAttribute('src')!==src,first);
+  await page.waitForTimeout(850);
+  const frames=await page.evaluate(()=>window.__galleryFrames);
+  const blends=frames.filter(f=>f.filter(i=>i.opacity>0&&i.opacity<1).length===2);
+  if(motion==='no-preference')check(blends.length>=3,name+': crossfade missing');
+  else check(blends.length===0,name+': reduced motion still animates');
+  check(frames.every(f=>f.some(i=>i.opacity>.1&&i.ready)),name+': image went blank during switch');
+  await page.locator('.vip-image-prev').press('Enter');
+  await page.waitForTimeout(800);
+  check(await activeImage().getAttribute('src')===first,name+': previous image failed');
+  for(let n=0;n<4;n++)await page.locator('.vip-image-next').click();
+  await page.waitForTimeout(850);
+  check(await activeImage().getAttribute('src')===first,name+': rapid switching failed');
+  check(await page.locator('.vip-thumbnails').count()===0,name+': thumbnails returned');
+  await page.screenshot({path:'tmp/vip-gallery-'+name+'.png'});
+  results.push({name,geometry,blendFrames:blends.length});
+ }
+ await page.evaluate(r=>window.__vipGalleryResults=r,results);
+}

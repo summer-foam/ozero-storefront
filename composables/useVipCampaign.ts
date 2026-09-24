@@ -20,9 +20,9 @@ export function useVipCampaign() {
     loading: '프라이빗 셀렉션을 준비하고 있습니다.', unavailable: '상품을 불러오지 못했습니다.',
     unavailableBody: '잠시 후 다시 시도해 주세요.', retry: '다시 시도', failed: '상품을 담지 못했습니다. 다시 시도해 주세요.',
     detail: '오직 이 순간을 위해 준비한 OZERO 블랙 골프 장갑. 원하시는 사이즈를 선택해 주세요.',
-    shipping: '배송비 및 세금은 결제 시 확인하실 수 있습니다.', note: '테스트 상품 · 실제 결제 시 US$1 / 개가 청구됩니다.',
+    shipping: '배송비 및 세금은 결제 시 확인하실 수 있습니다.', note: '오른손잡이용 · 왼손 착용',
     front: '전체 모습', backImage: '손등', palm: '손바닥', decrease: '수량 줄이기', increase: '수량 늘리기',
-    details: '셀렉션 안내', detailsBody: '블랙 컬러의 OZERO 골프 장갑입니다. S, M, L은 페이지 테스트를 위한 옵션이며 공식 사이즈 안내가 아닙니다.',
+    details: '셀렉션 안내', detailsBody: 'TD-005 · 블랙 마이크로파이버 골프 장갑. 두께 0.5 mm, 손가락 타공과 신축성 있는 부분, 흡습 손목 패널을 적용했습니다. 사이즈: 22 / 23 / 24 / 25. 크기: 10.4 × 5 × 0.7 in. 무게: 108 g.',
   } : {
     bag: 'Your bag', back: 'Return to your invitation', open: 'Open your private invitation',
     tap: 'Tap the seal to enter.', opened: 'Your invitation is open.',
@@ -31,9 +31,9 @@ export function useVipCampaign() {
     loading: 'Preparing your private selection.', unavailable: 'The selection could not be loaded.',
     unavailableBody: 'Please try again in a moment.', retry: 'Try again', failed: 'We could not add this item. Please try again.',
     detail: 'An OZERO black golf glove, selected for the occasion. Choose your preferred size below.',
-    shipping: 'Shipping and taxes are calculated at checkout.', note: 'Test product · a real checkout charges US$1 per item.',
+    shipping: 'Shipping and taxes are calculated at checkout.', note: 'For right-handed golfers · worn on the left hand',
     front: 'Full view', backImage: 'Back of hand', palm: 'Palm', decrease: 'Decrease quantity', increase: 'Increase quantity',
-    details: 'About the selection', detailsBody: 'A black OZERO golf glove. S, M and L are test options for this page, rather than an official sizing guide.',
+    details: 'About the selection', detailsBody: 'TD-005 in black microfiber. Thin 0.5 mm material with finger perforations, stretch zones and an absorbent wrist panel. Sizes: 22 / 23 / 24 / 25. Dimensions: 10.4 × 5 × 0.7 in. Weight: 108 g.',
   })
   return { language, copy, setLanguage, cart, assets: VIP_ASSETS,
     invitationPath: computed(() => localePath(VIP_CAMPAIGN_PATH)),

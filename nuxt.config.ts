@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { resolveCaptchaProviders } from './scripts/deploy/captcha-providers.mjs'
 import { fontsConfig } from './config/nuxt-fonts'
-import { VIP_TEST_PRODUCT_HANDLE } from './config/vip-campaign'
+import { VIP_PRODUCT_HANDLE, VIP_PRIVATE_PRODUCT_HANDLES } from './config/vip-campaign'
 import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
 import { readShopifyRuntimeConfig } from './config/shopify-runtime'
@@ -262,7 +262,7 @@ export default defineNuxtConfig({
       },
       shopifyAppClientId: shopifyRuntime.adminClientId,
       defaultCurrency: shopifyRuntime.defaultCurrency,
-      vipProductHandle: VIP_TEST_PRODUCT_HANDLE,
+      vipProductHandle: VIP_PRODUCT_HANDLE,
     }
   },
   site: {
@@ -300,7 +300,7 @@ export default defineNuxtConfig({
   sitemap: {
     exclude: [
       ...BLOG_SITEMAP_EXCLUDES,
-      ...ENABLED_STOREFRONT_MARKETS.map(market => (market.locale === 'en' ? '' : '/' + market.locale) + '/product/' + VIP_TEST_PRODUCT_HANDLE),
+      ...ENABLED_STOREFRONT_MARKETS.flatMap(market => VIP_PRIVATE_PRODUCT_HANDLES.map(handle => (market.locale === 'en' ? '' : '/' + market.locale) + '/product/' + handle)),
       ...ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market => [`/${market.locale}`, `/${market.locale}/**`]),
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => {
         const prefix = market.locale === 'en' ? '' : `/${market.locale}`

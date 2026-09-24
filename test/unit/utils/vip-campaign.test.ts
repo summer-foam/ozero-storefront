@@ -23,7 +23,7 @@ describe('VIP campaign indexing policy', () => {
     expect(storefrontResponseHeaders(path + '.md')['X-Robots-Tag']).toContain('noindex')
     expect(filterStorefrontAlternatives([{ rel: 'alternate', hreflang: 'en', href: path }], path)).toEqual([])
   })
-  it.each(['/product/ozero-aramco-korea-test-glove', '/ko/product/ozero-aramco-korea-test-glove'])('also excludes the standard test-product URL %s', (path) => {
+  it.each(['/product/ozero-aramco-korea-test-glove', '/ko/product/ozero-aramco-korea-test-glove', '/product/ozero-td-005-private-golf-glove', '/ko/product/ozero-td-005-private-golf-glove', '/ja/product/ozero-td-005-private-golf-glove'])('also excludes the standard private-product URL %s', (path) => {
     expect(isIndexableStorefrontPath(path)).toBe(false)
     expect(storefrontResponseHeaders(path)['X-Robots-Tag']).toContain('noindex')
   })

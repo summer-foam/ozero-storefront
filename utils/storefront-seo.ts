@@ -1,11 +1,11 @@
-import { VIP_TEST_PRODUCT_HANDLE } from '~~/config/vip-campaign'
+import { VIP_PRIVATE_PRODUCT_HANDLES } from '~~/config/vip-campaign'
 import { getEnabledStorefrontMarket, INDEXABLE_STOREFRONT_MARKETS, localeCodeFromPath } from '~~/config/storefront-markets'
 
 export interface StorefrontAlternative { hreflang: string; href: string }
 export interface ProductAlternativesState { path: string; alternatives: StorefrontAlternative[] }
 
 export function isPrivateStorefrontPath(path: string): boolean {
-  if (path.replace(/^\/(?:ja|ko)(?=\/|$)/, '').replace(/\/$/, '') === '/product/' + VIP_TEST_PRODUCT_HANDLE) return true
+  if (VIP_PRIVATE_PRODUCT_HANDLES.some(handle => path.replace(/^\/(?:ja|ko)(?=\/|$)/, '').replace(/\/$/, '') === '/product/' + handle)) return true
   return /^\/(?:private|account|shopify|cart|checkout|orders|login|register|forgot-password)(?:\/|$)/.test(path.replace(/^\/(?:ja|ko)(?=\/|$)/, ''))
 }
 

@@ -300,3 +300,46 @@ npx --yes @playwright/cli -s=vip-fix close
 - 首次构建被旧预览进程的 Windows 原生模块文件锁阻塞，停止该进程后通过；首次完整回归有一项 `tracking-sync-routes` 测试出现 `fetch failed / bad port`，单独复跑及随后完整回归均通过，未改动物流或验证码业务代码。
 - 本地构建预览：<http://localhost:3100/private/aramco-korea>。录像 `tmp/vip-fixed-final.webm`；逐项结果 `tmp/vip-motion-production-results.txt`。
 - 以上为本地最终构建的验收结果；线上版本以对应提交的自动部署结果为准。
+
+### 参考图中央区域改版（2026-09-24）
+
+第一页中央区域按用户提供的参考图调整：赛事信息分为 ARAMCO KOREA CHAMPIONSHIP / PIF GLOBAL SERIES · 2026 两行；标题改为 Reserved / for you。移除原副标题，放大金色徽标圆环，增加顶部圆点与顺时针箭头。下方使用 Trace to reveal 和 OPEN INVITAION ↗（按用户指定拼写），入口文案由参考图的 ENTER 调整而来。
+
+韩文对应为“오직 당신을 / 위한 초대”“원을 따라 초대장을 여세요.”与“입장하기”。保留语言检测、手动切换、点击、长按、描圈、键盘开场及 noindex 配置。页面顶部、底部与第二层邀请信沿用现有设计。
+
+桌面圆环 232px，手机 200px，短屏 146px；印章图标占圆环宽高的 38%。小屏保留赛事文字及操作提示，横屏允许封面内部滚动以访问入口。
+
+验收：定向 ESLint 与 pnpm build:dev 通过；Playwright CLI 覆盖桌面、韩英手机、韩英短屏及横屏 6 组布局，核对元素间距、图标居中与入口可见性，并验证完整描圈开场；原有 16 组开场动画回归通过。截图位于 tmp/vip-reference-mobile.png 和 tmp/vip-reference-desktop.png。
+
+活动日期展示按要求统一为 07 — 11 OCTOBER（2026），同步覆盖首页封面、第二层邀请信及独立购买页。
+
+顶部两行赛事信息使用项目已有的 MiSans 字体栈（var(--font-sans)），保留原字号、行高与字距。
+
+第二层邀请信的赛事信息移至中央图标下方，居中显示 ARAMCO KOREA CHAMPIONSHIP · 2026，采用 MiSans，桌面与手机均适配。
+
+第二层英文主标题改为 A private / viewing，viewing 单独换行并使用原有 title-secondary 强调色（#766449）；韩文标题保持原文。
+
+第二层右上角移除 VVIP INVITATION / PERSONALLY RESERVED 两行标记，中央图标与赛事名称保持居中。
+
+第二层手套英文图注先显示产品名 OZERO Golf Glove，再显示材质 Cabretta Leather Black，下方独立说明为 Fine perforations. Seams placed outward for a smooth feel against the skin.，限制行宽并自然换行；韩文图注保持原文。
+
+第二层购买入口英文改为 EXPLORE，使用 18px 衬线字体，左对齐且垂直居中，保留右侧箭头。样式仅作用于此入口，不影响独立购买页按钮。
+
+独立购买页移除主图下方的小缩略图预览，改为主图左下角的一组棕金色细线箭头切换正反面，取消圆形底色，以细竖线分隔，右下角保留图片序号。按钮维持 44px 点击区域与本地化名称，并支持键盘焦点。
+
+### 商品图库居中与切换过渡（2026-09-24）
+
+原图库用 Grid 内的相对高度承载 3:4 图片，图片实际高度超出展示框；桌面实测垂直中心偏差 26.23px 且底部被裁切。改为固定展示框中的绝对定位图片层，使用 contain 和中心对齐，完整保留原图。
+
+两张图片提前加载；点击箭头后等目标图片加载完成再切换。采用 550ms 交叉淡化和 700ms 的轻微缩放（0.985 → 1），连续点击以最后请求为准。复用全局减少动态效果规则，系统启用时立即切换。主图箭头与编号始终位于图片层之上。
+
+回归脚本：[verify-gallery.cli.txt](previews/aramco-vip/verify-gallery.cli.txt)，使用方式同开场脚本，在购买页所在 origin 执行。覆盖桌面 1440×960、手机 390×844、短屏 320×568 和减少动态效果模式，检查居中、裁切、交叉淡化、无空白、键盘返回及快速切换。修复前脚本复现偏移失败；修复后四组中心偏差均为 0px、无裁切，正常模式采到连续淡化帧，减少动态效果模式无过渡帧。
+
+最终验证：ESLint、Nuxt typecheck 与 pnpm build:dev 通过；上述图库回归在最终构建上再次全部通过。本地开发预览已恢复至 http://localhost:3101/private/aramco-korea/boutique 。
+
+
+## 2026-09-24 正式商品替换
+
+当前代码已改用 TD-005 正式商品（Microfiber，22/23/24/25，USD 15.99）。上文 US$1、S/M/L、Cabretta 为历史测试记录，已被本次配置替代。完整商品、库存、图片及发布状态见 [导入记录](aramco-vip-product-import.md)。
+
+购买页数量标签和加减控件统一左对齐，间隔 35px，避免宽屏下分散在整行两端；保留 44px 点击区域。
