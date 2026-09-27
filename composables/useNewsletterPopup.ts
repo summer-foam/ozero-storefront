@@ -1,5 +1,5 @@
 import { isVipCampaignPath } from '~~/config/vip-campaign'
-import { newsletterOffer } from '~~/config/newsletter-offer'
+import { NEWSLETTER_PROMOTION_ENABLED, newsletterOffer } from '~~/config/newsletter-offer'
 import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
 
 const CLOSED_UNTIL_KEY = 'newsletter_popup_closed_until'
@@ -15,7 +15,7 @@ export function markNewsletterSubscribed() {
   localStorage.setItem(SUBSCRIBED_KEY, 'true')
 }
 
-export function useNewsletterPopup() {
+export function useNewsletterPopup(enabled = NEWSLETTER_PROMOTION_ENABLED) {
   const isOpen = ref(false)
   const trigger = ref<NewsletterPopupTrigger | null>(null)
   const route = useRoute()
@@ -72,6 +72,7 @@ export function useNewsletterPopup() {
   }
 
   function open(nextTrigger: NewsletterPopupTrigger = 'manual') {
+    if (!enabled) return
     if (nextTrigger !== 'manual' && !canAutoOpen()) return
     if (isOpen.value) return
 
@@ -118,6 +119,7 @@ export function useNewsletterPopup() {
   }
 
   onMounted(() => {
+    if (!enabled) return
     // Give the consent banner priority over automatic promotional overlays.
     scheduleAfterConsent()
     unsubscribePrivacy = $shopifyPrivacy?.subscribe(scheduleAfterConsent)

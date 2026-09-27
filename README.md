@@ -523,11 +523,11 @@ URL 约定：
 
 ### Newsletter 订阅折扣弹窗
 
-Newsletter 订阅折扣弹窗全局挂载在 `app/app.vue` 的 `UApp` 内，通过 Nuxt 服务端接入 Shopify 邮件营销订阅：提交后直接订阅，成功写入后添加欢迎邮件触发标签。固定优惠为 `WELCOME15` / `15% off`，配置集中在 `config/newsletter-offer.ts`，`autoExchange: false`。欢迎邮件由 Shopify Flow + Messaging 发送，需安装应用并启用流程；服务端凭证、模板、已创建的优惠码及验证状态见 [`docs/shopify-newsletter.md`](docs/shopify-newsletter.md)。
+Newsletter 折扣弹窗已在代码中通过 `config/newsletter-offer.ts` 的 `NEWSLETTER_PROMOTION_ENABLED = false` 暂时停用；部署此版本后，页脚邮件订阅仍保留，新订阅不再添加欢迎优惠标签。`WELCOME15` 和测试码 `OZEROTEST15` 已在 Shopify 停用。移动端双击放大也将在部署后禁用，同时保留双指缩放。当前行为、恢复步骤及验证见 [Newsletter 优惠停用](docs/newsletter-promotion-disabled.md)；原订阅接入和欢迎邮件设计见 [`docs/shopify-newsletter.md`](docs/shopify-newsletter.md)。
 
-2026-09-15 已在 Shopify 后台将 `WELCOME15` 恢复为仅 Newsletter 首单分组可用（欢迎标签 + 尚无订单），15% 优惠、每客户一次，结账使用订阅邮箱；后台规则已独立回读确认，真实结账资格验收尚未重跑。详情见 [`docs/shopify-newsletter.md`](docs/shopify-newsletter.md#welcome15-规则恢复2026-09-15)。
+2026-09-15 的 `WELCOME15` 首单分组规则为历史配置；2026-09-27 已停用此码。
 
-通用折扣测试可使用 `OZEROTEST15`：全商品 15%、所有客户可用、无到期日、总计限用 10 次、同一客户可重复使用、不叠加其他折扣。后台创建及规则回读已通过，使用说明见 [`docs/shopify-cart-discounts-testing.md`](docs/shopify-cart-discounts-testing.md#测试优惠码-ozerotest152026-09-15)。
+`OZEROTEST15` 同日停用。购物车真实优惠码测试需要另行提供有效测试码；历史验收记录见 [`docs/shopify-cart-discounts-testing.md`](docs/shopify-cart-discounts-testing.md)。
 
 行为说明见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)。重点验证命令：
 

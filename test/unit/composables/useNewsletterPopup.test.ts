@@ -4,6 +4,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 import { useNewsletterPopup } from '../../../composables/useNewsletterPopup'
+import { NEWSLETTER_PROMOTION_ENABLED } from '../../../config/newsletter-offer'
 import { useCartStore } from '../../../stores/cart'
 import { useUiStore } from '../../../stores/ui'
 
@@ -33,11 +34,11 @@ vi.mock('~~/services/analytics/shopify-privacy.client', () => ({
 
 type NewsletterPopupState = ReturnType<typeof useNewsletterPopup>
 
-async function mountPopup() {
+async function mountPopup(enabled = true) {
   let popup!: NewsletterPopupState
   const wrapper = await mountSuspended(defineComponent({
     setup() {
-      popup = useNewsletterPopup()
+      popup = useNewsletterPopup(enabled)
       return () => null
     },
   }))
@@ -198,6 +199,20 @@ describe('useNewsletterPopup', () => {
     expect(popup.isOpen.value).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
     expect(popup.isOpen.value).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('keeps the promotion disabled without scheduling or listening for triggers', async () => {
+    expect(NEWSLETTER_PROMOTION_ENABLED).toBe(false)
+    const { popup, wrapper } = await mountPopup(false)
+    expect(privacy.subscribe).not.toHaveBeenCalled()
+
+    popup.open('manual')
+    await vi.advanceTimersByTimeAsync(8000)
+    document.dispatchEvent(new MouseEvent('mouseleave', { clientY: -1 }))
+
+    expect(popup.isOpen.value).toBe(false)
+    expect(sessionStorage.getItem('newsletter_popup_seen_session')).toBeNull()
     wrapper.unmount()
   })
 })

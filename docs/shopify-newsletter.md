@@ -1,5 +1,7 @@
 # Shopify Newsletter 订阅与欢迎邮件
 
+> 2026-09-27：`WELCOME15` 和 `OZEROTEST15` 在 Shopify 中均已停用，状态为 `EXPIRED`。Newsletter 弹窗和欢迎标签写入已在代码中关闭、待部署生效；页脚订阅仍可使用。以下部分记录原有接入和规则；当前状态见 [Newsletter 优惠停用](newsletter-promotion-disabled.md)。
+
 ## 当前接入
 
 Newsletter 弹窗通过 `useNewsletterSubscription → services/api/newsletter → POST /api/shopify/newsletter` 提交 JSON `{ email, consent: true }`。服务端使用 Shopify Admin GraphQL 2026-07；不再调用 Tarbo `/Home/Subscribe`。

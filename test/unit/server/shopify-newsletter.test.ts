@@ -5,7 +5,7 @@ import { graphql, http, HttpResponse, passthrough } from 'msw'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '../../msw/server'
 import { createShopifyAdminClient } from '../../../server/utils/shopify/admin'
-import { subscribeShopifyNewsletter } from '../../../server/utils/shopify/newsletter'
+import { subscribeShopifyNewsletter as subscribeShopifyNewsletterWithFlag } from '../../../server/utils/shopify/newsletter'
 import { TURNSTILE_SITEVERIFY_URL } from '../../../server/utils/security/turnstile'
 
 const runtime = vi.hoisted(() => ({
@@ -32,6 +32,8 @@ afterAll(() => vi.unstubAllGlobals())
 
 const api = graphql.link('https://newsletter-test.myshopify.com/admin/api/2026-07/graphql.json')
 const client = () => createShopifyAdminClient({ storeDomain: 'newsletter-test.myshopify.com', adminApiToken: 'test-private-token' }, $fetch)
+const subscribeShopifyNewsletter = (input: unknown, shopifyClient: ReturnType<typeof client>) =>
+  subscribeShopifyNewsletterWithFlag(input, shopifyClient, true)
 let customer: null | { id: string; tags: string[]; defaultEmailAddress: { marketingState: string } }
 let events: string[]
 let receivedConsent: unknown
@@ -85,6 +87,13 @@ beforeEach(() => {
 })
 
 describe('Shopify newsletter subscription', () => {
+  it('subscribes without issuing the disabled welcome offer', async () => {
+    expect(await subscribeShopifyNewsletterWithFlag({ email: 'shopper@example.com', consent: true }, client()))
+      .toEqual({ message: 'Thanks for signing up.' })
+    expect(events).toEqual(['lookup', 'create'])
+    expect(customer!.tags).toEqual(['existing-tag'])
+  })
+
   it('creates a directly subscribed customer before adding the welcome tag, preserving existing tags', async () => {
     expect(await subscribeShopifyNewsletter({ email: ' Shopper@Example.com ', consent: true }, client()))
       .toEqual({ message: 'Thanks for signing up.' })
@@ -203,7 +212,7 @@ describe('Shopify newsletter HTTP endpoint', () => {
 
     expect(response.status).toBe(200)
     expect(verifications).toBe(1)
-    expect(events).toEqual(['lookup', 'create', 'tag'])
+    expect(events).toEqual(['lookup', 'create'])
   })
 
   it('fails closed before Shopify when invisible Turnstile configuration is missing', async () => {

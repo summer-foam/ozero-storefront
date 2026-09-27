@@ -7,7 +7,7 @@
       <NuxtPage />
     </NuxtLayout>
     <LazyNewsletterPopup
-      v-if="!isMerchantPage && !isVipPage && isNewsletterOpen"
+      v-if="NEWSLETTER_PROMOTION_ENABLED && !isMerchantPage && !isVipPage && isNewsletterOpen"
       :model-value="isNewsletterOpen"
       :trigger="newsletterTrigger"
       @update:model-value="handleNewsletterModelUpdate"
@@ -19,6 +19,7 @@
 
 <script setup lang="ts">
 import { isVipCampaignPath } from '~~/config/vip-campaign'
+import { NEWSLETTER_PROMOTION_ENABLED } from '~~/config/newsletter-offer'
 import { en, ja, ko } from '@nuxt/ui/locale'
 import notoFonts from '~~/config/noto-fonts.json'
 import { INDEXABLE_STOREFRONT_MARKETS } from '~~/config/storefront-markets'

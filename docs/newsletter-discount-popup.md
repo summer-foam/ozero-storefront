@@ -1,5 +1,7 @@
 # Newsletter 订阅折扣弹窗 1.0
 
+> 2026-09-27：15% 折扣码已在 Shopify 停用，弹窗已在代码中关闭、待部署生效；本页以下内容为历史设计。当前状态与恢复步骤见 [Newsletter 优惠停用](newsletter-promotion-disabled.md)。
+
 > 2026-09-09：订阅接口已迁移到 Shopify，当前接入、服务端凭证、WELCOME15 规则及欢迎邮件配置见 [Shopify Newsletter](shopify-newsletter.md)。下文保留 Tarbo 1.0 的历史设计，旧 `/Home/Subscribe` 接口不再用于当前弹窗。
 
 ## 背景

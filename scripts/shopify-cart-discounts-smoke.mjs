@@ -23,7 +23,8 @@ const domain = (process.env.NUXT_SHOPIFY_STORE_DOMAIN || '').replace(/^https?:\/
 const token = process.env.NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN
 assert.ok(domain && token, 'Shopify Storefront configuration is required')
 const version = process.env.NUXT_SHOPIFY_STOREFRONT_API_VERSION || '2026-07'
-const code = process.env.CART_SMOKE_DISCOUNT_CODE || 'WELCOME15'
+const code = process.env.CART_SMOKE_DISCOUNT_CODE
+assert.ok(code, 'Set CART_SMOKE_DISCOUNT_CODE to an active test discount before running this smoke test')
 const country = process.env.CART_SMOKE_COUNTRY || 'US'
 
 async function query(query, variables = {}) {

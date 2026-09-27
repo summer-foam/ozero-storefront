@@ -1,4 +1,5 @@
 import { mapShopifyNewsletterCustomer, type ShopifyNewsletterCustomer } from '~~/services/adapters/shopify-newsletter.adapter'
+import { NEWSLETTER_PROMOTION_ENABLED } from '~~/config/newsletter-offer'
 import type { NewsletterSubscribeResult } from '~~/types/newsletter'
 import { NewsletterServiceError, type ShopifyAdminClient } from './admin'
 
@@ -41,7 +42,7 @@ interface CustomerMutationResult {
   userErrors?: Array<{ field?: string[] | null; message: string }>
 }
 
-export async function subscribeShopifyNewsletter(input: unknown, client: ShopifyAdminClient): Promise<NewsletterSubscribeResult> {
+export async function subscribeShopifyNewsletter(input: unknown, client: ShopifyAdminClient, promotionEnabled = NEWSLETTER_PROMOTION_ENABLED): Promise<NewsletterSubscribeResult> {
   const email = parseNewsletterInput(input)
   const lookup = async () => {
     const data = await client.request<{ customerByIdentifier: ShopifyNewsletterCustomer | null }>(
@@ -77,7 +78,7 @@ export async function subscribeShopifyNewsletter(input: unknown, client: Shopify
     customer = mapShopifyNewsletterCustomer(data.customerEmailMarketingConsentUpdate?.customer)
     if (!customer?.subscribed) throw new NewsletterServiceError()
   }
-  if (!customer.tags.includes(NEWSLETTER_WELCOME_TAG)) {
+  if (promotionEnabled && !customer.tags.includes(NEWSLETTER_WELCOME_TAG)) {
     // Separate mutation AFTER consent is stored so Flow observes an opted-in customer.
     const data = await client.request<{ tagsAdd: { node?: { id: string } | null; userErrors?: unknown[] } }>(
       NEWSLETTER_TAG_MUTATION, { id: customer.id, tags: [NEWSLETTER_WELCOME_TAG] },

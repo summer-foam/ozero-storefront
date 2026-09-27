@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+@media (pointer: coarse) {
+  html, body {
+    /* Prevent double-tap zoom while keeping pan and pinch-to-zoom available. */
+    touch-action: manipulation;
+  }
+}
+
 @font-face {
   font-family: 'MiSans';
   src: url('/fonts/MiSans-Latin.woff2') format('woff2');

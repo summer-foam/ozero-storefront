@@ -12,7 +12,7 @@
 
 运行：`node scripts/shopify-cart-discounts-smoke.mjs --live`。
 
-脚本读取 `.env.development`，可用 `CART_SMOKE_ENV_FILE` 指定其他环境文件。`CART_SMOKE_DISCOUNT_CODE` 默认为已有 `WELCOME15`，`CART_SMOKE_COUNTRY` 默认为 US。脚本创建独立购物车，最后清空；不读取浏览器购物车，不创建优惠规则，不提交支付。
+脚本读取 `.env.development`，可用 `CART_SMOKE_ENV_FILE` 指定其他环境文件。运行前必须设置有效的 `CART_SMOKE_DISCOUNT_CODE`；`WELCOME15` 和 `OZEROTEST15` 已于 2026-09-27 停用，不能再作为测试码。`CART_SMOKE_COUNTRY` 默认为 US。脚本创建独立购物车，最后清空；不读取浏览器购物车，不创建优惠规则，不提交支付。
 
 2026-09-10 实测：
 
