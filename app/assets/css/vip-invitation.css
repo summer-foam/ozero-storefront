@@ -290,6 +290,7 @@
 }
 
 .seoul-invitation .seoul-page__copy p { margin: 0 0 12px; }
+.seoul-invitation[data-language="ko"] .seoul-page__copy p.ko { display: block; }
 .seoul-invitation .seoul-page__copy .seoul-page__greeting {
   margin-bottom: 18px;
   color: var(--edition-ink);

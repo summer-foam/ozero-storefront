@@ -127,6 +127,8 @@ useSeoMeta({
               <p class="seoul-page__greeting ko">서울에서 함께한 여러분께,</p>
               <p class="en">A small reminder of the time we shared at the championship. The OZERO Seoul Edition was created for guests who received a card in Seoul.</p>
               <p class="ko">대회에서 함께한 시간을 오래 간직할 수 있도록 준비했습니다. OZERO 서울 에디션은 현장에서 카드를 받으신 분들을 위해 만들어졌습니다.</p>
+              <p class="en">It will not be released to the public. We hope it brings you back to a moment we shared.</p>
+              <p class="ko">일반에 공개되지 않습니다. 함께 나눈 순간을 다시 떠올리게 해주길 바랍니다.</p>
               <p class="en">Thank you for being part of it.</p>
               <p class="ko">함께해 주셔서 감사합니다.</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
