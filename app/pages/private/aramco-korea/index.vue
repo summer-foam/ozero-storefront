@@ -1,77 +1,147 @@
 <script setup lang="ts">
+import '~~/app/assets/css/vip-invitation.css'
+
 definePageMeta({ layout: false, middleware: ['vip-language'] })
-const { copy, boutiquePath } = useVipCampaign()
+
+const { boutiquePath, language } = useVipCampaign()
 const route = useRoute()
-const phase = ref<'closed' | 'opening' | 'open'>(route.query.view === 'invitation' ? 'open' : 'closed')
-const letterTitle = ref<HTMLElement>()
-const sealRef = ref<{ focus: () => void }>()
-let timer: ReturnType<typeof setTimeout> | undefined
-async function finishOpening() {
-  if (phase.value !== 'opening') return
-  clearTimeout(timer)
-  phase.value = 'open'
-  await nextTick()
-  letterTitle.value?.focus({ preventScroll: true })
-  window.scrollTo({ top: 0, behavior: 'instant' })
+const introStage = ref<'loading' | 'exiting' | 'finished'>(route.query.view === 'invitation' ? 'finished' : 'loading')
+const logoActive = ref(false)
+const copyActive = ref(false)
+const counterActive = ref(false)
+const accessConfirmed = ref(false)
+const counter = ref('0')
+const progress = ref(0)
+const title = ref<HTMLElement>()
+const timers: ReturnType<typeof setTimeout>[] = []
+let frame = 0
+
+const introTiming = {
+  logoStart: 320,
+  copyStart: 850,
+  counterReveal: 1550,
+  counterStart: 1900,
+  counterDuration: 520,
+  accessHold: 500,
+  exitDuration: 800,
+} as const
+
+function later(callback: () => void, delay: number) {
+  timers.push(setTimeout(callback, delay))
 }
-function onCoverTransitionEnd(event: TransitionEvent) {
-  if (event.propertyName === 'transform') void finishOpening()
+
+function finishIntro() {
+  introStage.value = 'finished'
+  void nextTick(() => title.value?.focus({ preventScroll: true }))
 }
-function openInvitation() {
-  if (phase.value !== 'closed') return
-  window.scrollTo({ top: 0, behavior: 'instant' })
-  phase.value = 'opening'
+
+function exitIntro() {
+  if (introStage.value !== 'loading') return
+  introStage.value = 'exiting'
+  later(finishIntro, introTiming.exitDuration)
+}
+
+function startCounter() {
+  const startedAt = performance.now() + 80
+  function update(now: number) {
+    const elapsed = Math.max(0, Math.min(1, (now - startedAt) / introTiming.counterDuration))
+    const eased = 1 - Math.pow(1 - elapsed, 3)
+    counter.value = String(Math.min(100, Math.round(eased * 100)))
+    progress.value = eased
+    if (elapsed < 1) {
+      frame = requestAnimationFrame(update)
+    } else {
+      counter.value = 'Seoul · 2026'
+      accessConfirmed.value = true
+      later(exitIntro, introTiming.accessHold)
+    }
+  }
+  frame = requestAnimationFrame(update)
+}
+
+onMounted(() => {
+  if (introStage.value === 'finished') return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    void nextTick(finishOpening)
+    counter.value = 'Seoul · 2026'
+    progress.value = 1
+    accessConfirmed.value = true
+    later(finishIntro, 80)
     return
   }
-  // Normal completion comes from the panel, with a fallback for cancelled/disabled transitions.
-  timer = setTimeout(finishOpening, 1200)
-}
-async function replay() {
-  clearTimeout(timer)
-  phase.value = 'closed'
-  await nextTick()
-  window.scrollTo({ top: 0, behavior: 'instant' })
-  sealRef.value?.focus()
-}
-onBeforeUnmount(() => clearTimeout(timer))
-useSeoMeta({ title: () => copy.value.open, description: 'OZERO private invitation for Aramco Korea Championship guests.', robots: 'noindex, nofollow, noarchive' })
+  later(() => { logoActive.value = true }, introTiming.logoStart)
+  later(() => { copyActive.value = true }, introTiming.copyStart)
+  later(() => { counterActive.value = true }, introTiming.counterReveal)
+  later(startCounter, introTiming.counterStart)
+})
+
+onBeforeUnmount(() => {
+  timers.forEach(clearTimeout)
+  cancelAnimationFrame(frame)
+})
+
+useSeoMeta({
+  title: 'OZERO Seoul Edition | Aramco Korea Championship',
+  description: 'A private OZERO Seoul Edition invitation for guests of the Aramco Korea Championship.',
+  robots: 'noindex, nofollow, noarchive',
+})
 </script>
+
 <template>
-  <VipShell class="invitation-page" :cover="phase === 'closed'" :class="{ 'invitation-closed': phase === 'closed' }">
-  <section v-if="phase !== 'open'" id="gate" class="gate" :class="{ opening: phase === 'opening' }" :inert="phase === 'opening'" aria-labelledby="gate-title">
-    <div class="cover-panel left" aria-hidden="true" @transitionend.self="onCoverTransitionEnd"/><div class="cover-panel right" aria-hidden="true"/>
-    <div class="gate-content">
-      <p class="gate-kicker" lang="en"><span>ARAMCO KOREA CHAMPIONSHIP</span><span>PIF GLOBAL SERIES · 2026</span></p>
-      <h1 id="gate-title" class="serif"><span class="en">Reserved<br>for you</span><span class="ko">오직 당신을<br>위한 초대</span></h1>
-      <div class="seal-wrap">
-        <VipSeal ref="sealRef" :label="copy.open" :disabled="phase !== 'closed'" @open="openInvitation" />
+  <VipShell class="seoul-invitation" :class="{ 'is-preloading': introStage === 'loading', 'is-revealing': introStage === 'exiting' }">
+    <main
+      v-if="introStage !== 'finished'"
+      class="intro-loader"
+      :class="{
+        'is-logo-active': logoActive,
+        'is-copy-active': copyActive,
+        'is-counter-active': counterActive,
+        'is-access-confirmed': accessConfirmed,
+        'is-exiting': introStage === 'exiting',
+      }"
+      :style="{ '--loader-progress': progress }"
+      aria-label="Loading the OZERO Seoul Edition invitation"
+    >
+      <div class="intro-loader__background" />
+      <div class="intro-loader__grid">
+        <div class="intro-loader__logo">
+          <NuxtImg class="intro-loader__logo-image" src="/logo/logo.svg" alt="" width="180" height="64" />
+        </div>
+        <div class="intro-loader__message">
+          <div class="intro-loader__line" />
+          <h1 class="intro-loader__words" lang="en"><span>Aramco Korea</span><span>Championship</span></h1>
+          <p class="intro-loader__date">Seoul · 2026</p>
+        </div>
+        <p class="intro-loader__count">{{ counter }}</p>
       </div>
-      <p id="gesture-hint" class="gesture-hint"><span class="en">Trace to reveal</span><span class="ko">원을 따라 초대장을 여세요.</span></p>
-      <button id="direct-open" class="direct-open" type="button" @click="openInvitation"><span><span class="en">OPEN INVITAION</span><span class="ko">입장하기</span></span><span class="arrow" aria-hidden="true">↗</span></button>
-    </div>
-    <div class="gate-foot"><span lang="en">ARAMCO KOREA<br>CHAMPIONSHIP 2026</span><span class="right-note" lang="en">07 — 11 OCTOBER<br>NEW KOREA COUNTRY CLUB</span></div>
-  </section>
-  <!-- Keep the hidden letter mounted so its initial styles and product image are ready before opening. -->
-  <main id="letter" class="letter" :class="{ visible: phase !== 'closed' }" :inert="phase !== 'open'" :aria-hidden="phase !== 'open'" aria-labelledby="letter-title">
-    <div class="stationery-head">
-      <p class="letter-event" lang="en">ARAMCO KOREA CHAMPIONSHIP · 2026</p>
-      <div class="paper-seal" aria-hidden="true"><VipEmblem /></div>
-    </div>
-    <h1 id="letter-title" ref="letterTitle" class="serif" tabindex="-1"><span class="en">A private<br><span class="title-secondary">viewing</span></span><span class="ko">오직 당신을 위한,<br><span class="title-secondary">특별한 초대.</span></span></h1>
-    <div class="letter-body">
-      <div class="message">
-        <p class="salutation"><span class="en">To our distinguished guest,</span><span class="ko">소중한 귀빈 여러분께,</span></p>
-        <p class="body-copy"><span class="en">As our invited guest at the Aramco Korea Championship, you are warmly invited to purchase this exclusive OZERO selection.<br> A privilege reserved for the occasion, and for you.</span><span class="ko">아람코 코리아 챔피언십에 함께해 주신 귀빈께<br> OZERO 한정 상품을 구매하실 수 있는<br> 특별한 기회를 드립니다.</span></p>
-        <p class="signoff"><span class="en">With warm regards,</span><span class="ko">감사의 마음을 담아,</span><strong lang="en">OZERO</strong></p>
-    <NuxtLink id="purchase" class="purchase purchase-explore" :to="boutiquePath"><span class="en">EXPLORE</span><span class="ko">전용 구매 페이지로 이동</span><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10h19m-6-6 6 6-6 6"/></svg></NuxtLink>
-    <p class="purchase-note"><span class="en">Exclusive purchase access for invited guests.</span><span class="ko">초대받은 귀빈만을 위한 특별 구매 기회.</span></p>
+    </main>
+
+    <main class="seoul-page" :inert="introStage !== 'finished'" :aria-hidden="introStage !== 'finished'" aria-labelledby="seoul-title">
+      <div class="seoul-page__inner">
+        <div class="seoul-page__overline"><span lang="en">ARAMCO KOREA CHAMPIONSHIP</span><span lang="en">SEOUL · 2026</span></div>
+        <div class="seoul-page__layout">
+          <div class="seoul-page__editorial">
+            <p class="seoul-page__eyebrow" lang="en">OZERO × PIF GLOBAL SERIES</p>
+            <h1 id="seoul-title" ref="title" tabindex="-1"><span lang="en">OZERO</span><span class="en">Seoul Edition</span><span class="ko">서울 에디션</span></h1>
+            <div class="seoul-page__copy">
+              <p class="seoul-page__greeting en">To our guests in Seoul,</p>
+              <p class="seoul-page__greeting ko">서울에서 함께한 여러분께,</p>
+              <p class="en">A small reminder of the time we shared at the championship. The OZERO Seoul Edition was created for guests who received a card in Seoul.</p>
+              <p class="ko">대회에서 함께한 시간을 오래 간직할 수 있도록 준비했습니다. OZERO 서울 에디션은 현장에서 카드를 받으신 분들을 위해 만들어졌습니다.</p>
+              <p class="en">Thank you for being part of it.</p>
+              <p class="ko">함께해 주셔서 감사합니다.</p>
+              <p class="seoul-page__signature" lang="en">OZERO</p>
+            </div>
+            <NuxtLink class="seoul-page__cta" :to="boutiquePath"><span class="en">Explore the Seoul Edition</span><span class="ko">서울 에디션 보기</span><span aria-hidden="true">↗</span></NuxtLink>
+            <p class="seoul-page__cta-note"><span class="en">Product details, sizes and price on the next page.</span><span class="ko">다음 페이지에서 상품 정보, 사이즈와 가격을 확인하실 수 있습니다.</span></p>
+          </div>
+          <figure class="seoul-page__product">
+            <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" :alt="language === 'ko' ? 'OZERO 서울 에디션 블랙 Cabretta Leather 골프 장갑' : 'OZERO Seoul Edition black Cabretta Leather golf glove'" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
+            <figcaption><span class="en">Cabretta Leather golf glove · Seoul Edition</span><span class="ko">Cabretta Leather 골프 장갑 · 서울 에디션</span></figcaption>
+          </figure>
+        </div>
+        <footer class="seoul-page__footer"><span lang="en">07 — 11 OCTOBER 2026<br>NEW KOREA COUNTRY CLUB</span><span lang="en">© OZERO 2026</span></footer>
       </div>
-      <figure class="selection"><NuxtImg id="glove" preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO black golf glove"  width="488" height="652" sizes="166px md:244px" /><figcaption><span class="en"><span class="selection-product-name">OZERO Golf Glove</span>Microfiber<span class="selection-description">Fine perforations. Seams placed outward for a smooth feel against the skin.</span></span><span class="ko">OZERO 골프 장갑 · 블랙</span><span class="sub" lang="en">THE PRIVATE SELECTION</span></figcaption></figure>
-    </div>
-    <footer class="letter-foot"><span lang="en">07 — 11 OCTOBER 2026<br>NEW KOREA COUNTRY CLUB</span><span lang="en">© OZERO 2026</span><button id="replay" class="replay" type="button" @click="replay"><span class="en">Revisit your invitation ↗</span><span class="ko">초대장 다시 보기 ↗</span></button></footer>
-  </main>
-    <p class="sr-only" aria-live="polite">{{ phase === 'open' ? copy.opened : '' }}</p>
+    </main>
+    <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? (language === 'ko' ? '서울 에디션 초대장이 열렸습니다.' : 'Your Seoul Edition invitation is ready.') : '' }}</p>
   </VipShell>
 </template>
