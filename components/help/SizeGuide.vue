@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { SizeGuideCategory, SizeGuideGroup, SizeGuideUnit } from '~~/types/size-guide'
 
-const props = defineProps<{ compact?: boolean, groups: readonly SizeGuideGroup[], loading?: boolean, error?: boolean }>()
+const props = defineProps<{ compact?: boolean, groups: readonly SizeGuideGroup[], loading?: boolean, error?: boolean, initialCategory?: SizeGuideCategory }>()
 defineEmits<{ retry: [] }>()
 const { t } = useI18n()
 const unit = ref<SizeGuideUnit>('metric')
 const tab = ref('chart')
-const category = ref<SizeGuideCategory>('children')
+const category = ref<SizeGuideCategory>(props.initialCategory ?? 'children')
 const group = computed(() => props.groups.find(item => item.id === category.value))
 watch(() => props.groups, (groups) => {
   if (!groups.some(item => item.id === category.value) && groups[0]) category.value = groups[0].id

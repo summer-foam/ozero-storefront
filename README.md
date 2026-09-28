@@ -4,7 +4,7 @@
 
 Aramco Korea Championship VVIP 邀请页及独立购买页已恢复到当前分支：`/private/aramco-korea`、`/private/aramco-korea/boutique`。支持韩英语言检测、参考稿式自动开场动画和 Shopify 商品购买，页面禁止索引。恢复范围与预览方式见 [活动页说明](docs/aramco-vip-preview.md)。正式站需部署包含此次改动的版本后才会出现这些路由。
 
-2026-09-28 的活动页已按 `design/ozero-aramco-invitation.html` 重做开场：保留参考稿的 Logo、赛事标题、数字进度及淡出顺序，正常播放时长调整为约 5 秒；邀请内容页和独立购买页统一采用浅灰底色、赛事细线、标题层级与苔绿购买入口。现有商品选择与购物袋流程继续沿用。设计及持卡资格说明见 [活动页说明](docs/aramco-vip-preview.md#2026-09-28-参考开场与第二页重做)。
+2026-09-28 的活动页已按 `design/ozero-aramco-invitation.html` 重做开场：保留参考稿的 Logo、赛事标题、数字进度及淡出顺序，正常播放时长调整为约 5 秒；邀请内容页和独立购买页统一采用浅灰底色、赛事细线、标题层级与苔绿购买入口。购买页尺码选择旁复用全站 Size Chart，可查看 22–25 码对应的尺码表；现有商品选择与购物袋流程继续沿用。设计及持卡资格说明见 [活动页说明](docs/aramco-vip-preview.md#2026-09-28-参考开场与第二页重做)。
 
 活动页当前材质展示文案已改回 Microfiber，与 Shopify 商品 TD-005 的标题和资料一致；仅调整前端展示，商品数据未修改，详见 [活动页说明](docs/aramco-vip-preview.md#2026-09-28-材质展示文案)。
 

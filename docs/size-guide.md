@@ -24,7 +24,7 @@
 
 ## 组件与交互
 
-- `components/help/SizeChart.vue`：Nuxt UI `UModal`，默认插槽提供触发按钮，保留焦点锁定、Escape／遮罩／关闭按钮退出和触发器焦点返回。桌面最大宽 750px，手机全屏，正文可滚动，跳转路由后关闭。
+- `components/help/SizeChart.vue`：Nuxt UI `UModal`，默认插槽提供触发按钮，保留焦点锁定、Escape／遮罩／关闭按钮退出和触发器焦点返回。桌面最大宽 750px，手机全屏，正文可滚动，跳转路由后关闭。可选 `initialCategory` 指定弹窗初始分类；活动购买页传 `men`，其他入口仍默认儿童组。
 - `components/help/SizeGuide.vue`：默认展示三组完整表格与测量说明；`compact` 模式提供尺码表／测量方法标签及三组分类按钮。分类和单位使用本地状态，切换标签保留单位与分类。
 - `SizeGuideTable.vue`：语义化表格，共享数据与换算方法。无需依赖 API。
 - `SizeGuideUnits.vue`：公制／英制切换。

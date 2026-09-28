@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { SizeGuideCategory } from '~~/types/size-guide'
+
+defineProps<{ initialCategory?: SizeGuideCategory }>()
 const open = ref(false)
 const route = useRoute()
 const { groups, loading, error, load, refresh } = useSizeGuide()
@@ -30,7 +33,7 @@ watch(() => route.fullPath, () => { open.value = false })
       {{ $t('commerce.sizing.chart') }}
     </button>
     <template #body>
-      <SizeGuide compact :groups="groups" :loading="loading" :error="error" @retry="refresh" />
+      <SizeGuide compact :groups="groups" :loading="loading" :error="error" :initial-category="initialCategory" @retry="refresh" />
     </template>
     <template #footer>
       <NuxtLinkLocale to="/size-guide" class="flex min-h-10 items-center justify-between gap-4 text-sm font-semibold transition-colors hover:text-brand" @click="open = false">

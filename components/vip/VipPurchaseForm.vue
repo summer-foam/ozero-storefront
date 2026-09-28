@@ -22,12 +22,17 @@ function adjust(amount: number) { emit('quantity', props.purchase.quantity + amo
         </button>
       </div>
     </fieldset>
-    <fieldset v-if="product.sizes.length" :disabled="disabled">
-      <legend>{{ copy.size }}</legend>
-      <div class="vip-size-options">
-        <button v-for="size in product.sizes" :key="size.id" type="button" :aria-pressed="purchase.selectedSize === size.id" :disabled="purchase.unavailableSizes.includes(size.id)" @click="setSize(size.id)">{{ size.label }}</button>
+    <div v-if="product.sizes.length" class="vip-size-section">
+      <div class="vip-size-heading">
+        <span id="vip-size-label">{{ copy.size }}</span>
+        <SizeChart initial-category="men" />
       </div>
-    </fieldset>
+      <fieldset :disabled="disabled" aria-labelledby="vip-size-label">
+        <div class="vip-size-options">
+          <button v-for="size in product.sizes" :key="size.id" type="button" :aria-pressed="purchase.selectedSize === size.id" :disabled="purchase.unavailableSizes.includes(size.id)" @click="setSize(size.id)">{{ size.label }}</button>
+        </div>
+      </fieldset>
+    </div>
     <div class="vip-quantity-row">
       <span id="vip-quantity-label">{{ copy.quantity }}</span>
       <div class="vip-quantity" role="group" aria-labelledby="vip-quantity-label">
@@ -42,3 +47,17 @@ function adjust(amount: number) { emit('quantity', props.purchase.quantity + amo
     <p class="purchase-note">{{ copy.shipping }}</p>
   </form>
 </template>
+<style scoped>
+.vip-size-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.vip-size-heading :deep(button) {
+  color: #46513e;
+}
+</style>
