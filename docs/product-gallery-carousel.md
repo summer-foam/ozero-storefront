@@ -3,7 +3,7 @@
 商品详情页（PDP）左侧的商品图展示区，组件位于 `components/product/ProductGallery.vue`，在 `app/pages/product/[slug].vue` 中使用：
 
 ```vue
-<ProductGallery :images="product.images" :alt="product.title" />
+<ProductGallery :images="galleryImages" :alt="product.title" />
 ```
 
 ## Props
@@ -13,7 +13,7 @@
 | `images` | `string[]` | 商品图 URL 列表，来自 `ProductDetail.images`（已由 `services/adapters` 归一化，组件不直接访问后端字段） |
 | `alt` | `string` | 图片 alt 基础文案，渲染为 `${alt} — ${index + 1}` |
 
-Props 保持稳定，页面无需改动即可复用。
+页面从稳定的 `ProductDetail.images` 构造 `galleryImages`。选中带图片的变体时，该图片会排到第一张；图册重置到首图，避免指示器停在旧位置。组件仍只接收 `string[]`，不读取后端字段。
 
 ## 行为与实现
 
@@ -25,6 +25,7 @@ Props 保持稳定，页面无需改动即可复用。
 - **尺寸（上限 + 保持比例）**：外层容器 `max-w-[660px]`，slide 使用 `aspect-[22/27]`（即 **660 : 810**）。
   - 桌面端最大 **660 × 810px**。
   - 移动端撑满列宽，高度按 22:27 比例自动计算，不溢出。
+- **页面布局**：PDP 主区回到最大 1430px 的容器，桌面采用 `1.5fr / 1fr` 两栏与 48px 间距；手机端图片与购买区留 16px 页面边距。主图不再被拆成双列 4:5 网格。
 - **图片**：`<NuxtImg>` + `object-cover`，`sizes="100vw md:660px"`。这是 Nuxt Image 的 breakpoint 语法：移动端使用容器全宽，`md` 起最大 660px；不能传入 CSS media-query 字符串，否则图片会被错误地生成成 `w_2` 的代理地址并放大成纯色。首图 `eager` 加载并 `preload`（优化 LCP），其余 `lazy`。
 - **空状态**：`images` 为空时渲染相同 22:27 比例的灰色占位块，避免布局跳动。
 
@@ -55,11 +56,11 @@ Props 保持稳定，页面无需改动即可复用。
 - 桌面缩略图横排于主图下方（而非左侧竖排），保留主图最大展示宽度。
 - 缩放采用「点击 → 全屏灯箱」而非 hover 放大镜，桌面与移动端体验一致，且移动端也可缩放看大图。
 - 全程复用 `@nuxt/ui`（`UCarousel` / `UModal` / `UIcon`），**未引入新依赖**。
-- 仅改动该组件，PDP 页面与数据分层（composable / api / adapter / types）均不受影响。
+- 2026-09-29 从提交 `9148557` 前恢复图册展示；同步调整 PDP 图册所在布局，保留现有变体图片联动。数据分层（composable / api / adapter / types）未改动。
 
 ## 回归测试
 
-`test/unit/components/product/ProductGallery.test.ts` 覆盖关闭状态不挂载灯箱、灯箱图片切换的淡入淡出状态、首图预加载/后续图懒加载，以及拖拽防误触与键盘打开灯箱：
+`test/unit/components/product/ProductGallery.test.ts` 覆盖桌面点击主图打开灯箱、主轮播与缩略图、变体图片顺序变化时回到首图、灯箱关闭后主轮播跟随选中图片、关闭状态不挂载灯箱、灯箱图片切换的淡入淡出状态、首图预加载/后续图懒加载，以及拖拽防误触与键盘打开灯箱：
 
 ```bash
 pnpm test -- test/unit/components/product/ProductGallery.test.ts

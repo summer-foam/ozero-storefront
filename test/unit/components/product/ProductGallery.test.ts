@@ -1,12 +1,9 @@
 // @vitest-environment nuxt
 
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, ref, type PropType } from 'vue'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { defineComponent, h, type PropType } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
 import ProductGallery from '~~/components/product/ProductGallery.vue'
-const viewport = vi.hoisted(() => ({ desktop: false }))
-mockNuxtImport('useMediaQuery', () => () => ref(viewport.desktop))
 
 const CarouselStub = defineComponent({
   name: 'UCarousel',
@@ -47,19 +44,53 @@ const stubs = {
 }
 
 describe('ProductGallery', () => {
-  beforeEach(() => {
-    viewport.desktop = false
-  })
-
-  it('zooms desktop images in place and closes zoom with Escape', async () => {
-    viewport.desktop = true
+  it('opens the fullscreen gallery when the desktop main image is clicked', async () => {
     const wrapper = mount(ProductGallery, { props: { images: ['/one.jpg'], alt: 'Winter glove' }, global: { stubs } })
     await wrapper.get('[aria-label="Zoom Winter glove — image 1"]').trigger('click', { detail: 0 })
-    expect(wrapper.find('[data-test="lightbox"]').exists()).toBe(false)
-    expect(wrapper.get('button').attributes('aria-pressed')).toBe('true')
-    await wrapper.get('button').trigger('keydown', { key: 'Escape' })
-    expect(wrapper.get('button').attributes('aria-pressed')).toBe('false')
+    expect(wrapper.find('[data-test="lightbox"]').exists()).toBe(true)
   })
+
+  it('uses a main carousel and lets a thumbnail select its image', async () => {
+    const wrapper = mount(ProductGallery, {
+      props: { images: ['/one.jpg', '/two.jpg'], alt: 'Winter glove' },
+      global: { stubs },
+    })
+
+    expect(wrapper.findAllComponents(CarouselStub)).toHaveLength(1)
+    const thumbnail = wrapper.get('[aria-label="View image 2"]')
+    await thumbnail.trigger('click')
+    expect(thumbnail.attributes('aria-current')).toBe('true')
+  })
+
+  it('returns to the first image when the selected variant changes the gallery order', async () => {
+    const wrapper = mount(ProductGallery, {
+      props: { images: ['/one.jpg', '/two.jpg'], alt: 'Winter glove' },
+      global: { stubs },
+    })
+    wrapper.findComponent(CarouselStub).vm.$emit('select', 1)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[aria-label="Go to image 2"]').attributes('aria-current')).toBe('true')
+
+    await wrapper.setProps({ images: ['/variant.jpg', '/one.jpg', '/two.jpg'] })
+    expect(wrapper.get('[aria-label="Go to image 1"]').attributes('aria-current')).toBe('true')
+  })
+
+  it('moves the main carousel to the image chosen in the fullscreen gallery', async () => {
+    const wrapper = mount(ProductGallery, {
+      props: { images: ['/one.jpg', '/two.jpg'], alt: 'Winter glove' },
+      global: { stubs },
+    })
+    const mainCarousel = wrapper.findComponent(CarouselStub)
+    const mainApi = (mainCarousel.vm as unknown as { $: { exposed: { emblaApi: { scrollTo: (index: number) => void } } } }).$.exposed.emblaApi
+    const scrollTo = vi.spyOn(mainApi, 'scrollTo')
+
+    await wrapper.get('[aria-label="Zoom Winter glove — image 1"]').trigger('click', { detail: 0 })
+    wrapper.findAllComponents(CarouselStub).at(-1)?.vm.$emit('select', 1)
+    await wrapper.get('[aria-label="Close"]').trigger('click')
+
+    expect(scrollTo).toHaveBeenCalledWith(1)
+  })
+
   it('keeps the fullscreen carousel mounted until its exit transition completes', async () => {
     const wrapper = mount(ProductGallery, {
       props: { images: ['/one.jpg', '/two.jpg'], alt: 'Winter glove' },

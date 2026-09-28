@@ -280,17 +280,17 @@ useHead(() => {
 
 <style scoped>
 .pdp-page { color: #333; }
-.pdp-breadcrumb { max-width: 1800px; margin: auto; padding: 24px 48px; }
+.pdp-breadcrumb { width: min(100% - 2rem, 1430px); margin: auto; padding: 24px 0; }
 .pdp-main { max-width: 1800px; margin: auto; }
-.pdp-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+.pdp-layout { display: grid; width: min(100% - 2rem, 1430px); margin-inline: auto; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; align-items: start; }
 .pdp-panel { padding: 0 clamp(24px, 3.33vw, 60px) 48px; min-width: 0; }
 .pdp-mobile-summary { display: none; }
 #product-reviews { scroll-margin-top: 150px; }
 @media (max-width: 900px) {
-  .pdp-breadcrumb { padding: 16px; }
+  .pdp-breadcrumb { padding: 16px 0; }
   .pdp-layout { display: block; }
   .pdp-mobile-summary { display: block; padding: 4px 16px 20px; }
-  .pdp-panel { padding: 20px 16px 40px; }
+  .pdp-panel { padding: 20px 0 40px; }
   #product-reviews { scroll-margin-top: 70px; }
 }
 </style>
