@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+顶栏分类固定为 **Sport、Winter、Work、Beanie & Scarf**，桌面和手机菜单使用相同顺序；分类路由与数据来源见 [顶栏主导航](docs/app-header-navigation.md)。
+
 > 2026-09-21 邮件收敛已上线（`a9f9dc6`）：Shopify 负责认证、原生邮箱换绑和订单通知，营销继续使用 Flow + Messaging；Contact 已切换到 Resend `updates.ozero.com`。验收与回滚见 [邮件服务收敛记录](docs/email-services.md)。Plunk 暂保留回滚，Mailu 和共用 SES 保留，到货提醒继续关闭。
 
 Aramco Korea Championship VVIP 邀请页及独立购买页已恢复到当前分支：`/private/aramco-korea`、`/private/aramco-korea/boutique`。支持韩英语言检测、参考稿式自动开场动画和 Shopify 商品购买，页面禁止索引。恢复范围与预览方式见 [活动页说明](docs/aramco-vip-preview.md)。正式站需部署包含此次改动的版本后才会出现这些路由。

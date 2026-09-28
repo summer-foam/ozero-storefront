@@ -1,19 +1,12 @@
 import type { SiteChromeContent } from '~~/types/navigation'
+import { getHeaderCategoryLinks } from '~~/config/header-navigation'
 
 const fallback: SiteChromeContent = {
   announcements: [
     { id: 'social', text: 'Post on socials, unlock exclusive discounts', subText: '', textColor: '', cta: { to: '/blog', external: false } },
     { id: 'returns', text: 'Free 30-day returns, no questions asked', subText: '', textColor: '', cta: null },
   ],
-  headerLinks: [
-    { id: 'women', label: 'Women', to: '/collections/women', external: false, children: [], accent: false },
-    { id: 'men', label: 'Men', to: '/collections/men', external: false, children: [], accent: false },
-    { id: 'beanie-scarf', label: 'Beanie & Scarf', to: '/collections/beanie-scarf', external: false, children: [], accent: false },
-    { id: 'sport', label: 'Sport', to: '/collections/sport', external: false, children: [], accent: false },
-    { id: 'work', label: 'Work', to: '/collections/work', external: false, children: [], accent: false },
-    { id: 'sale', label: 'Sale', to: '/collections/sale', external: false, children: [], accent: true },
-    { id: 'blog', label: 'Blog', to: '/blog', external: false, children: [], accent: false },
-  ],
+  headerLinks: getHeaderCategoryLinks(),
   footerGroups: [
     {
       id: 'shop',

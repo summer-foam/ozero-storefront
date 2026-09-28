@@ -30,6 +30,13 @@ vi.mock('~~/services/api/shopify-content', async (importOriginal) => {
 })
 
 describe('useSiteChrome', () => {
+  const expectedHeaderLinks = [
+    ['Sport', '/collections/sport'],
+    ['Winter', '/collections/winter-gloves'],
+    ['Work', '/collections/work'],
+    ['Beanie & Scarf', '/collections/beanie-scarf'],
+  ]
+
   beforeEach(async () => {
     siteChromeMocks.getShopifySiteChrome.mockReset().mockResolvedValue({
       announcements: [{ id: 'shipping', text: 'Shopify shipping', subText: '', textColor: '', cta: null }],
@@ -43,11 +50,11 @@ describe('useSiteChrome', () => {
     await clearNuxtData('site-chrome:US:en-US:USD')
   })
 
-  it('exposes Shopify announcements and menus', async () => {
+  it('exposes Shopify announcements and the fixed collection navigation', async () => {
     const chrome = await useSiteChrome()
 
     expect(chrome.announcements.value[0]?.text).toBe('Shopify shipping')
-    expect(chrome.headerLinks.value[0]?.label).toBe('Shop all')
+    expect(chrome.headerLinks.value.map(({ label, to }) => [label, to])).toEqual(expectedHeaderLinks)
     expect(chrome.footerGroups.value[0]?.title).toBe('Help')
   })
 
@@ -62,7 +69,7 @@ describe('useSiteChrome', () => {
     const chrome = await useSiteChrome()
 
     expect(chrome.announcements.value).toEqual([])
-    expect(chrome.headerLinks.value).toEqual([{ ...shop, children: [] }])
+    expect(chrome.headerLinks.value.map(({ label, to }) => [label, to])).toEqual(expectedHeaderLinks)
     expect(chrome.footerGroups.value).toEqual([])
   })
 
@@ -77,7 +84,7 @@ describe('useSiteChrome', () => {
     const chrome = await useSiteChrome()
 
     expect(chrome.announcements.value.map(item => item.id)).toEqual(['returns'])
-    expect(chrome.headerLinks.value.map(item => item.label)).toEqual(['New'])
+    expect(chrome.headerLinks.value.map(({ label, to }) => [label, to])).toEqual(expectedHeaderLinks)
     expect(chrome.footerGroups.value.map(group => group.title)).toEqual(['Shop', 'Help', 'Company'])
   })
 
@@ -88,7 +95,7 @@ describe('useSiteChrome', () => {
     const chrome = await useSiteChrome()
 
     expect(chrome.announcements.value.map(item => item.id)).toEqual(['returns'])
-    expect(chrome.headerLinks.value).not.toHaveLength(0)
+    expect(chrome.headerLinks.value.map(({ label, to }) => [label, to])).toEqual(expectedHeaderLinks)
     expect(chrome.footerGroups.value).not.toHaveLength(0)
     expect(chrome.headerLinks.value.some(item => item.to === '/blog')).toBe(false)
     expect(chrome.footerGroups.value.flatMap(group => group.links).some(item => item.to === '/blog')).toBe(false)

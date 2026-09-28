@@ -1,5 +1,20 @@
 # 顶栏主导航布局
 
+## 分类链接
+
+桌面顶栏与手机菜单共用以下四个分类，顺序固定：
+
+| 显示名称 | 分类路由 |
+|---|---|
+| Sport | `/collections/sport` |
+| Winter | `/collections/winter-gloves` |
+| Work | `/collections/work` |
+| Beanie & Scarf | `/collections/beanie-scarf` |
+
+链接定义在 `config/header-navigation.ts`。`useSiteChrome()` 在输出给布局前使用这组链接，因此 Shopify 菜单内容和本地备用数据都不会改变顶栏分类。Shopify 的公告和页脚菜单仍按原有数据流读取。Nuxt 的 `localePath()` 为分类路由添加当前语言前缀；分类名称保持上述英文文案。修改分类时需检查目标集合路由是否存在；相关测试位于 `test/unit/composables/useSiteChrome.test.ts`。
+
+## 布局
+
 `components/layout/AppHeader.vue` 使用响应式布局保证主导航相对顶栏容器居中：
 
 - 小于 `md` 时继续使用 `flex` 与 `justify-between`，保持移动端 Logo 和操作按钮布局。

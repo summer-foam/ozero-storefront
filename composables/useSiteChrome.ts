@@ -3,6 +3,7 @@ import type { FooterMenuGroup, SiteMenuLink } from '~~/types/navigation'
 import { getShopifySiteChrome } from '~~/services/api/shopify-content'
 import { getSiteChromeFallback } from '~~/services/mock/site-chrome.mock'
 import { filterBlogContent } from '~~/utils/blog-visibility'
+import { getHeaderCategoryLinks } from '~~/config/header-navigation'
 
 export async function useSiteChrome() {
   const storefront = useStorefrontMarket()
@@ -22,7 +23,10 @@ export async function useSiteChrome() {
     { watch: [storefront.market] },
   )
 
-  const visibleContent = computed(() => filterBlogContent(data.value ?? fallback))
+  const visibleContent = computed(() => ({
+    ...filterBlogContent(data.value ?? fallback),
+    headerLinks: getHeaderCategoryLinks(),
+  }))
   const announcements = computed<Announcement[]>(() => visibleContent.value.announcements)
   const headerLinks = computed<SiteMenuLink[]>(() => visibleContent.value.headerLinks)
   const footerGroups = computed<FooterMenuGroup[]>(() => visibleContent.value.footerGroups)
