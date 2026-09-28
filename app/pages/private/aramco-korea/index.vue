@@ -18,11 +18,11 @@ let frame = 0
 
 const introTiming = {
   logoStart: 320,
-  copyStart: 850,
-  counterReveal: 1550,
-  counterStart: 1900,
+  copyStart: 1050,
+  counterReveal: 2250,
+  counterStart: 2600,
   counterDuration: 520,
-  accessHold: 500,
+  accessHold: 1000,
   exitDuration: 800,
 } as const
 
@@ -137,8 +137,8 @@ useSeoMeta({
             <p class="seoul-page__cta-note"><span class="en">Product details, sizes and price on the next page.</span><span class="ko">다음 페이지에서 상품 정보, 사이즈와 가격을 확인하실 수 있습니다.</span></p>
           </div>
           <figure class="seoul-page__product">
-            <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" :alt="language === 'ko' ? 'OZERO 서울 에디션 블랙 Cabretta Leather 골프 장갑' : 'OZERO Seoul Edition black Cabretta Leather golf glove'" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
-            <figcaption><span class="en">Cabretta Leather golf glove · Seoul Edition</span><span class="ko">Cabretta Leather 골프 장갑 · 서울 에디션</span></figcaption>
+            <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" :alt="language === 'ko' ? 'OZERO 서울 에디션 블랙 Microfiber 골프 장갑' : 'OZERO Seoul Edition black Microfiber golf glove'" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
+            <figcaption><span class="en">Microfiber golf glove · Seoul Edition</span><span class="ko">Microfiber 골프 장갑 · 서울 에디션</span></figcaption>
           </figure>
         </div>
         <footer class="seoul-page__footer"><span lang="en">07 — 11 OCTOBER 2026<br>NEW KOREA COUNTRY CLUB</span><span lang="en">© OZERO 2026</span></footer>

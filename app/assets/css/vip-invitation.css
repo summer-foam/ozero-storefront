@@ -178,7 +178,7 @@
 
 .seoul-invitation .intro-loader.is-logo-active .intro-loader__logo-image {
   opacity: 1;
-  animation: intro-logo-reveal 1.9s cubic-bezier(.165,.84,.44,1) forwards;
+  animation: intro-logo-reveal 2.2s cubic-bezier(.165,.84,.44,1) forwards;
 }
 
 .seoul-invitation .intro-loader.is-copy-active .intro-loader__words span,

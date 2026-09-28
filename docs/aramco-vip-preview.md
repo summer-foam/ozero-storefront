@@ -358,7 +358,7 @@ npx --yes @playwright/cli -s=vip-fix close
 
 ## 2026-09-28 参考开场与第二页重做
 
-按最新方向，邀请入口改为自动播放 `design/ozero-aramco-invitation.html` 的开场：浅灰背景、OZERO Logo 横向揭示、Aramco Korea Championship 逐行显现、0–100 数字及细线进度、Seoul · 2026 停留、淡出。各段延迟与参考稿相同，正常播放约 3.8 秒；系统设置减少动态效果时直接进入内容页。由购买页返回时通过 `?view=invitation` 直接显示内容页。
+按最新方向，邀请入口改为自动播放 `design/ozero-aramco-invitation.html` 的开场：浅灰背景、OZERO Logo 横向揭示、Aramco Korea Championship 逐行显现、0–100 数字及细线进度、Seoul · 2026 停留、淡出。视觉顺序沿用参考稿；按后续要求延长 Logo 揭示、赛事标题展示和结尾定格，正常播放约 5 秒。系统设置减少动态效果时直接进入内容页；由购买页返回时通过 `?view=invitation` 直接显示内容页。
 
 第二页采用浅灰色背景 `#EEEEEC`，保留参考稿的苔绿、字体层级与产品焦点，重新编排为简洁的双栏产品展示；手机改为标题、产品、短笺、入口的单栏顺序。移除了印章描圈及纸张边框。韩英切换、商品图预加载、独立购买页、价格尺码和购物袋流程继续使用现有实现。此前的“视觉与文案融合”段落记录的是这一版之前的状态。
 
@@ -370,9 +370,11 @@ npx --yes @playwright/cli -s=vip-fix close
 
 ## 2026-09-28 材质展示文案
 
-按用户明确选择，只修改活动页展示文案：邀请内容页的商品图注和图片替代文本、购买页的本地商品名、韩英介绍、展开详情与商品图替代文本统一写为 “Cabretta Leather”。页面不再直接渲染 Shopify 返回的 “Professional Microfiber Golf Gloves” 标题。
+此前按用户要求，仅将活动页展示文案改为 “Cabretta Leather”，没有修改商品数据。后续已将邀请内容页的商品图注和图片替代文本、购买页的本地商品名、韩英介绍、展开详情与商品图替代文本统一改回 “Microfiber”。购买页继续使用本地活动名称，不直接渲染 Shopify 返回的 “Professional Microfiber Golf Gloves” 标题。
 
-Shopify 中当前绑定的 TD-005 商品标题、描述和导入记录仍标为 Microfiber；商品数据、购物袋与结账信息未修改。发布前需核实实物材质并同步商品目录，避免页面说明与购买信息不一致。本轮定向 ESLint、`git diff --check` 通过；Chrome 核对英文邀请图注、英文购买页展开详情及韩文购买页可见文案。
+Shopify 中当前绑定的 TD-005 商品标题、描述和导入记录均标为 Microfiber；商品数据、购物袋与结账信息未修改。原始 `design/ozero-aramco-invitation.html` 参考稿保留原样。此前 Cabretta Leather 版本的定向 ESLint、`git diff --check` 和 Chrome 核对记录属于历史验证结果。
+
+改回 Microfiber 后，定向 ESLint 与 `git diff --check` 通过；本地 Chrome 已核对韩文邀请页图注与图片替代文本，以及英韩购买页的商品名、介绍和展开详情。
 
 邀请文案说明页面面向现场收到卡片的来宾。购买页当前仍可直接访问，没有卡片资格校验；页面不声称权限已经被技术限制。活动日期保留此前指定的 `07 — 11 OCTOBER 2026`，发布前需确认 7 日是否包含来宾活动。
 
