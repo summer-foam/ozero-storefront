@@ -1,7 +1,7 @@
 <template>
   <main class="bg-white text-neutral-950">
     <section class="border-b border-neutral-200 bg-neutral-100">
-      <div class="container grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-20">
+      <div class="container py-12 lg:py-20">
         <div class="max-w-2xl">
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{{ $t('content.pages.contact') }}</p>
           <h1 class="mt-5 text-4xl font-semibold leading-none tracking-tight sm:text-5xl lg:text-6xl">
@@ -26,15 +26,6 @@
               </span>
             </NuxtLinkLocale>
           </div>
-        </div>
-
-        <div class="relative min-h-[360px] overflow-hidden">
-          <NuxtImg
-            src="/generated/contact-support-winter-care.png"
-            :alt="$t('copy.customerPreparingWinterGlovesNearALaptopAnd_1vw7hhm')"
-            class="absolute inset-0 h-full w-full object-cover"
-            sizes="sm:100vw lg:55vw"
-          />
         </div>
       </div>
     </section>

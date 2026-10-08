@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+2026-09-28—29 已将核心商品表格与图片上架至 Shopify：新增 12 款、92 个 SKU、277 张商品图片，开启库存追踪并将初始库存设为 0，供领星 ERP 按 SKU 同步；48 款带测试标签的商品已删除，原有 TD-005 保留。12 款商品已按用途和适用人群匹配店铺原有 7 个合集，空的 Ski Gloves 合集及对应前端分类已删除。资料纠错、款号对应、分类映射、商品 ID 与验收记录见 [Shopify 核心商品上架记录](docs/shopify-core-product-upload-2026-09-29.md)。
+
 顶栏分类固定为 **Sport、Winter、Work、Beanie & Scarf**，桌面和手机菜单使用相同顺序；分类路由与数据来源见 [顶栏主导航](docs/app-header-navigation.md)。
 
 > 2026-09-21 邮件收敛已上线（`a9f9dc6`）：Shopify 负责认证、原生邮箱换绑和订单通知，营销继续使用 Flow + Messaging；Contact 已切换到 Resend `updates.ozero.com`。验收与回滚见 [邮件服务收敛记录](docs/email-services.md)。Plunk 暂保留回滚，Mailu 和共用 SES 保留，到货提醒继续关闭。
@@ -985,3 +987,6 @@ Plunk 原 `mail-api.ozero.com` 保留独立兼容代理，HTTPS 请求直接转�
 2026-09-24：VVIP 购买页接入 TD-005 正式商品，4 个尺码各 US$15.99、初始库存各 40，保留 Unlisted 与 noindex，详见 [正式商品导入记录](docs/aramco-vip-product-import.md)。
 
 VVIP 购买页数量选择器与标签紧邻左对齐，桌面与手机统一使用 35px 间距。
+## Contact page
+
+The `/contact` page layout is documented in [docs/contact-page.md](docs/contact-page.md).

@@ -125,7 +125,7 @@ Apifox 原始导出的 `SortBy` 定义仅列出 `[0, 1]`，且没有成员说明
 - 过滤后分页；
 - Banner、SKU、库存和规格元数据保留。
 
-Mock 环境中的营销集合使用同一注册表定义确定性聚合：`women` / `men` 聚合现有四类 fixture 商品，`ski-gloves` 复用 `winter-gloves` fixture，`beanie-scarf` / `sale` 是有效但当前为空的集合。真实后端环境不使用这些 Mock 聚合规则。
+Mock 环境中的营销集合使用同一注册表定义确定性聚合：`women` / `men` 聚合现有四类 fixture 商品，`beanie-scarf` / `sale` 是有效但当前为空的集合。真实后端环境不使用这些 Mock 聚合规则。`ski-gloves` 已从注册表移除，首页 Mock 横幅改为链接到 `winter-gloves`。
 
 fixture 的分类归属、销量、创建时间和 SKU 数据用于本地演示，不代表真实商品数据。
 

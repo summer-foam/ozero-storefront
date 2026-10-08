@@ -139,6 +139,7 @@ docs/*
 !docs/msw-testing.md
 !docs/shopify-headless-migration.md
 !docs/shopify-test-catalog.md
+!docs/shopify-core-product-upload-2026-09-29.md
 !docs/shopify-home-banner.md
 !docs/shopify-home-featured-collections.md
 !docs/home-category-images.md

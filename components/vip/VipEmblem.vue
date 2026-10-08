@@ -1,4 +1,4 @@
-<script setup lang="ts">
+ <script setup lang="ts">
 import { VIP_ASSETS } from '~~/config/vip-campaign'
 withDefaults(defineProps<{ size?: number }>(), { size: 50 })
 </script>

@@ -45,8 +45,10 @@ Nuxt 首页通过 Shopify Storefront API 读取 `home_banner` Metaobject。Banne
 | Handle | Eyebrow | Heading | Primary URL | Sort order |
 |---|---|---|---|---:|
 | `new-season` | New Season | `Engineered for\nEvery Element` | `/collections/winter-gloves` | 1 |
-| `trail-ready` | Trail Ready | `Grip Every\nSummit` | `/collections/ski-gloves` | 2 |
+| `trail-ready` | Trail Ready | `Grip Every\nSummit` | `/collections/winter-gloves` | 2 |
 | `everyday-warmth` | Everyday Warmth | `Comfort for\nthe Commute` | `/collections` | 3 |
+
+2026-09-29 删除 `ski-gloves` 合集后，`trail-ready` 的线上主按钮链接与本地 Mock 横幅同步改为 `/collections/winter-gloves`，Shopify 字段回读确认。
 
 每条记录还显式保存了 mock adapter 使用的 Primary CTA `Shop Now`、Secondary CTA `Explore All` 和 Secondary URL `/`。三张本地图片均已成为 Shopify Files 中状态为 `READY` 的图片引用；前两张为本次上传，第三张复用已有文件。
 

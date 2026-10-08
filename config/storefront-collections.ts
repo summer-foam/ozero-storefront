@@ -64,12 +64,6 @@ export const STOREFRONT_COLLECTIONS = [
     description: 'Cold-weather accessories for everyday comfort.',
     mockCategoryKeys: ['accessories'],
   },
-  {
-    slug: 'ski-gloves',
-    title: 'Ski Gloves',
-    description: 'Insulated gloves for skiing and cold mountain conditions.',
-    mockCategoryKeys: ['winter-gloves'],
-  },
 ] as const satisfies readonly StorefrontCollectionDefinition[]
 
 const storefrontCollectionsBySlug: ReadonlyMap<string, StorefrontCollectionDefinition> = new Map(
