@@ -6,7 +6,7 @@
     class="min-h-[100dvh] bg-neutral-50 outline-none"
   >
     <div class="grid min-h-[100dvh] lg:grid-cols-[minmax(0,0.95fr)_minmax(460px,1fr)]">
-      <section class="order-2 relative isolate h-44 overflow-hidden bg-neutral-950 sm:h-56 lg:order-1 lg:h-auto">
+      <section class="relative isolate hidden overflow-hidden bg-neutral-950 lg:block">
         <NuxtImg
           v-if="imageSrc"
           :src="imageSrc"
@@ -42,7 +42,7 @@
         </div>
       </section>
 
-      <section class="order-1 flex min-h-[calc(100dvh-11rem)] items-center bg-white px-5 py-10 sm:px-8 lg:order-2 lg:min-h-[100dvh] lg:px-12">
+      <section class="flex min-h-[100dvh] items-center bg-white px-5 py-10 sm:px-8 lg:px-12">
         <div class="mx-auto w-full max-w-md">
           <Transition name="auth-form" mode="out-in">
             <div :key="pageKey" data-auth-form>
