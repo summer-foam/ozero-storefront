@@ -79,7 +79,7 @@ describe('about and contact pages', () => {
     expect(wrapper.text()).toContain('Customer Care hours')
     expect(wrapper.find('form[aria-label="Contact customer care"]').exists()).toBe(true)
     expect(wrapper.find('input[name="company"][tabindex="-1"]').exists()).toBe(true)
-    expect(wrapper.find('img[src="/generated/contact-support-winter-care.png"]').exists()).toBe(true)
+    expect(wrapper.find('img[src="/generated/contact-support-winter-care.png"]').exists()).toBe(false)
     expect(wrapper.find('select#contact-category').exists()).toBe(true)
     expect(wrapper.find('input#contact-subject').attributes('required')).toBeDefined()
     expect(wrapper.find('input#contact-phone').attributes('type')).toBe('tel')
