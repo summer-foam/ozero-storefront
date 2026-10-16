@@ -44,6 +44,18 @@
 
       <section class="flex min-h-[100dvh] items-center bg-white px-5 py-10 sm:px-8 lg:px-12">
         <div class="mx-auto w-full max-w-md">
+          <UButton
+            data-auth-mobile-back
+            icon="i-lucide-arrow-left"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :aria-label="$t('copy.goBack_rcg61q')"
+            class="mb-6 -ml-2 min-h-11 text-neutral-900 lg:hidden"
+            @click="goBack"
+          >
+            {{ $t('common.actions.back') }}
+          </UButton>
           <Transition name="auth-form" mode="out-in">
             <div :key="pageKey" data-auth-form>
               <slot />

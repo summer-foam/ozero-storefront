@@ -18,6 +18,21 @@ const authShellStubs = {
 }
 
 describe('auth page transitions', () => {
+  it.each(['/login', '/register'])('keeps a mobile back action outside the hidden artwork on %s', async (route) => {
+    const wrapper = await mountSuspended(App, { route })
+    const back = wrapper.get('[data-auth-mobile-back]')
+
+    expect(back.attributes('aria-label')).toBe('Go back')
+    expect(back.classes()).toContain('lg:hidden')
+    expect(back.element.closest('.hidden')).toBeNull()
+    await back.trigger('click')
+
+    await vi.waitFor(() => {
+      expect(useRouter().currentRoute.value.path).toBe('/')
+    })
+    wrapper.unmount()
+  })
+
   it('returns home from the auth shell even when another auth route is in browser history', async () => {
     const wrapper = await mountSuspended(App, { route: '/login' })
     const router = useRouter()
