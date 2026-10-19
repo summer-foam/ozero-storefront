@@ -56,7 +56,7 @@
           />
 
           <template v-else>
-            <CollectionGrid :products="products" :loading="pending || loadingMore" :columns="filtersVisible ? 3 : 4" :analytics-list="pending ? undefined : { id: `collection:${slug}`, name: 'Collection' }" />
+            <CollectionGrid contain-images :products="products" :loading="pending || loadingMore" :columns="filtersVisible ? 3 : 4" :analytics-list="pending ? undefined : { id: `collection:${slug}`, name: 'Collection' }" />
             <LoadMoreButton
               :shown="products.length"
               :total="totalCount"

@@ -4,6 +4,7 @@
       v-for="(p, index) in products"
       :key="p.id || p.slug || index"
       :product="p"
+      :contain-image="containImages"
       :analytics-list="analyticsList"
       :analytics-index="index"
     />
@@ -17,7 +18,7 @@
 import type { ProductCard as ProductCardType } from '~~/types/product'
 import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
-const props = defineProps<{ products: ProductCardType[]; loading?: boolean; columns?: 3 | 4; analyticsList?: AnalyticsListContext }>()
+const props = defineProps<{ products: ProductCardType[]; loading?: boolean; columns?: 3 | 4; containImages?: boolean; analyticsList?: AnalyticsListContext }>()
 
 const colClass = computed(() =>
   props.columns === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4',

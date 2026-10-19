@@ -23,8 +23,9 @@
           height="1200"
           format="webp"
           quality="76"
-          class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
-          :class="product.hoverImage ? 'group-hover:opacity-0' : ''"
+          :fit="containImage ? 'contain' : undefined"
+          class="absolute inset-0 h-full w-full transition duration-500 motion-reduce:transition-none"
+          :class="[containImage ? 'object-contain' : 'object-cover group-hover:scale-105', product.hoverImage ? 'group-hover:opacity-0' : '']"
         />
         <NuxtImg
           v-if="product.hoverImage && hoverImageReady"
@@ -37,7 +38,9 @@
           height="1200"
           format="webp"
           quality="76"
-          class="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:scale-105 group-hover:opacity-100 motion-reduce:transition-none"
+          :fit="containImage ? 'contain' : undefined"
+          class="absolute inset-0 h-full w-full opacity-0 transition duration-500 group-hover:opacity-100 motion-reduce:transition-none"
+          :class="containImage ? 'object-contain' : 'object-cover group-hover:scale-105'"
         />
       </NuxtLinkLocale>
 
@@ -90,7 +93,7 @@
 import type { ProductCard } from '~~/types/product'
 import type { AnalyticsListContext } from '~~/composables/useAnalyticsList'
 
-const props = defineProps<{ product: ProductCard; analyticsList?: AnalyticsListContext; analyticsIndex?: number }>()
+const props = defineProps<{ product: ProductCard; containImage?: boolean; analyticsList?: AnalyticsListContext; analyticsIndex?: number }>()
 const analyticsElement = ref<HTMLElement | null>(null)
 const { select } = useAnalyticsList({ element: analyticsElement, product: () => props.product, list: () => props.analyticsList, index: () => props.analyticsIndex ?? 0 })
 const { format } = useCurrency()

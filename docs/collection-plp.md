@@ -6,6 +6,12 @@ Collection 包含分类入口页和单分类商品列表页：
 - `/collections/[slug]`：单分类 PLP，支持筛选、排序、Load More 和商品卡快速操作。
 - `/collections`：继续由 `nuxt.config.ts` 的 `routeRules` 301 重定向到首页。
 
+## 商品图片显示
+
+分类 PLP、Best Sellers 和 New Arrivals 列表页显式开启 `CollectionGrid` 的 `containImages`，透传至 `ProductCard` 的 `containImage`。主图和悬停替换图均采用 `object-contain`，图片服务同步使用 `fit="contain"`，避免生成缩略图时提前裁切；取消图片悬停放大，保留淡入淡出切图及 3:4 卡片比例。不同比例的图片周围可能出现留白。其他复用商品卡的位置保持默认显示方式。
+
+修改前的已提交版本保存在本地备份分支 `backup/plp-images-before-change-20261019`。
+
 ## 路由与职责
 
 | 路由 | 文件 | 功能 |

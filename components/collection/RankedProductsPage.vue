@@ -27,6 +27,7 @@
 
       <template v-else>
         <CollectionGrid
+          contain-images
           :products="products"
           :loading="pending || loadingMore"
           :analytics-list="pending ? undefined : { id: `ranking:${kind}`, name: title }"
