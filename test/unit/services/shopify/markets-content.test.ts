@@ -34,7 +34,7 @@ describe('localized catalog and content', () => {
 
   it('joins option identities by variant GID while rendering translated values', () => {
     const detail = mapShopifyProductDetail(translated, source)
-    expect(detail.colors).toEqual([{ id: 'Black', name: '검정' }])
+    expect(detail.colors).toEqual([{ id: 'Black', name: '검정', swatch: '#1a1a1a' }])
     expect(detail.sizes).toEqual([{ id: 'M', label: '중간' }])
     expect(detail.variants[0]).toMatchObject({ skuId: 'gid://shopify/ProductVariant/1', colorId: 'Black', sizeId: 'M' })
     expect(detail.descriptionHtml).toContain('<h2>제품 특징</h2>')

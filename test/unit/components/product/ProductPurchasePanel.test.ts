@@ -7,8 +7,29 @@ import ProductPurchasePanel from '~~/components/product/ProductPurchasePanel.vue
 import ProductPurchaseAction from '~~/components/product/ProductPurchaseAction.vue'
 import { ProductPurchaseKey, type ProductPurchase } from '~~/composables/useProductPurchase'
 import type { ProductDetail } from '~~/types/product'
+import { mapShopifyProductDetail } from '~~/services/adapters/shopify-product.adapter'
 
 describe('ProductPurchasePanel feedback', () => {
+  it('renders distinct catalog colors and updates selection without losing the swatches', async () => {
+    const purchase = reactive({ selectedColor: 'Black', unavailableColors: [], quantity: 1, maxQuantity: 250 })
+    const product = mapShopifyProductDetail({ options: [{ name: 'Color', values: ['Black', 'Yellow', '灰色'] }] })
+    const wrapper = mount(ProductPurchasePanel, {
+      props: { product },
+      global: {
+        provide: { [ProductPurchaseKey as symbol]: purchase },
+        stubs: { ProductSummary: true, QuantityStepper: true, ProductPurchaseAction: true, ProductDetailsList: true, ProductInformation: true },
+      },
+    })
+    expect(wrapper.get('button[aria-label="Black"]').attributes('style')).toContain('#1a1a1a')
+    const yellow = wrapper.get('button[aria-label="Yellow"]')
+    expect(yellow.attributes('style')).toContain('#f2c230')
+    expect(wrapper.get('button[aria-label="灰色"]').attributes('style')).toContain('#808080')
+    await yellow.trigger('click')
+    expect(purchase.selectedColor).toBe('Yellow')
+    expect(yellow.attributes('aria-pressed')).toBe('true')
+    expect(yellow.attributes('style')).toContain('#f2c230')
+    wrapper.unmount()
+  })
   it('keeps colour options as swatches and lets sold-out colours be selected', async () => {
     const purchase = reactive({
       selectedColor: 'navy', unavailableColors: ['pattern'], quantity: 1, maxQuantity: 250,

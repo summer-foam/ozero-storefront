@@ -1,4 +1,5 @@
 import sanitizeHtml from 'sanitize-html'
+import { productColorSwatch } from './product-color'
 import type {
   ProductCard,
   ProductColor,
@@ -45,7 +46,11 @@ export interface ShopifyProduct {
   images?: { nodes?: ShopifyImage[] | null } | null
   priceRange?: { minVariantPrice?: ShopifyMoney | null } | null
   compareAtPriceRange?: { minVariantPrice?: ShopifyMoney | null } | null
-  options?: Array<{ name?: string | null; values?: string[] | null }> | null
+  options?: Array<{
+    name?: string | null
+    values?: string[] | null
+    optionValues?: Array<{ name?: string | null; swatch?: { color?: string | null } | null }> | null
+  }> | null
   variants?: { nodes?: ShopifyProductVariant[] | null; pageInfo?: { hasNextPage: boolean; endCursor?: string | null } } | null
   seo?: { description?: string | null } | null
   media?: { nodes?: Array<ShopifyProductMedia | null> | null } | null
@@ -159,9 +164,11 @@ export function mapShopifyProductDetail(product?: ShopifyProduct | null, source:
     }
     return value
   }
+  const colorOption = source?.options?.find(option => optionNameMatches(option.name, 'color', 'colour', '颜色', '顏色'))
   const colors: ProductColor[] = optionValues(source, 'color').map(value => {
     const image = variantsOf(product).find(variant => selectedOptionValue(sourceVariants.get(variant.id) ?? variant, 'color') === value && imageUrl(variant.image))?.image
-    return { id: value, name: localizedValue(value, 'color'), ...(imageUrl(image) ? { image: imageUrl(image) } : {}) }
+    const swatch = colorOption?.optionValues?.find(option => option.name === value)?.swatch?.color || productColorSwatch(value)
+    return { id: value, name: localizedValue(value, 'color'), ...(swatch ? { swatch } : {}), ...(imageUrl(image) ? { image: imageUrl(image) } : {}) }
   })
   const sizes: ProductSize[] = optionValues(source, 'size').map(value => ({ id: value, label: localizedValue(value, 'size') }))
   const variants = variantsOf(product).map(variant => {

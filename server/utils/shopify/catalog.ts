@@ -191,7 +191,7 @@ const PRODUCT_FIELDS = (variantFirst: number, paginate = false, after = false) =
   images(first: 50) { nodes { url altText } }
   priceRange { minVariantPrice { amount currencyCode } }
   compareAtPriceRange { minVariantPrice { amount currencyCode } }
-  options { name values }
+  options { name values ${paginate ? 'optionValues { name swatch { color } }' : ''} }
   variants(first: ${variantFirst}${after ? ', after: $after' : ''}) {
     ${paginate ? 'pageInfo { hasNextPage endCursor }' : ''}
     nodes {

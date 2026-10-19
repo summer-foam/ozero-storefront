@@ -46,8 +46,23 @@ describe('Shopify product adapter', () => {
     })) } }
     const detail = mapShopifyProductDetail(localized, product)
     expect(detail.variants[0]).toMatchObject({ colorId: 'Black', image: 'https://cdn.example/black.jpg' })
-    expect(detail.colors[0]).toEqual({ id: 'Black', name: '黒', image: 'https://cdn.example/black.jpg' })
-    expect(detail.colors[1]).toEqual({ id: 'Sand', name: 'Sand' })
+    expect(detail.colors[0]).toEqual({ id: 'Black', name: '黒', swatch: '#1a1a1a', image: 'https://cdn.example/black.jpg' })
+    expect(detail.colors[1]).toEqual({ id: 'Sand', name: 'Sand', swatch: '#d2b48c' })
+  })
+  it('prefers configured Shopify colors over name fallbacks', () => {
+    const detail = mapShopifyProductDetail({ ...product, options: [
+      { name: 'Color', values: ['Black', 'Sand'], optionValues: [
+        { name: 'Sand', swatch: { color: '#bb9977' } },
+        { name: 'Black', swatch: { color: '#121212' } },
+      ] },
+    ] })
+    expect(detail.colors.map(color => color.swatch)).toEqual(['#121212', '#bb9977'])
+  })
+  it('maps unconfigured English and Chinese colors and leaves unknown names unset', () => {
+    const detail = mapShopifyProductDetail({ ...product, options: [
+      { name: 'Color', values: [' Yellow ', '黑色', 'Light Blue', '黑灰色', '浅紫色', 'Custom Pattern', 'constructor'], optionValues: [{ name: '黑色', swatch: null }] },
+    ] })
+    expect(detail.colors.map(color => color.swatch)).toEqual(['#f2c230', '#1a1a1a', '#add8e6', '#454545', '#c4a5de', undefined, undefined])
   })
   it('maps a localized Shopify product into the stable product-card contract', () => {
     expect(mapShopifyProductCard(product)).toEqual({

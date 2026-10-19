@@ -26,6 +26,20 @@
 
 2026-09-29 按现有商品图的尺寸恢复提交 `9148557` 前的图库与容器比例；保留颜色/变体选图、购买、吸附条、推荐和评价功能。下方 2026-09-16 的截图与验证记录是当时双列版本的历史记录，图库现状以 [商品图册轮播](product-gallery-carousel.md) 为准。
 
+## 颜色显示规则
+
+2026-10-19 修复商品颜色选项全部显示默认灰色的问题。线上商品接口的颜色包含 Black、Yellow、Gray、黑色、浅紫色等名称，但 Shopify adapter 原先没有输出 `ProductColor.swatch`。
+
+- 商品详情查询（包括购物车修改规格时按商品 ID 查询）读取 `options.optionValues.swatch.color`，优先使用 Shopify 配置的色值。商品列表不增加该查询字段。
+- 未配置 Shopify 色值时，`services/adapters/product-color.ts` 按原始颜色名称提供常用中英文颜色映射；英文忽略大小写、首尾空白，并兼容空格、短横线和下划线。
+- 映射使用基准商品的颜色名称，因此日文、韩文翻译不会改变色值或颜色 ID。商品图片及变体对应关系仍由原有逻辑处理。
+- 未识别的颜色名称保留现有 `#E2E2E2` 兜底。名称映射是近似显示；需要精确品牌色时在 Shopify 配置该选项的色值。透明选项使用透明背景。
+- 保留 36px 纯色圆点、选中外框及售罄划线，不把商品图片作为颜色圆点。
+
+回归检查覆盖 Shopify 色值优先、空色值回退、中英文名称、多语言颜色身份，以及购买面板实际渲染黑／黄／灰色和点击后的选中状态。命令：`pnpm test test/unit/services/shopify/product-adapter.test.ts test/unit/services/shopify/catalog.test.ts test/unit/services/shopify/markets-content.test.ts test/unit/services/shopify/product-content.test.ts test/unit/server/shopify-catalog.test.ts test/unit/components/cart/CartVariantEditor.test.ts test/unit/components/product/ProductPurchasePanel.test.ts`。
+
+本次相关 7 个测试文件、40 项测试通过，类型检查和改动范围 ESLint 通过。本地开发服务读取真实 Shopify 数据，27 款商品的 71 个颜色选项（32 个不同名称）均有色值；真实商品“浅紫色”返回 Shopify 配置的 `#b8989a`，优先于名称兜底。浏览器确认针织帽多色圆点显示不同颜色，桌面及 390px 手机宽度无横向溢出，点击黑色后选中状态正确更新，日文路由颜色显示一致。
+
 ## 保留的业务边界
 
 - 加购仍走 `useProductPurchase → cartStore.addItem`，成功打开原购物袋抽屉；失败、市场锁定、重复提交、库存限制和会员到货提醒保持原逻辑。

@@ -15,12 +15,14 @@ describe('Shopify catalog request boundary', () => {
   it('requests playable media only for PDP, keeping catalog lists lean', () => {
     const detail = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ operation: 'product', handle: 'winter-glove' }))
     expect(detail.query).toContain('media(first: 250)')
+    expect(detail.query).toContain('optionValues { name swatch { color } }')
     expect(detail.query).toContain('... on Video')
     expect(detail.query).toContain('sources { url mimeType }')
     expect(detail.query).toContain('... on ExternalVideo')
     expect(detail.query).toContain('embedUrl')
     const list = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ operation: 'products' }))
     expect(list.query).not.toContain('media(')
+    expect(list.query).not.toContain('optionValues')
   })
   it('passes structured collection filters and collection-specific sort keys', () => {
     const filters = [{ variantOption: { name: 'Color', value: 'Sand' } }, { price: { min: 12.5, max: 40 } }, { available: true }]
