@@ -54,6 +54,8 @@
 
 ## 设计取舍
 
+PDP 的 **You May Also Like** 推荐区使用独立的 `ProductRecommendationCard.vue`。推荐商品图和选颜色后的替换图均采用 `object-contain`，在原有 4:5 区域内等比完整显示；规格选择与快速加购交互保留。
+
 - 桌面缩略图横排于主图下方（而非左侧竖排），保留主图最大展示宽度。
 - 缩放采用「点击 → 全屏灯箱」而非 hover 放大镜，桌面与移动端体验一致，且移动端也可缩放看大图。
 - 全程复用 `@nuxt/ui`（`UCarousel` / `UModal` / `UIcon`），**未引入新依赖**。

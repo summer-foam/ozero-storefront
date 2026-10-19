@@ -28,6 +28,8 @@ Codex 已接入 Agent Toolkit for AWS，使用 `BML-Ozero` profile 和项目区�
 
 分类 PLP、Best Sellers 和 New Arrivals 列表页同步采用完整商品图显示，主图与悬停替换图均不裁切、不放大，见 [PLP 商品图片显示](docs/collection-plp.md#商品图片显示)。
 
+PDP 的 You May Also Like 推荐商品图及颜色替换图也采用等比完整显示，保留规格选择和快速加购，见 [商品图册说明](docs/product-gallery-carousel.md#设计取舍)。
+
 商品页 **Size Chart** 弹窗和独立 **[Size Guide](docs/size-guide.md)** 页面（`/size-guide`，面包屑为 Home → FAQ → What size am I?）共用 Shopify Metaobject `ozero_size_guide_row` 中的儿童／女款／男款身高体重尺码表（初始数据来自 OZERO 提供的原图），支持公制与英制切换、移动端布局和本地化文案。关闭按钮已修复为桌面／手机右上角定位，并增加浏览器位置与关闭交互回归脚本。数据来源、维护位置与验证方式见文档。
 
 Blog 暂时关闭：隐藏全站博客入口、首页文章区和 PDP 故事区块，博客列表及文章地址返回 404。恢复开关与验证方式见 [Blog 暂时隐藏](docs/blog-visibility.md)。
