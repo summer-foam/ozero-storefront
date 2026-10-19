@@ -36,7 +36,7 @@
             sizes="100vw md:660px"
             :loading="index === 0 ? 'eager' : 'lazy'"
             :preload="index === 0"
-            class="h-full w-full object-cover"
+            class="h-full w-full object-contain"
           />
         </button>
       </UCarousel>
@@ -79,7 +79,7 @@
             width="64"
             sizes="64px"
             loading="lazy"
-            class="h-full w-full object-cover"
+            class="h-full w-full object-contain"
           />
         </button>
       </div>

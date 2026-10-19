@@ -18,7 +18,7 @@ Aramco Korea Championship VVIP 邀请页及独立购买页已恢复到当前分�
 
 商城与 Plunk 已迁移到 `.com`，Shopify 应用新版本已发布，旧商城及 www 已跳转到正式域名。Plunk 后台现使用 `marketmail.ozero.com`，API 使用 `marketmail-api.ozero.com`；`mail.ozero.com` 留给企业邮箱，部署与验收见 [Mailu 运维文档](docs/mailu-deployment.md)。SES 转生产已获批，模拟器与真实 iCloud 收件箱验收通过；此前账户事务邮件和 Contact 使用 Plunk；2026-09-21 起邮箱换绑改由 Shopify 原生账户处理，Contact 已切换为 Resend `notify@updates.ozero.com`，Plunk 暂保留回滚。原 `.com` 迁移验证与回滚信息见 [2026-09-18 域名迁移记录](docs/domain-migration-2026-09-18.md)。
 
-商品详情页已恢复适配现有商品图的单张主图轮播（桌面缩略图、手机圆点、深色全屏预览），并保留吸附购买、详情折叠、推荐快加购和评价筛选；颜色选项使用原纯色圆点实现，尺码向导与购物袋抽屉保持可用。图库行为见 [商品图册轮播](docs/product-gallery-carousel.md)。免费摄影演示用 `?pdpPreview=coastal` 开启，范围、素材授权和历史验收记录见 [PDP 复刻说明](docs/pdp-vuori-replica.md)。
+商品详情页已恢复适配现有商品图的单张主图轮播（桌面缩略图、手机圆点、深色全屏预览），主图和缩略图均采用等比完整显示，避免裁切商品边缘；并保留吸附购买、详情折叠、推荐快加购和评价筛选。颜色选项使用原纯色圆点实现，尺码向导与购物袋抽屉保持可用。图库行为见 [商品图册轮播](docs/product-gallery-carousel.md)。免费摄影演示用 `?pdpPreview=coastal` 开启，范围、素材授权和历史验收记录见 [PDP 复刻说明](docs/pdp-vuori-replica.md)。
 
 Codex 已接入 Agent Toolkit for AWS，使用 `BML-Ozero` profile 和项目区域 `ap-southeast-2`。安装、续期、验证及故障处理见 [Agent Toolkit for AWS 配置](docs/agent-toolkit-for-aws.md)。
 
