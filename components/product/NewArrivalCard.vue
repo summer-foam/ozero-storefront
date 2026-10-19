@@ -13,14 +13,14 @@
         v-if="product.image"
         :src="product.image"
         :alt="product.title"
-        class="absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out"
-        :class="product.hoverImage ? 'group-hover:opacity-0' : 'transition-transform group-hover:scale-105'"
+        class="absolute inset-0 h-full w-full object-contain transition-opacity duration-700 ease-out"
+        :class="product.hoverImage ? 'group-hover:opacity-0' : ''"
       />
       <NuxtImg
         v-if="product.hoverImage"
         :src="product.hoverImage"
         :alt="product.title"
-        class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
+        class="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
       />
     </div>
     <div class="mt-4">

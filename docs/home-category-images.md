@@ -10,6 +10,12 @@
 - 更换图片时直接在 Shopify Collection 后台替换图片；上述映射仅维护缺图备用素材。
 - `CategoryTiles.vue` 保留移动端两列、桌面四列和 3:4 卡片，使用 NuxtImg WebP 响应式输出、懒加载及明确尺寸。底部遮罩集中在文字区域，避免压暗产品。
 
+## 首页商品图显示
+
+Best Sellers 的 `BestSellerCard.vue` 与 New Arrivals 的 `NewArrivalCard.vue` 使用 `object-contain`，按原始比例将整张商品图缩放到卡片内。原有 3:4、4:5 图片容器比例保留，不同比例的图片周围会显示容器背景留白。
+
+两个组件均取消悬停时的 105% 图片放大，避免再次裁切边缘；Best Sellers 的颜色切图、New Arrivals 的悬停替换图及卡片上浮效果保留，替换图同样完整显示。
+
 ## 验证
 
 ### Shopify 发布记录

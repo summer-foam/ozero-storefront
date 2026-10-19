@@ -24,6 +24,8 @@ Codex 已接入 Agent Toolkit for AWS，使用 `BML-Ozero` profile 和项目区�
 
 首页主视觉下方的信任信息栏已暂时隐藏，恢复方式见 [首页信任信息显隐](docs/home-trust-visibility.md)。
 
+首页 Best Sellers 和 New Arrivals 商品图采用等比完整显示，取消悬停放大，保留颜色切图和悬停替换图效果，见 [首页商品图显示](docs/home-category-images.md#首页商品图显示)。
+
 商品页 **Size Chart** 弹窗和独立 **[Size Guide](docs/size-guide.md)** 页面（`/size-guide`，面包屑为 Home → FAQ → What size am I?）共用 Shopify Metaobject `ozero_size_guide_row` 中的儿童／女款／男款身高体重尺码表（初始数据来自 OZERO 提供的原图），支持公制与英制切换、移动端布局和本地化文案。关闭按钮已修复为桌面／手机右上角定位，并增加浏览器位置与关闭交互回归脚本。数据来源、维护位置与验证方式见文档。
 
 Blog 暂时关闭：隐藏全站博客入口、首页文章区和 PDP 故事区块，博客列表及文章地址返回 404。恢复开关与验证方式见 [Blog 暂时隐藏](docs/blog-visibility.md)。
