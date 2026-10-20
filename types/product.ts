@@ -120,6 +120,10 @@ export interface ProductDetail extends ProductCard {
   description: string
   subtitle: string
   images: string[]
+  /** Selected-colour photography plus shared gallery images. Keys use canonical option values. */
+  galleryImagesByColor?: Record<string, string[]>
+  /** Ordered product explanation images, maintained separately from the purchase gallery. */
+  detailImages?: ProductDetailImage[]
   colors: ProductColor[]
   sizes: ProductSize[]
   variants: ProductVariant[]
@@ -127,4 +131,11 @@ export interface ProductDetail extends ProductCard {
   specGroups: ProductSpecGroup[]
   rating?: ProductRating
   videos: ProductVideo[]
+}
+
+export interface ProductDetailImage {
+  url: string
+  alt: string
+  width?: number
+  height?: number
 }

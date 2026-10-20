@@ -20,9 +20,14 @@ describe('Shopify catalog request boundary', () => {
     expect(detail.query).toContain('sources { url mimeType }')
     expect(detail.query).toContain('... on ExternalVideo')
     expect(detail.query).toContain('embedUrl')
+    expect(detail.query).toContain('key: "detail_images"')
+    expect(detail.query).toContain('images(first: 250)')
     const list = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ operation: 'products' }))
     expect(list.query).not.toContain('media(')
     expect(list.query).not.toContain('optionValues')
+    expect(list.query).not.toContain('descriptionHtml')
+    expect(list.query).not.toContain('detail_images')
+    expect(list.query).toContain('images(first: 1)')
   })
   it('passes structured collection filters and collection-specific sort keys', () => {
     const filters = [{ variantOption: { name: 'Color', value: 'Sand' } }, { price: { min: 12.5, max: 40 } }, { available: true }]

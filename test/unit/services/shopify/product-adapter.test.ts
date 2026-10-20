@@ -40,6 +40,45 @@ const product = {
 }
 
 describe('Shopify product adapter', () => {
+  it('separates explanation images and hides other colour hero images while preserving shared shots', () => {
+    const black = product.variants.nodes[0]!
+    const sand = { ...black, id: 'gid://shopify/ProductVariant/2', selectedOptions: [{ name: 'Color', value: 'Sand' }], image: { url: 'https://cdn.example/sand.jpg' } }
+    const detail = mapShopifyProductDetail({ ...product,
+      images: { nodes: [black.image, sand.image, { url: 'https://cdn.example/lifestyle.jpg' }, { url: 'https://cdn.example/size.jpg' }] },
+      variants: { nodes: [black, sand] },
+      detailImages: { references: { nodes: [{ image: { url: 'https://cdn.example/size.jpg', altText: 'Sizing', width: 1200, height: 800 } }] } },
+    })
+    expect(detail.galleryImagesByColor?.Black).toEqual(['https://cdn.example/black.jpg', 'https://cdn.example/lifestyle.jpg'])
+    expect(detail.galleryImagesByColor?.Sand).toEqual(['https://cdn.example/sand.jpg', 'https://cdn.example/lifestyle.jpg'])
+    expect(detail.detailImages).toEqual([{ url: 'https://cdn.example/size.jpg', alt: 'Sizing', width: 1200, height: 800 }])
+    expect(detail.images).not.toContain('https://cdn.example/size.jpg')
+  })
+
+  it('preserves safe description images separately without rendering executable HTML or duplicates', () => {
+    const detail = mapShopifyProductDetail({ ...product, descriptionHtml: '<p>Details</p><img src="https://cdn.example/size.jpg" alt="Size chart"><img src="javascript:alert(1)"><script><img src="https://cdn.example/hidden.jpg"></script><img src="https://cdn.example/size.jpg">' })
+    expect(detail.detailImages).toEqual([{ url: 'https://cdn.example/size.jpg', alt: 'Size chart' }])
+    expect(detail.descriptionHtml).not.toContain('<img')
+    expect(detail.descriptionHtml).not.toContain('<script')
+  })
+  it('excludes retired photography without deleting it or treating it as detail content', () => {
+    const detail = mapShopifyProductDetail({ ...product,
+      excludedGalleryImages: { references: { nodes: [{ image: product.images.nodes[1] }] } },
+    })
+    expect(detail.images).toEqual(['https://cdn.example/cover.jpg'])
+    expect(detail.detailImages).toEqual([])
+  })
+  it('shares an image linked to multiple colours and keeps canonical gallery keys after translation', () => {
+    const first = product.variants.nodes[0]!
+    const second = { ...first, id: 'gid://shopify/ProductVariant/2', selectedOptions: [{ name: 'Color', value: 'Sand' }] }
+    const source = { ...product, images: { nodes: [first.image] }, variants: { nodes: [first, second] } }
+    const translated = { ...source, variants: { nodes: [
+      { ...first, selectedOptions: [{ name: '色', value: '黒' }] },
+      { ...second, selectedOptions: [{ name: '色', value: '砂' }] },
+    ] } }
+    expect(mapShopifyProductDetail(translated, source).galleryImagesByColor).toEqual({
+      Black: ['https://cdn.example/black.jpg'], Sand: ['https://cdn.example/black.jpg'],
+    })
+  })
   it('keeps exact variant photography and uses canonical color identity for translated swatches', () => {
     const localized = { ...product, variants: { nodes: product.variants.nodes.map(variant => ({
       ...variant, selectedOptions: [{ name: '色', value: '黒' }, { name: 'サイズ', value: 'M' }],

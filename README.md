@@ -20,6 +20,8 @@ Aramco Korea Championship VVIP 邀请页及独立购买页已恢复到当前分�
 
 商品详情页已恢复适配现有商品图的单张主图轮播（桌面缩略图、手机圆点、深色全屏预览），主图和缩略图均采用等比完整显示，避免裁切商品边缘；并保留吸附购买、详情折叠、推荐快加购和评价筛选。颜色选项使用原纯色圆点实现，优先读取 Shopify 色值，缺失时按中英文原始颜色名称映射；见 [颜色显示规则](docs/pdp-vuori-replica.md#颜色显示规则)。尺码向导与购物袋抽屉保持可用。图库行为见 [商品图册轮播](docs/product-gallery-carousel.md)。免费摄影演示用 `?pdpPreview=coastal` 开启，范围、素材授权和历史验收记录见 [PDP 复刻说明](docs/pdp-vuori-replica.md)。
 
+PDP 已增加独立详情描述图区，画廊按颜色主图关联筛选；尺寸、功能和材质说明图通过 Shopify `custom.detail_images` 维护，旧颜色素材可通过隐藏列表保留原文件。2026-10-20 已完成实际店铺分类及 1008、2415 的变体主图补齐，页面变化需部署本次代码后生效。维护方法与验证边界见 [PDP 图片分类](docs/shopify-product-media.md)。
+
 Codex 已接入 Agent Toolkit for AWS，使用 `BML-Ozero` profile 和项目区域 `ap-southeast-2`。安装、续期、验证及故障处理见 [Agent Toolkit for AWS 配置](docs/agent-toolkit-for-aws.md)。
 
 首页主视觉下方的信任信息栏已暂时隐藏，恢复方式见 [首页信任信息显隐](docs/home-trust-visibility.md)。

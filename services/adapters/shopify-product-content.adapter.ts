@@ -1,9 +1,28 @@
 import { parseFragment, serializeOuter, type DefaultTreeAdapterMap } from 'parse5'
-import type { ProductFeature, ProductSpec, ProductSpecGroup, ProductVideo } from '~~/types/product'
+import type { ProductDetailImage, ProductFeature, ProductSpec, ProductSpecGroup, ProductVideo } from '~~/types/product'
 
 type HtmlNode = DefaultTreeAdapterMap['node']
 const SPEC_HEADINGS = new Set(['materials & care', 'performance', 'fit & product'])
 const IGNORED_TAGS = new Set(['script', 'style', 'template', 'iframe', 'noscript'])
+
+/** Render description photography through NuxtImg, never by allowing arbitrary HTML images. */
+export function mapShopifyDescriptionImages(html?: string | null, title = ''): ProductDetailImage[] {
+  const images: ProductDetailImage[] = []
+  const visit = (node: HtmlNode) => {
+    if ('tagName' in node && IGNORED_TAGS.has(node.tagName)) return
+    if ('tagName' in node && node.tagName === 'img') {
+      const attrs = Object.fromEntries(node.attrs.map(attr => [attr.name, attr.value]))
+      const url = httpsUrl(attrs.src)
+      if (url && !images.some(image => image.url === url)) {
+        const dimension = (value?: string) => /^\d+$/.test(value ?? '') && Number(value) > 0 ? Number(value) : undefined
+        images.push({ url, alt: attrs.alt || title, width: dimension(attrs.width), height: dimension(attrs.height) })
+      }
+    }
+    if ('childNodes' in node) node.childNodes.forEach(visit)
+  }
+  visit(parseFragment(html ?? ''))
+  return images
+}
 
 function textContent(node: HtmlNode): string {
   if ('value' in node) return node.value

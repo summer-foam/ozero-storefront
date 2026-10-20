@@ -184,11 +184,16 @@ const PRODUCT_FIELDS = (variantFirst: number, paginate = false, after = false) =
   id
   handle
   title
-  description
-  descriptionHtml
+  ${paginate ? 'description\n  descriptionHtml' : ''}
   availableForSale
   featuredImage { url altText }
-  images(first: 50) { nodes { url altText } }
+  images(first: ${paginate ? 250 : 1}) { nodes { url altText width height } }
+  ${paginate ? `detailImages: metafield(namespace: "custom", key: "detail_images") {
+    references(first: 100) { nodes { ... on MediaImage { image { url altText width height } } } }
+  }
+  excludedGalleryImages: metafield(namespace: "custom", key: "excluded_gallery_images") {
+    references(first: 100) { nodes { ... on MediaImage { image { url } } } }
+  }` : ''}
   priceRange { minVariantPrice { amount currencyCode } }
   compareAtPriceRange { minVariantPrice { amount currencyCode } }
   options { name values ${paginate ? 'optionValues { name swatch { color } }' : ''} }

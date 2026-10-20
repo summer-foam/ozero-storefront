@@ -36,6 +36,7 @@
       </div>
     </section>
 
+    <ProductDetailImages :images="product.detailImages ?? []" />
     <ProductVideos :videos="product.videos" />
     <ProductPhotoPreview v-if="route.query.pdpPreview === 'coastal'" />
 
@@ -191,9 +192,11 @@ useAnalyticsProduct(product, slug, () => status.value === 'success')
 provide(ProductPurchaseKey, purchase)
 useProductVariantUrl(product, purchase)
 const galleryImages = computed(() => {
-  const images = product.value?.images ?? []
+  const current = product.value
+  const images = current?.galleryImagesByColor?.[purchase.selectedColor] ?? current?.images ?? []
   const selected = purchase.selectedImage
-  return selected ? [selected, ...images.filter(image => image !== selected)] : images
+  const isDetailImage = current?.detailImages?.some(image => image.url === selected)
+  return selected && !isDetailImage ? [selected, ...images.filter(image => image !== selected)] : images
 })
 
 onMounted(async () => {

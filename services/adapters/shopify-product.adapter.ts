@@ -6,8 +6,9 @@ import type {
   ProductDetail,
   ProductSize,
   ProductVariant,
+  ProductDetailImage,
 } from '~~/types/product'
-import { mapShopifyProductDescription, mapShopifyProductVideos, type ShopifyProductMedia } from '~~/services/adapters/shopify-product-content.adapter'
+import { mapShopifyDescriptionImages, mapShopifyProductDescription, mapShopifyProductVideos, type ShopifyProductMedia } from '~~/services/adapters/shopify-product-content.adapter'
 
 interface ShopifyMoney {
   amount?: string | number | null
@@ -17,6 +18,8 @@ interface ShopifyMoney {
 interface ShopifyImage {
   url?: string | null
   altText?: string | null
+  width?: number | null
+  height?: number | null
 }
 
 interface ShopifySelectedOption {
@@ -44,6 +47,8 @@ export interface ShopifyProduct {
   availableForSale?: boolean | null
   featuredImage?: ShopifyImage | null
   images?: { nodes?: ShopifyImage[] | null } | null
+  detailImages?: { references?: { nodes?: Array<{ image?: ShopifyImage | null }> | null } | null } | null
+  excludedGalleryImages?: { references?: { nodes?: Array<{ image?: ShopifyImage | null }> | null } | null } | null
   priceRange?: { minVariantPrice?: ShopifyMoney | null } | null
   compareAtPriceRange?: { minVariantPrice?: ShopifyMoney | null } | null
   options?: Array<{
@@ -147,11 +152,27 @@ export function mapShopifyProductCard(product?: ShopifyProduct | null): ProductC
 }
 
 export function mapShopifyProductDetail(product?: ShopifyProduct | null, source: ShopifyProduct | null | undefined = product): ProductDetail {
+  const detailImages: ProductDetailImage[] = []
+  const detailUrls = new Set<string>()
+  for (const node of product?.detailImages?.references?.nodes ?? []) {
+    const image = node.image
+    const url = imageUrl(image)
+    if (!url || detailUrls.has(url)) continue
+    detailUrls.add(url)
+    detailImages.push({ url, alt: String(image?.altText || product?.title || ''),
+      ...(image?.width ? { width: image.width } : {}), ...(image?.height ? { height: image.height } : {}) })
+  }
+  for (const image of mapShopifyDescriptionImages(product?.descriptionHtml, product?.title ?? '')) {
+    if (detailUrls.has(image.url)) continue
+    detailUrls.add(image.url)
+    detailImages.push(image)
+  }
+  const excludedUrls = new Set((product?.excludedGalleryImages?.references?.nodes ?? []).map(node => imageUrl(node.image)))
   const images = [...new Set((product?.images?.nodes ?? [])
     .map(imageUrl)
-    .filter(Boolean))]
+    .filter(url => Boolean(url) && !detailUrls.has(url) && !excludedUrls.has(url)))]
   const fallbackImage = imageUrl(product?.featuredImage)
-  if (!images.length && fallbackImage) images.push(fallbackImage)
+  if (!images.length && fallbackImage && !detailUrls.has(fallbackImage) && !excludedUrls.has(fallbackImage)) images.push(fallbackImage)
 
   const sourceVariants = new Map(variantsOf(source).map(variant => [variant.id, variant]))
   const localizedValue = (value: string, role: 'color' | 'size') => {
@@ -176,6 +197,16 @@ export function mapShopifyProductDetail(product?: ShopifyProduct | null, source:
     if (!original) throw new Error('Product option identity is unavailable')
     return mapVariant(variant, product ?? {}, original)
   })
+  const variantImages = new Map<string, Set<string>>()
+  for (const variant of variants) {
+    if (!variant.image || !variant.colorId || detailUrls.has(variant.image)) continue
+    const owners = variantImages.get(variant.image) ?? new Set<string>()
+    owners.add(variant.colorId)
+    variantImages.set(variant.image, owners)
+  }
+  const galleryImagesByColor = Object.fromEntries(colors.map(color => [color.id,
+    images.filter(url => !variantImages.has(url) || variantImages.get(url)!.has(color.id)),
+  ]))
   const content = mapShopifyProductDescription(product?.descriptionHtml)
   const remainingHtml = content.unrecognizedHtml || (!content.features.length && !content.specGroups.length ? product?.descriptionHtml : '')
 
@@ -187,6 +218,8 @@ export function mapShopifyProductDetail(product?: ShopifyProduct | null, source:
       : {}),
     subtitle: String(product?.seo?.description ?? ''),
     images,
+    galleryImagesByColor,
+    detailImages,
     colors,
     sizes,
     variants,
