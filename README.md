@@ -112,7 +112,7 @@ pnpm -v
 
 ```text
 Node.js 24.22.1（与 .node-version 一致；Node 24 最低安全版本为 24.22.1）
-pnpm >= 9
+pnpm 11.13.1（与 package.json#packageManager 一致）
 ```
 
 CI 测试、Docker 构建与运行版本、安全下限及 Node 24 Action 版本见 [GitHub Actions 版本约定](docs/github-actions.md#版本与权限)。

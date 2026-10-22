@@ -20,6 +20,8 @@
 
 `pnpm/action-setup` 固定为 `v6.1.0` 的提交 SHA，Action 自身使用 Node 24，消除旧版 Action 的 Node 20 弃用提醒。pnpm 安装版本仍读取 `package.json#packageManager`，缓存继续由 `actions/setup-node` 管理。
 
+pnpm 固定为 `11.13.1`，Dockerfile 同步使用该版本。`11.13.0` 已被官方标记为损坏版本（`@pnpm/exe` 缺失二进制），新版 Action 安装器会以 `ERR_PNPM_BROKEN_PNPM_RELEASE` 拒绝安装，因此升级到相邻修复版本。
+
 Node 的统一版本入口是 `.node-version`，当前固定为 `24.22.1` LTS；workflow 将它传给 Dockerfile，使测试、构建和运行镜像保持一致。Dockerfile 的默认版本同步为 `24.22.1`。pnpm 版本由 `package.json#packageManager` 固定。
 
 工作流在构建镜像前要求精确的 Node 24 版本且不低于 `24.22.1`，拒绝旧版本和其他主版本。该下限依据 [2026-10-21 官方安全公告](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases)，覆盖本次 Brotli 解码器远程代码执行及 TLS 证书验证绕过等漏洞的修复。后续升级时同步维护 `.node-version` 和 Dockerfile 默认版本；新的安全公告要求更高修复版本时，同时提高 workflow 的最低版本限制。

@@ -4,7 +4,7 @@ FROM node:${NODE_VERSION}-bookworm-slim AS builder
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install --global pnpm@11.13.0
+    && npm install --global pnpm@11.13.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch --frozen-lockfile
 COPY . .
