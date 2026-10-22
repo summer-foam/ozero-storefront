@@ -111,9 +111,11 @@ pnpm -v
 推荐版本：
 
 ```text
-Node.js >= 20
+Node.js 24.22.1（与 .node-version 一致；Node 24 最低安全版本为 24.22.1）
 pnpm >= 9
 ```
+
+CI 测试、Docker 构建与运行版本及安全下限见 [GitHub Actions 版本约定](docs/github-actions.md#版本与权限)。
 
 ### 2. 安装依赖
 

@@ -67,6 +67,9 @@ jobs:
           node --input-type=module -e 'import { validateSiteUrl } from "./scripts/deploy/release.mjs"; validateSiteUrl(process.env.SITE_URL)'
           node_version="$(tr -d '\r\n' < .node-version)"
           [[ "$node_version" =~ ^24\.[0-9]+\.[0-9]+$ ]] || { echo 'Expected an exact Node 24 LTS version'; exit 1; }
+          # Minimum patched release for the 2026-10-21 Node.js security advisory.
+          minimum_node_version=24.22.1
+          [[ "$(printf '%s\n' "$minimum_node_version" "$node_version" | sort -V | head -n 1)" == "$minimum_node_version" ]] || { echo "Expected Node >= $minimum_node_version within Node 24 LTS"; exit 1; }
           release_id="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           printf 'node_version=%s\nrelease_id=%s\nsite_url=%s\n' "$node_version" "$release_id" "$SITE_URL" >> "$GITHUB_OUTPUT"
       - name: Log in to GHCR
