@@ -1,6 +1,8 @@
 # Shopify 商品 Sitemap
 
-商品页继续由 Nuxt 提供，商品 Sitemap 数据源改为 Shopify Storefront API。入口是当前站点的 `/sitemap.xml`，由 Nuxt Sitemap 生成语言子地图；`/api/__sitemap__/urls` 是内部使用的 JSON 商品源，不是提交给搜索引擎的 XML 地址。
+商品页继续由 Nuxt 提供，商品 Sitemap 数据源改为 Shopify Storefront API。入口是当前站点的 `/sitemap.xml`，直接返回包含各语言 URL 的单个 XML；`/api/__sitemap__/urls` 是内部使用的 JSON 商品源，不是提交给搜索引擎的 XML 地址。
+
+`sitemap.sitemaps=false` 关闭自动语言分图，继续保留 i18n URL 和 hreflang 生成及现有排除规则。这样 `/sitemap.xml` 直接返回 `urlset`，避免 `nuxt-ai-ready` 的 Nitro 内部抓取将跳转到 `/sitemap_index.xml` 的响应当成 XML，误报 `XML does not contain a valid urlset element` 和 `Sitemap not found`。修改配置后需要重启开发服务或重新构建部署。
 
 ## 数据与链接
 
@@ -54,7 +56,7 @@ pnpm test
 pnpm build:dev
 ```
 
-检查 `/api/__sitemap__/urls` 返回 Shopify handle 和更新时间，再从 `/sitemap.xml` 打开语言子地图，确认商品绝对链接使用 Nuxt 域名、无重复、hreflang 指向对应语言。抽样打开英日 PDP，核对 HTTP 200 与 canonical。mock 模式应无需 Shopify 凭证即可生成商品链接。
+检查 `/api/__sitemap__/urls` 返回 Shopify handle 和更新时间，确认 `/sitemap.xml` 无重定向并返回 `urlset`，商品绝对链接使用 Nuxt 域名、无重复、hreflang 指向对应语言。请求 `/llms.txt` 应包含公开站点链接，且不触发 Sitemap 解析警告。抽样打开英日 PDP，核对 HTTP 200 与 canonical。mock 模式应无需 Shopify 凭证即可生成商品链接。
 
 真实模式服务启动后可运行 `node scripts/shopify-sitemap-smoke.mjs`，默认访问 `http://localhost:3000`；其它地址通过环境变量 `SITEMAP_SMOKE_BASE_URL` 指定。该脚本仅执行 GET，每次读取 2 件商品以核验目录分页结果，不修改 Shopify 数据。
 

@@ -1,5 +1,9 @@
 # OZERO 独立站前端
 
+`/sitemap.xml` 直接输出包含多语言链接的 XML，避免 AI 发现模块内部抓取重定向时误报 Sitemap 无效或不存在；商品源、hreflang 和排除规则继续沿用。配置与验证见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。
+
+物流后台同步警告现按失败阶段和安全原因分类，保留重试及未知写入核对机制；API 域名继续使用 `shop.ozero.com`。诊断方式及服务器端口转发故障说明见 [17TRACK 后台同步运维](docs/seventeen-track.md#unknown-outcomes-monitoring-and-rollback)。
+
 2026-09-28—29 已将核心商品表格与图片上架至 Shopify：新增 12 款、92 个 SKU、277 张商品图片，开启库存追踪并将初始库存设为 0，供领星 ERP 按 SKU 同步；48 款带测试标签的商品已删除，原有 TD-005 保留。12 款商品已按用途和适用人群匹配店铺原有 7 个合集，空的 Ski Gloves 合集及对应前端分类已删除。资料纠错、款号对应、分类映射、商品 ID 与验收记录见 [Shopify 核心商品上架记录](docs/shopify-core-product-upload-2026-09-29.md)。
 
 顶栏分类固定为 **Sport、Winter、Work、Beanie & Scarf**，桌面和手机菜单使用相同顺序；分类路由与数据来源见 [顶栏主导航](docs/app-header-navigation.md)。

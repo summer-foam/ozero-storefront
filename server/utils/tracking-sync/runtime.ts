@@ -9,6 +9,7 @@ import { createTrackingScheduler } from './scheduler'
 import { createShopifyAdminClient } from '../shopify/admin'
 import { sharedSeventeenTrackClient } from '../seventeen-track/shared'
 import { createTrackingWebhookHandlers } from './webhook'
+import { createTrackingSyncErrorReporter } from './diagnostics'
 
 export function trackingSyncEnabled() {
   const runtime = useRuntimeConfig()
@@ -19,8 +20,7 @@ function createRuntime() {
   if (!config.enabled || raw.public.useMock || !raw.shopify.adminClientSecret) throw new Error('Tracking synchronization is not configured')
   const namespace = createHash('sha256').update(raw.shopify.storeDomain).digest('hex')
   const store = createTrackingSyncStore(join(config.directory, namespace), config.secret)
-  let failures = 0
-  const onError = () => { failures++; if (failures === 1 || failures % 10 === 0) console.warn(`[tracking-sync] Background work needs attention (${failures} failures).`) }
+  const onError = createTrackingSyncErrorReporter()
   const service = createTrackingSyncService({ store, config, gateway: createTrackingGateway(createShopifyAdminClient(raw.shopify)), request: sharedSeventeenTrackClient(raw.seventeenTrack.apiKey), onError })
   const scheduler = createTrackingScheduler(service.tick, onError)
   return { service, scheduler, store }

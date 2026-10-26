@@ -62,6 +62,20 @@ describe('durable Shopify shipment synchronization', () => {
     f.advance(); await f.service.tick()
     expect(f.events).toHaveLength(0)
   })
+  it('reports discovery and job failures with their stage while preserving retries', async () => {
+    const f = await fixture(), onError = vi.fn()
+    f.config.fulfillmentIds = []; f.config.since = '2026-09-21T00:00:00Z'
+    const discoveryError = new Error('discovery outage'), jobError = new Error('provider outage')
+    f.gateway.discover.mockRejectedValueOnce(discoveryError)
+    f.request.mockRejectedValueOnce(jobError)
+    const service = createTrackingSyncService({ ...f, now: () => Date.parse('2026-09-21T12:00:00Z'), onError })
+    await service.enqueueFulfillment(id)
+    await service.tick()
+    expect(onError).toHaveBeenNthCalledWith(1, discoveryError, 'discovery')
+    expect(onError).toHaveBeenNthCalledWith(2, jobError, 'job')
+    expect((await f.store.list<TrackingJob>('job'))[0]).toMatchObject({ attempts: 1, problem: 'retry_pending', dueAt: Date.parse('2026-09-21T12:01:00Z') })
+    expect(f.events).toHaveLength(0)
+  })
   it('waits for every current parcel before marking delivery', async () => {
     const f = await fixture()
     f.snapshot.tracking.push({ number: 'TRACK456', company: '4PX' })

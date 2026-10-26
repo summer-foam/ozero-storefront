@@ -113,6 +113,10 @@ The worker persists an outgoing intent before calling Shopify. It distinguishes 
 
 Sanitized `[tracking-sync]` warnings report background failures without payloads or credentials. The encrypted records contain `problem`, `attempts`, `dueAt`, last event and pending intent for operational inspection. Back up the directory and encryption secret together; do not copy ciphertext between stores (each store has a hashed subdirectory). Existing provider and Shopify rate limits still apply.
 
+Warnings include `stage` (`discovery`, `job`, `reconciliation`, `scheduler`), a safe `reason`, and a per-category failure count. Each category logs its first failure and every tenth recurrence. Reasons distinguish Shopify authentication, access denial, throttling, GraphQL/transport/response errors, provider unavailability, storage error codes and uncertain writes. Raw exceptions and shipment/customer data are never logged. Retry and uncertain-write reconciliation rules still apply.
+
+For `shopify_configuration` or `shopify_authentication`, check the configured API routing, server port forwarding and credentials. The API domain remains `shop.ozero.com`; on 2026-10-26 the operator identified accidentally disabled server port forwarding as the cause of the reported failure. A local direct probe alone does not establish the server's routing state. This change improves diagnostics; it does not verify production worker recovery or deploy changes.
+
 To pause or roll back, set `NUXT_SEVENTEEN_TRACK_SYNC_ENABLED=false` and restart. Keep durable records and credentials for recovery. This pauses background registration and Shopify writes; existing authorized storefront queries remain available. Paused endpoints return 503, so disable the external subscriptions too for a prolonged shutdown. Existing Shopify events are not undone by disabling the feature. Shopify or installed apps may react to these fulfillment events through their configured notifications/automation; this integration adds no email sender of its own.
 ### 2026-09-21 verification
 

@@ -3,6 +3,7 @@ import { aggregateTracking, trackingSyncReplies } from '~~/services/adapters/sev
 import { registrationContext } from '../seventeen-track/context'
 import type { TrackingRequest } from '../seventeen-track/service'
 import type { TrackingSyncConfig } from './config'
+import type { TrackingSyncErrorHandler } from './diagnostics'
 import { TrackingWriteRejected, type DiscoveryRecord, type FulfillmentSnapshot, type Observation, type SignalRecord, type TrackingGateway, type TrackingJob, type TrackingSignal, type TrackingStore } from './contracts'
 
 const HOUR = 3600_000, DAY = 24 * HOUR
@@ -15,7 +16,7 @@ function blocksEvent(previous: { status: string; happenedAt: string }, next: { s
   const before = Date.parse(previous.happenedAt), after = Date.parse(next.happenedAt)
   return previous.status === 'DELIVERED' || before > after || (before === after && (progress[previous.status] ?? 0) >= (progress[next.status] ?? 0))
 }
-export function createTrackingSyncService(options: { store: TrackingStore; gateway: TrackingGateway; request: TrackingRequest; config: TrackingSyncConfig; now?: () => number; onError?: () => void }) {
+export function createTrackingSyncService(options: { store: TrackingStore; gateway: TrackingGateway; request: TrackingRequest; config: TrackingSyncConfig; now?: () => number; onError?: TrackingSyncErrorHandler }) {
   const { store, gateway, request, config } = options, now = options.now || Date.now
   let running = false
   const allowed = (id: string) => /^gid:\/\/shopify\/Fulfillment\/\d+$/.test(id) && (!config.fulfillmentIds.length || config.fulfillmentIds.includes(id))
@@ -77,7 +78,7 @@ export function createTrackingSyncService(options: { store: TrackingStore; gatew
         if (await gateway.hasEvent(job.fulfillmentId, job.intent.event.message)) {
           job.lastEvent = job.intent.event; job.intent = undefined; job.problem = undefined
         } else {
-          job.problem = 'uncertain_write'; job.dueAt = now() + HOUR; await save(job); options.onError?.(); return
+          job.problem = 'uncertain_write'; job.dueAt = now() + HOUR; await save(job); options.onError?.(undefined, 'reconciliation'); return
         }
       }
       if (job.intent && job.intent.trackingKey !== trackingKey(snapshot)) job.intent = undefined
@@ -108,10 +109,10 @@ export function createTrackingSyncService(options: { store: TrackingStore; gatew
       job.attempts = 0; job.updatedAt = now()
       if (snapshot.displayStatus === 'DELIVERED' || job.lastEvent?.status === 'DELIVERED') { job.terminal = true; job.dueAt = now() + DAY }
       await save(job)
-    } catch {
+    } catch (error) {
       job.attempts++; job.problem = job.intent?.uncertain ? 'uncertain_write' : 'retry_pending'
       job.dueAt = now() + Math.min(HOUR, 60_000 * 2 ** Math.min(job.attempts - 1, 6))
-      await save(job); options.onError?.()
+      await save(job); options.onError?.(error, 'job')
     }
   }
   async function discover() {
@@ -144,7 +145,7 @@ export function createTrackingSyncService(options: { store: TrackingStore; gatew
     if (running || !config.enabled) return
     running = true
     try {
-      try { await discover() } catch { options.onError?.() }
+      try { await discover() } catch (error) { options.onError?.(error, 'discovery') }
       await signals()
       const jobs = (await store.list<TrackingJob>('job')).filter(job => allowed(job.fulfillmentId)).sort((a, b) => a.dueAt - b.dueAt)
       for (const job of jobs.filter(job => job.terminal && now() - job.updatedAt > 90 * DAY && !config.fulfillmentIds.includes(job.fulfillmentId))) await store.remove(job.id)

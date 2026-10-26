@@ -32,6 +32,7 @@ async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 
       }
     }
     site: { url: string, indexable: boolean }
+    sitemap: { sitemaps: false, sources: unknown[] }
   }
 }
 
@@ -128,6 +129,12 @@ describe('production deployment origin configuration', () => {
 
     expect(config.runtimeConfig.guestOrderCaptchaProvider).toBe('turnstile')
     expect(config.runtimeConfig.public.guestOrderCaptchaProvider).toBe('turnstile')
+  })
+
+  it('serves sitemap XML directly for AI discovery while retaining the product source', async () => {
+    const config = await loadConfig(undefined, 'development')
+    expect(config.sitemap.sitemaps).toBe(false)
+    expect(config.sitemap.sources).toEqual([['/api/__sitemap__/urls', { timeout: 60000 }]])
   })
 
   it.each([

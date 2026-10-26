@@ -1,6 +1,6 @@
 import { $fetch } from 'ofetch'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { server } from '../../msw/server'
 import { createShopifyAdminClient } from '../../../server/utils/shopify/admin'
 
@@ -43,5 +43,24 @@ describe('private Shopify Admin client', () => {
     const client = createShopifyAdminClient({ storeDomain: 'newsletter-test.myshopify.com', adminApiToken: 'secret' }, $fetch)
     await expect(client.request('mutation Test { noop }')).rejects.toThrow('Shopify newsletter is temporarily unavailable')
     expect(calls).toBe(1)
+  })
+  it.each([
+    ['authentication', false, { statusCode: 403, message: 'private token' }],
+    ['access_denied', true, { statusCode: 403, message: 'private token' }],
+    ['throttled', true, { statusCode: 429, message: 'private token' }],
+  ] as const)('preserves safe %s classification', async (reason, staticToken, error) => {
+    const fetcher = vi.fn().mockRejectedValue(error)
+    const client = createShopifyAdminClient({ storeDomain: 'test.myshopify.com', ...(staticToken ? { adminApiToken: 'private' } : { adminClientId: 'client', adminClientSecret: 'private' }) }, fetcher as never)
+    await expect(client.request('query Test { shop { id } }')).rejects.toMatchObject({ reason, message: 'Shopify newsletter is temporarily unavailable' })
+  })
+  it.each([
+    [{ errors: [{ message: 'private', extensions: { code: 'ACCESS_DENIED' } }] }, 'access_denied'],
+    [{ errors: [{ message: 'private', extensions: { code: 'THROTTLED' } }] }, 'throttled'],
+    [{ errors: [{ message: 'private schema detail' }] }, 'graphql'],
+    [{}, 'invalid_response'],
+  ])('classifies GraphQL failures without exposing the response', async (response, reason) => {
+    const fetcher = vi.fn().mockResolvedValue(response)
+    const client = createShopifyAdminClient({ storeDomain: 'test.myshopify.com', adminApiToken: 'private' }, fetcher as never)
+    await expect(client.request('query Test { shop { id } }')).rejects.toMatchObject({ reason, message: 'Shopify newsletter is temporarily unavailable' })
   })
 })

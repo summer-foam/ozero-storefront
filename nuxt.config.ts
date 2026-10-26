@@ -298,6 +298,10 @@ export default defineNuxtConfig({
     },
   },
   sitemap: {
+    // Serve XML directly: Nitro internal fetches used by nuxt-ai-ready do not
+    // follow the multi-sitemap /sitemap.xml -> /sitemap_index.xml redirect.
+    // Keep automatic locale URLs/hreflang within this single sitemap.
+    sitemaps: false,
     exclude: [
       ...BLOG_SITEMAP_EXCLUDES,
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => VIP_PRIVATE_PRODUCT_HANDLES.map(handle => (market.locale === 'en' ? '' : '/' + market.locale) + '/product/' + handle)),

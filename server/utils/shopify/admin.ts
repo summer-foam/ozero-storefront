@@ -16,7 +16,7 @@ export class NewsletterConfigurationError extends Error {
 }
 
 export class NewsletterServiceError extends Error {
-  constructor() {
+  constructor(public readonly reason: 'authentication' | 'access_denied' | 'throttled' | 'graphql' | 'transport' | 'invalid_response' = 'transport') {
     super('Shopify newsletter is temporarily unavailable')
     this.name = 'NewsletterServiceError'
   }
@@ -59,7 +59,7 @@ export function createShopifyAdminClient(
           },
         )
         if (!response.access_token || !Number.isFinite(response.expires_in) || response.expires_in <= 0) {
-          throw new NewsletterServiceError()
+          throw new NewsletterServiceError('invalid_response')
         }
         token = response.access_token
         expiresAt = now() + Math.max(0, response.expires_in - 60) * 1000
@@ -83,12 +83,17 @@ export function createShopifyAdminClient(
             body: { query, variables },
           },
         )
-        if (!response.data && response.errors?.length && response.errors.every(error => ['THROTTLED', 'ACCESS_DENIED'].includes(String((error as { extensions?: { code?: string } }).extensions?.code)))) throw new ShopifyAdminRequestRejected()
-        if (response.errors?.length || !response.data) throw new NewsletterServiceError()
+        if (!response.data && response.errors?.length && response.errors.every(error => ['THROTTLED', 'ACCESS_DENIED'].includes(String((error as { extensions?: { code?: string } }).extensions?.code)))) {
+          const denied = response.errors.some(error => (error as { extensions?: { code?: string } }).extensions?.code === 'ACCESS_DENIED')
+          throw new ShopifyAdminRequestRejected(denied ? 'access_denied' : 'throttled')
+        }
+        if (response.errors?.length || !response.data) throw new NewsletterServiceError(response.errors?.length ? 'graphql' : 'invalid_response')
         return response.data
       } catch (error) {
         const status = (error as { statusCode?: number; status?: number }).statusCode ?? (error as { status?: number }).status
-        if (!submitted || error instanceof ShopifyAdminRequestRejected || [401, 403, 429].includes(Number(status))) throw new ShopifyAdminRequestRejected()
+        if (error instanceof ShopifyAdminRequestRejected) throw error
+        if (!submitted || [401, 403, 429].includes(Number(status))) throw new ShopifyAdminRequestRejected(!submitted || Number(status) === 401 ? 'authentication' : Number(status) === 429 ? 'throttled' : 'access_denied')
+        if (error instanceof NewsletterServiceError) throw error
         // Never propagate fetch errors: they can contain headers, email, and tokens.
         throw new NewsletterServiceError()
       }
