@@ -3,7 +3,7 @@ import '~~/app/assets/css/vip-invitation.css'
 
 definePageMeta({ layout: false, middleware: ['vip-language'] })
 
-const { boutiquePath, language } = useVipCampaign()
+const { boutiquePath } = useVipCampaign()
 const route = useRoute()
 const introStage = ref<'loading' | 'exiting' | 'finished'>(route.query.view === 'invitation' ? 'finished' : 'loading')
 const logoActive = ref(false)
@@ -51,7 +51,7 @@ function startCounter() {
     if (elapsed < 1) {
       frame = requestAnimationFrame(update)
     } else {
-      counter.value = 'Seoul · 2026'
+      counter.value = 'Shenzhen · 2026'
       accessConfirmed.value = true
       later(exitIntro, introTiming.accessHold)
     }
@@ -62,7 +62,7 @@ function startCounter() {
 onMounted(() => {
   if (introStage.value === 'finished') return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    counter.value = 'Seoul · 2026'
+    counter.value = 'Shenzhen · 2026'
     progress.value = 1
     accessConfirmed.value = true
     later(finishIntro, 80)
@@ -80,8 +80,8 @@ onBeforeUnmount(() => {
 })
 
 useSeoMeta({
-  title: 'OZERO Seoul Edition | Aramco Korea Championship',
-  description: 'A private OZERO Seoul Edition invitation for guests of the Aramco Korea Championship.',
+  title: 'OZERO Shenzhen Edition | Aramco Shenzhen Championship',
+  description: 'A private OZERO Shenzhen Edition invitation for guests of the Aramco Shenzhen Championship.',
   robots: 'noindex, nofollow, noarchive',
 })
 </script>
@@ -99,7 +99,7 @@ useSeoMeta({
         'is-exiting': introStage === 'exiting',
       }"
       :style="{ '--loader-progress': progress }"
-      aria-label="Loading the OZERO Seoul Edition invitation"
+      aria-label="Loading the OZERO Shenzhen Edition invitation"
     >
       <div class="intro-loader__background" />
       <div class="intro-loader__grid">
@@ -108,8 +108,8 @@ useSeoMeta({
         </div>
         <div class="intro-loader__message">
           <div class="intro-loader__line" />
-          <h1 class="intro-loader__words" lang="en"><span>Aramco Korea</span><span>Championship</span></h1>
-          <p class="intro-loader__date">Seoul · 2026</p>
+          <h1 class="intro-loader__words" lang="en"><span>Aramco Shenzhen</span><span>Championship</span></h1>
+          <p class="intro-loader__date">Shenzhen · 2026</p>
         </div>
         <p class="intro-loader__count">{{ counter }}</p>
       </div>
@@ -117,33 +117,29 @@ useSeoMeta({
 
     <main class="seoul-page" :inert="introStage !== 'finished'" :aria-hidden="introStage !== 'finished'" aria-labelledby="seoul-title">
       <div class="seoul-page__inner">
-        <div class="seoul-page__overline"><span lang="en">ARAMCO KOREA CHAMPIONSHIP</span><span lang="en">SEOUL · 2026</span></div>
+        <div class="seoul-page__overline"><span lang="en">ARAMCO Shenzhen CHAMPIONSHIP</span><span lang="en">Shenzhen · 2026</span></div>
         <div class="seoul-page__layout">
           <div class="seoul-page__editorial">
             <p class="seoul-page__eyebrow" lang="en">OZERO × PIF GLOBAL SERIES</p>
-            <h1 id="seoul-title" ref="title" tabindex="-1"><span lang="en">OZERO</span><span class="en">Seoul Edition</span><span class="ko">서울 에디션</span></h1>
+            <h1 id="seoul-title" ref="title" tabindex="-1"><span lang="en">OZERO</span><span class="en">Shenzhen Edition</span></h1>
             <div class="seoul-page__copy">
-              <p class="seoul-page__greeting en">To our guests in Seoul,</p>
-              <p class="seoul-page__greeting ko">서울에서 함께한 여러분께,</p>
-              <p class="en">A small reminder of the time we shared at the championship. The OZERO Seoul Edition was created for guests who received a card in Seoul.</p>
-              <p class="ko">대회에서 함께한 시간을 오래 간직할 수 있도록 준비했습니다. OZERO 서울 에디션은 현장에서 카드를 받으신 분들을 위해 만들어졌습니다.</p>
+              <p class="seoul-page__greeting en">To our guests in Shenzhen,</p>
+              <p class="en">A small reminder of the time we shared at the championship. The OZERO Shenzhen Edition was created for guests who received a card in Shenzhen.</p>
               <p class="en">It will not be released to the public. We hope it brings you back to a moment we shared.</p>
-              <p class="ko">일반에 공개되지 않습니다. 함께 나눈 순간을 다시 떠올리게 해주길 바랍니다.</p>
               <p class="en">Thank you for being part of it.</p>
-              <p class="ko">함께해 주셔서 감사합니다.</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
             </div>
-            <NuxtLink class="seoul-page__cta" :to="boutiquePath"><span class="en">Explore the Seoul Edition</span><span class="ko">서울 에디션 보기</span><span aria-hidden="true">↗</span></NuxtLink>
-            <p class="seoul-page__cta-note"><span class="en">Product details, sizes and price on the next page.</span><span class="ko">다음 페이지에서 상품 정보, 사이즈와 가격을 확인하실 수 있습니다.</span></p>
+            <NuxtLink class="seoul-page__cta" :to="boutiquePath"><span class="en">Explore the Shenzhen Edition</span><span aria-hidden="true">↗</span></NuxtLink>
+            <p class="seoul-page__cta-note"><span class="en">Product details, sizes and price on the next page.</span></p>
           </div>
           <figure class="seoul-page__product">
-            <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" :alt="language === 'ko' ? 'OZERO 서울 에디션 블랙 Microfiber 골프 장갑' : 'OZERO Seoul Edition black Microfiber golf glove'" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
-            <figcaption><span class="en">Microfiber golf glove · Seoul Edition</span><span class="ko">Microfiber 골프 장갑 · 서울 에디션</span></figcaption>
+            <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO Shenzhen Edition black Microfiber golf glove" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
+            <figcaption><span class="en">Microfiber golf glove · Shenzhen Edition</span></figcaption>
           </figure>
         </div>
-        <footer class="seoul-page__footer"><span lang="en">07 — 11 OCTOBER 2026<br>NEW KOREA COUNTRY CLUB</span><span lang="en">© OZERO 2026</span></footer>
+        <footer class="seoul-page__footer"><span lang="en">07 — 11 OCTOBER 2026<br>NEW Shenzhen COUNTRY CLUB</span><span lang="en">© OZERO 2026</span></footer>
       </div>
     </main>
-    <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? (language === 'ko' ? '서울 에디션 초대장이 열렸습니다.' : 'Your Seoul Edition invitation is ready.') : '' }}</p>
+    <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? 'Your Shenzhen Edition invitation is ready.' : '' }}</p>
   </VipShell>
 </template>

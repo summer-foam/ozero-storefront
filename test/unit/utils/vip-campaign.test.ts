@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { resolveVipLanguage } from '../../../utils/vip-language'
+import { getVipEnglishPath } from '../../../utils/vip-language'
 import { isVipCampaignPath } from '../../../config/vip-campaign'
 import { isIndexableStorefrontPath, storefrontResponseHeaders, filterStorefrontAlternatives } from '../../../utils/storefront-seo'
 
 describe('VIP campaign language', () => {
   it.each([
-    [undefined, 'ko-KR, en;q=0.8', 'ko'],
-    [undefined, 'zh-CN, ko;q=0.8', 'en'],
-    ['en', 'ko-KR', 'en'],
-    ['ko', 'en-US', 'ko'],
-    ['invalid', 'KO-kr', 'ko'],
-    [null, '', 'en'],
-  ])('resolves %s / %s to %s', (saved, preferred, expected) => {
-    expect(resolveVipLanguage(saved, preferred as string)).toBe(expected)
+    ['/private/aramco-korea', '/private/aramco-korea'],
+    ['/private/aramco-korea/boutique', '/private/aramco-korea/boutique'],
+    ['/ko/private/aramco-korea', '/private/aramco-korea'],
+    ['/ko/private/aramco-korea/boutique', '/private/aramco-korea/boutique'],
+    ['/ja/private/aramco-korea/boutique', '/private/aramco-korea/boutique'],
+  ])('opens %s in English at %s', (path, expected) => {
+    expect(getVipEnglishPath(path)).toBe(expected)
   })
 })
 describe('VIP campaign indexing policy', () => {
