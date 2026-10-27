@@ -128,7 +128,7 @@ useSeoMeta({
               <p class="en">Thank you for being part of it.</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
             </div>
-            <NuxtLink class="seoul-page__cta" to="https://ozero.tmall.com/" external><span class="en">Explore the Shop</span><span aria-hidden="true">↗</span></NuxtLink>
+            <NuxtLink class="seoul-page__cta" to="https://c.tb.cn/h.jeKFTxQYvsZI7sz?tk=hRyyTy0cQ1j" external><span class="en">Explore the Shop</span><span aria-hidden="true">↗</span></NuxtLink>
             <p class="seoul-page__cta-note"><span class="en">Product details, sizes and price on the next page.</span></p>
           </div>
           <figure class="seoul-page__product">

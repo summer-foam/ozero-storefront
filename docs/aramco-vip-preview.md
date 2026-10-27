@@ -385,7 +385,7 @@ Shopify 中当前绑定的 TD-005 商品标题、描述和导入记录均标为 
 本轮验证：定向 ESLint、Nuxt typecheck、`pnpm run build:dev` 与 `git diff --check` 通过。本地 Chrome 捕捉到 Logo、赛事文字和数字进度的实际开场画面；桌面 1707px、手机 390px、韩文窄屏 320px 的内容页均可访问，窄屏无横向溢出。韩文入口可进入显示 US$15.99 与 22/23/24/25 尺码的独立商品页；返回邀请页时跳过开场。未进行下单或付款。预览：<http://localhost:3102/private/aramco-korea>。
 ## 2026-10-27 店铺跳转链接
 
-邀请页 `/private/aramco-korea` 的 **Explore the Shop** 按钮改为通过外链在当前窗口打开 `https://ozero.tmall.com/`。按钮文案与样式保留，独立购买页仍可通过原地址直接访问。
+邀请页 `/private/aramco-korea` 的 **Explore the Shop** 按钮通过外链在当前窗口打开用户提供的淘宝店铺短链 `https://c.tb.cn/h.jeKFTxQYvsZI7sz?tk=hRyyTy0cQ1j`，替代此前的 `https://ozero.tmall.com/`。按钮文案与样式保留，独立购买页仍可通过原地址直接访问。
 
 # 2026-10-26 活动地名文案更新
 
