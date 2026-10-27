@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+活动邀请页的 **Explore the Shop** 入口现跳转至 [OZERO 天猫店铺](https://ozero.tmall.com/)，说明见 [活动页说明](docs/aramco-vip-preview.md#2026-10-27-店铺跳转链接)。
+
 `/sitemap.xml` 直接输出包含多语言链接的 XML，避免 AI 发现模块内部抓取重定向时误报 Sitemap 无效或不存在；商品源、hreflang 和排除规则继续沿用。配置与验证见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。
 
 物流后台同步警告现按失败阶段和安全原因分类，保留重试及未知写入核对机制；API 域名继续使用 `shop.ozero.com`。诊断方式及服务器端口转发故障说明见 [17TRACK 后台同步运维](docs/seventeen-track.md#unknown-outcomes-monitoring-and-rollback)。
