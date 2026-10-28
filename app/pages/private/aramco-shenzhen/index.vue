@@ -11,6 +11,19 @@ const counterActive = ref(false)
 const accessConfirmed = ref(false)
 const counter = ref('0')
 const progress = ref(0)
+const wechatShopCode = '#微信小店://OZERO奥哲/hsKfbcCv5bTIwcf'
+const shopCopyState = ref<'idle' | 'copying' | 'copied' | 'failed'>('idle')
+
+async function copyWechatShopCode() {
+  shopCopyState.value = 'copying'
+  try {
+    await navigator.clipboard.writeText(wechatShopCode)
+    shopCopyState.value = 'copied'
+  } catch {
+    shopCopyState.value = 'failed'
+  }
+}
+
 const title = ref<HTMLElement>()
 const timers: ReturnType<typeof setTimeout>[] = []
 let frame = 0
@@ -128,8 +141,9 @@ useSeoMeta({
               <p class="en">Thank you for being part of it.</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
             </div>
-            <NuxtLink class="seoul-page__cta" to="https://c.tb.cn/h.jeKFTxQYvsZI7sz?tk=hRyyTy0cQ1j" external><span class="en">Explore the Shop</span><span aria-hidden="true">↗</span></NuxtLink>
-            <p class="seoul-page__cta-note"><span class="en">Product details, sizes and price on the next page.</span></p>
+            <button class="seoul-page__cta" type="button" :disabled="shopCopyState === 'copying'" @click="copyWechatShopCode"><span class="en">{{ shopCopyState === 'copying' ? 'Copying…' : 'Copy WeChat Shop Code' }}</span><span aria-hidden="true">↗</span></button>
+            <p class="seoul-page__cta-note" role="status" aria-live="polite"><span class="en">{{ shopCopyState === 'copied' ? 'Copied. Open WeChat and paste the code to visit our shop.' : shopCopyState === 'failed' ? 'Could not copy automatically. Copy the code below, then open WeChat.' : 'Copy the shop code, then open WeChat and paste it to visit our shop.' }}</span></p>
+            <input v-if="shopCopyState === 'failed'" class="seoul-page__shop-code" type="text" :value="wechatShopCode" readonly aria-label="WeChat Shop code to copy">
           </div>
           <figure class="seoul-page__product">
             <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO Shenzhen Edition black Microfiber golf glove" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>

@@ -383,7 +383,15 @@ Shopify 中当前绑定的 TD-005 商品标题、描述和导入记录均标为 
 邀请文案说明页面面向现场收到卡片的来宾。购买页当前仍可直接访问，没有卡片资格校验；页面不声称权限已经被技术限制。活动日期保留此前指定的 `07 — 11 OCTOBER 2026`，发布前需确认 7 日是否包含来宾活动。
 
 本轮验证：定向 ESLint、Nuxt typecheck、`pnpm run build:dev` 与 `git diff --check` 通过。本地 Chrome 捕捉到 Logo、赛事文字和数字进度的实际开场画面；桌面 1707px、手机 390px、韩文窄屏 320px 的内容页均可访问，窄屏无横向溢出。韩文入口可进入显示 US$15.99 与 22/23/24/25 尺码的独立商品页；返回邀请页时跳过开场。未进行下单或付款。预览：<http://localhost:3102/private/aramco-korea>。
-## 2026-10-27 店铺跳转链接
+## 2026-10-28 微信小店入口
+
+邀请页 `/private/aramco-shenzhen` 的店铺按钮改为 **Copy WeChat Shop Code**，点击复制用户提供的完整口令 `#微信小店://OZERO奥哲/hsKfbcCv5bTIwcf`。复制成功后提示打开微信并粘贴口令；自动复制失败时显示只读口令输入框，供用户手动复制。提示通过无障碍状态区域播报，复制期间按钮禁用，避免重复操作。
+
+该口令不作为网页 URL 使用，不会直接跳转或自动打开微信。自动复制依赖浏览器 Clipboard API 及其权限（通常要求 HTTPS 或 localhost）。验收时应分别检查允许和拒绝剪贴板权限的情形，并在微信中确认口令对应的店铺；微信内访问尚需真机验证。
+
+验证：页面定向 ESLint、`git diff --check` 和开发构建通过（构建进程临时设置 `NUXT_PUBLIC_SITE_URL=https://ozero.com`，未修改环境文件）。使用实际页面脚本验证了完整口令复制、复制中和成功状态，以及权限拒绝、Clipboard API 不可用时的失败状态；未进行浏览器界面及微信真机验证。
+
+## 2026-10-27 店铺跳转链接（历史）
 
 邀请页 `/private/aramco-korea` 的 **Explore the Shop** 按钮通过外链在当前窗口打开用户提供的淘宝店铺短链 `https://c.tb.cn/h.jeKFTxQYvsZI7sz?tk=hRyyTy0cQ1j`，替代此前的 `https://ozero.tmall.com/`。按钮文案与样式保留，独立购买页仍可通过原地址直接访问。
 

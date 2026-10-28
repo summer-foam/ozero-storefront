@@ -1,6 +1,6 @@
 # OZERO 独立站前端
 
-活动邀请页的 **Explore the Shop** 入口现使用 [OZERO 淘宝店铺短链](https://c.tb.cn/h.jeKFTxQYvsZI7sz?tk=hRyyTy0cQ1j)，说明见 [活动页说明](docs/aramco-vip-preview.md#2026-10-27-店铺跳转链接)。
+活动邀请页的 **Copy WeChat Shop Code** 按钮复制 OZERO 微信小店口令，提示用户打开微信；自动复制失败时可手动复制。说明见 [微信小店入口](docs/aramco-vip-preview.md#2026-10-28-微信小店入口)。
 
 `/sitemap.xml` 直接输出包含多语言链接的 XML，避免 AI 发现模块内部抓取重定向时误报 Sitemap 无效或不存在；商品源、hreflang 和排除规则继续沿用。配置与验证见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。
 
