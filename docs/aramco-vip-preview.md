@@ -201,7 +201,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs/previews/aramco-vip
 
 ### 实现位置与替换商品
 
-- `app/pages/private/aramco-korea/`：邀请页和购买页。
+- `../app/pages/private/aramco-shenzhen/`：邀请页和购买页。
 - `components/vip/`：页面外壳、印章、OZ 图标与购买表单。
 - `app/assets/css/vip.css`：以 `.vip-experience` 限定的活动样式。
 - `composables/useVipCampaign.ts`、`useVipProduct.ts`：双语文案及现有 ProductDetail 数据接口。
