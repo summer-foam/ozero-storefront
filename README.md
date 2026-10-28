@@ -1,6 +1,6 @@
 # OZERO 独立站前端
 
-活动邀请页的 **Explore the Shop** 入口现直接使用用户提供的微信小店原始地址进行试验，微信内跳转效果待真机确认。说明见 [微信小店直接访问试验](docs/aramco-vip-preview.md#2026-10-28-微信小店直接访问试验)。
+活动邀请页的 **Explore the Shop** 进入站内微信小店图片页，展示商品码并提示微信内长按识别、电脑端使用微信扫一扫。说明见 [微信小店图片页](docs/aramco-vip-preview.md#2026-10-28-微信小店图片页)。
 
 `/sitemap.xml` 直接输出包含多语言链接的 XML，避免 AI 发现模块内部抓取重定向时误报 Sitemap 无效或不存在；商品源、hreflang 和排除规则继续沿用。配置与验证见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。
 
