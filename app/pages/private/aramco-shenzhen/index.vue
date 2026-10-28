@@ -128,8 +128,8 @@ useSeoMeta({
               <p class="en">Thank you for being part of it.</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
             </div>
-            <NuxtLink class="seoul-page__cta" to="/private/aramco-shenzhen/wechat-shop"><span class="en">Explore the Shop</span><span aria-hidden="true">→</span></NuxtLink>
-            <p class="seoul-page__cta-note"><span class="en">Scan the code on the next page to visit our WeChat Shop.</span></p>
+            <NuxtLink class="seoul-page__cta" to="https://store.weixin.qq.com/shop/a/Y6jsJI9MtnvhZYk" external><span class="en">Explore the Shop</span><span aria-hidden="true">↗</span></NuxtLink>
+            <p class="seoul-page__cta-note"><span class="en">Visit our WeChat Shop for product details, sizes and prices.</span></p>
           </div>
           <figure class="seoul-page__product">
             <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO Shenzhen Edition black Microfiber golf glove" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>

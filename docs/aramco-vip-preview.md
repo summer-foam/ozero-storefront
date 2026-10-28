@@ -383,7 +383,15 @@ Shopify 中当前绑定的 TD-005 商品标题、描述和导入记录均标为 
 邀请文案说明页面面向现场收到卡片的来宾。购买页当前仍可直接访问，没有卡片资格校验；页面不声称权限已经被技术限制。活动日期保留此前指定的 `07 — 11 OCTOBER 2026`，发布前需确认 7 日是否包含来宾活动。
 
 本轮验证：定向 ESLint、Nuxt typecheck、`pnpm run build:dev` 与 `git diff --check` 通过。本地 Chrome 捕捉到 Logo、赛事文字和数字进度的实际开场画面；桌面 1707px、手机 390px、韩文窄屏 320px 的内容页均可访问，窄屏无横向溢出。韩文入口可进入显示 US$15.99 与 22/23/24/25 尺码的独立商品页；返回邀请页时跳过开场。未进行下单或付款。预览：<http://localhost:3102/private/aramco-korea>。
-## 2026-10-28 微信小店图片页
+## 2026-10-28 微信小店直链
+
+用户提供正式 HTTPS 地址后，邀请页的 **Explore the Shop** 改为通过 `NuxtLink external` 在当前窗口打开 `https://store.weixin.qq.com/shop/a/Y6jsJI9MtnvhZYk`。按钮下方提示同步改为访问微信小店查看商品详情、尺码和价格。
+
+不再经过站内图片页；`/private/aramco-shenzhen/wechat-shop` 及 `public/image/wxshop.JPG` 保留备用。目标店铺页面的展示和微信唤起效果仍需手机真机确认。
+
+本次仅调整入口地址及文案，定向 ESLint、Vue 模板编译、外链地址精确核对和 `git diff --check` 通过；未重新运行完整构建。
+
+## 2026-10-28 微信小店图片页（备用）
 
 邀请页的 **Explore the Shop** 改为进入 `/private/aramco-shenzhen/wechat-shop`，使用现有 `VipShell` 外壳、浅灰背景和响应式居中布局。完整展示用户提供的 `public/image/wxshop.JPG`（商品卡片及微信小店商品码），通过 `NuxtImg` 呈现，保留图片原始比例及原生长按菜单，不拦截触摸或右键操作。
 
