@@ -136,7 +136,7 @@ useSeoMeta({
             <figcaption><span class="en">Microfiber golf glove · Shenzhen Edition</span></figcaption>
           </figure>
         </div>
-        <footer class="seoul-page__footer"><span lang="en">07 — 11 OCTOBER 2026<br>NEW Shenzhen COUNTRY CLUB</span><span lang="en">© OZERO 2026</span></footer>
+        <footer class="seoul-page__footer"><span lang="en">04 November 2026<br>Mission Hills Golf Club</span><span lang="en">© OZERO 2026</span></footer>
       </div>
     </main>
     <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? 'Your Shenzhen Edition invitation is ready.' : '' }}</p>
