@@ -120,10 +120,10 @@ useSeoMeta({
         <div class="seoul-page__layout">
           <div class="seoul-page__editorial">
             <p class="seoul-page__eyebrow">OZERO × PIF 全球系列赛</p>
-            <h1 id="seoul-title" ref="title" tabindex="-1"><span lang="en">OZERO</span><span class="en">Shenzhen 限定款</span></h1>
+            <h1 id="seoul-title" ref="title" tabindex="-1"><span lang="en">OZERO</span><span class="en">深圳限定款</span></h1>
             <div class="seoul-page__copy">
-              <p class="seoul-page__greeting en">致相聚于 Shenzhen 的贵宾：</p>
-              <p class="en">以一份小小的纪念，珍藏我们在锦标赛共度的时光。OZERO Shenzhen 限定款，专为在 Shenzhen 现场收到邀请卡的贵宾而打造。</p>
+              <p class="seoul-page__greeting en">致相聚于深圳的贵宾：</p>
+              <p class="en">以一份小小的纪念，珍藏我们在锦标赛共度的时光。OZERO限定款，专为在现场收到邀请卡的贵宾而打造。</p>
               <p class="en">此款不对公众发售。愿它唤起我们共同经历的美好瞬间。</p>
               <p class="en">感谢您的参与，让这段回忆更加珍贵。</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
@@ -133,12 +133,12 @@ useSeoMeta({
           </div>
           <figure class="seoul-page__product">
             <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO Shenzhen 限定款黑色超细纤维高尔夫手套" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
-            <figcaption><span class="en">超细纤维高尔夫手套 · Shenzhen 限定款</span></figcaption>
+            <figcaption><span class="en">超细纤维高尔夫手套 · 限定款</span></figcaption>
           </figure>
         </div>
         <footer class="seoul-page__footer"><span>2026 年 11 月 4 日<br>观澜湖高尔夫球会</span><span lang="en">© OZERO 2026</span></footer>
       </div>
     </main>
-    <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? '您的 Shenzhen 限定款邀请函已开启。' : '' }}</p>
+    <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? '您的限定款邀请函已开启。' : '' }}</p>
   </VipShell>
 </template>
