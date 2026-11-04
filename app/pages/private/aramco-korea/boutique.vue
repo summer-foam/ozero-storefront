@@ -23,12 +23,12 @@ function imageFailed(index: number) {
   if (requestedView.value === index) requestedView.value = selectedView.value
 }
 onMounted(() => cart.hydrate())
-useSeoMeta({ title: () => copy.value.boutique, description: 'OZERO private glove selection.', robots: 'noindex, nofollow, noarchive' })
+useSeoMeta({ title: () => copy.value.boutique, description: 'OZERO 贵宾专属高尔夫手套甄选。', robots: 'noindex, nofollow, noarchive' })
 </script>
 <template>
   <VipShell class="seoul-boutique" show-bag>
     <main class="vip-boutique">
-      <div class="vip-boutique-head"><span lang="en">ARAMCO Shenzhen CHAMPIONSHIP</span><span lang="en">Shenzhen · 2026</span></div>
+      <div class="vip-boutique-head"><span>ARAMCO Shenzhen 锦标赛</span><span lang="en">Shenzhen · 2026</span></div>
       <NuxtLink class="vip-back" :to="{ path: invitationPath, query: { view: 'invitation' } }"><span aria-hidden="true">←</span>{{ copy.back }}</NuxtLink>
       <div v-if="status === 'pending'" class="vip-error" role="status"><div class="paper-seal vip-loading-seal"><VipEmblem /></div><p>{{ copy.loading }}</p></div>
       <div v-else-if="error || !product" class="vip-error" role="alert"><h1>{{ copy.unavailable }}</h1><p>{{ copy.unavailableBody }}</p><button type="button" class="purchase" @click="refresh()">{{ copy.retry }}</button></div>
@@ -36,7 +36,7 @@ useSeoMeta({ title: () => copy.value.boutique, description: 'OZERO private glove
         <div class="vip-product-grid">
           <section class="vip-gallery" :aria-label="copy.materialName">
             <div class="vip-image-stage" :aria-busy="requestedView !== selectedView">
-              <span class="vip-gallery-caption" lang="en">OZERO / PRIVATE SELECTION</span>
+              <span class="vip-gallery-caption">OZERO / 专属甄选</span>
               <NuxtImg
                 v-for="(view, index) in views" :key="view.src"
                 class="vip-gallery-image" :class="{ 'is-active': selectedView === index }"
@@ -55,8 +55,8 @@ useSeoMeta({ title: () => copy.value.boutique, description: 'OZERO private glove
             </div>
           </section>
           <section class="vip-product-info" :aria-label="copy.boutique">
-            <p class="vip-product-kicker" lang="en">OZERO × PIF GLOBAL SERIES</p>
-            <h1><span lang="en">OZERO</span><span class="en">Shenzhen Edition</span></h1>
+            <p class="vip-product-kicker">OZERO × PIF 全球系列赛</p>
+            <h1><span lang="en">OZERO</span><span class="en">Shenzhen 限定款</span></h1>
             <p class="vip-product-name">{{ copy.materialName }}</p>
             <p class="vip-product-description">{{ copy.detail }}</p>
             <p class="vip-price">{{ purchase.priceLabel }}<span>{{ product.currency }}</span></p>
@@ -65,7 +65,7 @@ useSeoMeta({ title: () => copy.value.boutique, description: 'OZERO private glove
             <details class="vip-product-details"><summary>{{ copy.details }}</summary><p>{{ copy.detailsBody }}</p></details>
           </section>
         </div>
-        <footer class="letter-foot"><span lang="en">07 — 11 OCTOBER 2026<br>NEW Shenzhen COUNTRY CLUB</span><span lang="en">© OZERO 2026</span><NuxtLink class="vip-back" :to="{ path: invitationPath, query: { view: 'invitation' } }">{{ copy.back }}</NuxtLink></footer>
+        <footer class="letter-foot"><span>2026 年 10 月 7 日至 11 日<br>新 Shenzhen 乡村俱乐部</span><span lang="en">© OZERO 2026</span><NuxtLink class="vip-back" :to="{ path: invitationPath, query: { view: 'invitation' } }">{{ copy.back }}</NuxtLink></footer>
       </template>
     </main>
   </VipShell>

@@ -10,7 +10,7 @@
 
 > 2026-09-21 邮件收敛已上线（`a9f9dc6`）：Shopify 负责认证、原生邮箱换绑和订单通知，营销继续使用 Flow + Messaging；Contact 已切换到 Resend `updates.ozero.com`。验收与回滚见 [邮件服务收敛记录](docs/email-services.md)。Plunk 暂保留回滚，Mailu 和共用 SES 保留，到货提醒继续关闭。
 
-Aramco Shenzhen Championship VVIP 邀请页及独立购买页已恢复到当前分支：`/private/aramco-korea`、`/private/aramco-korea/boutique`。活动展示地名统一为 Shenzhen，仅提供英语版本，旧韩文及日文链接自动跳转至英语地址，现有访问路径保留。支持参考稿式自动开场动画和 Shopify 商品购买，页面禁止索引。恢复范围与预览方式见 [活动页说明](docs/aramco-vip-preview.md)。正式站需部署包含此次改动的版本后才会出现这些路由。
+Aramco Shenzhen Championship VVIP 邀请页及独立购买页已恢复到当前分支：`/private/aramco-korea`、`/private/aramco-korea/boutique`。活动文案现为简体中文，保留 OZERO、Aramco、Shenzhen 等专名；旧韩文及日文链接自动跳转至无语言前缀的活动地址。支持参考稿式自动开场动画和 Shopify 商品购买，页面禁止索引。复用的全站尺码表、购物袋弹窗及结账语言沿用站点配置。恢复范围与预览方式见 [活动页说明](docs/aramco-vip-preview.md)。正式站需部署包含此次改动的版本后才会出现这些路由。
 
 2026-09-28 的活动页已按 `design/ozero-aramco-invitation.html` 重做开场：保留参考稿的 Logo、赛事标题、数字进度及淡出顺序，正常播放时长调整为约 5 秒；邀请内容页和独立购买页统一采用浅灰底色、赛事细线、标题层级与苔绿购买入口。购买页尺码选择旁复用全站 Size Chart，可查看 22–25 码对应的尺码表；现有商品选择与购物袋流程继续沿用。设计及持卡资格说明见 [活动页说明](docs/aramco-vip-preview.md#2026-09-28-参考开场与第二页重做)。
 

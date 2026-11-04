@@ -80,8 +80,8 @@ onBeforeUnmount(() => {
 })
 
 useSeoMeta({
-  title: 'OZERO Shenzhen Edition | Aramco Shenzhen Championship',
-  description: 'A private OZERO Shenzhen Edition invitation for guests of the Aramco Shenzhen Championship.',
+  title: 'OZERO Shenzhen 限定款 | Aramco Shenzhen 锦标赛',
+  description: '为 Aramco Shenzhen 锦标赛贵宾准备的 OZERO Shenzhen 限定款专属邀请。',
   robots: 'noindex, nofollow, noarchive',
 })
 </script>
@@ -99,7 +99,7 @@ useSeoMeta({
         'is-exiting': introStage === 'exiting',
       }"
       :style="{ '--loader-progress': progress }"
-      aria-label="Loading the OZERO Shenzhen Edition invitation"
+      aria-label="正在加载 OZERO Shenzhen 限定款邀请函"
     >
       <div class="intro-loader__background" />
       <div class="intro-loader__grid">
@@ -108,7 +108,7 @@ useSeoMeta({
         </div>
         <div class="intro-loader__message">
           <div class="intro-loader__line" />
-          <h1 class="intro-loader__words" lang="en"><span>Aramco Shenzhen</span><span>Championship</span></h1>
+          <h1 class="intro-loader__words"><span>Aramco Shenzhen</span><span>锦标赛</span></h1>
           <p class="intro-loader__date">Shenzhen · 2026</p>
         </div>
         <p class="intro-loader__count">{{ counter }}</p>
@@ -117,29 +117,29 @@ useSeoMeta({
 
     <main class="seoul-page" :inert="introStage !== 'finished'" :aria-hidden="introStage !== 'finished'" aria-labelledby="seoul-title">
       <div class="seoul-page__inner">
-        <div class="seoul-page__overline"><span lang="en">ARAMCO Shenzhen CHAMPIONSHIP</span><span lang="en">Shenzhen · 2026</span></div>
+        <div class="seoul-page__overline"><span>ARAMCO Shenzhen 锦标赛</span><span lang="en">Shenzhen · 2026</span></div>
         <div class="seoul-page__layout">
           <div class="seoul-page__editorial">
-            <p class="seoul-page__eyebrow" lang="en">OZERO × PIF GLOBAL SERIES</p>
-            <h1 id="seoul-title" ref="title" tabindex="-1"><span lang="en">OZERO</span><span class="en">Shenzhen Edition</span></h1>
+            <p class="seoul-page__eyebrow">OZERO × PIF 全球系列赛</p>
+            <h1 id="seoul-title" ref="title" tabindex="-1"><span lang="en">OZERO</span><span class="en">Shenzhen 限定款</span></h1>
             <div class="seoul-page__copy">
-              <p class="seoul-page__greeting en">To our guests in Shenzhen,</p>
-              <p class="en">A small reminder of the time we shared at the championship. The OZERO Shenzhen Edition was created for guests who received a card in Shenzhen.</p>
-              <p class="en">It will not be released to the public. We hope it brings you back to a moment we shared.</p>
-              <p class="en">Thank you for being part of it.</p>
+              <p class="seoul-page__greeting en">致相聚于 Shenzhen 的贵宾：</p>
+              <p class="en">以一份小小的纪念，珍藏我们在锦标赛共度的时光。OZERO Shenzhen 限定款，专为在 Shenzhen 现场收到邀请卡的贵宾而打造。</p>
+              <p class="en">此款不对公众发售。愿它唤起我们共同经历的美好瞬间。</p>
+              <p class="en">感谢您的参与，让这段回忆更加珍贵。</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
             </div>
-            <NuxtLink class="seoul-page__cta" :to="boutiquePath"><span class="en">Explore the Shenzhen Edition</span><span aria-hidden="true">↗</span></NuxtLink>
-            <p class="seoul-page__cta-note"><span class="en">Product details, sizes and price on the next page.</span></p>
+            <NuxtLink class="seoul-page__cta" :to="boutiquePath"><span class="en">探索 Shenzhen 限定款</span><span aria-hidden="true">↗</span></NuxtLink>
+            <p class="seoul-page__cta-note"><span class="en">前往下一页，查看商品详情、尺码及价格。</span></p>
           </div>
           <figure class="seoul-page__product">
-            <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO Shenzhen Edition black Microfiber golf glove" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
-            <figcaption><span class="en">Microfiber golf glove · Shenzhen Edition</span></figcaption>
+            <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO Shenzhen 限定款黑色超细纤维高尔夫手套" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
+            <figcaption><span class="en">超细纤维高尔夫手套 · Shenzhen 限定款</span></figcaption>
           </figure>
         </div>
-        <footer class="seoul-page__footer"><span lang="en">07 — 11 OCTOBER 2026<br>NEW Shenzhen COUNTRY CLUB</span><span lang="en">© OZERO 2026</span></footer>
+        <footer class="seoul-page__footer"><span>2026 年 10 月 7 日至 11 日<br>新 Shenzhen 乡村俱乐部</span><span lang="en">© OZERO 2026</span></footer>
       </div>
     </main>
-    <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? 'Your Shenzhen Edition invitation is ready.' : '' }}</p>
+    <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? '您的 Shenzhen 限定款邀请函已开启。' : '' }}</p>
   </VipShell>
 </template>
