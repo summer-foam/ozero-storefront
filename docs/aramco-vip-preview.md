@@ -205,7 +205,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs/previews/aramco-vip
 
 ### 实现位置与替换商品
 
-- `app/pages/private/aramco-korea/`：邀请页和购买页。
+- `../app/pages/private/aramco-shenzhen/`：邀请页和购买页。
 - `components/vip/`：页面外壳、印章、OZ 图标与购买表单。
 - `app/assets/css/vip.css`：以 `.vip-experience` 限定的活动样式。
 - `composables/useVipCampaign.ts`、`useVipProduct.ts`：双语文案及现有 ProductDetail 数据接口。
@@ -387,6 +387,44 @@ Shopify 中当前绑定的 TD-005 商品标题、描述和导入记录均标为 
 邀请文案说明页面面向现场收到卡片的来宾。购买页当前仍可直接访问，没有卡片资格校验；页面不声称权限已经被技术限制。活动日期保留此前指定的 `07 — 11 OCTOBER 2026`，发布前需确认 7 日是否包含来宾活动。
 
 本轮验证：定向 ESLint、Nuxt typecheck、`pnpm run build:dev` 与 `git diff --check` 通过。本地 Chrome 捕捉到 Logo、赛事文字和数字进度的实际开场画面；桌面 1707px、手机 390px、韩文窄屏 320px 的内容页均可访问，窄屏无横向溢出。韩文入口可进入显示 US$15.99 与 22/23/24/25 尺码的独立商品页；返回邀请页时跳过开场。未进行下单或付款。预览：<http://localhost:3102/private/aramco-korea>。
+## 2026-10-28 微信小店直链
+
+用户提供正式 HTTPS 地址后，邀请页的 **Explore the Shop** 改为通过 `NuxtLink external` 在当前窗口打开 `https://store.weixin.qq.com/shop/a/Y6jsJI9MtnvhZYk`。按钮下方提示同步改为访问微信小店查看商品详情、尺码和价格。
+
+不再经过站内图片页；`/private/aramco-shenzhen/wechat-shop` 及 `public/image/wxshop.JPG` 保留备用。目标店铺页面的展示和微信唤起效果仍需手机真机确认。
+
+本次仅调整入口地址及文案，定向 ESLint、Vue 模板编译、外链地址精确核对和 `git diff --check` 通过；未重新运行完整构建。
+
+## 2026-10-28 微信小店图片页（备用）
+
+邀请页的 **Explore the Shop** 改为进入 `/private/aramco-shenzhen/wechat-shop`，使用现有 `VipShell` 外壳、浅灰背景和响应式居中布局。完整展示用户提供的 `public/image/wxshop.JPG`（商品卡片及微信小店商品码），通过 `NuxtImg` 呈现，保留图片原始比例及原生长按菜单，不拦截触摸或右键操作。
+
+页面用中英双语提示微信内长按识别二维码，电脑端使用手机微信扫一扫；另提供“Open original image”链接便于打开原始 JPG。返回邀请页时带 `?view=invitation`，跳过开场。页面复用活动语言中间件和私有路由的搜索引擎排除策略，设置 `noindex, nofollow, noarchive`。
+
+图片内容为商品分享码，最终打开的商品及能否长按识别由微信决定，仍需真机确认。此前直接口令和复制方案保留为历史记录。
+
+验证：两个页面的定向 ESLint、活动路由单元测试（15/15）、`git diff --check` 和开发构建通过。构建进程临时设置 `NUXT_PUBLIC_SITE_URL=https://ozero.com`，未修改环境文件。HTTP 检查确认邀请页入口、新页状态、双语提示、返回链接、noindex、NuxtImg 渲染图片及原始 JPG 均正常；浏览器预览工具无法连接，未完成手机布局或微信长按识别的真机验证。
+
+## 2026-10-28 微信小店直接访问试验（历史）
+
+按用户“先试试”的要求，邀请页 `/private/aramco-shenzhen` 的 **Explore the Shop** 使用原生 `<a>`，`href` 原样设置为 `#微信小店://OZERO奥哲/hsKfbcCv5bTIwcf`，在当前窗口尝试打开，不再复制口令。保留按钮视觉和键盘聚焦提示，页面提示在微信中尝试访问。
+
+该地址以 `#` 开头，普通浏览器会将其解析为当前页面的 URL fragment。此改动仅供验证微信内是否识别该地址，尚未确认能打开店铺；没有将口令拼造成未经验证的 `weixin://` 地址。需在微信真机打开页面并点击入口确认结果。
+
+本次试验通过页面定向 ESLint、Vue 模板编译和 `git diff --check`；确认入口完整保留原始地址，URL 解析结果为当前页面加 fragment。未重新运行完整构建，未验证微信真机行为。
+
+## 2026-10-28 微信小店入口（复制方案，历史）
+
+邀请页 `/private/aramco-shenzhen` 的店铺按钮改为 **Copy WeChat Shop Code**，点击复制用户提供的完整口令 `#微信小店://OZERO奥哲/hsKfbcCv5bTIwcf`。复制成功后提示打开微信并粘贴口令；自动复制失败时显示只读口令输入框，供用户手动复制。提示通过无障碍状态区域播报，复制期间按钮禁用，避免重复操作。
+
+该口令不作为网页 URL 使用，不会直接跳转或自动打开微信。自动复制依赖浏览器 Clipboard API 及其权限（通常要求 HTTPS 或 localhost）。验收时应分别检查允许和拒绝剪贴板权限的情形，并在微信中确认口令对应的店铺；微信内访问尚需真机验证。
+
+验证：页面定向 ESLint、`git diff --check` 和开发构建通过（构建进程临时设置 `NUXT_PUBLIC_SITE_URL=https://ozero.com`，未修改环境文件）。使用实际页面脚本验证了完整口令复制、复制中和成功状态，以及权限拒绝、Clipboard API 不可用时的失败状态；未进行浏览器界面及微信真机验证。
+
+## 2026-10-27 店铺跳转链接（历史）
+
+邀请页 `/private/aramco-korea` 的 **Explore the Shop** 按钮通过外链在当前窗口打开用户提供的淘宝店铺短链 `https://c.tb.cn/h.jeKFTxQYvsZI7sz?tk=hRyyTy0cQ1j`，替代此前的 `https://ozero.tmall.com/`。按钮文案与样式保留，独立购买页仍可通过原地址直接访问。
+
 # 2026-10-26 活动地名文案更新
 
 邀请页与独立购买页中的 Korea、Seoul 展示文案统一替换为 Shenzhen，覆盖开场、页面标题与描述、商品名称和说明、图片替代文本、无障碍提示及页脚。活动仅提供英语版本，已移除韩文文案、语言切换及浏览器语言自动选择；旧 `/ko/`、`/ja/` 活动链接以 302 跳转至英语地址，保留查询参数和 hash。现有 `/private/aramco-korea` 路由、资源路径和内部样式名称保留。下文韩英双语说明属于历史实现记录。

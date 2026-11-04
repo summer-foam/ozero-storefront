@@ -3,7 +3,6 @@ import '~~/app/assets/css/vip-invitation.css'
 
 definePageMeta({ layout: false, middleware: ['vip-language'] })
 
-const { boutiquePath } = useVipCampaign()
 const route = useRoute()
 const introStage = ref<'loading' | 'exiting' | 'finished'>(route.query.view === 'invitation' ? 'finished' : 'loading')
 const logoActive = ref(false)
@@ -129,15 +128,15 @@ useSeoMeta({
               <p class="en">感谢您的参与，让这段回忆更加珍贵。</p>
               <p class="seoul-page__signature" lang="en">OZERO</p>
             </div>
-            <NuxtLink class="seoul-page__cta" :to="boutiquePath"><span class="en">探索 Shenzhen 限定款</span><span aria-hidden="true">↗</span></NuxtLink>
-            <p class="seoul-page__cta-note"><span class="en">前往下一页，查看商品详情、尺码及价格。</span></p>
+            <NuxtLink class="seoul-page__cta" to="https://store.weixin.qq.com/shop/a/Y6jsJI9MtnvhZYk" external><span class="en">逛逛微信小店</span><span aria-hidden="true">↗</span></NuxtLink>
+            <p class="seoul-page__cta-note"><span class="en">前往微信小店，查看商品详情、尺码及价格。</span></p>
           </div>
           <figure class="seoul-page__product">
             <div class="seoul-page__product-stage"><NuxtImg preload loading="eager" src="/campaigns/aramco-korea/glove-transparent.png" alt="OZERO Shenzhen 限定款黑色超细纤维高尔夫手套" width="580" height="774" sizes="280px sm:400px lg:560px" /></div>
             <figcaption><span class="en">超细纤维高尔夫手套 · Shenzhen 限定款</span></figcaption>
           </figure>
         </div>
-        <footer class="seoul-page__footer"><span>2026 年 10 月 7 日至 11 日<br>新 Shenzhen 乡村俱乐部</span><span lang="en">© OZERO 2026</span></footer>
+        <footer class="seoul-page__footer"><span>2026 年 11 月 4 日<br>观澜湖高尔夫球会</span><span lang="en">© OZERO 2026</span></footer>
       </div>
     </main>
     <p class="sr-only" aria-live="polite">{{ introStage === 'finished' ? '您的 Shenzhen 限定款邀请函已开启。' : '' }}</p>

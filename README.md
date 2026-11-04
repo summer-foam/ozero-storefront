@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+活动邀请页的 **Explore the Shop** 在当前窗口打开用户提供的[微信小店直链](https://store.weixin.qq.com/shop/a/Y6jsJI9MtnvhZYk)，图片页保留备用。说明见 [微信小店直链](docs/aramco-vip-preview.md#2026-10-28-微信小店直链)。
+
 `/sitemap.xml` 直接输出包含多语言链接的 XML，避免 AI 发现模块内部抓取重定向时误报 Sitemap 无效或不存在；商品源、hreflang 和排除规则继续沿用。配置与验证见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。
 
 物流后台同步警告现按失败阶段和安全原因分类，保留重试及未知写入核对机制；API 域名继续使用 `shop.ozero.com`。诊断方式及服务器端口转发故障说明见 [17TRACK 后台同步运维](docs/seventeen-track.md#unknown-outcomes-monitoring-and-rollback)。

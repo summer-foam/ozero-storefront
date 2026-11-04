@@ -327,6 +327,7 @@
   font: 400 15px/1.4 var(--sans);
 }
 .seoul-invitation .seoul-page__cta:hover { background: #344734; }
+.seoul-invitation .seoul-page__cta:focus-visible { outline: 2px solid var(--moss); outline-offset: 4px; }
 .seoul-invitation .seoul-page__cta > span:last-child { font-family: var(--sans); font-size: 20px; }
 .seoul-invitation .seoul-page__cta-note {
   margin: 12px 0 0;
