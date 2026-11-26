@@ -32,6 +32,7 @@ export interface ShippingOption {
 
 export interface ShippingGroup {
   id: string
+  selectedHandle?: string
   options: ShippingOption[]
 }
 
@@ -39,7 +40,7 @@ export interface ShippingEstimate {
   status: 'empty' | 'needs-address' | 'loading' | 'ready' | 'unavailable'
   source: 'policy' | 'shopify' | null
   amountCents: number | null
-  currency: 'USD'
+  currency: string
   isFrom: boolean
   groups: ShippingGroup[]
   quotedAt?: string
@@ -58,6 +59,19 @@ export interface ShippingQuoteRequest {
   language: string
   expectedBuyerCountryCode?: string
   address: ShippingAddress
+}
+
+export interface ShippingOptionSelection {
+  deliveryGroupId: string
+  deliveryOptionHandle: string
+}
+
+export interface ShippingSelectOptionRequest {
+  cartId: string
+  country: string
+  language: string
+  expectedBuyerCountryCode?: string
+  selectedDeliveryOptions: ShippingOptionSelection[]
 }
 
 export interface ShippingQuoteResponse {

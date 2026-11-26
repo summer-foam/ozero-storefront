@@ -111,7 +111,7 @@ import type { ShopifySocialLinkMetaobject } from '~~/services/adapters/shopify-s
 import type { ShopifyNewsletterPromotionMetaobject } from '~~/services/adapters/shopify-newsletter-promotion.adapter'
 
 interface ShopifySiteChromePayload {
-  shop?: { primaryDomain?: { host?: string | null } | null } | null
+  shop?: { id?: string | null; primaryDomain?: { host?: string | null } | null } | null
   announcements?: { nodes?: ShopifyAnnouncementMetaobject[] | null } | null
   headerMenu?: ShopifyMenu | null
   footerMenu?: ShopifyMenu | null
@@ -209,7 +209,7 @@ const SITE_CHROME_QUERY = `query SiteChrome(
   $country: CountryCode!
   $language: LanguageCode!
 ) @inContext(country: $country, language: $language) {
-  shop { primaryDomain { host } }
+  shop { id primaryDomain { host } }
   announcements: metaobjects(type: $announcementType, first: $announcementFirst) {
     nodes {
       handle
@@ -348,6 +348,7 @@ export async function fetchShopifyHomeSupportingContentMetaobjects(
 }
 
 export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, context: ShopifyCatalogContext = {}): Promise<{
+  shopId: string
   primaryDomainHost: string
   announcements: ShopifyAnnouncementMetaobject[]
   headerMenu: ShopifyMenu | null
@@ -369,6 +370,7 @@ export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, co
   })
 
   return {
+    shopId: String(payload.shop?.id ?? ''),
     primaryDomainHost: String(payload.shop?.primaryDomain?.host ?? ''),
     announcements: payload.announcements?.nodes ?? [],
     headerMenu: payload.headerMenu ?? null,

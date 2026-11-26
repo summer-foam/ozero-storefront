@@ -98,8 +98,13 @@
               v-model:address="cart.shippingFlow.address.value"
               :estimate="cart.shippingFlow.estimate.value"
               :loading="cart.shippingFlow.estimating.value"
+              :selecting="cart.shippingFlow.selecting.value"
+              :saved-addresses="cart.shippingFlow.savedAddresses.value"
               :disabled="cart.checkoutLoading.value || cart.cartStore.updating || actions.busy.value || !cart.checkoutReady.value"
+              @open="cart.shippingFlow.loadSavedAddresses"
+              @use-saved-address="cart.shippingFlow.applySavedAddress"
               @estimate="cart.shippingFlow.estimateShipping"
+              @select-option="cart.shippingFlow.selectOption"
             />
 
             <CartSummary

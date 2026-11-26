@@ -253,6 +253,12 @@ export default defineNuxtConfig({
         checkoutRootDomain: '',
         storefrontRootDomain: '',
       },
+      shopifyAnalytics: {
+        enabled: true,
+        shopId: '',
+        storefrontId: '0',
+        shopDomain: '',
+      },
       shopifyAppClientId: shopifyRuntime.adminClientId,
       defaultCurrency: shopifyRuntime.defaultCurrency,
       vipProductHandle: VIP_PRODUCT_HANDLE,

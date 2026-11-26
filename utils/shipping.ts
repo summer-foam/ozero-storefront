@@ -6,18 +6,23 @@ export function moneyToCents(value: number): number | null {
   return Number.isSafeInteger(result) ? result : null
 }
 
-export function emptyShippingEstimate(status: ShippingEstimate['status'], reason?: ShippingEstimate['reason']): ShippingEstimate {
-  return { status, source: null, amountCents: null, currency: 'USD', isFrom: false, groups: [], ...(reason ? { reason } : {}) }
+export function emptyShippingEstimate(
+  status: ShippingEstimate['status'],
+  reason?: ShippingEstimate['reason'],
+  currency = 'USD',
+): ShippingEstimate {
+  return { status, source: null, amountCents: null, currency, isFrom: false, groups: [], ...(reason ? { reason } : {}) }
 }
 
 export function estimateFixedShipping(
   policy: ShippingPolicy,
   cart: { count: number; currency: string; countryCode?: string; subtotal?: number; discount?: number },
 ): ShippingEstimate {
-  if (!cart.count) return emptyShippingEstimate('empty')
-  if (cart.currency !== 'USD') return emptyShippingEstimate('unavailable', 'currency')
-  if (policy.mode === 'dynamic') return emptyShippingEstimate('needs-address')
-  if (policy.mode !== 'fixed' || policy.fixedFeeCents == null) return emptyShippingEstimate('unavailable', 'disabled')
+  const currency = /^[A-Z]{3}$/.test(cart.currency) ? cart.currency : 'USD'
+  if (!cart.count) return emptyShippingEstimate('empty', undefined, currency)
+  if (policy.mode === 'dynamic') return emptyShippingEstimate('needs-address', undefined, currency)
+  if (cart.currency !== policy.currency) return emptyShippingEstimate('unavailable', 'currency', currency)
+  if (policy.mode !== 'fixed' || policy.fixedFeeCents == null) return emptyShippingEstimate('unavailable', 'disabled', currency)
   if (
     policy.freeShipping
     && cart.countryCode

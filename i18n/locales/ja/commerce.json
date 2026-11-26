@@ -91,6 +91,12 @@
       "thanks": "ありがとうございます。チェックアウトが完了しました",
       "noReceipt": "注文状況をご確認ください",
       "paymentNote": "お支払いはShopifyが確認し、領収書を送信します。最新のお支払い状況は注文状況でご確認ください。",
+      "verifiedBadge": "Shopify 確認済み",
+      "verifiedNote": "以下の注文内容とお支払い状況は Shopify サーバーと照合済みです。",
+      "verifying": "Shopify で注文内容を確認しています…",
+      "syncingPending": "ご注文を受け付けました。Shopify 側の反映を待っています。自動的に更新されます。",
+      "shippingTo": "配送先：{destination}",
+      "refreshReceipt": "ステータスを更新",
       "viewOrder": "Shopifyで注文状況を見る",
       "lookup": "注文を検索",
       "states": {
@@ -256,7 +262,8 @@
         "noOptions": "この住所で利用できる配送オプションがありません。チェックアウト時に住所をご確認いただけます。",
         "failed": "現在、送料を見積もることができません。送料はチェックアウト時に確定します。",
         "estimated": "推定送料：{amount}", "estimatedFrom": "推定送料：{amount}から", "deliveryGroup": "配送 {number}",
-        "label": "推定送料", "from": "送料（最低）", "subtotalAfterDiscounts": "割引後の小計", "estimatedTotalExcludingTax": "税抜き推定合計"
+        "label": "推定送料", "from": "送料（最低）", "subtotalAfterDiscounts": "割引後の小計", "estimatedTotalExcludingTax": "税抜き推定合計",
+        "savedAddresses": "保存済みの住所", "defaultBadge": "既定", "updatingSelection": "配送方法を更新中…", "selectionSyncedNote": "選択した配送方法は Shopify チェックアウトへ引き継がれます。"
       },
       "freeShippingProgress": {
         "remaining": "あと{amount}で通常配送の金額基準に到達", "remainingScoped": "あと{amount}で{country}の通常配送の金額基準に到達",
@@ -348,7 +355,16 @@
       "results": "検索結果",
       "popular": "人気の検索",
       "recommended": "あなたへのおすすめ",
-      "curated": "OZERO セレクト"
+      "curated": "OZERO セレクト",
+      "suggestions": "検索候補",
+      "matchingProducts": "商品",
+      "matchingCollections": "コレクション",
+      "matchingArticles": "ブログ記事",
+      "viewAllResults": "「{query}」の検索結果をすべて見る",
+      "noSuggestions": "「{query}」に一致する候補が見つかりませんでした。Enterキーで全商品を検索できます。",
+      "suggestionsError": "検索候補を読み込めませんでした。",
+      "loadingSuggestions": "検索中…",
+      "clearInput": "検索語をクリア"
     },
     "order": {
       "order": "注文",

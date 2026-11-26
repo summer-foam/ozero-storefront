@@ -1,4 +1,5 @@
 import type { Cart } from '~~/types/cart'
+import { readShopifyAttributionHeaders } from '~~/services/analytics/shopify-cookies.client'
 
 export interface ShopifyCartContext {
   country: string
@@ -34,7 +35,12 @@ export interface ShopifyCartDeliveryAddressInput {
 }
 
 async function request(body: Record<string, unknown>): Promise<ShopifyCartResponse> {
-  return $fetch<ShopifyCartResponse>('/api/shopify/cart', { method: 'POST', body })
+  const attributionHeaders = readShopifyAttributionHeaders()
+  return $fetch<ShopifyCartResponse>('/api/shopify/cart', {
+    method: 'POST',
+    body,
+    ...(Object.keys(attributionHeaders).length ? { headers: attributionHeaders } : {}),
+  })
 }
 
 export function getShopifyCart(cartId: string, context?: ShopifyCartContext) {
@@ -43,8 +49,15 @@ export function getShopifyCart(cartId: string, context?: ShopifyCartContext) {
 
 export async function getShopifyCheckout(cartId: string, context?: ShopifyCartContext): Promise<{ cart: Cart; checkoutUrl: string }> {
   const session = await $fetch<{ sessionKey: string | null }>('/api/shopify/auth/session', { retry: 0 })
+  const attributionHeaders = readShopifyAttributionHeaders()
   const result = await $fetch<{ cart: Cart; checkoutUrl: string }>('/api/shopify/checkout', {
-    method: 'POST', body: { cartId, ...context }, retry: 0, headers: { 'X-Ozero-Session': session.sessionKey ?? 'guest' },
+    method: 'POST',
+    body: { cartId, ...context },
+    retry: 0,
+    headers: {
+      'X-Ozero-Session': session.sessionKey ?? 'guest',
+      ...attributionHeaders,
+    },
   })
   // A different tab can log in/out while Shopify prepares the checkout.
   const current = await $fetch<{ sessionKey: string | null }>('/api/shopify/auth/session', { retry: 0 })

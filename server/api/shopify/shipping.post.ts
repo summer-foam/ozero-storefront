@@ -1,7 +1,7 @@
 import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
-import { readShippingPolicy } from '~~/config/shipping-policy'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
+import { resolveServerShippingPolicy } from '~~/server/utils/shopify/effective-shipping-policy'
 import { createConfiguredStorefrontGraphqlClient } from '~~/services/shopify/storefront.client'
 import { parseShippingQuoteRequest, quoteShopifyShipping } from '~~/services/shopify/shipping'
 import { unavailableShipping } from '~~/services/adapters/shopify-shipping.adapter'
@@ -42,10 +42,11 @@ export default defineEventHandler(async (event) => {
   }, async () => {
     setResponseHeader(event, 'cache-control', 'private, no-store')
     try {
-      const policy = readShippingPolicy(runtime.public)
-      if (policy.mode !== 'dynamic') return { cart: null, estimate: unavailableShipping('disabled') }
       const config = runtime.shopify as ShopifyRuntimeConfig | undefined
-      const client = createConfiguredStorefrontGraphqlClient(config?.storeDomain !== undefined ? config : readShopifyRuntimeConfig(process.env))
+      const resolvedShopify = config?.storeDomain !== undefined ? config : readShopifyRuntimeConfig(process.env)
+      const policy = await resolveServerShippingPolicy(runtime.public as Record<string, unknown>, resolvedShopify, request!.country)
+      if (policy.mode !== 'dynamic') return { cart: null, estimate: unavailableShipping('disabled') }
+      const client = createConfiguredStorefrontGraphqlClient(resolvedShopify)
       return await quoteShopifyShipping(request!, client, policy.includeCarrierRates)
     } catch (error) {
       // Shopify/fetch errors can contain addresses and cart secrets: never forward them.

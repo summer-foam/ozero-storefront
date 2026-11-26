@@ -15,6 +15,7 @@ export async function useSiteChrome() {
   const defaultPromotion = disabledNewsletterPromotion()
   const sharedPromotion = useState<NewsletterPromotionConfig>('storefront-newsletter-promotion', () => disabledNewsletterPromotion())
   const sharedHasPublishedBlog = useState<boolean>('storefront-has-published-blog', () => false)
+  const sharedShopId = useState<string>('storefront-shopify-shop-id', () => '')
   const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { data, pending, error, refresh } = await useAsyncData(
     () => storefront.cacheKey('site-chrome'),
@@ -25,6 +26,7 @@ export async function useSiteChrome() {
           socialLinks: defaultSocialLinks,
           newsletterPromotion: defaultPromotion,
           hasPublishedBlog: false,
+          shopId: '',
         }
       }
       const content = await getShopifySiteChrome({ country: storefront.countryCode.value, language: storefront.language.value })
@@ -35,6 +37,7 @@ export async function useSiteChrome() {
         socialLinks: content?.socialLinks?.length ? content.socialLinks : defaultSocialLinks,
         newsletterPromotion: content?.newsletterPromotion ?? defaultPromotion,
         hasPublishedBlog: Boolean(content?.hasPublishedBlog),
+        shopId: content?.shopId ?? '',
       }
     },
     { watch: [storefront.market] },
@@ -46,6 +49,7 @@ export async function useSiteChrome() {
   watchEffect(() => {
     sharedPromotion.value = newsletterPromotion.value
     sharedHasPublishedBlog.value = hasPublishedBlog.value
+    if (data.value?.shopId) sharedShopId.value = data.value.shopId
   })
 
   const visibleContent = computed(() => filterBlogContent(data.value ?? fallback, hasPublishedBlog.value))

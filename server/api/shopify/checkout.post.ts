@@ -9,6 +9,7 @@ import { withShopifyCartLock } from '~~/server/utils/shopify/cart-lock'
 import { ShopifyCartMutationError } from '~~/services/shopify/cart'
 import { CustomerAuthError } from '~~/server/utils/shopify/customer-auth'
 import { shopifyBuyerIp } from '~~/server/utils/shopify/buyer-ip'
+import { extractShopifyAttributionHeaders } from '~~/server/utils/shopify/attribution-headers'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
@@ -69,8 +70,9 @@ export default defineEventHandler(async event => {
           throw new CustomerAuthError(409, 'Your account changed. Please retry checkout.')
         }
         const buyerIp = shopifyBuyerIp(event, config.buyerIpHeader)
+        const attributionHeaders = extractShopifyAttributionHeaders(event)
         const result = await prepareHostedCheckout(cartId, config,
-          createConfiguredStorefrontGraphqlClient(config, undefined, buyerIp), session?.accessToken ?? null,
+          createConfiguredStorefrontGraphqlClient(config, undefined, buyerIp, attributionHeaders), session?.accessToken ?? null,
           { country: request!.country!, language: request!.language! })
         // Logout/callback can revoke this cookie while Shopify is responding.
         const current = await getCustomerSession(event)

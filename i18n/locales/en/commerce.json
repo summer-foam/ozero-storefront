@@ -91,6 +91,12 @@
       "thanks": "Thank you — checkout completed",
       "noReceipt": "Check your order status",
       "paymentNote": "Shopify confirms your payment and sends your receipt. Check your order status for the latest payment details.",
+      "verifiedBadge": "Verified by Shopify",
+      "verifiedNote": "Order details and payment status below have been verified directly with Shopify.",
+      "verifying": "Verifying your order details with Shopify…",
+      "syncingPending": "Your order was received and is finalizing with Shopify. Status will refresh automatically.",
+      "shippingTo": "Shipping to: {destination}",
+      "refreshReceipt": "Refresh status",
       "viewOrder": "View Shopify order status",
       "lookup": "Find your order",
       "states": {
@@ -256,7 +262,8 @@
         "noOptions": "No delivery options are available for this address. You can review your address at checkout.",
         "failed": "We couldn’t estimate shipping right now. Shipping will be confirmed at checkout.",
         "estimated": "Estimated shipping: {amount}", "estimatedFrom": "Estimated shipping from {amount}", "deliveryGroup": "Shipment {number}",
-        "label": "Estimated shipping", "from": "Shipping from", "subtotalAfterDiscounts": "Subtotal after discounts", "estimatedTotalExcludingTax": "Estimated total excluding tax"
+        "label": "Estimated shipping", "from": "Shipping from", "subtotalAfterDiscounts": "Subtotal after discounts", "estimatedTotalExcludingTax": "Estimated total excluding tax",
+        "savedAddresses": "Saved addresses", "defaultBadge": "Default", "updatingSelection": "Updating delivery option…", "selectionSyncedNote": "Your selected shipping method will carry over to Shopify Checkout."
       },
       "freeShippingProgress": {
         "remaining": "Add {amount} to reach the standard shipping threshold", "remainingScoped": "Add {amount} to reach the standard shipping threshold for {country}",
@@ -348,7 +355,16 @@
       "results": "Search results",
       "popular": "Popular searches",
       "recommended": "Recommended for you",
-      "curated": "Curated by OZERO"
+      "curated": "Curated by OZERO",
+      "suggestions": "Suggestions",
+      "matchingProducts": "Products",
+      "matchingCollections": "Collections",
+      "matchingArticles": "Journal",
+      "viewAllResults": "View all results for “{query}”",
+      "noSuggestions": "No instant matches for “{query}”. Press Enter to search all products.",
+      "suggestionsError": "Unable to load instant suggestions.",
+      "loadingSuggestions": "Searching…",
+      "clearInput": "Clear search"
     },
     "order": {
       "order": "Order",

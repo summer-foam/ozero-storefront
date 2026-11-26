@@ -10,8 +10,8 @@ import {
 } from '~~/services/api/shopify-cart'
 import { clampCartQuantity } from '~~/utils/cart'
 import { readShippingPolicy } from '~~/config/shipping-policy'
-import { getShippingQuote } from '~~/services/api/shipping'
-import type { ShippingAddress, ShippingQuoteResponse } from '~~/types/shipping'
+import { getShippingQuote, selectShippingOptions as selectShippingOptionsApi } from '~~/services/api/shipping'
+import type { ShippingAddress, ShippingOptionSelection, ShippingQuoteResponse } from '~~/types/shipping'
 import { cartErrorWarnings } from '~~/utils/cart-market'
 import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import { buildCartMutationEvents, type CartMutationIntent } from '~~/services/analytics/cart-events'
@@ -333,8 +333,21 @@ export const useCartStore = defineStore('cart', () => {
     return !syncError.value
   }
 
-  async function requestShippingEstimate(address: ShippingAddress): Promise<ShippingQuoteResponse | null> {
-    if (runtime.public.useMock || readShippingPolicy(runtime.public).mode !== 'dynamic'
+  function hasConsistentCartCurrency(candidate: Cart): boolean {
+    const code = candidate.currency
+    if (!code || !/^[A-Z]{3}$/.test(code)) return false
+    if (!candidate.costCurrencyCodes?.length) return false
+    if (candidate.costCurrencyCodes.some(item => item !== code)) return false
+    if (candidate.items.some(item => item.currency !== code)) return false
+    return true
+  }
+
+  async function requestShippingEstimate(
+    address: ShippingAddress,
+    options: { allowDynamic?: boolean } = {},
+  ): Promise<ShippingQuoteResponse | null> {
+    const dynamicEnabled = options.allowDynamic || readShippingPolicy(runtime.public).mode === 'dynamic'
+    if (runtime.public.useMock || !dynamicEnabled
       || checkoutPending.value || itemActionPending.value || updating.value || marketBusy.value
       || syncError.value || !marketReady.value || !cartId.value || !items.value.length) return null
     const id = cartId.value
@@ -352,9 +365,7 @@ export const useCartStore = defineStore('cart', () => {
         if (!current() || snapshot() !== before || pendingWrites.value > 1) return null
         if (!result.cart && result.estimate.reason === 'disabled') return null
         if (!result.cart || result.cart.id !== id || result.cart.buyerCountryCode !== context.country
-          || result.cart.currency !== 'USD' || !result.cart.costCurrencyCodes?.length
-          || result.cart.costCurrencyCodes.some(code => code !== 'USD')
-          || result.cart.items.some(item => item.currency !== 'USD')) {
+          || !hasConsistentCartCurrency(result.cart)) {
           syncError.value = true
           return null
         }
@@ -363,6 +374,46 @@ export const useCartStore = defineStore('cart', () => {
         return syncError.value ? null : result
       } catch (error) {
         // Quotation is optional. A real context conflict still requires cart reconciliation.
+        const failure = error as { status?: number; statusCode?: number; data?: { statusCode?: number } }
+        if (current() && [failure.status, failure.statusCode, failure.data?.statusCode].includes(409)) syncError.value = true
+        return null
+      }
+    })
+  }
+
+  async function selectShippingOptions(
+    selectedDeliveryOptions: ShippingOptionSelection[],
+    options: { allowDynamic?: boolean } = {},
+  ): Promise<ShippingQuoteResponse | null> {
+    const dynamicEnabled = options.allowDynamic || readShippingPolicy(runtime.public).mode === 'dynamic'
+    if (runtime.public.useMock || !dynamicEnabled || !selectedDeliveryOptions.length
+      || checkoutPending.value || itemActionPending.value || updating.value || marketBusy.value
+      || syncError.value || !marketReady.value || !cartId.value || !items.value.length) return null
+    const id = cartId.value
+    const version = generation
+    const context = requestContext(undefined, true)
+    const snapshot = () => JSON.stringify([items.value, discountCodes.value, discountTotal.value, remoteSubtotal.value])
+    const before = snapshot()
+    return enqueue(async () => {
+      const current = () => generation === version && cartId.value === id && market.countryCode.value === context.country
+      if (!current()) return null
+      try {
+        const result = await selectShippingOptionsApi({
+          cartId: id,
+          ...context,
+          selectedDeliveryOptions: selectedDeliveryOptions.map(option => ({ ...option })),
+        })
+        if (!current() || snapshot() !== before || pendingWrites.value > 1) return null
+        if (!result.cart && result.estimate.reason === 'disabled') return null
+        if (!result.cart || result.cart.id !== id || result.cart.buyerCountryCode !== context.country
+          || !hasConsistentCartCurrency(result.cart)) {
+          syncError.value = true
+          return null
+        }
+        replaceFromShopify(result.cart)
+        syncError.value = !marketReady.value
+        return syncError.value ? null : result
+      } catch (error) {
         const failure = error as { status?: number; statusCode?: number; data?: { statusCode?: number } }
         if (current() && [failure.status, failure.statusCode, failure.data?.statusCode].includes(409)) syncError.value = true
         return null
@@ -607,6 +658,7 @@ export const useCartStore = defineStore('cart', () => {
     itemActionPending,
     waitForCartWrites,
     requestShippingEstimate,
+    selectShippingOptions,
     count,
     subtotal,
     hydrate,

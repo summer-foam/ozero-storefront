@@ -14,6 +14,7 @@ import {
   type ShopifyCartRequest,
 } from '~~/server/utils/shopify/cart'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
+import { extractShopifyAttributionHeaders } from '~~/server/utils/shopify/attribution-headers'
 import { createSecurityRateLimiter, type RateLimitRequest, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
 
@@ -84,7 +85,8 @@ export default defineEventHandler(async (event) => {
   }, async () => {
     setResponseHeader(event, 'cache-control', 'private, no-store')
     try {
-      const client = createConfiguredStorefrontGraphqlClient(runtimeShopifyConfig())
+      const attributionHeaders = extractShopifyAttributionHeaders(event)
+      const client = createConfiguredStorefrontGraphqlClient(runtimeShopifyConfig(), undefined, undefined, attributionHeaders)
       return await runShopifyCartRequest(request!, client)
     }
     catch (error) {

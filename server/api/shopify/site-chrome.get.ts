@@ -43,6 +43,7 @@ export default defineEventHandler(async (event) => {
       socialLinks: mapShopifySocialLinks(content.socialLinks),
       newsletterPromotion: mapShopifyNewsletterPromotion(content.newsletterPromotions),
       hasPublishedBlog: content.hasPublishedBlog,
+      ...(content.shopId ? { shopId: content.shopId } : {}),
     }
   }
   catch (error) {

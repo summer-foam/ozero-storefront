@@ -2,7 +2,7 @@ import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 import type { ProductCard, ProductDetail } from '~~/types/product'
 import type { ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
-import type { SearchDiscovery } from '~~/types/search'
+import type { PredictiveSearchResult, SearchDiscovery } from '~~/types/search'
 import type { SpecData } from '~~/types/spec'
 import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
 import type { ShopifyCollectionSortKey } from '~~/server/utils/shopify/catalog'
@@ -177,4 +177,25 @@ export async function getShopifySearchDiscovery(
     $fetch<Pick<SearchDiscovery, 'words'>>('/api/shopify/search-terms', { method: 'GET', query: contextQuery(context) }),
   ])
   return { words: terms.words, products: result.products as ProductCard[] }
+}
+
+export interface ShopifyPredictiveSearchOptions {
+  limit?: number
+  signal?: AbortSignal
+}
+
+export async function getShopifyPredictiveSearch(
+  query: string,
+  options: ShopifyPredictiveSearchOptions = {},
+  context: ShopifyCatalogContext = {},
+): Promise<PredictiveSearchResult> {
+  return $fetch<PredictiveSearchResult>('/api/shopify/predictive-search', {
+    method: 'GET',
+    query: {
+      q: query,
+      ...(options.limit ? { limit: options.limit } : {}),
+      ...contextQuery(context),
+    },
+    ...(options.signal ? { signal: options.signal } : {}),
+  })
 }

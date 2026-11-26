@@ -24,13 +24,16 @@ export interface AnalyticsRuntime {
 export function createAnalyticsRuntime(options: {
   config: AnalyticsConfig; hostname: string; isMock: boolean
   send: (event: Ga4Event) => void | Promise<void>; now: () => number
+  enabledOverride?: boolean
 }): AnalyticsRuntime {
   let disposed = false
   let ready = false
   let failed = false
   let permissions = { ...DENIED_PERMISSIONS }
   let context: AnalyticsContext = { pageLocation: '', pageReferrer: '', pageTitle: '', locale: 'en', country: 'US', navigationId: 0 }
-  const enabled = isAnalyticsAllowed(options.config, options.hostname, options.isMock)
+  const enabled = options.enabledOverride !== undefined
+    ? options.enabledOverride
+    : isAnalyticsAllowed(options.config, options.hostname, options.isMock)
   const listeners = new Set<() => void>()
   const sentKeys = new Set<string>()
   let queue: Array<{ event: Ga4Event; time: number; key?: string }> = []

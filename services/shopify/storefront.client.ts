@@ -94,6 +94,7 @@ export interface StorefrontGraphqlClientOptions {
   token: string
   fetcher?: ShopifyFetcher
   buyerIp?: string
+  extraHeaders?: Record<string, string>
 }
 
 export function createStorefrontGraphqlClient(options: StorefrontGraphqlClientOptions): StorefrontGraphqlClient {
@@ -116,6 +117,7 @@ export function createStorefrontGraphqlClient(options: StorefrontGraphqlClientOp
           'content-type': 'application/json',
           'Shopify-Storefront-Private-Token': options.token,
           ...(options.buyerIp ? { 'Shopify-Storefront-Buyer-IP': options.buyerIp } : {}),
+          ...(options.extraHeaders ?? {}),
         },
         body: { query, variables },
       })
@@ -129,11 +131,12 @@ export function createConfiguredStorefrontGraphqlClient(config: {
   storeDomain: string
   storefrontApiVersion: string
   storefrontPrivateToken: string
-}, fetcher?: ShopifyFetcher, buyerIp?: string) {
+}, fetcher?: ShopifyFetcher, buyerIp?: string, extraHeaders?: Record<string, string>) {
   return createStorefrontGraphqlClient({
     endpoint: buildStorefrontApiUrl(config),
     token: config.storefrontPrivateToken,
     fetcher,
     buyerIp,
+    extraHeaders,
   })
 }

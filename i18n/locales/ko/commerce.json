@@ -144,7 +144,8 @@
         "noOptions": "이 주소에 이용 가능한 배송 옵션이 없습니다. 결제 시 주소를 다시 확인할 수 있습니다.",
         "failed": "현재 배송비를 예상할 수 없습니다. 배송비는 결제 시 확정됩니다.",
         "estimated": "예상 배송비: {amount}", "estimatedFrom": "예상 배송비: {amount}부터", "deliveryGroup": "배송 {number}",
-        "label": "예상 배송비", "from": "최저 배송비", "subtotalAfterDiscounts": "할인 후 소계", "estimatedTotalExcludingTax": "세금 제외 예상 합계"
+        "label": "예상 배송비", "from": "최저 배송비", "subtotalAfterDiscounts": "할인 후 소계", "estimatedTotalExcludingTax": "세금 제외 예상 합계",
+        "savedAddresses": "저장된 주소", "defaultBadge": "기본", "updatingSelection": "배송 옵션 업데이트 중…", "selectionSyncedNote": "선택한 배송 방법은 Shopify 체크아웃으로 이어집니다."
       },
       "freeShippingProgress": {
         "remaining": "{amount} 추가 시 일반 배송 금액 기준 도달", "remainingScoped": "{amount} 추가 시 {country} 일반 배송 금액 기준 도달",
@@ -221,7 +222,16 @@
       "results": "검색 결과",
       "popular": "인기 검색어",
       "recommended": "추천 상품",
-      "curated": "OZERO 추천"
+      "curated": "OZERO 추천",
+      "suggestions": "추천 검색어",
+      "matchingProducts": "상품",
+      "matchingCollections": "컬렉션",
+      "matchingArticles": "저널",
+      "viewAllResults": "“{query}” 전체 검색 결과 보기",
+      "noSuggestions": "“{query}”에 대한 실시간 추천이 없습니다. Enter 키를 눌러 전체 상품을 검색하세요.",
+      "suggestionsError": "실시간 검색 제안을 불러올 수 없습니다.",
+      "loadingSuggestions": "검색 중…",
+      "clearInput": "검색어 지우기"
     },
     "order": {
       "order": "주문",
@@ -275,6 +285,12 @@
       "thanks": "감사합니다. 결제가 완료되었습니다",
       "noReceipt": "주문 상태를 확인하세요",
       "paymentNote": "Shopify에서 결제를 확인하고 영수증을 보내드립니다. 최신 결제 정보는 주문 상태에서 확인하세요.",
+      "verifiedBadge": "Shopify 확인 완료",
+      "verifiedNote": "아래 주문 내역과 결제 상태는 Shopify에서 직접 확인되었습니다.",
+      "verifying": "Shopify에서 주문 정보를 확인하는 중입니다…",
+      "syncingPending": "주문이 접수되었으며 Shopify에서 처리 중입니다. 상태가 자동으로 새로고침됩니다.",
+      "shippingTo": "배송지: {destination}",
+      "refreshReceipt": "상태 새로고침",
       "viewOrder": "Shopify 주문 상태 보기",
       "lookup": "주문 찾기",
       "states": {

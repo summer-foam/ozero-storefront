@@ -106,7 +106,7 @@ describe('Shopify content service', () => {
     const footerMenu = { handle: 'footer', title: 'Footer', items: [] }
     const client = {
       query: vi.fn().mockResolvedValue({
-        shop: { primaryDomain: { host: 'www.ozero.com' } },
+        shop: { id: 'gid://shopify/Shop/101', primaryDomain: { host: 'www.ozero.com' } },
         announcements: { nodes: announcements },
         headerMenu,
         footerMenu,
@@ -116,6 +116,7 @@ describe('Shopify content service', () => {
     const result = await fetchShopifySiteChrome(client)
 
     expect(result).toEqual({
+      shopId: 'gid://shopify/Shop/101',
       primaryDomainHost: 'www.ozero.com',
       announcements,
       headerMenu,
@@ -152,6 +153,7 @@ describe('Shopify content service', () => {
     const client = { query: vi.fn().mockResolvedValue({ shop: {} }) }
 
     await expect(fetchShopifySiteChrome(client)).resolves.toEqual({
+      shopId: '',
       primaryDomainHost: '',
       announcements: [],
       headerMenu: null,
