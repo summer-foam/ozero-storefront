@@ -40,18 +40,6 @@
     <ProductVideos :videos="product.videos" />
     <ProductPhotoPreview v-if="route.query.pdpPreview === 'coastal'" />
 
-    <!-- Brand-story band sits after the core product info (features + specs) so
-         the path to buy/details isn't interrupted; acts as a break before reviews. -->
-    <EditorialBanner
-      v-if="BLOG_ENABLED"
-      eyebrow="The OZERO Standard"
-      :title="'Engineered to\nKeep You Moving.'"
-      :body="product.description"
-      :cta="{ label: 'Read the Story', to: '/about' }"
-      image-alt="OZERO glove lifestyle"
-      :image-src="product.images[1] || product.image"
-    />
-
     <ProductReviews
       :query="productReviews.query.value"
       :rating="reviewRating"
@@ -88,7 +76,6 @@
 </template>
 
 <script setup lang="ts">
-import { BLOG_ENABLED } from '~~/config/blog'
 import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
 import { ProductPurchaseKey, useProductPurchase } from '~~/composables/useProductPurchase'
 import { readRestockReturnIntent } from '~~/composables/useRestock'

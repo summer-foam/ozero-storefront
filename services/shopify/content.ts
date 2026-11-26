@@ -107,11 +107,17 @@ interface ShopifyHomeSupportingContentPayload {
   } | null
 }
 
+import type { ShopifySocialLinkMetaobject } from '~~/services/adapters/shopify-social-link.adapter'
+import type { ShopifyNewsletterPromotionMetaobject } from '~~/services/adapters/shopify-newsletter-promotion.adapter'
+
 interface ShopifySiteChromePayload {
   shop?: { primaryDomain?: { host?: string | null } | null } | null
   announcements?: { nodes?: ShopifyAnnouncementMetaobject[] | null } | null
   headerMenu?: ShopifyMenu | null
   footerMenu?: ShopifyMenu | null
+  socialLinks?: { nodes?: ShopifySocialLinkMetaobject[] | null } | null
+  newsletterPromotions?: { nodes?: ShopifyNewsletterPromotionMetaobject[] | null } | null
+  blogCheck?: { nodes?: Array<{ id?: string | null }> | null } | null
 }
 
 const HOME_BANNERS_QUERY = `query HomeBanners($type: String!, $first: Int!, $country: CountryCode!, $language: LanguageCode!) @inContext(country: $country, language: $language) {
@@ -196,6 +202,10 @@ const SITE_CHROME_QUERY = `query SiteChrome(
   $announcementFirst: Int!
   $headerMenuHandle: String!
   $footerMenuHandle: String!
+  $socialLinkType: String!
+  $socialLinkFirst: Int!
+  $newsletterPromotionType: String!
+  $newsletterPromotionFirst: Int!
   $country: CountryCode!
   $language: LanguageCode!
 ) @inContext(country: $country, language: $language) {
@@ -231,6 +241,61 @@ const SITE_CHROME_QUERY = `query SiteChrome(
       url
       type
       items { id title url type }
+    }
+  }
+  socialLinks: metaobjects(type: $socialLinkType, first: $socialLinkFirst) {
+    nodes {
+      handle
+      platform: field(key: "platform") { value }
+      label: field(key: "label") { value }
+      url: field(key: "url") { value }
+      sortOrder: field(key: "sort_order") { value }
+      enabled: field(key: "enabled") { value }
+    }
+  }
+  newsletterPromotions: metaobjects(type: $newsletterPromotionType, first: $newsletterPromotionFirst) {
+    nodes {
+      handle
+      enabled: field(key: "enabled") { value }
+      code: field(key: "code") { value }
+      label: field(key: "label") { value }
+      terms: field(key: "terms") { value }
+      eyebrow: field(key: "eyebrow") { value }
+      subtitle: field(key: "subtitle") { value }
+      heading: field(key: "heading") { value }
+      image: field(key: "image") {
+        reference {
+          ... on MediaImage { image { url altText } }
+        }
+      }
+    }
+  }
+  blogCheck: articles(first: 1) {
+    nodes { id }
+  }
+}`
+
+const NEWSLETTER_PROMOTION_QUERY = `query NewsletterPromotion(
+  $type: String!
+  $first: Int!
+  $country: CountryCode!
+  $language: LanguageCode!
+) @inContext(country: $country, language: $language) {
+  metaobjects(type: $type, first: $first) {
+    nodes {
+      handle
+      enabled: field(key: "enabled") { value }
+      code: field(key: "code") { value }
+      label: field(key: "label") { value }
+      terms: field(key: "terms") { value }
+      eyebrow: field(key: "eyebrow") { value }
+      subtitle: field(key: "subtitle") { value }
+      heading: field(key: "heading") { value }
+      image: field(key: "image") {
+        reference {
+          ... on MediaImage { image { url altText } }
+        }
+      }
     }
   }
 }`
@@ -287,6 +352,9 @@ export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, co
   announcements: ShopifyAnnouncementMetaobject[]
   headerMenu: ShopifyMenu | null
   footerMenu: ShopifyMenu | null
+  socialLinks: ShopifySocialLinkMetaobject[]
+  newsletterPromotions: ShopifyNewsletterPromotionMetaobject[]
+  hasPublishedBlog: boolean
 }> {
   const payload = await client.query<ShopifySiteChromePayload>(SITE_CHROME_QUERY, {
     ...contentContext(context),
@@ -294,6 +362,10 @@ export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, co
     announcementFirst: 20,
     headerMenuHandle: 'main-menu',
     footerMenuHandle: 'footer',
+    socialLinkType: 'social_link',
+    socialLinkFirst: 20,
+    newsletterPromotionType: 'newsletter_promotion',
+    newsletterPromotionFirst: 5,
   })
 
   return {
@@ -301,5 +373,24 @@ export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, co
     announcements: payload.announcements?.nodes ?? [],
     headerMenu: payload.headerMenu ?? null,
     footerMenu: payload.footerMenu ?? null,
+    socialLinks: payload.socialLinks?.nodes ?? [],
+    newsletterPromotions: payload.newsletterPromotions?.nodes ?? [],
+    hasPublishedBlog: Boolean(payload.blogCheck?.nodes?.length),
   }
+}
+
+export async function fetchShopifyNewsletterPromotion(
+  client: StorefrontGraphqlClient,
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifyNewsletterPromotionMetaobject[]> {
+  const payload = await client.query<{ metaobjects?: { nodes?: ShopifyNewsletterPromotionMetaobject[] | null } | null }>(
+    NEWSLETTER_PROMOTION_QUERY,
+    {
+      ...contentContext(context),
+      type: 'newsletter_promotion',
+      first: 5,
+    },
+  )
+
+  return payload.metaobjects?.nodes ?? []
 }

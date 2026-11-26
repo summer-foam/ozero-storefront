@@ -7,6 +7,15 @@ export interface NewsletterOffer {
   autoExchange: boolean
 }
 
+export interface NewsletterPromotionConfig {
+  enabled: boolean
+  offer: NewsletterOffer
+  eyebrow?: string
+  subtitle?: string
+  heading?: string
+  imageUrl?: string
+}
+
 export interface NewsletterSubscribeResult {
   message: string
 }

@@ -204,11 +204,13 @@ const { t } = useI18n()
 const shippingMessage = computed(() => {
   if (useMock) return t(cart.shippingFee.value === 0 ? 'commerce.cart.freeShipping' : 'commerce.cart.shippingAtCheckout')
   const estimate = cart.shippingFlow.estimate.value
-  return estimate.status === 'ready' && estimate.amountCents != null
-    ? t(estimate.isFrom ? 'commerce.cart.shippingEstimate.estimatedFrom' : 'commerce.cart.shippingEstimate.estimated', {
-        amount: cart.format(estimate.amountCents / 100, estimate.currency),
-      })
-    : t('commerce.cart.shippingAtCheckout')
+  if (estimate.status === 'ready' && estimate.amountCents != null) {
+    if (estimate.amountCents === 0 && !estimate.isFrom) return t('commerce.cart.freeShipping')
+    return t(estimate.isFrom ? 'commerce.cart.shippingEstimate.estimatedFrom' : 'commerce.cart.shippingEstimate.estimated', {
+      amount: cart.format(estimate.amountCents / 100, estimate.currency),
+    })
+  }
+  return t('commerce.cart.shippingAtCheckout')
 })
 const notify = useNotify()
 const localePath = useLocalePath()

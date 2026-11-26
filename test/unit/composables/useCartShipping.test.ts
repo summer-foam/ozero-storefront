@@ -8,14 +8,18 @@ import { useCartStore } from '../../../stores/cart'
 import type { Cart } from '../../../types/cart'
 import type { ShippingQuoteResponse } from '../../../types/shipping'
 
-const { fetchQuote, runtime, market } = vi.hoisted(() => ({
+const { fetchQuote, fetchPolicy, runtime, market } = vi.hoisted(() => ({
   fetchQuote: vi.fn(),
+  fetchPolicy: vi.fn(),
   runtime: { public: { useMock: false, shippingMode: 'fixed', shippingFixedFeeCents: 1000, 'seo-utils': {} }, app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' } },
   market: { countryCode: { value: 'US' }, checkoutEnabled: { value: true } },
 }))
 mockNuxtImport('useRuntimeConfig', () => () => runtime)
 mockNuxtImport('useStorefrontMarket', () => () => market)
-vi.mock('../../../services/api/shipping', () => ({ getShippingQuote: (...args: unknown[]) => fetchQuote(...args) }))
+vi.mock('../../../services/api/shipping', () => ({
+  getShippingQuote: (...args: unknown[]) => fetchQuote(...args),
+  getShopifyShippingPolicy: (...args: unknown[]) => fetchPolicy(...args),
+}))
 
 const cart: Cart = {
   id: 'gid://shopify/Cart/1?key=test', buyerCountryCode: 'US', currency: 'USD', costCurrencyCodes: ['USD'],
@@ -105,5 +109,42 @@ describe('cart shipping', () => {
     await flow.estimateShipping()
     expect(store.syncError).toBe(true)
     expect(flow.estimate.value.amountCents).toBeNull()
+  })
+
+  it('applies live Shopify shipping policy ($0 free shipping and threshold free shipping) via loadPolicy', async () => {
+    fetchPolicy.mockResolvedValueOnce({
+      source: 'shopify',
+      policy: { mode: 'fixed', currency: 'USD', fixedFeeCents: 0, includeCarrierRates: false, freeShipping: null },
+    })
+    await flow.loadPolicy('US', true)
+    expect(flow.estimate.value.status).toBe('ready')
+    expect(flow.estimate.value.amountCents).toBe(0)
+
+    fetchPolicy.mockResolvedValueOnce({
+      source: 'shopify',
+      policy: {
+        mode: 'fixed',
+        currency: 'USD',
+        fixedFeeCents: 1000,
+        includeCarrierRates: false,
+        freeShipping: { thresholdCents: 6000, currency: 'USD', countries: ['US'], basis: 'after-discounts' },
+      },
+    })
+    await flow.loadPolicy('US', true)
+    // Cart itemsSubtotal is $60 minus $8 discount = $52, below $60 threshold -> $10 fee + $8 remaining
+    expect(flow.estimate.value.amountCents).toBe(1000)
+    expect(flow.progress.value?.remainingCents).toBe(800)
+
+    store.replaceFromShopify({
+      ...cart,
+      items: [{ ...cart.items[0]!, price: 70, lineSubtotal: 70, lineTotal: 70 }],
+      subtotal: 70,
+      itemsSubtotal: 70,
+      discountTotal: 0,
+      total: 70,
+    })
+    // Above $60 threshold -> $0 shipping
+    expect(flow.estimate.value.amountCents).toBe(0)
+    expect(flow.progress.value?.remainingCents).toBe(0)
   })
 })

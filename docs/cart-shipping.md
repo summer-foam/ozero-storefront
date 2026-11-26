@@ -2,10 +2,9 @@
 
 ## 当前状态
 
-- 默认固定模式：USD 10／单的**预计运费**，不要求游客填写地址。
-- 动态报价接口、可折叠地址表单、报价失效处理及承运商分段响应支持均已实现；默认关闭。
-- 免邮政策默认未配置，隐藏进度条及其加载占位。
-- Shopify Checkout 负责真实费用；网站的固定金额是独立维护的展示政策，不会自动同步 Shopify 后台。
+- 非 mock 模式下，购物车启动及切换市场时会请求 `GET /api/shopify/shipping-policy?country=<ISO2>`，从 Shopify Admin `deliveryProfiles` 自动推导该国家的包邮（`$0`）、固定运费、满额免邮进度或降级为动态地址报价 / 结账时计算（服务端缓存 5 分钟）。详见 [Shopify 运营可控性整合说明](shopify-operational-controllability.md)。
+- 环境变量中的固定模式（默认 USD 10）现作为 `read_shipping` 尚未批准或 Admin API 临时不可用时的兜底策略。
+- 动态报价接口、可折叠地址表单、报价失效处理及承运商分段响应支持继续保留；Shopify Checkout 仍拥有最终真实运费与税费的唯一权威。
 
 ## 切换配置
 

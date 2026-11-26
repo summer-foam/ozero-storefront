@@ -1,7 +1,3 @@
-import { BLOG_ENABLED, isBlogUrl } from '~~/config/blog'
-
-export default defineNuxtRouteMiddleware(to => {
-  if (!BLOG_ENABLED && isBlogUrl(to.path)) {
-    throw createError({ statusCode: 404, statusMessage: 'Page not found' })
-  }
-})
+// Blog availability is driven dynamically by published Shopify articles rather
+// than a static build-time flag. Individual missing slugs return 404 in /blog/[slug].
+export default defineNuxtRouteMiddleware(() => {})

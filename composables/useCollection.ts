@@ -73,7 +73,7 @@ export async function useCollection(slug: Ref<string>) {
                 description: result.collection.description,
                 image: result.collection.image ? { url: result.collection.image } : undefined,
               })
-            : resolveStorefrontCollection(slug.value),
+            : null,
           spec: result.spec,
         }
       }

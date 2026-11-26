@@ -8,9 +8,10 @@ function filterBlogLinks(links: SiteMenuLink[]): SiteMenuLink[] {
 }
 
 /** Apply after live/fallback selection so fallback content cannot restore hidden links. */
-export function filterBlogContent(content: SiteChromeContent): SiteChromeContent {
-  if (BLOG_ENABLED) return content
+export function filterBlogContent(content: SiteChromeContent, blogVisible = BLOG_ENABLED): SiteChromeContent {
+  if (blogVisible) return content
   return {
+    ...content,
     announcements: content.announcements.filter(item => !item.cta || !isBlogUrl(item.cta.to)),
     headerLinks: filterBlogLinks(content.headerLinks),
     footerGroups: content.footerGroups

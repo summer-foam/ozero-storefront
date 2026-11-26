@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+2026-11-26 运营可控性已全面接入 Shopify：购物车预计运费与免邮门槛通过 Admin API `deliveryProfiles` 自动同步（支持美国包邮，Shopify App `ozero-8` 已通过 CLI 发布 `read_shipping` 权限）；顶栏主导航恢复读取 Shopify `main-menu`（桌面最多展示 6 项并做防溢出兜底）；合集与已发布文章纳入动态 Sitemap，`/collections/[slug]` 不再依赖前端白名单；页脚社媒链接与 Newsletter 优惠接入 Metaobject（`social_link` / `newsletter_promotion`）；博客接入 Shopify Blog/Articles（有发布文章自动显示，0 篇自动隐藏）。配置、权限确认与验证见 [Shopify 运营可控性整合说明](docs/shopify-operational-controllability.md)。
+
 活动邀请页的 **Explore the Shop** 在当前窗口打开用户提供的[微信小店直链](https://store.weixin.qq.com/shop/a/Y6jsJI9MtnvhZYk)，图片页保留备用。说明见 [微信小店直链](docs/aramco-vip-preview.md#2026-10-28-微信小店直链)。
 
 `/sitemap.xml` 直接输出包含多语言链接的 XML，避免 AI 发现模块内部抓取重定向时误报 Sitemap 无效或不存在；商品源、hreflang 和排除规则继续沿用。配置与验证见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。

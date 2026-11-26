@@ -65,9 +65,9 @@
           </section>
         </nav>
       </div>
-      <nav class="footer-social" :aria-label="$t('common.footer.socialNavigation')">
+      <nav v-if="resolvedSocialLinks.length" class="footer-social" :aria-label="$t('common.footer.socialNavigation')">
         <ul class="footer-social-list">
-          <li v-for="channel in FOOTER_SOCIAL_LINKS" :key="channel.id">
+          <li v-for="channel in resolvedSocialLinks" :key="channel.id">
             <a
               :href="channel.href"
               :aria-label="channel.label"
@@ -99,13 +99,20 @@ import { useNewsletterSubscription } from '~~/composables/useNewsletterSubscript
 import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
 import { FOOTER_SOCIAL_LINKS } from '~~/config/social-links'
 import type { FooterMenuGroup, SiteMenuLink } from '~~/types/navigation'
+import type { FooterSocialLink } from '~~/types/social'
 
 interface InvisibleChallengeHandle {
   execute: () => Promise<string>
   reset: () => void
 }
 
-defineProps<{ groups: FooterMenuGroup[] }>()
+const props = defineProps<{
+  groups: FooterMenuGroup[]
+  socialLinks?: FooterSocialLink[]
+}>()
+const resolvedSocialLinks = computed<FooterSocialLink[]>(() =>
+  props.socialLinks?.length ? props.socialLinks : [...FOOTER_SOCIAL_LINKS],
+)
 const emit = defineEmits<{ subscribed: [] }>()
 const { t } = useI18n()
 const localePath = useLocalePath()

@@ -10,11 +10,31 @@ export function emptyShippingEstimate(status: ShippingEstimate['status'], reason
   return { status, source: null, amountCents: null, currency: 'USD', isFrom: false, groups: [], ...(reason ? { reason } : {}) }
 }
 
-export function estimateFixedShipping(policy: ShippingPolicy, cart: { count: number; currency: string }): ShippingEstimate {
+export function estimateFixedShipping(
+  policy: ShippingPolicy,
+  cart: { count: number; currency: string; countryCode?: string; subtotal?: number; discount?: number },
+): ShippingEstimate {
   if (!cart.count) return emptyShippingEstimate('empty')
   if (cart.currency !== 'USD') return emptyShippingEstimate('unavailable', 'currency')
   if (policy.mode === 'dynamic') return emptyShippingEstimate('needs-address')
   if (policy.mode !== 'fixed' || policy.fixedFeeCents == null) return emptyShippingEstimate('unavailable', 'disabled')
+  if (
+    policy.freeShipping
+    && cart.countryCode
+    && cart.subtotal != null
+    && cart.discount != null
+  ) {
+    const progress = calculateShippingProgress(policy.freeShipping, {
+      count: cart.count,
+      currency: cart.currency,
+      countryCode: cart.countryCode,
+      subtotal: cart.subtotal,
+      discount: cart.discount,
+    })
+    if (progress && progress.remainingCents === 0) {
+      return { status: 'ready', source: 'policy', amountCents: 0, currency: 'USD', isFrom: false, groups: [] }
+    }
+  }
   return { status: 'ready', source: 'policy', amountCents: policy.fixedFeeCents, currency: 'USD', isFrom: false, groups: [] }
 }
 

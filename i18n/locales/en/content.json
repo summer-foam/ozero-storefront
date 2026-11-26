@@ -19,6 +19,12 @@
       "empty": "No products are available in this ranking yet.",
       "loadError": "We couldn't load this product ranking. Please try again."
     },
+    "blog": {
+      "description": "Stories, gear guides, and cold-weather insights from OZERO.",
+      "empty": "No articles have been published yet.",
+      "backToBlog": "Back to all articles",
+      "allTopics": "All"
+    },
     "pages": {
       "about": "About OZERO",
       "blog": "Blog",

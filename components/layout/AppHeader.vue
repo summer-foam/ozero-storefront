@@ -29,16 +29,17 @@
 
       <nav
         :aria-label="t('common.header.mainNavigation')"
-        class="hidden items-center gap-8 text-xs uppercase tracking-[0.06em] md:flex [&_a]:transition-colors [&_a]:duration-[450ms] [&_a]:ease-premium"
+        class="hidden max-w-full items-center gap-5 overflow-hidden text-xs uppercase tracking-[0.06em] md:flex lg:gap-8 [&_a]:whitespace-nowrap [&_a]:transition-colors [&_a]:duration-[450ms] [&_a]:ease-premium"
         :class="isTransparent
           ? 'text-white/80 [&_a:hover]:text-white'
           : 'text-neutral-700 [&_a:hover]:text-neutral-950'"
       >
         <component
           :is="link.external ? 'a' : resolveLink"
-          v-for="link in navLinks"
+          v-for="link in desktopNavLinks"
           :key="link.id"
           v-bind="navigationLinkProps(link)"
+          :class="link.accent && !isTransparent ? 'text-brand hover:text-brand/80' : ''"
         >{{ link.label }}</component>
       </nav>
 
@@ -166,19 +167,31 @@
       <template #body>
         <!-- Layer 1 — primary navigation (always visible) -->
         <nav :aria-label="t('common.header.mainNavigation')" class="flex flex-col">
-          <component
-            :is="link.external ? 'a' : resolveLink"
-            v-for="link in navLinks"
-            :key="link.id"
-            v-bind="navigationLinkProps(link)"
-            class="py-3 text-base uppercase tracking-[0.08em] transition-colors duration-[450ms] ease-premium"
-            :class="link.accent
-              ? 'text-brand hover:text-brand/80'
-              : 'text-neutral-900 hover:text-neutral-500'"
-            @click="closeMenu"
-          >
-            {{ link.label }}
-          </component>
+          <template v-for="link in navLinks" :key="link.id">
+            <component
+              :is="link.external ? 'a' : resolveLink"
+              v-bind="navigationLinkProps(link)"
+              class="py-3 text-base uppercase tracking-[0.08em] transition-colors duration-[450ms] ease-premium"
+              :class="link.accent
+                ? 'text-brand hover:text-brand/80'
+                : 'text-neutral-900 hover:text-neutral-500'"
+              @click="closeMenu"
+            >
+              {{ link.label }}
+            </component>
+            <div v-if="link.children.length" class="mb-2 flex flex-col border-l border-neutral-200 pl-4">
+              <component
+                :is="child.external ? 'a' : resolveLink"
+                v-for="child in link.children"
+                :key="child.id"
+                v-bind="navigationLinkProps(child)"
+                class="py-2 text-sm text-neutral-600 transition-colors duration-[450ms] ease-premium hover:text-neutral-900"
+                @click="closeMenu"
+              >
+                {{ child.label }}
+              </component>
+            </div>
+          </template>
         </nav>
 
         <!-- Layers 2 & 3: account/help links plus the locale/currency footer. -->
@@ -214,10 +227,12 @@ const props = defineProps<{
   links: SiteMenuLink[]
 }>()
 
+const MAX_DESKTOP_NAV_LINKS = 6
 const { t } = useI18n()
 const localePath = useLocalePath()
 const resolveLink = resolveComponent('NuxtLink')
-const navLinks = computed(() => props.links)
+const navLinks = computed(() => props.links ?? [])
+const desktopNavLinks = computed(() => navLinks.value.slice(0, MAX_DESKTOP_NAV_LINKS))
 
 function navigationLinkProps(link: SiteMenuLink) {
   return link.external

@@ -83,3 +83,30 @@ export function buildFAQPageSchema(items: FAQSchemaItem[]) {
     })),
   }
 }
+
+interface ArticleSchemaInput {
+  headline: string
+  description?: string
+  image?: string
+  datePublished?: string
+  authorName?: string
+  publisherName?: string
+  url: string
+}
+
+export function buildArticleSchema(input: ArticleSchemaInput) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    ...compactObject({
+      headline: input.headline,
+      description: input.description || undefined,
+      image: input.image || undefined,
+      datePublished: input.datePublished || undefined,
+      author: input.authorName ? { '@type': 'Person', name: input.authorName } : undefined,
+      publisher: input.publisherName ? { '@type': 'Organization', name: input.publisherName } : undefined,
+      mainEntityOfPage: input.url ? { '@type': 'WebPage', '@id': input.url } : undefined,
+      url: input.url || undefined,
+    }),
+  }
+}

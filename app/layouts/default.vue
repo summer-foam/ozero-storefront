@@ -9,7 +9,7 @@
     <main id="main-content" tabindex="-1" class="flex-1 outline-none">
       <slot />
     </main>
-    <AppFooter :groups="footerGroups" @subscribed="markNewsletterSubscribed" />
+    <AppFooter :groups="footerGroups" :social-links="socialLinks" @subscribed="markNewsletterSubscribed" />
     <LazySearchModal v-if="ui.isSearchOpen" />
     <LazyCartDrawer v-if="cart.isOpen" />
   </div>
@@ -20,5 +20,5 @@ import { markNewsletterSubscribed } from '~~/composables/useNewsletterPopup'
 
 const ui = useUiStore()
 const cart = useCartStore()
-const { announcements, headerLinks, footerGroups } = await useSiteChrome()
+const { announcements, headerLinks, footerGroups, socialLinks } = await useSiteChrome()
 </script>

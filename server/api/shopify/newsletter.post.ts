@@ -3,6 +3,7 @@ import { useRuntimeConfig } from 'nitropack/runtime'
 import type { ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { createShopifyAdminClient, NewsletterConfigurationError, type ShopifyAdminClient } from '~~/server/utils/shopify/admin'
 import { NewsletterInputError, parseNewsletterInput, subscribeShopifyNewsletter } from '~~/server/utils/shopify/newsletter'
+import { readShopifyNewsletterPromotionEnabled } from '~~/server/utils/shopify/newsletter-promotion'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
@@ -81,7 +82,8 @@ export default defineEventHandler(async (event) => {
         cachedClient = createShopifyAdminClient(config)
         cachedConfig = signature
       }
-      return await subscribeShopifyNewsletter(body, cachedClient)
+      const promotionEnabled = await readShopifyNewsletterPromotionEnabled(config)
+      return await subscribeShopifyNewsletter(body, cachedClient, promotionEnabled)
     })
   } catch (error) {
     newsletterRouteError(error)

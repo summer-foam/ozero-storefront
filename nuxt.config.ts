@@ -2,11 +2,9 @@ import { createRequire } from 'node:module'
 import { resolveCaptchaProviders } from './scripts/deploy/captcha-providers.mjs'
 import { fontsConfig } from './config/nuxt-fonts'
 import { VIP_PRODUCT_HANDLE, VIP_PRIVATE_PRODUCT_HANDLES } from './config/vip-campaign'
-import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
 import { readShopifyRuntimeConfig } from './config/shopify-runtime'
 import { OZERO_SOCIAL_ICON_COLLECTION } from './config/social-icons'
-import { STOREFRONT_COLLECTIONS } from './config/storefront-collections'
 import { ENABLED_STOREFRONT_MARKETS, STOREFRONT_I18N_LOCALES } from './config/storefront-markets'
 
 const productionSiteUrls = ['https://ozero.cc', 'https://ozero.com'] as const
@@ -16,11 +14,6 @@ if (isProduction && !productionSiteUrls.some(allowedSiteUrl => allowedSiteUrl ==
   throw new Error('NUXT_PUBLIC_SITE_URL must be exactly https://ozero.cc or https://ozero.com in production')
 }
 const shopifyRuntime = readShopifyRuntimeConfig(process.env)
-const collectionSitemapUrls = STOREFRONT_COLLECTIONS.map(collection => ({
-  loc: `/collections/${collection.slug}`,
-  changefreq: 'weekly' as const,
-  priority: 0.7 as const,
-}))
 const rankedProductSitemapUrls = ['best-sellers', 'new-arrivals'].map(path => ({
   loc: `/${path}`,
   changefreq: 'daily' as const,
@@ -303,7 +296,6 @@ export default defineNuxtConfig({
     // Keep automatic locale URLs/hreflang within this single sitemap.
     sitemaps: false,
     exclude: [
-      ...BLOG_SITEMAP_EXCLUDES,
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => VIP_PRIVATE_PRODUCT_HANDLES.map(handle => (market.locale === 'en' ? '' : '/' + market.locale) + '/product/' + handle)),
       ...ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market => [`/${market.locale}`, `/${market.locale}/**`]),
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => {
@@ -311,9 +303,8 @@ export default defineNuxtConfig({
         return ['private', 'cart', 'account', 'shopify', 'checkout', 'orders', 'login', 'register', 'forgot-password'].flatMap(section => [`${prefix}/${section}`, `${prefix}/${section}/**`])
       }),
     ],
-    // Known collection routes stay statically visible to sitemap/link-checker;
-    // the dynamic server source currently enumerates product detail URLs.
-    urls: [...collectionSitemapUrls, ...rankedProductSitemapUrls],
+    // Dynamic Shopify products, collections and published blog articles come from /api/__sitemap__/urls.
+    urls: [...rankedProductSitemapUrls],
     // A cold Shopify snapshot may need several cursor pages in each market.
     sources: [['/api/__sitemap__/urls', { timeout: 60000 }]],
   },

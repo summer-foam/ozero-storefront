@@ -1,4 +1,6 @@
 import type { Announcement } from '~~/types/announcement'
+import type { FooterSocialLink } from '~~/types/social'
+import type { NewsletterPromotionConfig } from '~~/types/newsletter'
 
 export interface SiteMenuLink {
   id: string
@@ -19,4 +21,7 @@ export interface SiteChromeContent {
   announcements: Announcement[]
   headerLinks: SiteMenuLink[]
   footerGroups: FooterMenuGroup[]
+  socialLinks?: FooterSocialLink[]
+  newsletterPromotion?: NewsletterPromotionConfig
+  hasPublishedBlog?: boolean
 }

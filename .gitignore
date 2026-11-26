@@ -253,3 +253,6 @@ docs/previews/*
 
 # VVIP formal product import record
 !docs/aramco-vip-product-import.md
+
+# Shopify operational controllability integration
+!docs/shopify-operational-controllability.md

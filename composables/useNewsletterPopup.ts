@@ -1,6 +1,7 @@
+import { toValue, type MaybeRefOrGetter } from 'vue'
 import { isVipCampaignPath } from '~~/config/vip-campaign'
 import { NEWSLETTER_PROMOTION_ENABLED, newsletterOffer } from '~~/config/newsletter-offer'
-import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
+import type { NewsletterAnalyticsPayload, NewsletterOffer, NewsletterPopupTrigger } from '~~/types/newsletter'
 
 const CLOSED_UNTIL_KEY = 'newsletter_popup_closed_until'
 const SUBSCRIBED_KEY = 'newsletter_popup_subscribed'
@@ -15,7 +16,12 @@ export function markNewsletterSubscribed() {
   localStorage.setItem(SUBSCRIBED_KEY, 'true')
 }
 
-export function useNewsletterPopup(enabled = NEWSLETTER_PROMOTION_ENABLED) {
+export function useNewsletterPopup(
+  enabled: MaybeRefOrGetter<boolean> = NEWSLETTER_PROMOTION_ENABLED,
+  offer: MaybeRefOrGetter<NewsletterOffer> = newsletterOffer,
+) {
+  const isEnabled = computed(() => Boolean(toValue(enabled)))
+  const activeOffer = computed(() => toValue(offer))
   const isOpen = ref(false)
   const trigger = ref<NewsletterPopupTrigger | null>(null)
   const route = useRoute()
@@ -23,12 +29,13 @@ export function useNewsletterPopup(enabled = NEWSLETTER_PROMOTION_ENABLED) {
   const { $shopifyPrivacy } = useNuxtApp()
   let unsubscribePrivacy: (() => void) | undefined
   let delayTimer: number | null = null
+  let listenersActive = false
 
   function analyticsPayload(activeTrigger: NewsletterPopupTrigger | null): NewsletterAnalyticsPayload {
     return {
       trigger: activeTrigger,
-      offerCode: newsletterOffer.code,
-      offerLabel: newsletterOffer.label,
+      offerCode: activeOffer.value.code,
+      offerLabel: activeOffer.value.label,
     }
   }
 
@@ -63,7 +70,8 @@ export function useNewsletterPopup(enabled = NEWSLETTER_PROMOTION_ENABLED) {
   }
 
   function canAutoOpen() {
-    return $shopifyPrivacy?.hasConsent() === true
+    return isEnabled.value
+      && $shopifyPrivacy?.hasConsent() === true
       && !isBlockedRoute()
       && !isSubscribed()
       && !hasSeenThisSession()
@@ -72,7 +80,7 @@ export function useNewsletterPopup(enabled = NEWSLETTER_PROMOTION_ENABLED) {
   }
 
   function open(nextTrigger: NewsletterPopupTrigger = 'manual') {
-    if (!enabled) return
+    if (!isEnabled.value) return
     if (nextTrigger !== 'manual' && !canAutoOpen()) return
     if (isOpen.value) return
 
@@ -118,18 +126,43 @@ export function useNewsletterPopup(enabled = NEWSLETTER_PROMOTION_ENABLED) {
     }, DELAY_MS)
   }
 
-  onMounted(() => {
-    if (!enabled) return
+  function teardownListeners() {
+    unsubscribePrivacy?.()
+    unsubscribePrivacy = undefined
+    if (delayTimer) {
+      window.clearTimeout(delayTimer)
+      delayTimer = null
+    }
+    if (listenersActive && import.meta.client) {
+      document.removeEventListener('mouseleave', onExitIntent)
+    }
+    listenersActive = false
+  }
+
+  function activateListeners() {
+    if (listenersActive || !import.meta.client) return
+    listenersActive = true
     // Give the consent banner priority over automatic promotional overlays.
     scheduleAfterConsent()
     unsubscribePrivacy = $shopifyPrivacy?.subscribe(scheduleAfterConsent)
     document.addEventListener('mouseleave', onExitIntent)
+  }
+
+  onMounted(() => {
+    if (isEnabled.value) activateListeners()
+    watch(isEnabled, (nextEnabled) => {
+      if (nextEnabled) {
+        activateListeners()
+      }
+      else {
+        teardownListeners()
+        isOpen.value = false
+      }
+    })
   })
 
   onUnmounted(() => {
-    unsubscribePrivacy?.()
-    if (delayTimer) window.clearTimeout(delayTimer)
-    document.removeEventListener('mouseleave', onExitIntent)
+    teardownListeners()
   })
 
   return { isOpen, trigger, open, close, markSubscribed, markCouponCopied }

@@ -30,8 +30,8 @@
               class="absolute inset-0 h-full w-full object-cover"
             />
             <NuxtImg
-              v-else-if="imageUrl"
-              :src="imageUrl"
+              v-else-if="resolvedImageUrl"
+              :src="resolvedImageUrl"
               alt=""
               aria-hidden="true"
               class="absolute inset-0 h-full w-full object-cover"
@@ -59,12 +59,12 @@
             <div v-if="submitted" class="py-8 text-center">
               <p class="text-sm leading-relaxed text-neutral-600">
                 {{ $t('copy.thanksForSigningUpUseCode_f3rkvj') }}
-                <span class="font-semibold text-neutral-900">{{ newsletterOffer.code }}</span>
-                {{ $t('copy.for_1bzk7tc') }} {{ newsletterOffer.label }} {{ $t('copy.yourFirstOrder_1j2esyu') }}
+                <span class="font-semibold text-neutral-900">{{ activeOffer.code }}</span>
+                {{ $t('copy.for_1bzk7tc') }} {{ activeOffer.label }} {{ $t('copy.yourFirstOrder_1j2esyu') }}
               </p>
               <div class="mt-6 border border-neutral-200 px-5 py-4">
                 <p class="text-[10px] uppercase tracking-[0.14em] text-neutral-400">{{ $t('copy.yourCode_1g0a97n') }}</p>
-                <p class="mt-2 text-2xl font-semibold tracking-[0.12em] text-neutral-900">{{ newsletterOffer.code }}</p>
+                <p class="mt-2 text-2xl font-semibold tracking-[0.12em] text-neutral-900">{{ activeOffer.code }}</p>
               </div>
               <button
                 type="button"
@@ -74,18 +74,18 @@
               >
                 {{ $t('copy.copyCode_pyv7t') }}
               </button>
-              <p class="mt-4 text-[10px] leading-relaxed text-neutral-400">{{ newsletterOffer.terms }}</p>
+              <p v-if="activeOffer.terms" class="mt-4 text-[10px] leading-relaxed text-neutral-400">{{ activeOffer.terms }}</p>
             </div>
 
             <!-- Default state -->
             <template v-else>
-              <p class="text-xs uppercase tracking-[0.12em] text-neutral-400">{{ $t('copy.newHere_18kf0bq') }}</p>
-              <p class="mt-1 text-sm text-neutral-500">{{ $t('copy.stretchThePossibilities_1pfzzai') }}</p>
+              <p class="text-xs uppercase tracking-[0.12em] text-neutral-400">{{ promotion?.eyebrow || $t('copy.newHere_18kf0bq') }}</p>
+              <p class="mt-1 text-sm text-neutral-500">{{ promotion?.subtitle || $t('copy.stretchThePossibilities_1pfzzai') }}</p>
               <h2
                 id="newsletter-title"
                 class="mt-3 text-4xl font-light tracking-tight text-neutral-900"
               >
-                {{ $t('copy.get15Off_kgiwxf') }}
+                {{ promotion?.heading || $t('copy.get15Off_kgiwxf') }}
               </h2>
 
               <form class="mt-8" @submit.prevent="onSubmit">
@@ -130,8 +130,8 @@
                 </button>
               </form>
 
-              <p class="mt-5 text-[10px] leading-relaxed text-neutral-400">
-                *{{ newsletterOffer.terms }}
+              <p v-if="activeOffer.terms" class="mt-5 text-[10px] leading-relaxed text-neutral-400">
+                *{{ activeOffer.terms }}
               </p>
             </template>
           </div>
@@ -146,7 +146,7 @@ import { newsletterOffer } from '~~/config/newsletter-offer'
 import { useAnalytics } from '~~/composables/useAnalytics'
 import { useNewsletterSubscription } from '~~/composables/useNewsletterSubscription'
 import TurnstileChallenge from '~~/components/security/TurnstileChallenge.client.vue'
-import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger } from '~~/types/newsletter'
+import type { NewsletterAnalyticsPayload, NewsletterPopupTrigger, NewsletterPromotionConfig } from '~~/types/newsletter'
 
 interface InvisibleChallengeHandle {
   execute: () => Promise<string>
@@ -158,7 +158,11 @@ const props = defineProps<{
   imageUrl?: string
   videoUrl?: string
   trigger?: NewsletterPopupTrigger | null
+  promotion?: NewsletterPromotionConfig | null
 }>()
+
+const activeOffer = computed(() => props.promotion?.offer ?? newsletterOffer)
+const resolvedImageUrl = computed(() => props.imageUrl || props.promotion?.imageUrl)
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
@@ -199,8 +203,8 @@ function validateEmail(value: string): boolean {
 function analyticsPayload(): NewsletterAnalyticsPayload {
   return {
     trigger: props.trigger,
-    offerCode: newsletterOffer.code,
-    offerLabel: newsletterOffer.label,
+    offerCode: activeOffer.value.code,
+    offerLabel: activeOffer.value.label,
   }
 }
 
@@ -233,7 +237,7 @@ async function onSubmit() {
 }
 
 async function copyCode() {
-  await navigator.clipboard.writeText(newsletterOffer.code)
+  await navigator.clipboard.writeText(activeOffer.value.code)
   track('newsletter_coupon_copy', analyticsPayload())
   emit('coupon-copy')
 }

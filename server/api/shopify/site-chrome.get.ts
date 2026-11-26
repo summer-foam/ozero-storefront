@@ -2,6 +2,8 @@ import { localizeShopifyContentLinks, mapShopifyFooterGroups, mapShopifyMenuLink
 import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { mapShopifyAnnouncements } from '~~/services/adapters/shopify-announcement.adapter'
+import { mapShopifyNewsletterPromotion } from '~~/services/adapters/shopify-newsletter-promotion.adapter'
+import { mapShopifySocialLinks } from '~~/services/adapters/shopify-social-link.adapter'
 import { fetchShopifySiteChrome } from '~~/services/shopify/content'
 import {
   ShopifyConfigurationError,
@@ -38,6 +40,9 @@ export default defineEventHandler(async (event) => {
       announcements: localizeShopifyContentLinks(mapShopifyAnnouncements(content.announcements), internalHosts, context.locale),
       headerLinks: mapShopifyMenuLinks(content.headerMenu?.items ?? [], internalHosts, context.locale),
       footerGroups: mapShopifyFooterGroups(content.footerMenu, internalHosts, context.locale),
+      socialLinks: mapShopifySocialLinks(content.socialLinks),
+      newsletterPromotion: mapShopifyNewsletterPromotion(content.newsletterPromotions),
+      hasPublishedBlog: content.hasPublishedBlog,
     }
   }
   catch (error) {

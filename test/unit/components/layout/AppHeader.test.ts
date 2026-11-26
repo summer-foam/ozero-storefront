@@ -38,4 +38,10 @@ describe('AppHeader responsive search actions', () => {
       'class="flex items-center gap-1 md:justify-self-end"',
     )
   })
+
+  it('guards desktop navigation with a link cap and single-line overflow protection', () => {
+    expect(source).toContain('const MAX_DESKTOP_NAV_LINKS = 6')
+    expect(source).toContain('const desktopNavLinks = computed(() => navLinks.value.slice(0, MAX_DESKTOP_NAV_LINKS))')
+    expect(source).toContain('[&_a]:whitespace-nowrap')
+  })
 })

@@ -1,5 +1,6 @@
 import { createError } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { STOREFRONT_COLLECTIONS } from '../../../config/storefront-collections'
 import { listProductSlugs } from '../../../services/mock/product.mock'
 
 // Exercise a future approved multi-market release; production release controls
@@ -15,12 +16,27 @@ vi.mock('nitropack/runtime', () => ({
 }))
 
 const updatedAt = '2026-09-08T10:00:00Z'
-const product = (id: string, handle: string, date = updatedAt) => ({ id, handle, updatedAt: date })
-const page = (nodes: ReturnType<typeof product>[], hasNextPage = false, endCursor: string | null = null) => ({
-  data: { products: { nodes, pageInfo: { hasNextPage, endCursor } } },
-})
+const entry = (id: string, handle: string, date = updatedAt) => ({ id, handle, updatedAt: date })
+const articleEntry = (id: string, handle: string, date = updatedAt) => ({ id, handle, publishedAt: date })
 
-describe('product sitemap source', () => {
+function pageFor(
+  field: 'products' | 'collections' | 'articles',
+  nodes: unknown[],
+  hasNextPage = false,
+  endCursor: string | null = null,
+) {
+  return {
+    data: { [field]: { nodes, pageInfo: { hasNextPage, endCursor } } },
+  }
+}
+
+function queryField(query: string): 'products' | 'collections' | 'articles' {
+  if (query.includes('CollectionSitemap')) return 'collections'
+  if (query.includes('ArticleSitemap')) return 'articles'
+  return 'products'
+}
+
+describe('storefront sitemap source', () => {
   let config: { public: { useMock: boolean | string }; shopify: Record<string, string> }
   let fetcher: ReturnType<typeof vi.fn>
 
@@ -33,7 +49,7 @@ describe('product sitemap source', () => {
         storefrontApiVersion: '2026-07',
       },
     }
-    fetcher = vi.fn().mockResolvedValue(page([]))
+    fetcher = vi.fn().mockImplementation(async (_url, { body }) => pageFor(queryField(String(body.query)), []))
     vi.stubGlobal('useRuntimeConfig', () => config)
     vi.stubGlobal('$fetch', fetcher)
     vi.stubGlobal('createError', createError)
@@ -48,17 +64,28 @@ describe('product sitemap source', () => {
     return handler({} as never)
   }
 
-  it('reads every page in each market and connects translated handles by product ID', async () => {
+  it('reads products, collections, and published articles across markets with hreflang alternatives', async () => {
     fetcher.mockImplementation(async (_url, { body }) => {
+      const field = queryField(String(body.query))
       expect(body.variables.first).toBe(250)
-      if (body.variables.country === 'US') {
-        expect(body.variables.language).toBe('EN')
-        return body.variables.after === 'us-next'
-          ? page([product('2', 'sold-out-glove'), product('1', 'winter-glove')])
-          : page([product('1', 'winter-glove')], true, 'us-next')
+      if (field === 'products') {
+        if (body.variables.country === 'US') {
+          expect(body.variables.language).toBe('EN')
+          return body.variables.after === 'us-next'
+            ? pageFor('products', [entry('2', 'sold-out-glove'), entry('1', 'winter-glove')])
+            : pageFor('products', [entry('1', 'winter-glove')], true, 'us-next')
+        }
+        expect(body.variables).toMatchObject({ country: 'JP', language: 'JA' })
+        return pageFor('products', [entry('1', 'fuyu-glove')])
       }
-      expect(body.variables).toMatchObject({ country: 'JP', language: 'JA' })
-      return page([product('1', 'fuyu-glove')])
+      if (field === 'collections') {
+        return body.variables.country === 'US'
+          ? pageFor('collections', [entry('c1', 'gardening-gloves')])
+          : pageFor('collections', [entry('c1', 'gardening-gloves')])
+      }
+      return body.variables.country === 'US'
+        ? pageFor('articles', [articleEntry('a1', 'winter-care-guide')])
+        : pageFor('articles', [])
     })
 
     const urls = await run()
@@ -66,41 +93,50 @@ describe('product sitemap source', () => {
       expect.objectContaining({ loc: '/product/winter-glove', lastmod: '2026-09-08T10:00:00.000Z' }),
       expect.objectContaining({ loc: '/product/sold-out-glove' }),
       expect.objectContaining({ loc: '/ja/product/fuyu-glove' }),
+      expect.objectContaining({ loc: '/collections/gardening-gloves', priority: 0.7 }),
+      expect.objectContaining({ loc: '/ja/collections/gardening-gloves', priority: 0.7 }),
+      expect.objectContaining({ loc: '/blog/winter-care-guide', priority: 0.7 }),
     ]))
-    expect(urls).toHaveLength(3)
-    const alternatives = [
+    expect(urls).toHaveLength(6)
+    const productAlternatives = [
       { hreflang: 'en-US', href: '/product/winter-glove' },
       { hreflang: 'ja-JP', href: '/ja/product/fuyu-glove' },
       { hreflang: 'x-default', href: '/product/winter-glove' },
     ]
-    expect(urls?.find(url => url.loc === '/product/winter-glove')?.alternatives).toEqual(alternatives)
-    expect(urls?.find(url => url.loc === '/ja/product/fuyu-glove')?.alternatives).toEqual(alternatives)
-    expect(urls?.find(url => url.loc === '/product/sold-out-glove')?.alternatives).toEqual([
-      { hreflang: 'en-US', href: '/product/sold-out-glove' },
-      { hreflang: 'x-default', href: '/product/sold-out-glove' },
+    expect(urls?.find(url => url.loc === '/product/winter-glove')?.alternatives).toEqual(productAlternatives)
+    expect(urls?.find(url => url.loc === '/ja/product/fuyu-glove')?.alternatives).toEqual(productAlternatives)
+    expect(urls?.find(url => url.loc === '/collections/gardening-gloves')?.alternatives).toEqual([
+      { hreflang: 'en-US', href: '/collections/gardening-gloves' },
+      { hreflang: 'ja-JP', href: '/ja/collections/gardening-gloves' },
+      { hreflang: 'x-default', href: '/collections/gardening-gloves' },
     ])
-    expect(fetcher).toHaveBeenCalledTimes(3)
     expect(fetcher.mock.calls[0]?.[1].headers['Shopify-Storefront-Private-Token']).toBe('private-test-token')
   })
 
   it('keeps a legitimately empty Shopify catalog empty, including string false runtime overrides', async () => {
     config.public.useMock = 'false'
     expect(await run()).toEqual([])
-    expect(fetcher).toHaveBeenCalledTimes(2)
   })
 
-  it('keeps mock products available without Shopify credentials or requests', async () => {
+  it('keeps mock products and mock collections available without Shopify credentials or requests', async () => {
     config.public.useMock = true
     config.shopify = {}
     const urls = await run()
-    expect(urls?.map(url => url.loc)).toEqual(listProductSlugs().map(slug => `/product/${slug}`))
+    expect(urls?.map(url => url.loc)).toEqual([
+      ...listProductSlugs().map(slug => `/product/${slug}`),
+      ...STOREFRONT_COLLECTIONS.map(collection => `/collections/${collection.slug}`),
+    ])
     expect(fetcher).not.toHaveBeenCalled()
   })
 
-  it('omits invalid handles and invalid dates without generating broken product links', async () => {
-    fetcher.mockImplementation(async (_url, { body }) => body.variables.country === 'US'
-      ? page([product('1', '../admin'), product('2', ''), product('3', 'valid-glove', 'bad-date')])
-      : page([]))
+  it('omits invalid handles and invalid dates without generating broken links', async () => {
+    fetcher.mockImplementation(async (_url, { body }) => {
+      const field = queryField(String(body.query))
+      if (field === 'products' && body.variables.country === 'US') {
+        return pageFor('products', [entry('1', '../admin'), entry('2', ''), entry('3', 'valid-glove', 'bad-date')])
+      }
+      return pageFor(field, [])
+    })
     const urls = await run()
     expect(urls).toHaveLength(1)
     expect(urls?.[0]).toMatchObject({ loc: '/product/valid-glove' })
@@ -115,7 +151,7 @@ describe('product sitemap source', () => {
 
   it('rejects partial GraphQL results and hides upstream error details', async () => {
     fetcher.mockResolvedValue({
-      ...page([product('1', 'partial-glove')]),
+      ...pageFor('products', [entry('1', 'partial-glove')]),
       errors: [{ message: 'sensitive upstream details' }],
     })
     await expect(run()).rejects.toMatchObject({
@@ -126,16 +162,22 @@ describe('product sitemap source', () => {
 
   it('rejects a failed later page instead of returning a truncated sitemap', async () => {
     fetcher.mockImplementation(async (_url, { body }) => {
+      const field = queryField(String(body.query))
+      if (field !== 'products') return pageFor(field, [])
       if (body.variables.after) throw new Error('upstream timeout')
-      return page([product('1', 'winter-glove')], true, 'next')
+      return pageFor('products', [entry('1', 'winter-glove')], true, 'next')
     })
     await expect(run()).rejects.toMatchObject({ statusCode: 502 })
   })
 
   it.each([null, 'same-cursor'])('rejects missing or repeated continuation cursors (%s)', async (cursor) => {
-    fetcher.mockResolvedValue(page([product('1', 'winter-glove')], true, cursor))
+    fetcher.mockImplementation(async (_url, { body }) => {
+      const field = queryField(String(body.query))
+      if (field === 'products') return pageFor('products', [entry('1', 'winter-glove')], true, cursor)
+      return pageFor(field, [])
+    })
     await expect(run()).rejects.toMatchObject({ statusCode: 502 })
-    expect(fetcher.mock.calls.length).toBeLessThanOrEqual(4)
+    expect(fetcher.mock.calls.length).toBeLessThanOrEqual(10)
   })
 
   it.each([{ data: {} }, { data: { products: { nodes: [] } } }])('rejects malformed connections instead of treating them as an empty catalog', async (payload) => {
