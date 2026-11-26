@@ -224,6 +224,11 @@ export default defineNuxtConfig({
     accountOrdersDir: './.data/account-orders',
     accountOrdersSecret: '',
     accountOrdersManualFulfillmentVerified: false,
+    cloudflare: {
+      apiToken: '',
+      zoneId: '',
+      purgeEnabled: true,
+    },
     shopify: shopifyRuntime,
     public: {
       guestOrderCaptchaProvider,

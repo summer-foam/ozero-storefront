@@ -17,20 +17,40 @@
     @update:open="updateOpen"
   >
     <template #body>
-      <p :id="`${selectId}-label`" class="mb-2 block text-xs font-semibold uppercase tracking-[0.1em] text-neutral-700">
-        {{ t('common.market.country') }}
-      </p>
-      <USelect
-        :id="selectId"
-        v-model="draft"
-        :aria-labelledby="`${selectId}-label`"
-        :items="marketOptions"
-        :disabled="busy"
-        size="xl"
-        class="w-full"
-        :ui="{ base: 'rounded-none bg-white text-neutral-950 ring-neutral-300' }"
-      />
-      <p class="mt-3 text-xs leading-5 text-neutral-500">{{ t('common.market.note') }}</p>
+      <div class="space-y-5">
+        <div>
+          <p :id="`${countrySelectId}-label`" class="mb-2 block text-xs font-semibold uppercase tracking-[0.1em] text-neutral-700">
+            {{ t('common.market.country') }}
+          </p>
+          <USelect
+            :id="countrySelectId"
+            v-model="draftCountry"
+            :aria-labelledby="`${countrySelectId}-label`"
+            :items="countryOptions"
+            :disabled="busy"
+            size="xl"
+            class="w-full"
+            :ui="{ base: 'rounded-none bg-white text-neutral-950 ring-neutral-300' }"
+          />
+        </div>
+        <div>
+          <p :id="`${languageSelectId}-label`" class="mb-2 block text-xs font-semibold uppercase tracking-[0.1em] text-neutral-700">
+            {{ t('common.market.language') }}
+          </p>
+          <USelect
+            :id="languageSelectId"
+            v-model="draftLocale"
+            :aria-labelledby="`${languageSelectId}-label`"
+            :items="languageOptions"
+            :disabled="busy"
+            size="xl"
+            class="w-full"
+            :ui="{ base: 'rounded-none bg-white text-neutral-950 ring-neutral-300' }"
+          />
+        </div>
+      </div>
+      <p class="mt-4 text-xs leading-5 text-neutral-500">{{ t('common.market.currencyNote') }}</p>
+      <p class="mt-1.5 text-xs leading-5 text-neutral-500">{{ t('common.market.note') }}</p>
       <p v-if="errorMessage" role="alert" class="mt-5 text-sm leading-6 text-red-700">{{ errorMessage }}</p>
     </template>
     <template #footer>
@@ -61,18 +81,41 @@ import type { MarketSwitchResult } from '~~/composables/useMarketSwitch'
 
 const props = defineProps<{ open: boolean, returnFocus?: HTMLElement | null }>()
 const emit = defineEmits<{ 'update:open': [open: boolean] }>()
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const cart = useCartStore()
+const storefront = useStorefrontMarket()
 const { switching, switchMarket, retryCurrentMarket } = useMarketSwitch()
-const selectId = useId()
-const draft = ref(locale.value)
+const countrySelectId = useId()
+const languageSelectId = useId()
+const draftCountry = ref(storefront.countryCode.value)
+const draftLocale = ref(storefront.locale.value)
 const submitting = ref(false)
 const busy = computed(() => submitting.value || switching.value || cart.checkoutPending)
 const outcome = ref<MarketSwitchResult['status'] | null>(null)
-const marketOptions = computed(() => ENABLED_STOREFRONT_MARKETS
-  .filter(market => market.listed || market.locale === locale.value)
-  .map(market => ({ label: t(`common.market.countries.${market.countryCode}`), value: market.locale })))
-const retrySelected = computed(() => outcome.value === 'cart-sync-failed' && draft.value === locale.value)
+
+const countryOptions = computed(() => {
+  const list = storefront.countries.value
+  const currentCode = storefront.countryCode.value
+  const options = list.map(country => ({
+    label: `${country.name} (${country.currencyCode})`,
+    value: country.isoCode,
+  }))
+  if (currentCode && !options.some(option => option.value === currentCode)) {
+    options.unshift({ label: `${currentCode} (USD)`, value: currentCode })
+  }
+  return options
+})
+
+const languageOptions = computed(() => ENABLED_STOREFRONT_MARKETS
+  .filter(market => market.listed || market.locale === storefront.locale.value)
+  .map(market => ({ label: market.nativeName, value: market.locale })))
+
+const retrySelected = computed(() =>
+  outcome.value === 'cart-sync-failed'
+  && draftCountry.value === storefront.countryCode.value
+  && draftLocale.value === storefront.locale.value,
+)
+
 const errorMessage = computed(() => {
   if (outcome.value === 'navigation-failed') return t('common.market.navigationFailed')
   if (outcome.value === 'cart-sync-failed') return t('common.market.cartSyncFailed')
@@ -83,8 +126,10 @@ const errorMessage = computed(() => {
 
 watch(() => props.open, open => {
   if (open) {
-    draft.value = locale.value
+    draftCountry.value = storefront.countryCode.value
+    draftLocale.value = storefront.locale.value
     outcome.value = null
+    void storefront.loadMarkets()
   }
 }, { immediate: true })
 
@@ -97,11 +142,17 @@ async function submit() {
   if (busy.value) return
   submitting.value = true
   try {
-    const result = retrySelected.value ? await retryCurrentMarket() : await switchMarket(draft.value)
+    const result = retrySelected.value
+      ? await retryCurrentMarket()
+      : await switchMarket({ countryCode: draftCountry.value, locale: draftLocale.value })
     outcome.value = result.status
-    if (result.status === 'cart-sync-failed') draft.value = locale.value
+    if (result.status === 'cart-sync-failed') {
+      draftCountry.value = storefront.countryCode.value
+      draftLocale.value = storefront.locale.value
+    }
     if (result.status === 'switched' || result.status === 'unchanged') emit('update:open', false)
-  } finally {
+  }
+  finally {
     submitting.value = false
   }
 }

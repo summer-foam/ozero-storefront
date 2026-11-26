@@ -2,6 +2,7 @@ import { createError } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STOREFRONT_COLLECTIONS } from '../../../config/storefront-collections'
 import { listProductSlugs } from '../../../services/mock/product.mock'
+import { clearStorefrontCache } from '../../../server/utils/shopify/storefront-cache'
 
 // Exercise a future approved multi-market release; production release controls
 // themselves are verified separately in storefront-context.test.ts.
@@ -40,7 +41,8 @@ describe('storefront sitemap source', () => {
   let config: { public: { useMock: boolean | string }; shopify: Record<string, string> }
   let fetcher: ReturnType<typeof vi.fn>
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await clearStorefrontCache()
     config = {
       public: { useMock: false },
       shopify: {

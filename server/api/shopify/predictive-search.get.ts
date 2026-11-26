@@ -11,6 +11,8 @@ import {
   fetchShopifyPredictiveSearch,
   parseShopifyPredictiveSearchRequest,
 } from '~~/services/shopify/predictive-search'
+import { resolveAllowedUsdCountriesForRequest } from '~~/server/utils/shopify/markets'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 
 function runtimeShopifyConfig(): ShopifyRuntimeConfig {
   const runtime = useRuntimeConfig()
@@ -30,10 +32,27 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 
 export default defineEventHandler(async (event) => {
   try {
-    const request = parseShopifyPredictiveSearchRequest(getQuery(event) as Record<string, unknown>)
+    const query = getQuery(event) as Record<string, unknown>
     const config = runtimeShopifyConfig()
-    const client = createConfiguredStorefrontGraphqlClient(config)
-    const result = await fetchShopifyPredictiveSearch(request, client)
+    const allowedCountries = await resolveAllowedUsdCountriesForRequest(config, query.country)
+    const request = parseShopifyPredictiveSearchRequest(query, allowedCountries ? { allowedCountries } : {})
+    const cacheKey = buildStorefrontCacheKey({
+      domain: config.storeDomain,
+      endpoint: 'predictive-search',
+      country: request.country,
+      language: request.language,
+      params: { q: request.query.toLowerCase(), limit: request.limit },
+    })
+
+    const result = await withStorefrontCache({
+      key: cacheKey,
+      ttlSeconds: 60,
+      tags: ['search', 'catalog', 'collections', 'blog'],
+      loader: async () => {
+        const client = createConfiguredStorefrontGraphqlClient(config)
+        return await fetchShopifyPredictiveSearch(request, client)
+      },
+    })
     setResponseHeader(event, 'cache-control', 'public, max-age=30, s-maxage=60')
     return result
   }

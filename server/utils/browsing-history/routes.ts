@@ -10,6 +10,7 @@ interface HistoryDependencies {
   read(customerId: string): Promise<{ entries: BrowsingHistoryEntry[] }>
   update(customerId: string, change: BrowsingHistoryChange): Promise<BrowsingHistoryEntry[]>
   products(ids: string[], context: { country?: string; language?: string }): Promise<WishlistProducts>
+  allowedCountries?: (country: unknown) => Promise<ReadonlySet<string> | undefined>
 }
 
 export function createHistoryHandlers(deps: HistoryDependencies) {
@@ -20,7 +21,11 @@ export function createHistoryHandlers(deps: HistoryDependencies) {
         const session = await requireBoundCustomerSession(event)
         const query = getQuery(event)
         if (Object.keys(query).some(key => !['country', 'language'].includes(key))) throw new CustomerAuthError(400, 'Invalid history request.')
-        const context = parseShopifyCatalogRequest({ operation: 'products', country: query.country, language: query.language })
+        const allowedCountries = deps.allowedCountries ? await deps.allowedCountries(query.country) : undefined
+        const context = parseShopifyCatalogRequest(
+          { operation: 'products', country: query.country, language: query.language },
+          allowedCountries ? { allowedCountries } : {},
+        )
         const { entries } = await deps.read(session.user.id)
         const resolved = await deps.products(entries.map(entry => entry.productId), { country: context.country, language: context.language })
         const products = new Map(resolved.products.map(product => [product.id, product]))

@@ -1,6 +1,7 @@
-import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
+import { resolveShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { fetchShopifyProductRecommendations } from '~~/services/shopify/recommendations'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import {
   ShopifyConfigurationError,
   ShopifyGraphqlError,
@@ -25,19 +26,40 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const context = parseShopifyContentContext(query)
+  const config = runtimeShopifyConfig()
+  const context = await resolveShopifyContentContext(query, config)
   const productId = String(query.productId ?? '').trim()
   if (!productId) throw createError({ statusCode: 400, statusMessage: 'A Shopify product ID is required' })
 
   try {
-    const client = createConfiguredStorefrontGraphqlClient(runtimeShopifyConfig())
-    const products = await fetchShopifyProductRecommendations({
-      productId,
-      ...context,
-    }, client)
+    const cacheKey = buildStorefrontCacheKey({
+      domain: config.storeDomain,
+      endpoint: 'recommendations',
+      country: context.country,
+      language: context.language,
+      params: { productId },
+    })
+
+    const products = await withStorefrontCache({
+      key: cacheKey,
+      ttlSeconds: 300,
+      tags: ['catalog', `product-id:${productId}`],
+      resolveTags: items => items.flatMap(item => [
+        ...(item.slug ? [`product:${item.slug}`] : []),
+        ...(item.id ? [`product-id:${item.id}`] : []),
+      ]),
+      loader: async () => {
+        const client = createConfiguredStorefrontGraphqlClient(config)
+        return await fetchShopifyProductRecommendations({
+          productId,
+          ...context,
+        }, client)
+      },
+    })
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
     return { products }
   } catch (error) {
+    setResponseHeader(event, 'cache-control', 'no-store')
     if (error instanceof ShopifyConfigurationError) {
       throw createError({ statusCode: 503, statusMessage: 'Shopify catalog is not configured' })
     }

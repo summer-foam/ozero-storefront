@@ -1,4 +1,4 @@
-import { resolveStorefrontContext } from '~~/config/storefront-markets'
+import { resolveStorefrontContext, type StorefrontContextOptions } from '~~/config/storefront-markets'
 import {
   mapShopifyPredictiveSearch,
   type ShopifyPredictiveSearchPayload,
@@ -88,6 +88,7 @@ function firstValue(value: unknown): unknown {
 
 export function parseShopifyPredictiveSearchRequest(
   query: Record<string, unknown>,
+  options: StorefrontContextOptions = {},
 ): ShopifyPredictiveSearchRequest {
   const rawQuery = String(firstValue(query.q ?? query.query) ?? '').trim()
   if (!rawQuery) {
@@ -112,7 +113,7 @@ export function parseShopifyPredictiveSearchRequest(
     market = resolveStorefrontContext({
       country: firstValue(query.country),
       language: firstValue(query.language),
-    })
+    }, options)
   }
   catch {
     throw new ShopifyPredictiveSearchInputError('Invalid storefront context')

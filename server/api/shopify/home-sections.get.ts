@@ -1,9 +1,10 @@
 import { localizeShopifyContentLinks } from '~~/services/adapters/shopify-menu.adapter'
-import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
+import { resolveShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { mapShopifyHomeEditorial } from '~~/services/adapters/shopify-home-editorial.adapter'
 import { mapShopifyHomeTrustItems } from '~~/services/adapters/shopify-home-trust-item.adapter'
 import { fetchShopifyHomeSupportingContentMetaobjects } from '~~/services/shopify/content'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import {
   ShopifyConfigurationError,
   ShopifyGraphqlError,
@@ -27,18 +28,33 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 }
 
 export default defineEventHandler(async (event) => {
-  const context = parseShopifyContentContext(getQuery(event))
+  const config = runtimeShopifyConfig()
+  const context = await resolveShopifyContentContext(getQuery(event), config)
   try {
-    const config = runtimeShopifyConfig()
     const internalHosts = [config.storeDomain, new URL(String(useRuntimeConfig().public.siteUrl || 'https://localhost')).hostname]
-    const client = createConfiguredStorefrontGraphqlClient(config)
-    const content = await fetchShopifyHomeSupportingContentMetaobjects(client, context)
+    const cacheKey = buildStorefrontCacheKey({
+      domain: config.storeDomain,
+      endpoint: 'home-sections',
+      country: context.country,
+      language: context.language,
+    })
+
+    const result = await withStorefrontCache({
+      key: cacheKey,
+      ttlSeconds: 300,
+      tags: ['home', 'content', 'metaobjects'],
+      loader: async () => {
+        const client = createConfiguredStorefrontGraphqlClient(config)
+        const content = await fetchShopifyHomeSupportingContentMetaobjects(client, context)
+        return {
+          editorial: localizeShopifyContentLinks(mapShopifyHomeEditorial(content.editorials), internalHosts, context.locale),
+          trustItems: localizeShopifyContentLinks(mapShopifyHomeTrustItems(content.trustItems), internalHosts, context.locale),
+        }
+      },
+    })
 
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
-    return {
-      editorial: localizeShopifyContentLinks(mapShopifyHomeEditorial(content.editorials), internalHosts, context.locale),
-      trustItems: localizeShopifyContentLinks(mapShopifyHomeTrustItems(content.trustItems), internalHosts, context.locale),
-    }
+    return result
   }
   catch (error) {
     if (error instanceof ShopifyConfigurationError) {

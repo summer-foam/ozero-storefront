@@ -1,13 +1,35 @@
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
+import { resolveAllowedUsdCountriesForRequest } from '~~/server/utils/shopify/markets'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import { createConfiguredStorefrontGraphqlClient, ShopifyConfigurationError } from '~~/services/shopify/storefront.client'
-import { loadShopifySupportContent } from '~~/server/utils/shopify/support'
+import { loadShopifySupportContent, parseShopifySupportQuery } from '~~/server/utils/shopify/support'
 
 export default defineEventHandler(async (event) => {
   try {
     const runtime = useRuntimeConfig()
-    const config = runtime.shopify as ShopifyRuntimeConfig | undefined
-    const client = createConfiguredStorefrontGraphqlClient(config ?? readShopifyRuntimeConfig(process.env))
-    const result = await loadShopifySupportContent(client, getQuery(event), [String(config?.storeDomain ?? ''), new URL(String(runtime.public.siteUrl || 'https://localhost')).hostname])
+    const config = (runtime.shopify as ShopifyRuntimeConfig | undefined) ?? readShopifyRuntimeConfig(process.env)
+    const query = getQuery(event) as Record<string, unknown>
+    const allowedCountries = await resolveAllowedUsdCountriesForRequest(config, query.country)
+    const { page, context } = parseShopifySupportQuery(query, allowedCountries ? { allowedCountries } : {})
+    const internalHosts = [String(config?.storeDomain ?? ''), new URL(String(runtime.public.siteUrl || 'https://localhost')).hostname]
+
+    const cacheKey = buildStorefrontCacheKey({
+      domain: config.storeDomain,
+      endpoint: 'support',
+      country: context.country,
+      language: context.language,
+      params: { page },
+    })
+
+    const result = await withStorefrontCache({
+      key: cacheKey,
+      ttlSeconds: 300,
+      tags: ['support', 'content', 'metaobjects'],
+      loader: async () => {
+        const client = createConfiguredStorefrontGraphqlClient(config)
+        return await loadShopifySupportContent(client, query, internalHosts, allowedCountries ? { allowedCountries } : {})
+      },
+    })
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
     return result
   }

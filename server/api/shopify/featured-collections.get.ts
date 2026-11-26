@@ -1,8 +1,9 @@
 import { localizeShopifyContentLinks } from '~~/services/adapters/shopify-menu.adapter'
-import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
+import { resolveShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { mapShopifyHomeFeaturedCollections } from '~~/services/adapters/shopify-home-featured-collection.adapter'
 import { fetchShopifyHomeFeaturedCollectionMetaobjects } from '~~/services/shopify/content'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import {
   ShopifyConfigurationError,
   ShopifyGraphqlError,
@@ -26,15 +27,30 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 }
 
 export default defineEventHandler(async (event) => {
-  const context = parseShopifyContentContext(getQuery(event))
+  const config = runtimeShopifyConfig()
+  const context = await resolveShopifyContentContext(getQuery(event), config)
   try {
-    const config = runtimeShopifyConfig()
     const internalHosts = [config.storeDomain, new URL(String(useRuntimeConfig().public.siteUrl || 'https://localhost')).hostname]
-    const client = createConfiguredStorefrontGraphqlClient(config)
-    const entries = await fetchShopifyHomeFeaturedCollectionMetaobjects(client, context)
+    const cacheKey = buildStorefrontCacheKey({
+      domain: config.storeDomain,
+      endpoint: 'featured-collections',
+      country: context.country,
+      language: context.language,
+    })
+
+    const result = await withStorefrontCache({
+      key: cacheKey,
+      ttlSeconds: 300,
+      tags: ['home', 'collections', 'content', 'metaobjects'],
+      loader: async () => {
+        const client = createConfiguredStorefrontGraphqlClient(config)
+        const entries = await fetchShopifyHomeFeaturedCollectionMetaobjects(client, context)
+        return localizeShopifyContentLinks({ collections: mapShopifyHomeFeaturedCollections(entries) }, internalHosts, context.locale)
+      },
+    })
 
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
-    return localizeShopifyContentLinks({ collections: mapShopifyHomeFeaturedCollections(entries) }, internalHosts, context.locale)
+    return result
   }
   catch (error) {
     if (error instanceof ShopifyConfigurationError) {

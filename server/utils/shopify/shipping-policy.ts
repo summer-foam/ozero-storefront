@@ -1,6 +1,6 @@
-import { defineCachedFunction } from 'nitropack/runtime'
 import type { ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { createShopifyAdminClient } from '~~/server/utils/shopify/admin'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import {
   mapShopifyDeliveryProfilesToPolicy,
   type ShopifyDeliveryProfile,
@@ -8,19 +8,23 @@ import {
 import { fetchShopifyDeliveryProfiles } from '~~/services/shopify/shipping-policy'
 import type { ShippingPolicy } from '~~/types/shipping'
 
-const cachedDeliveryProfiles = defineCachedFunction(
-  async (config: ShopifyRuntimeConfig, _cacheKey: string): Promise<ShopifyDeliveryProfile[]> => {
-    const client = createShopifyAdminClient(config)
-    return fetchShopifyDeliveryProfiles(client)
-  },
-  { name: 'shopify-delivery-profiles-v1', maxAge: 300, swr: false },
-)
-
 export async function readShopifyShippingPolicy(
   config: ShopifyRuntimeConfig,
   countryCode: string,
 ): Promise<ShippingPolicy> {
-  const key = `${config.storeDomain}:${config.adminApiVersion || '2026-07'}`
-  const profiles = await cachedDeliveryProfiles(config, key)
+  const cacheKey = buildStorefrontCacheKey({
+    domain: config.storeDomain,
+    endpoint: 'delivery-profiles',
+    params: { apiVersion: config.adminApiVersion || '2026-07' },
+  })
+  const profiles = await withStorefrontCache<ShopifyDeliveryProfile[]>({
+    key: cacheKey,
+    ttlSeconds: 300,
+    tags: ['shipping', 'shop'],
+    loader: () => {
+      const client = createShopifyAdminClient(config)
+      return fetchShopifyDeliveryProfiles(client)
+    },
+  })
   return mapShopifyDeliveryProfilesToPolicy(profiles, countryCode)
 }

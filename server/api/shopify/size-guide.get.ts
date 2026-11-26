@@ -1,18 +1,28 @@
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import { createConfiguredStorefrontGraphqlClient, ShopifyConfigurationError } from '~~/services/shopify/storefront.client'
 import { fetchShopifySizeGuide } from '~~/services/shopify/size-guide'
 import type { SizeGuideResponse } from '~~/types/size-guide'
 
-const loadSizeGuide = defineCachedFunction(async (config: ShopifyRuntimeConfig): Promise<SizeGuideResponse> => {
-  const client = createConfiguredStorefrontGraphqlClient(config, async (url, options) => {
-    return $fetch(url, { ...options, timeout: 10000, retry: 0 })
+async function loadSizeGuide(config: ShopifyRuntimeConfig): Promise<SizeGuideResponse> {
+  const cacheKey = buildStorefrontCacheKey({
+    domain: config.storeDomain,
+    endpoint: 'size-guide',
+    params: { apiVersion: config.storefrontApiVersion || '2026-07' },
   })
-  const groups = await fetchShopifySizeGuide(client)
-  return { groups, fetchedAt: Date.now() }
-}, {
-  name: 'ozero-size-guide', maxAge: 60, swr: false,
-  getKey: config => `${config.storeDomain}:${config.storefrontApiVersion}`,
-})
+  return await withStorefrontCache({
+    key: cacheKey,
+    ttlSeconds: 300,
+    tags: ['size-guide', 'content', 'metaobjects'],
+    loader: async () => {
+      const client = createConfiguredStorefrontGraphqlClient(config, async (url, options) => {
+        return $fetch(url, { ...options, timeout: 10000, retry: 0 })
+      })
+      const groups = await fetchShopifySizeGuide(client)
+      return { groups, fetchedAt: Date.now() }
+    },
+  })
+}
 
 export default defineEventHandler(async (event) => {
   // Application caching is bounded; never cache a failed response in a browser/CDN.

@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+2026-11-26 动态 USD 市场、统一服务端标签缓存与实时同步已完成：基于 Storefront API `localization` 动态加载并严格过滤 Shopify `USD` 市场（未配置/故障时安全降级静态 `US`/`JP`/`KR`），将收货国家（`ozero_country` Cookie）与 `@nuxtjs/i18n` 界面语言（`en`/`ja`/`ko`）解耦并保持全链路 USD 强校验；新建统一 Nitro 标签缓存（`storefront-cache`）接入全部 Shopify 公开读接口并防击穿；新增 `/api/shopify/webhooks/storefront-sync`（HMAC-SHA256、事件去重、突发合并）实时失效服务端标签并联动 Cloudflare CDN 边缘刷新（支持由 `NUXT_PUBLIC_SITE_URL` 自动发现 Zone ID）。详见 [Shopify 动态 USD 市场与实时同步说明](docs/shopify-markets-realtime-sync.md)。
+
 2026-11-26 转化与体验深度整合已完成：搜索抽屉接入 Shopify `predictiveSearch` 实时联想（联想词/商品/合集/文章、防抖取消与键盘导航、私密商品过滤）；购物车动态运费打通 Admin `deliveryProfiles` 服务端自动联动、支持配送方式预选回写（`cartSelectedDeliveryOptionsUpdate`）、多币种兼容及登录用户默认地址一键填充；结账完成页 `/checkout/complete` 接入服务端 Admin API 订单归属与财务状态核验，签发 30 分钟 HttpOnly 签名回执 Cookie 并展示脱敏订单明细；分析层基于 `@shopify/hydrogen-react` 纯 JS 分析子模块接入 Shopify 原生上报与 `_shopify_y`/`_shopify_s` + `X-Shopify-UniqueToken`/`X-Shopify-VisitToken` 全链路归因。详见 [Shopify 转化与体验深度整合说明](docs/shopify-conversion-experience.md)。
 
 2026-11-26 运营可控性已全面接入 Shopify：购物车预计运费与免邮门槛通过 Admin API `deliveryProfiles` 自动同步（支持美国包邮，Shopify App `ozero-8` 已通过 CLI 发布 `read_shipping` 权限）；顶栏主导航恢复读取 Shopify `main-menu`（桌面最多展示 6 项并做防溢出兜底）；合集与已发布文章纳入动态 Sitemap，`/collections/[slug]` 不再依赖前端白名单；页脚社媒链接与 Newsletter 优惠接入 Metaobject（`social_link` / `newsletter_promotion`）；博客接入 Shopify Blog/Articles（有发布文章自动显示，0 篇自动隐藏）。配置、权限确认与验证见 [Shopify 运营可控性整合说明](docs/shopify-operational-controllability.md)。

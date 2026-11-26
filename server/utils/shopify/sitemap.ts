@@ -1,17 +1,28 @@
-import { defineCachedFunction } from 'nitropack/runtime'
 import { INDEXABLE_STOREFRONT_MARKETS } from '~~/config/storefront-markets'
 import type { ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import { fetchShopifyStorefrontSitemap } from '~~/services/shopify/sitemap'
 import { createConfiguredStorefrontGraphqlClient, ShopifyConfigurationError } from '~~/services/shopify/storefront.client'
 
 // Include release configuration in the cache key so disabling a market cannot
 // reuse the previous build's indexable snapshot. Failures are never cached.
-const cachedSitemap = defineCachedFunction(async (config: ShopifyRuntimeConfig, _release: string) => {
-  if (!config?.storeDomain || !config.storefrontPrivateToken) throw new ShopifyConfigurationError('Missing Shopify sitemap configuration')
-  const client = createConfiguredStorefrontGraphqlClient(config, (url, options) => $fetch<unknown>(url, { ...options, timeout: 15000, retry: 1 }))
-  return fetchShopifyStorefrontSitemap(client)
-}, { name: 'shopify-storefront-sitemap-v3', maxAge: 300, swr: false })
-
 export function readShopifySitemap(config: ShopifyRuntimeConfig) {
-  return cachedSitemap(config, INDEXABLE_STOREFRONT_MARKETS.map(market => `${market.countryCode}:${market.shopifyLanguage}`).join(','))
+  if (!config?.storeDomain || !config.storefrontPrivateToken) {
+    return Promise.reject(new ShopifyConfigurationError('Missing Shopify sitemap configuration'))
+  }
+  const release = INDEXABLE_STOREFRONT_MARKETS.map(market => `${market.countryCode}:${market.shopifyLanguage}`).join(',')
+  const cacheKey = buildStorefrontCacheKey({
+    domain: config.storeDomain,
+    endpoint: 'sitemap',
+    params: { release, apiVersion: config.storefrontApiVersion || '2026-07' },
+  })
+  return withStorefrontCache({
+    key: cacheKey,
+    ttlSeconds: 300,
+    tags: ['sitemap', 'catalog', 'collections', 'blog'],
+    loader: () => {
+      const client = createConfiguredStorefrontGraphqlClient(config, (url, options) => $fetch<unknown>(url, { ...options, timeout: 15000, retry: 1 }))
+      return fetchShopifyStorefrontSitemap(client)
+    },
+  })
 }

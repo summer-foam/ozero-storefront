@@ -1,5 +1,5 @@
 import { defineEventHandler, getHeader, type H3Event } from 'h3'
-import { findEnabledStorefrontMarket } from '~~/config/storefront-markets'
+import { findEnabledStorefrontMarket, resolveStorefrontContext } from '~~/config/storefront-markets'
 import { assertCustomerOrigin, customerRouteError, privateCustomerResponse, requireBoundCustomerSession } from '../shopify/customer-session'
 import { CustomerAuthError } from '../shopify/customer-auth'
 import type { RestockService } from './contracts'
@@ -28,9 +28,17 @@ async function body(event: H3Event): Promise<Record<string, unknown>> {
 }
 function parseSubscription(input: Record<string, unknown>): RestockSubscribeInput {
   const market = findEnabledStorefrontMarket(typeof input.locale === 'string' ? input.locale : '')
-  if (Object.keys(input).some(key => !['variantId', 'locale', 'country'].includes(key)) || !market || input.country !== market.countryCode
-    || typeof input.variantId !== 'string' || !/^gid:\/\/shopify\/ProductVariant\/[1-9]\d{0,24}$/.test(input.variantId)) throw new CustomerAuthError(400, 'Invalid reminder selection.')
-  return { variantId: input.variantId, locale: market.locale, country: market.countryCode }
+  if (Object.keys(input).some(key => !['variantId', 'locale', 'country'].includes(key)) || !market
+    || typeof input.variantId !== 'string' || !/^gid:\/\/shopify\/ProductVariant\/[1-9]\d{0,24}$/.test(input.variantId)) {
+    throw new CustomerAuthError(400, 'Invalid reminder selection.')
+  }
+  try {
+    const resolved = resolveStorefrontContext({ country: input.country, language: market.locale })
+    return { variantId: input.variantId, locale: resolved.locale, country: resolved.countryCode }
+  }
+  catch {
+    throw new CustomerAuthError(400, 'Invalid reminder selection.')
+  }
 }
 export function createRestockHandlers(runtime: () => { service: RestockService; enabled: boolean }) {
   const attempts = new Map<string, { count: number; until: number }>()

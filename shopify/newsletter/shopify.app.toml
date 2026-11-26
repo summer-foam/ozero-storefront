@@ -6,7 +6,7 @@ application_url = "https://ozero.com/shopify/account-requests"
 embedded = true
 
 [access_scopes]
-scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,write_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders,read_metaobjects,write_metaobjects,read_shipping"
+scopes = "read_customers,write_customers,read_orders,write_orders,read_returns,write_returns,read_products,read_inventory,read_locations,read_fulfillments,write_fulfillments,read_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,read_assigned_fulfillment_orders,read_metaobjects,write_metaobjects,read_shipping,read_markets,read_locales"
 
 [auth]
 redirect_urls = ["https://ozero.com/shopify/account-requests"]
@@ -108,3 +108,82 @@ type = "json"
 [[webhooks.subscriptions]]
 topics = ["fulfillments/create", "fulfillments/update"]
 uri = "https://ozero.com/api/shopify/webhooks/tracking"
+
+[[webhooks.subscriptions]]
+topics = [
+  "products/create",
+  "products/update",
+  "products/delete",
+  "inventory_levels/update",
+  "collections/create",
+  "collections/update",
+  "collections/delete",
+  "markets/create",
+  "markets/update",
+  "markets/delete",
+  "shop/update",
+  "locales/create",
+  "locales/update",
+]
+uri = "/api/shopify/webhooks/storefront-sync"
+
+# Shopify requires a `type:<metaobject_type>` filter on metaobjects/* webhooks.
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:home_banner"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:home_featured_collection"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:home_editorial"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:home_trust_item"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:announcement_bar"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:social_link"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:newsletter_promotion"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:ozero_size_guide_row"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:about_section"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:about_item"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:faq_category"
+
+[[webhooks.subscriptions]]
+topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
+uri = "/api/shopify/webhooks/storefront-sync"
+filter = "type:faq_item"

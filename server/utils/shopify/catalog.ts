@@ -1,4 +1,4 @@
-import { resolveStorefrontContext } from '~~/config/storefront-markets'
+import { resolveStorefrontContext, type StorefrontContextOptions } from '~~/config/storefront-markets'
 import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
 
 export type ShopifyCatalogOperation = 'product' | 'products' | 'collection' | 'collections' | 'search'
@@ -140,7 +140,10 @@ function parseFilters(value: unknown): ShopifyCollectionFilter[] | undefined {
   return parsed
 }
 
-export function parseShopifyCatalogRequest(query: Record<string, unknown>): ShopifyCatalogRequest {
+export function parseShopifyCatalogRequest(
+  query: Record<string, unknown>,
+  options: StorefrontContextOptions = {},
+): ShopifyCatalogRequest {
   const operation = stringQueryValue(query.operation || query.type).toLowerCase() as ShopifyCatalogOperation
   if (!OPERATIONS.has(operation)) {
     throw new ShopifyCatalogInputError('Invalid catalog operation')
@@ -162,7 +165,7 @@ export function parseShopifyCatalogRequest(query: Record<string, unknown>): Shop
   }
 
   let market
-  try { market = resolveStorefrontContext({ country: query.country, language: query.language }) }
+  try { market = resolveStorefrontContext({ country: query.country, language: query.language }, options) }
   catch { throw new ShopifyCatalogInputError('Invalid storefront context') }
 
   return {

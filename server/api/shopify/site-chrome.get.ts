@@ -1,10 +1,11 @@
 import { localizeShopifyContentLinks, mapShopifyFooterGroups, mapShopifyMenuLinks } from '~~/services/adapters/shopify-menu.adapter'
-import { parseShopifyContentContext } from '~~/server/utils/shopify/content-context'
+import { resolveShopifyContentContext } from '~~/server/utils/shopify/content-context'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import { mapShopifyAnnouncements } from '~~/services/adapters/shopify-announcement.adapter'
 import { mapShopifyNewsletterPromotion } from '~~/services/adapters/shopify-newsletter-promotion.adapter'
 import { mapShopifySocialLinks } from '~~/services/adapters/shopify-social-link.adapter'
 import { fetchShopifySiteChrome } from '~~/services/shopify/content'
+import { buildStorefrontCacheKey, withStorefrontCache } from '~~/server/utils/shopify/storefront-cache'
 import {
   ShopifyConfigurationError,
   ShopifyGraphqlError,
@@ -28,23 +29,39 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
 }
 
 export default defineEventHandler(async (event) => {
-  const context = parseShopifyContentContext(getQuery(event))
+  const config = runtimeShopifyConfig()
+  const context = await resolveShopifyContentContext(getQuery(event), config)
   try {
-    const config = runtimeShopifyConfig()
-    const client = createConfiguredStorefrontGraphqlClient(config)
-    const content = await fetchShopifySiteChrome(client, context)
-    const internalHosts = [config.storeDomain, content.primaryDomainHost, new URL(String(useRuntimeConfig().public.siteUrl || 'https://localhost')).hostname].filter(Boolean)
+    const cacheKey = buildStorefrontCacheKey({
+      domain: config.storeDomain,
+      endpoint: 'site-chrome',
+      country: context.country,
+      language: context.language,
+    })
+
+    const result = await withStorefrontCache({
+      key: cacheKey,
+      ttlSeconds: 300,
+      tags: ['chrome', 'menus', 'content', 'metaobjects', 'blog'],
+      loader: async () => {
+        const client = createConfiguredStorefrontGraphqlClient(config)
+        const content = await fetchShopifySiteChrome(client, context)
+        const internalHosts = [config.storeDomain, content.primaryDomainHost, new URL(String(useRuntimeConfig().public.siteUrl || 'https://localhost')).hostname].filter(Boolean)
+
+        return {
+          announcements: localizeShopifyContentLinks(mapShopifyAnnouncements(content.announcements), internalHosts, context.locale),
+          headerLinks: mapShopifyMenuLinks(content.headerMenu?.items ?? [], internalHosts, context.locale),
+          footerGroups: mapShopifyFooterGroups(content.footerMenu, internalHosts, context.locale),
+          socialLinks: mapShopifySocialLinks(content.socialLinks),
+          newsletterPromotion: mapShopifyNewsletterPromotion(content.newsletterPromotions),
+          hasPublishedBlog: content.hasPublishedBlog,
+          ...(content.shopId ? { shopId: content.shopId } : {}),
+        }
+      },
+    })
 
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=300')
-    return {
-      announcements: localizeShopifyContentLinks(mapShopifyAnnouncements(content.announcements), internalHosts, context.locale),
-      headerLinks: mapShopifyMenuLinks(content.headerMenu?.items ?? [], internalHosts, context.locale),
-      footerGroups: mapShopifyFooterGroups(content.footerMenu, internalHosts, context.locale),
-      socialLinks: mapShopifySocialLinks(content.socialLinks),
-      newsletterPromotion: mapShopifyNewsletterPromotion(content.newsletterPromotions),
-      hasPublishedBlog: content.hasPublishedBlog,
-      ...(content.shopId ? { shopId: content.shopId } : {}),
-    }
+    return result
   }
   catch (error) {
     if (error instanceof ShopifyConfigurationError) {

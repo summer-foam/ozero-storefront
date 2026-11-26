@@ -36,13 +36,14 @@ describe('member-only restock routes', () => {
     const response = await f.post({ variantId: 'gid://shopify/ProductVariant/1', locale: 'en', country: 'US' })
     expect(response.status).toBe(401); expect(f.service.subscribe).not.toHaveBeenCalled()
   })
-  it('accepts only enabled market pairs and no client customer or email fields', async () => {
+  it('accepts only allowed USD country + enabled locale pairs and no client customer or email fields', async () => {
     const f = await setup()
     const valid = { variantId: 'gid://shopify/ProductVariant/1', locale: 'en', country: 'US' }
     expect((await f.post(valid)).status).toBe(200)
     expect(f.service.subscribe).toHaveBeenCalledExactlyOnceWith('gid://shopify/Customer/1', valid)
-    for (const body of [{ ...valid, customerId: 'other' }, { ...valid, email: 'other@example.com' }, { ...valid, country: 'JP' }, { ...valid, variantId: '123' }]) expect((await f.post(body)).status).toBe(400)
-    expect(f.service.subscribe).toHaveBeenCalledTimes(1)
+    expect((await f.post({ ...valid, country: 'JP' })).status).toBe(200)
+    for (const body of [{ ...valid, customerId: 'other' }, { ...valid, email: 'other@example.com' }, { ...valid, country: 'CA' }, { ...valid, variantId: '123' }]) expect((await f.post(body)).status).toBe(400)
+    expect(f.service.subscribe).toHaveBeenCalledTimes(2)
   })
   it('rejects oversized JSON and invalid origins before business operations', async () => {
     const f = await setup()

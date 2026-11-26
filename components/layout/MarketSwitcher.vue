@@ -5,18 +5,18 @@
     variant="ghost"
     :disabled="switching || cart.checkoutPending"
     size="sm"
-    :aria-label="t('common.market.triggerLabel', { country: current.countryCode })"
+    :aria-label="t('common.market.triggerLabel', { country: currentCountryCode })"
     aria-haspopup="dialog"
     class="min-h-9 gap-1.5 transition-colors duration-[450ms] ease-premium"
     :class="props.transparent ? '!text-white hover:!bg-white/10' : '!text-neutral-700 hover:!text-neutral-950'"
     @click="emit('open', $event)"
   >
-    <span class="text-xs font-medium">{{ current.countryCode }}</span>
+    <span class="text-xs font-medium">{{ currentCountryCode }}</span>
   </UButton>
   <div v-else class="flex w-full items-center justify-between gap-4 text-sm">
     <span class="inline-flex items-center gap-2">
       <UIcon name="i-lucide-globe" class="size-4" aria-hidden="true" />
-      {{ t(`common.market.countries.${current.countryCode}`) }}
+      {{ currentCountryName }}
     </span>
     <button
       type="button"
@@ -29,12 +29,18 @@
 </template>
 
 <script setup lang="ts">
-import { getEnabledStorefrontMarket } from '~~/config/storefront-markets'
-
 const props = defineProps<{ compact?: boolean, transparent?: boolean }>()
 const emit = defineEmits<{ open: [event: MouseEvent] }>()
-const { locale, t } = useI18n()
+const { t, te } = useI18n()
 const cart = useCartStore()
+const storefront = useStorefrontMarket()
 const { switching } = useMarketSwitch()
-const current = computed(() => getEnabledStorefrontMarket(locale.value))
+const currentCountryCode = computed(() => storefront.countryCode.value)
+const currentCountryName = computed(() => {
+  const code = currentCountryCode.value
+  const dynamic = storefront.countries.value.find(country => country.isoCode === code)?.name
+  if (dynamic) return dynamic
+  const key = `common.market.countries.${code}`
+  return te(key) ? t(key) : code
+})
 </script>

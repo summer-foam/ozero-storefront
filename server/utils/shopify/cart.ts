@@ -1,4 +1,4 @@
-import { resolveStorefrontContext } from '~~/config/storefront-markets'
+import { resolveStorefrontContext, type StorefrontContextOptions } from '~~/config/storefront-markets'
 
 export interface ShopifyCartContext {
   country: string
@@ -131,7 +131,10 @@ function nestedObject(value: unknown): Record<string, unknown> {
     : {}
 }
 
-export function parseShopifyCartRequest(input: unknown): ShopifyCartRequest {
+export function parseShopifyCartRequest(
+  input: unknown,
+  options: StorefrontContextOptions = {},
+): ShopifyCartRequest {
   const source = input && typeof input === 'object' ? input as Record<string, unknown> : {}
   const operation = text(source.operation, 'operation', true) as ShopifyCartOperation
   if (!OPERATIONS.has(operation)) throw new ShopifyCartInputError('operation is invalid.')
@@ -150,7 +153,7 @@ export function parseShopifyCartRequest(input: unknown): ShopifyCartRequest {
         ? (operation === 'buyerIdentity' ? buyer.countryCode : undefined)
         : source.country,
       language: source.language,
-    })
+    }, options)
     if (buyer.countryCode != null && countryCode(buyer.countryCode, 'countryCode') !== market.countryCode) {
       throw new Error('Buyer country does not match the requested market.')
     }
@@ -276,8 +279,11 @@ function mutation(name: string, args: string, variables: string): string {
   }`
 }
 
-export function buildShopifyCartMutation(request: ShopifyCartRequest): ShopifyCartMutation {
-  const market = resolveStorefrontContext({ country: request.country ?? request.buyerIdentity?.countryCode, language: request.language })
+export function buildShopifyCartMutation(
+  request: ShopifyCartRequest,
+  options: StorefrontContextOptions = {},
+): ShopifyCartMutation {
+  const market = resolveStorefrontContext({ country: request.country ?? request.buyerIdentity?.countryCode, language: request.language }, options)
   const language = market.shopifyLanguage
   if (request.operation === 'get') {
     return {

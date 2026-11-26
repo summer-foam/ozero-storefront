@@ -113,21 +113,105 @@ export interface StorefrontContextInput {
   language?: unknown
 }
 
+export interface StorefrontContextOptions {
+  allowedCountries?: Iterable<string>
+}
+
+export interface StorefrontResolvedContext {
+  countryCode: string
+  locale: EnabledStorefrontLocaleCode
+  language: string
+  shopifyLanguage: string
+  currency: 'USD'
+  checkoutEnabled: boolean
+  indexable: boolean
+  listed: boolean
+}
+
+export const STATIC_USD_COUNTRY_CODES = ENABLED_STOREFRONT_MARKETS
+  .filter(market => market.currency === 'USD')
+  .map(market => market.countryCode)
+
+const STATIC_USD_COUNTRY_SET = new Set<string>(STATIC_USD_COUNTRY_CODES)
+const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/
+
+let dynamicUsdCountries: ReadonlySet<string> | null = null
+
+export function setDynamicUsdCountries(codes: Iterable<string> | null): void {
+  if (!codes) {
+    dynamicUsdCountries = null
+    return
+  }
+  const normalized = new Set<string>()
+  for (const code of codes) {
+    const upper = String(code ?? '').trim().toUpperCase()
+    if (COUNTRY_CODE_PATTERN.test(upper)) normalized.add(upper)
+  }
+  dynamicUsdCountries = normalized.size ? normalized : null
+}
+
+export function getAllowedUsdCountries(): ReadonlySet<string> {
+  return dynamicUsdCountries ?? STATIC_USD_COUNTRY_SET
+}
+
+function normalizeAllowedCountrySet(allowedCountries?: Iterable<string>): ReadonlySet<string> {
+  if (!allowedCountries) return getAllowedUsdCountries()
+  const set = new Set<string>()
+  for (const code of allowedCountries) {
+    const upper = String(code ?? '').trim().toUpperCase()
+    if (COUNTRY_CODE_PATTERN.test(upper)) set.add(upper)
+  }
+  return set
+}
+
 /** Strict public API boundary; absence defaults, malformed input never does. */
-export function resolveStorefrontContext(input: StorefrontContextInput = {}): EnabledStorefrontMarket {
+export function resolveStorefrontContext(
+  input: StorefrontContextInput = {},
+  options: StorefrontContextOptions = {},
+): StorefrontResolvedContext {
   const normalize = (value: unknown): string | undefined => {
     if (value === undefined) return undefined
     if (typeof value !== 'string' || !value.trim()) throw new Error('Invalid storefront context')
     return value.trim().toUpperCase()
   }
   const country = normalize(input.country)
-  const language = normalize(input.language)
-  const market = ENABLED_STOREFRONT_MARKETS.find(item =>
-    (!country || item.countryCode === country)
-    && (!language || [item.locale.toUpperCase(), item.language.toUpperCase(), item.shopifyLanguage].includes(language)),
-  )
-  if (!market) throw new Error('Unsupported storefront country/language combination')
-  return market
+  const language = normalize(input.language)?.replace(/_/g, '-')
+  const allowedSet = normalizeAllowedCountrySet(options.allowedCountries)
+  if (!allowedSet.size) throw new Error('Unsupported storefront country/language combination')
+
+  if (country !== undefined && (!COUNTRY_CODE_PATTERN.test(country) || !allowedSet.has(country))) {
+    throw new Error('Unsupported storefront country/language combination')
+  }
+
+  let localeMarket: EnabledStorefrontMarket | undefined
+  if (language !== undefined) {
+    localeMarket = ENABLED_STOREFRONT_MARKETS.find(item =>
+      [item.locale.toUpperCase(), item.language.toUpperCase(), item.shopifyLanguage].includes(language),
+    )
+    if (!localeMarket) throw new Error('Unsupported storefront country/language combination')
+  } else if (country !== undefined) {
+    localeMarket = ENABLED_STOREFRONT_MARKETS.find(item => item.countryCode === country) ?? ENABLED_STOREFRONT_MARKETS[0]
+  } else {
+    localeMarket = ENABLED_STOREFRONT_MARKETS[0]
+  }
+
+  if (!localeMarket) throw new Error('Unsupported storefront country/language combination')
+
+  const resolvedCountry = country
+    ?? (allowedSet.has(localeMarket.countryCode)
+      ? localeMarket.countryCode
+      : (allowedSet.has('US') ? 'US' : [...allowedSet][0]!))
+
+  return {
+    countryCode: resolvedCountry,
+    locale: localeMarket.locale,
+    language: localeMarket.language,
+    shopifyLanguage: localeMarket.shopifyLanguage,
+    currency: 'USD',
+    checkoutEnabled: localeMarket.checkoutEnabled,
+    indexable: localeMarket.indexable,
+    listed: localeMarket.listed,
+  }
 }
 
 const MESSAGE_DOMAINS = ['common', 'commerce', 'account', 'content', 'copy'] as const

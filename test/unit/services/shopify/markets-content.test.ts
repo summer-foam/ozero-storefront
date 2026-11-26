@@ -10,10 +10,11 @@ const source = { id: 'gid://shopify/Product/1', options: [{ name: 'Color', value
 const translated = { ...source, descriptionHtml: '<h2>제품 특징</h2><p>따뜻함 <strong>보온</strong></p><script>alert(1)</script>', options: [{ name: '색상', values: ['검정'] }, { name: '크기', values: ['중간'] }], variants: { nodes: [{ ...source.variants.nodes[0], selectedOptions: [{ name: '색상', value: '검정' }, { name: '크기', value: '중간' }] }] } }
 
 describe('localized catalog and content', () => {
-  it('strictly resolves content context and rejects conflicting or malformed inputs', () => {
+  it('strictly resolves content context, allows decoupled USD country/language, and rejects conflicting or malformed inputs', () => {
     expect(parseShopifyContentContext({})).toEqual({ country: 'US', language: 'EN', locale: 'en' })
     expect(parseShopifyContentContext({ language: 'ko-KR' })).toEqual({ country: 'KR', language: 'KO', locale: 'ko' })
-    for (const input of [{ country: 'US', language: 'JA' }, { country: 'CN' }, { language: '' }, { country: ['KR', 'US'] }]) {
+    expect(parseShopifyContentContext({ country: 'US', language: 'JA' })).toEqual({ country: 'US', language: 'JA', locale: 'ja' })
+    for (const input of [{ country: 'US', language: 'JA', locale: 'en' }, { country: 'CN' }, { language: '' }, { country: ['KR', 'US'] }]) {
       expect(() => parseShopifyContentContext(input)).toThrow()
     }
   })

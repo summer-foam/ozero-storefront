@@ -4,8 +4,12 @@ import { fetchShopifyCart } from '../../../services/shopify/cart'
 
 const cartId = 'gid://shopify/Cart/context?key=secret'
 describe('cart market context', () => {
-  it.each([{ country: 'JP', language: 'EN' }, { country: 'CA' }, { language: 'zh' }, { country: '' }, { country: null }, { language: [] }])('rejects explicit invalid context %j', context => {
+  it.each([{ country: 'CA' }, { language: 'zh' }, { country: '' }, { country: null }, { language: [] }])('rejects explicit invalid context %j', context => {
     expect(() => parseShopifyCartRequest({ operation: 'get', cartId, ...context })).toThrow()
+  })
+  it('allows decoupled USD country and language pairs', () => {
+    expect(parseShopifyCartRequest({ operation: 'get', cartId, country: 'JP', language: 'EN' })).toMatchObject({ country: 'JP', language: 'EN' })
+    expect(parseShopifyCartRequest({ operation: 'get', cartId, country: 'CA', language: 'JA' }, { allowedCountries: ['US', 'CA'] })).toMatchObject({ country: 'CA', language: 'JA' })
   })
   it.each([['US', 'EN'], ['KR', 'KO'], ['JP', 'JA']])('uses %s buyer identity and %s query language', (country, language) => {
     const built = buildShopifyCartMutation(parseShopifyCartRequest({ operation: 'create', variantId: 'gid://shopify/ProductVariant/1', quantity: 1, country, language }))

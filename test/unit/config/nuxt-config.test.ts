@@ -18,6 +18,7 @@ async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 
     }>
     runtimeConfig: {
       security: { trustedClientIpHeader: string }
+      cloudflare: { apiToken: string; zoneId: string; purgeEnabled: boolean }
       contactClientIpHeader: string
       contactCaptchaProvider: string
       guestOrderCaptchaProvider: string
@@ -89,6 +90,12 @@ describe('production deployment origin configuration', () => {
 
     expect(config.runtimeConfig.security.trustedClientIpHeader).toBe('')
     expect(config.runtimeConfig.contactClientIpHeader).toBe('')
+    expect(config.runtimeConfig.cloudflare).toEqual({
+      apiToken: '',
+      zoneId: '',
+      purgeEnabled: true,
+    })
+    expect('cloudflare' in config.runtimeConfig.public).toBe(false)
   })
 
   it('mirrors every server captcha provider flag into public client config', async () => {

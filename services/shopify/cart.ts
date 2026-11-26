@@ -1,4 +1,5 @@
 import { mapShopifyCart, type ShopifyCartPayload } from '~~/services/adapters/shopify-cart.adapter'
+import type { StorefrontContextOptions } from '~~/config/storefront-markets'
 import {
   buildShopifyCartMutation,
   type ShopifyCartRequest,
@@ -30,8 +31,9 @@ interface ShopifyCartResponse {
 export async function fetchShopifyCart(
   request: ShopifyCartRequest,
   client: StorefrontGraphqlClient,
+  options: StorefrontContextOptions = {},
 ): Promise<ShopifyCartResponse> {
-  const built = buildShopifyCartMutation(request)
+  const built = buildShopifyCartMutation(request, options)
   const payload = await client.query<ShopifyCartQueryPayload | Record<string, ShopifyCartMutationPayload | undefined>>(
     built.query,
     built.variables,

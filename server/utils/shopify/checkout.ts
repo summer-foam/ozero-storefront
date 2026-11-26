@@ -1,7 +1,7 @@
 import { fetchShopifyCart } from '~~/services/shopify/cart'
 import type { StorefrontGraphqlClient } from '~~/services/shopify/storefront.client'
 import { getCheckoutRedirect, ShopifyCheckoutError } from '~~/services/shopify/checkout'
-import { resolveStorefrontContext } from '~~/config/storefront-markets'
+import { resolveStorefrontContext, type StorefrontContextOptions } from '~~/config/storefront-markets'
 import type { ShopifyCartContext } from './cart'
 import type { Cart } from '~~/types/cart'
 
@@ -15,8 +15,15 @@ function assertCheckoutCart(cart: Cart | null, cartId: string, country: string):
 }
 
 /** Caller holds withShopifyCartLock across this work and session verification. */
-export async function prepareHostedCheckout(cartId: string, config: { storeDomain: string; checkoutAllowedHosts?: string }, client: StorefrontGraphqlClient, customerAccessToken: string | null = null, context?: ShopifyCartContext) {
-  const market = resolveStorefrontContext(context ?? {})
+export async function prepareHostedCheckout(
+  cartId: string,
+  config: { storeDomain: string; checkoutAllowedHosts?: string },
+  client: StorefrontGraphqlClient,
+  customerAccessToken: string | null = null,
+  context?: ShopifyCartContext,
+  options: StorefrontContextOptions = {},
+) {
+  const market = resolveStorefrontContext(context ?? {}, options)
   if (!market.checkoutEnabled) throw new ShopifyCheckoutError('Checkout is not yet available for this market.')
   const requestContext = { country: market.countryCode, language: market.shopifyLanguage }
   // Always replace identity, including after logout, and explicitly synchronize
@@ -24,9 +31,9 @@ export async function prepareHostedCheckout(cartId: string, config: { storeDomai
   const bound = await fetchShopifyCart({
     operation: 'buyerIdentity', cartId, ...requestContext,
     buyerIdentity: { customerAccessToken, email: null, phone: null, countryCode: market.countryCode },
-  }, client)
+  }, client, options)
   assertCheckoutCart(bound.cart, cartId, market.countryCode)
-  const { cart } = await fetchShopifyCart({ operation: 'get', cartId, ...requestContext }, client)
+  const { cart } = await fetchShopifyCart({ operation: 'get', cartId, ...requestContext }, client, options)
   assertCheckoutCart(cart, cartId, market.countryCode)
   cart.warnings = [...(bound.cart.warnings ?? []), ...(cart.warnings ?? [])]
   return { cart, checkoutUrl: getCheckoutRedirect(cart, config.storeDomain, config.checkoutAllowedHosts) }

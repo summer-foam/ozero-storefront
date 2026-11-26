@@ -6,5 +6,6 @@ export function useSupportContent(page: SupportPageKey) {
   return useAsyncData(
     () => storefront.cacheKey(`support:${page}`),
     () => getShopifySupportContent(page, { country: storefront.countryCode.value, language: storefront.language.value }),
+    { watch: [storefront.market] },
   )
 }

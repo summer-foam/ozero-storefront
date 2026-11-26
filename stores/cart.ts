@@ -94,7 +94,10 @@ export const useCartStore = defineStore('cart', () => {
   const updating = computed(() => pendingWrites.value > 0)
 
   function requestContext(country = market.countryCode.value, guarded = false) {
-    const context = resolveStorefrontContext({ country })
+    const context = resolveStorefrontContext({
+      country,
+      ...(market.shopifyLanguage?.value ? { language: market.shopifyLanguage.value } : {}),
+    })
     return {
       country: context.countryCode,
       language: context.shopifyLanguage,

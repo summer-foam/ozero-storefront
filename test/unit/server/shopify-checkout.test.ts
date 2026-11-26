@@ -38,10 +38,20 @@ describe('server hosted checkout preparation', () => {
   it('does not fall back when Shopify is unavailable', async () => {
     await expect(prepareHostedCheckout(rawCart.id, { storeDomain: 'store.myshopify.com' }, { query: vi.fn().mockRejectedValue(new Error('offline')) })).rejects.toThrow()
   })
-  it.each([{ country: 'GB', language: 'EN' }, { country: 'CA', language: 'EN' }, { country: 'US', language: 'JA' }])('rejects unsupported or inconsistent checkout context %j before mutation', async context => {
+  it.each([{ country: 'GB', language: 'EN' }, { country: 'CA', language: 'EN' }])('rejects unsupported checkout context %j before mutation', async context => {
     const query = vi.fn()
     await expect(prepareHostedCheckout(rawCart.id, { storeDomain: 'store.myshopify.com' }, { query }, null, context)).rejects.toThrow()
     expect(query).not.toHaveBeenCalled()
+  })
+  it('allows decoupled USD country and UI language checkout context', async () => {
+    const jpCart = { ...rawCart, buyerIdentity: { countryCode: 'JP' } }
+    const query = vi.fn().mockResolvedValueOnce({ cartBuyerIdentityUpdate: { cart: jpCart } }).mockResolvedValue({ cart: jpCart })
+    const result = await prepareHostedCheckout(rawCart.id, { storeDomain: 'store.myshopify.com' }, { query }, null, { country: 'JP', language: 'EN' })
+    expect(result.checkoutUrl).toBe(rawCart.checkoutUrl)
+    expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining('cartBuyerIdentityUpdate'), expect.objectContaining({
+      language: 'EN',
+      buyerIdentity: expect.objectContaining({ countryCode: 'JP' }),
+    }))
   })
   it.each([
     { ...rawCart, buyerIdentity: { countryCode: 'JP' } },

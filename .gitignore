@@ -259,3 +259,6 @@ docs/previews/*
 
 # Shopify conversion and experience integration
 !docs/shopify-conversion-experience.md
+
+# Shopify dynamic USD markets and realtime cache sync
+!docs/shopify-markets-realtime-sync.md

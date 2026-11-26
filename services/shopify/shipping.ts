@@ -1,3 +1,4 @@
+import type { StorefrontContextOptions } from '~~/config/storefront-markets'
 import { mapShopifyCart, type ShopifyCartPayload } from '~~/services/adapters/shopify-cart.adapter'
 import { mapShopifyShipping, unavailableShipping, type ShopifyShippingGroup } from '~~/services/adapters/shopify-shipping.adapter'
 import { buildShopifyCartMutation, parseShopifyCartRequest, ShopifyCartInputError } from '~~/server/utils/shopify/cart'
@@ -38,9 +39,12 @@ function resolveUniformCartCurrency(cart: ReturnType<typeof mapShopifyCart>): st
   return primary
 }
 
-export function parseShippingQuoteRequest(input: unknown): ShippingQuoteRequest {
+export function parseShippingQuoteRequest(
+  input: unknown,
+  options: StorefrontContextOptions = {},
+): ShippingQuoteRequest {
   const source = input && typeof input === 'object' ? input as Record<string, unknown> : {}
-  const parsed = parseShopifyCartRequest({ ...source, operation: 'deliveryAddress' })
+  const parsed = parseShopifyCartRequest({ ...source, operation: 'deliveryAddress' }, options)
   if (!parsed.cartId?.includes('?key=') || parsed.cartId.length > 4096) throw new ShopifyCartInputError('A complete cart identifier is required.')
   if (parsed.address!.countryCode !== parsed.country) throw new ShopifyCartInputError('Shipping country must match the cart market.')
   if (['US', 'CA'].includes(parsed.address!.countryCode) && !parsed.address!.provinceCode) throw new ShopifyCartInputError('Shipping state or province is required.')
@@ -54,7 +58,10 @@ export function parseShippingQuoteRequest(input: unknown): ShippingQuoteRequest 
   }
 }
 
-export function parseShippingSelectOptionRequest(input: unknown): ShippingSelectOptionRequest {
+export function parseShippingSelectOptionRequest(
+  input: unknown,
+  options: StorefrontContextOptions = {},
+): ShippingSelectOptionRequest {
   const source = input && typeof input === 'object' ? input as Record<string, unknown> : {}
   const parsed = parseShopifyCartRequest({
     cartId: source.cartId,
@@ -62,7 +69,7 @@ export function parseShippingSelectOptionRequest(input: unknown): ShippingSelect
     language: source.language,
     expectedBuyerCountryCode: source.expectedBuyerCountryCode,
     operation: 'get',
-  })
+  }, options)
   if (!parsed.cartId?.includes('?key=') || parsed.cartId.length > 4096) {
     throw new ShopifyCartInputError('A complete cart identifier is required.')
   }
@@ -151,8 +158,9 @@ export async function quoteShopifyShipping(
   input: ShippingQuoteRequest,
   client: StorefrontGraphqlClient,
   includeCarrierRates: boolean,
+  options: StorefrontContextOptions = {},
 ): Promise<ShippingQuoteResponse> {
-  const request = parseShippingQuoteRequest(input)
+  const request = parseShippingQuoteRequest(input, options)
   return withShopifyCartLock(request.cartId, async () => {
     const deadline = Date.now() + 30_000
     const queryBeforeDeadline = <T>(query: string, variables: Record<string, unknown>): Promise<T> => {
@@ -160,7 +168,7 @@ export async function quoteShopifyShipping(
       if (timeoutMs <= 0) throw new Error('Shipping quotation timed out')
       return client.query<T>(query, variables, { timeoutMs })
     }
-    const base = buildShopifyCartMutation({ operation: 'get', ...request })
+    const base = buildShopifyCartMutation({ operation: 'get', ...request }, options)
     base.query = base.query.replace('lines(first: 250) {', 'lines(first: 250) { pageInfo { hasNextPage }')
     const inspectQuery = base.query.replace('cart(id: $cartId) {', `cart(id: $cartId) { ${ADDRESS_FIELDS}`)
     const observed = await queryBeforeDeadline<{ cart?: ShippingCart | null }>(inspectQuery, base.variables)
@@ -213,8 +221,9 @@ export async function selectShopifyShippingOptions(
   input: ShippingSelectOptionRequest,
   client: StorefrontGraphqlClient,
   includeCarrierRates: boolean,
+  options: StorefrontContextOptions = {},
 ): Promise<ShippingQuoteResponse> {
-  const request = parseShippingSelectOptionRequest(input)
+  const request = parseShippingSelectOptionRequest(input, options)
   return withShopifyCartLock(request.cartId, async () => {
     const deadline = Date.now() + 30_000
     const queryBeforeDeadline = <T>(query: string, variables: Record<string, unknown>): Promise<T> => {
@@ -222,7 +231,7 @@ export async function selectShopifyShippingOptions(
       if (timeoutMs <= 0) throw new Error('Shipping selection timed out')
       return client.query<T>(query, variables, { timeoutMs })
     }
-    const base = buildShopifyCartMutation({ operation: 'get', ...request })
+    const base = buildShopifyCartMutation({ operation: 'get', ...request }, options)
     base.query = base.query.replace('lines(first: 250) {', 'lines(first: 250) { pageInfo { hasNextPage }')
     const observed = await queryBeforeDeadline<{ cart?: ShippingCart | null }>(base.query, base.variables)
     const observedCart = normalizedCart(observed.cart)

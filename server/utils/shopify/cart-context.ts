@@ -1,4 +1,4 @@
-import { resolveStorefrontContext } from '~~/config/storefront-markets'
+import { resolveStorefrontContext, type StorefrontContextOptions } from '~~/config/storefront-markets'
 import { fetchShopifyCart, ShopifyCartMutationError } from '~~/services/shopify/cart'
 import type { StorefrontGraphqlClient } from '~~/services/shopify/storefront.client'
 import type { Cart } from '~~/types/cart'
@@ -18,17 +18,21 @@ export function assertShopifyCartCountry(cart: Cart | null, country: string, car
 }
 
 /** Synchronization and the requested operation share the checkout lock. */
-export async function runShopifyCartRequest(request: ShopifyCartRequest, client: StorefrontGraphqlClient) {
-  const market = resolveStorefrontContext({ country: request.country ?? request.buyerIdentity?.countryCode, language: request.language })
+export async function runShopifyCartRequest(
+  request: ShopifyCartRequest,
+  client: StorefrontGraphqlClient,
+  options: StorefrontContextOptions = {},
+) {
+  const market = resolveStorefrontContext({ country: request.country ?? request.buyerIdentity?.countryCode, language: request.language }, options)
   const context = { country: market.countryCode, language: market.shopifyLanguage }
   const operation = { ...request, ...context }
   if (operation.operation === 'create') {
-    const result = await fetchShopifyCart(operation, client)
+    const result = await fetchShopifyCart(operation, client, options)
     assertShopifyCartCountry(result.cart, context.country)
     return result
   }
   return withShopifyCartLock(operation.cartId!, async () => {
-    const observed = await fetchShopifyCart({ operation: 'get', cartId: operation.cartId, ...context }, client)
+    const observed = await fetchShopifyCart({ operation: 'get', cartId: operation.cartId, ...context }, client, options)
     if (!observed.cart) {
       if (operation.operation === 'get') return observed
       throw new ShopifyCartMutationError('Your Shopify cart has expired. Please refresh your cart.')
@@ -45,10 +49,10 @@ export async function runShopifyCartRequest(request: ShopifyCartRequest, client:
       synchronized = await fetchShopifyCart({
         operation: 'buyerIdentity', cartId: operation.cartId, ...context,
         buyerIdentity: { countryCode: context.country },
-      }, client)
+      }, client, options)
       assertShopifyCartCountry(synchronized.cart, context.country, operation.cartId)
     }
-    const result = await fetchShopifyCart(operation, client).catch((error: unknown) => {
+    const result = await fetchShopifyCart(operation, client, options).catch((error: unknown) => {
       if (error instanceof ShopifyCartMutationError && synchronized.cart?.warnings?.length) {
         // The country update already changed Shopify, even when this write fails.
         throw new ShopifyCartMutationError(error.message, error.userErrors, [

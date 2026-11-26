@@ -11,6 +11,8 @@ import { CustomerAuthError } from '~~/server/utils/shopify/customer-auth'
 import { shopifyBuyerIp } from '~~/server/utils/shopify/buyer-ip'
 import { extractShopifyAttributionHeaders } from '~~/server/utils/shopify/attribution-headers'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
+import { STATIC_USD_COUNTRY_CODES } from '~~/config/storefront-markets'
+import { resolveAllowedUsdCountriesForRequest } from '~~/server/utils/shopify/markets'
 import { createSecurityRateLimiter, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
 import type { ShopifyCartRequest } from '~~/server/utils/shopify/cart'
@@ -34,6 +36,7 @@ export default defineEventHandler(async event => {
   const runtime = useRuntimeConfig()
   const security = runtime.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
   let request: ShopifyCartRequest | undefined
+  let rawSource: Record<string, unknown> = {}
   let expectedBinding = ''
   return guardPublicMutation(event, {
     allowedOrigin: String(runtime.public.siteUrl ?? ''),
@@ -43,8 +46,13 @@ export default defineEventHandler(async event => {
     ipLimits: clientIp => [{ scope: 'commerce:checkout:ip:20:15m', identifier: clientIp, limit: 20, windowMs: FIFTEEN_MINUTES }],
     businessLimits: (body) => {
       try {
-        const source = body && typeof body === 'object' ? body as Record<string, unknown> : {}
-        request = parseShopifyCartRequest({ operation: 'get', cartId: source.cartId, country: source.country, language: source.language })
+        rawSource = body && typeof body === 'object' ? body as Record<string, unknown> : {}
+        const candidate = typeof rawSource.country === 'string' ? rawSource.country.trim().toUpperCase() : ''
+        const syntactic = /^[A-Z]{2}$/.test(candidate) ? [candidate, ...STATIC_USD_COUNTRY_CODES] : undefined
+        request = parseShopifyCartRequest(
+          { operation: 'get', cartId: rawSource.cartId, country: rawSource.country, language: rawSource.language },
+          syntactic ? { allowedCountries: syntactic } : {},
+        )
         if (!request.cartId) throw new ShopifyCartInputError('cartId is required.')
       } catch (error) {
         if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: 'Invalid Shopify cart.' })
@@ -60,7 +68,12 @@ export default defineEventHandler(async event => {
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
     try {
       const config = runtime.shopify
-      const cartId = request!.cartId!
+      const allowedCountries = await resolveAllowedUsdCountriesForRequest(config, rawSource.country)
+      const validated = parseShopifyCartRequest(
+        { operation: 'get', cartId: rawSource.cartId, country: rawSource.country, language: rawSource.language },
+        allowedCountries ? { allowedCountries } : {},
+      )
+      const cartId = validated.cartId!
       // Shared with every cart request; process-local, not a multi-instance lock.
       return await withShopifyCartLock(cartId, async () => {
         // Re-read AFTER waiting: a queued request may have been logged out.
@@ -73,7 +86,8 @@ export default defineEventHandler(async event => {
         const attributionHeaders = extractShopifyAttributionHeaders(event)
         const result = await prepareHostedCheckout(cartId, config,
           createConfiguredStorefrontGraphqlClient(config, undefined, buyerIp, attributionHeaders), session?.accessToken ?? null,
-          { country: request!.country!, language: request!.language! })
+          { country: validated.country!, language: validated.language! },
+          allowedCountries ? { allowedCountries } : {})
         // Logout/callback can revoke this cookie while Shopify is responding.
         const current = await getCustomerSession(event)
         if ((current?.sessionKey ?? 'guest') !== binding) {

@@ -15,6 +15,8 @@ import {
 } from '~~/server/utils/shopify/cart'
 import { guardPublicMutation } from '~~/server/utils/security/route-guards'
 import { extractShopifyAttributionHeaders } from '~~/server/utils/shopify/attribution-headers'
+import { STATIC_USD_COUNTRY_CODES } from '~~/config/storefront-markets'
+import { resolveAllowedUsdCountriesForRequest } from '~~/server/utils/shopify/markets'
 import { createSecurityRateLimiter, type RateLimitRequest, type SecurityRateLimiter } from '~~/server/utils/security/rate-limit'
 import type { TrustedClientIpHeader } from '~~/server/utils/security/client-ip'
 
@@ -59,10 +61,20 @@ function runtimeShopifyConfig(): ShopifyRuntimeConfig {
     : readShopifyRuntimeConfig(process.env)
 }
 
+function syntacticCountriesForLimits(body: unknown): string[] | undefined {
+  if (!body || typeof body !== 'object') return undefined
+  const source = body as { country?: unknown; buyerIdentity?: { countryCode?: unknown } }
+  const candidate = source.country !== undefined ? source.country : source.buyerIdentity?.countryCode
+  if (typeof candidate !== 'string') return undefined
+  const upper = candidate.trim().toUpperCase()
+  return /^[A-Z]{2}$/.test(upper) ? [upper, ...STATIC_USD_COUNTRY_CODES] : undefined
+}
+
 export default defineEventHandler(async (event) => {
   const runtime = useRuntimeConfig()
   const security = runtime.security as { rateLimitKey?: string, trustedClientIpHeader?: string } | undefined
   let request: ShopifyCartRequest | undefined
+  let rawBody: unknown
   return guardPublicMutation(event, {
     allowedOrigin: String(runtime.public.siteUrl ?? ''),
     maxBytes: 262_144,
@@ -75,7 +87,11 @@ export default defineEventHandler(async (event) => {
       windowMs: ONE_MINUTE,
     }],
     businessLimits: (body, clientIp) => {
-      try { request = parseShopifyCartRequest(body) }
+      rawBody = body
+      try {
+        const syntactic = syntacticCountriesForLimits(body)
+        request = parseShopifyCartRequest(body, syntactic ? { allowedCountries: syntactic } : {})
+      }
       catch (error) {
         if (error instanceof ShopifyCartInputError) throw createError({ statusCode: 400, statusMessage: error.message })
         throw error
@@ -85,9 +101,12 @@ export default defineEventHandler(async (event) => {
   }, async () => {
     setResponseHeader(event, 'cache-control', 'private, no-store')
     try {
+      const config = runtimeShopifyConfig()
+      const allowedCountries = await resolveAllowedUsdCountriesForRequest(config, request?.country)
+      const validated = parseShopifyCartRequest(rawBody, allowedCountries ? { allowedCountries } : {})
       const attributionHeaders = extractShopifyAttributionHeaders(event)
-      const client = createConfiguredStorefrontGraphqlClient(runtimeShopifyConfig(), undefined, undefined, attributionHeaders)
-      return await runShopifyCartRequest(request!, client)
+      const client = createConfiguredStorefrontGraphqlClient(config, undefined, undefined, attributionHeaders)
+      return await runShopifyCartRequest(validated, client, allowedCountries ? { allowedCountries } : {})
     }
     catch (error) {
       if (error instanceof ShopifyCartInputError) {

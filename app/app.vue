@@ -34,8 +34,12 @@ import { filterStorefrontAlternatives, isIndexableStorefrontPath, type ProductAl
 const currentRoute = useRoute()
 const isVipPage = computed(() => isVipCampaignPath(currentRoute.path))
 const isMerchantPage = computed(() => /^\/(?:(?:ja|ko)\/)?shopify(?:\/|$)/.test(currentRoute.path))
-const { siteUrl } = useRuntimeConfig().public
+const { siteUrl, useMock } = useRuntimeConfig().public
 const { t, locale } = useI18n()
+const storefront = useStorefrontMarket()
+if (!useMock) {
+  await storefront.loadMarkets().catch(() => {})
+}
 const uiLocale = computed(() => locale?.value === 'ko' ? ko : locale?.value === 'ja' ? ja : en)
 const localeFont = computed(() => locale.value === 'ja' || locale.value === 'ko' ? notoFonts[locale.value] : null)
 const localePath = useLocalePath()
