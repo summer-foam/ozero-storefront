@@ -152,9 +152,9 @@
               <SkeletonBlock class="h-9 w-24 rounded" />
             </div>
             <div class="-mx-2 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-2 px-2 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-x-visible lg:px-0 lg:pb-0">
-              <div v-for="n in 4" :key="n" class="w-[72vw] flex-none snap-start space-y-3 sm:w-72 lg:w-auto">
+              <div v-for="n in 4" :key="n" class="flex min-w-0 w-[72vw] flex-none snap-start flex-col gap-3 sm:w-72 lg:w-auto">
                 <ProductCardSkeleton />
-                <SkeletonBlock class="h-9 w-full rounded" />
+                <SkeletonBlock class="mt-auto h-9 w-full rounded" />
               </div>
             </div>
           </section>

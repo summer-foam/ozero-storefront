@@ -32,9 +32,9 @@
       <p v-if="saved.store.authenticated && saved.store.pendingGuestIds.length" class="text-sm text-neutral-600">{{ $t('commerce.wishlist.pendingSync') }}</p>
       <UButton v-if="saved.store.authenticated && saved.store.pendingGuestIds.length && !saved.store.error" :loading="saved.store.busy" color="neutral" variant="outline" @click="saved.store.initialize(true)">{{ $t('commerce.wishlist.retry') }}</UButton>
       <div v-if="saved.products.value.products.length" class="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div v-for="product in visibleProducts" :key="product.id" class="space-y-3">
+        <div v-for="product in visibleProducts" :key="product.id" class="flex min-w-0 flex-col gap-3">
           <ProductCard :product="product" />
-          <UButton block variant="outline" color="neutral" size="sm" icon="i-lucide-heart-off" :disabled="saved.store.busy" @click="void saved.store.setSaved(product.id, false)">{{ $t('commerce.wishlist.remove') }}</UButton>
+          <UButton class="mt-auto" block variant="outline" color="neutral" size="sm" icon="i-lucide-heart-off" :disabled="saved.store.busy" @click="void saved.store.setSaved(product.id, false)">{{ $t('commerce.wishlist.remove') }}</UButton>
         </div>
       </div>
       <UButton v-if="visibleProducts.length < saved.products.value.products.length" color="neutral" variant="outline" @click="showMore">{{ $t('commerce.wishlist.loadMore') }}</UButton>

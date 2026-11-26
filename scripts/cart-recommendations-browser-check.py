@@ -47,17 +47,23 @@ cart = {
     'discountCodes': [],
     'discounts': [],
 }
+recommendation_titles = [
+    'OZERO Mens Running & Cycling Gloves, Lightweight Fleece-Lined Touchscreen Winter Gloves',
+    'OZERO Womens Winter Scarf Set with Touchscreen Gloves and Fleece-Lined Knit Beanie, 3-Piece',
+    'OZERO Bamboo Knee Compression Sleeves',
+    'OZERO Kids 3-Piece Scarf, Hat & Stretch Gloves Set, Fleece-Lined Pom-Pom Beanie, Ages 3-8',
+]
 recommendations = [
     {
         'id': f'gid://shopify/Product/{index}',
         'slug': f'cart-recommendation-{index}',
-        'title': f'Cart Recommendation {index}',
+        'title': title,
         'image': '',
         'price': 20 + index,
         'currency': 'USD',
         'available': True,
     }
-    for index in range(2, 6)
+    for index, title in enumerate(recommendation_titles, start=2)
 ]
 
 
@@ -110,6 +116,13 @@ with sync_playwright() as playwright:
             first = cards.nth(0).bounding_box()
             second = cards.nth(1).bounding_box()
             assert first and second
+            add_buttons = track.locator('xpath=./div/button')
+            expect(add_buttons).to_have_count(4)
+            button_boxes = [add_buttons.nth(i).bounding_box() for i in range(4)]
+            assert all(button_boxes), button_boxes
+            for box in button_boxes[1:]:
+                assert abs(box['y'] - button_boxes[0]['y']) < 1, button_boxes
+                assert abs((box['y'] + box['height']) - (button_boxes[0]['y'] + button_boxes[0]['height'])) < 1, button_boxes
 
             if name == 'mobile':
                 promo_toggle = page.get_by_role('button', name='Add a promo code', exact=True)
