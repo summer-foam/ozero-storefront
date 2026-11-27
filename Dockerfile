@@ -13,7 +13,8 @@ ARG RELEASE_ID
 ENV NUXT_PUBLIC_SITE_URL=${SITE_URL} \
     NUXT_PUBLIC_USE_MOCK=false \
     NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true \
-    NITRO_PRESET=node-server
+    NITRO_PRESET=node-server \
+    NODE_OPTIONS=--max-old-space-size=4096
 RUN SITE_URL="${SITE_URL}" node --input-type=module -e \
     'import {validateSiteUrl} from "./scripts/deploy/release.mjs"; validateSiteUrl(process.env.SITE_URL);' \
     && pnpm install --frozen-lockfile --offline \
