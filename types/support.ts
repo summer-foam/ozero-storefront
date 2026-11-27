@@ -1,3 +1,11 @@
+export interface HelpLinkItem {
+  to: string
+  icon: string
+  title: string
+  description: string
+  actionLabel: string
+}
+
 export interface FAQItem { id: string; question: string; answer: string }
 export interface FAQCategory { slug: string; title: string; description: string; items: FAQItem[] }
 export interface PolicySection { slug: string; title: string; paragraphs: string[]; bullets?: string[] }

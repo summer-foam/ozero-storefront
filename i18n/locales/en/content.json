@@ -38,6 +38,63 @@
       "contactCare": "Contact customer care",
       "sendMessage": "Send a message"
     },
+    "help": {
+      "eyebrow": "OZERO Support",
+      "subtitle": "Track your order, check glove sizing, explore common questions, or reach our customer care team.",
+      "seoTitle": "Help & Support",
+      "seoDescription": "Get help with OZERO orders, tracking, returns, glove sizing, and store policies, or contact customer care.",
+      "quickActionsAria": "Self-service support options",
+      "quickActionsHeading": "Quick self-service options",
+      "quickActions": {
+        "trackOrder": {
+          "title": "Track an order",
+          "description": "Look up shipment updates and delivery status with your order number and email.",
+          "cta": "Track order"
+        },
+        "ordersReturns": {
+          "title": "Orders & returns",
+          "description": "Sign in to review past purchases, manage order details, or start a return.",
+          "cta": "View orders"
+        },
+        "sizeGuide": {
+          "title": "Size guide",
+          "description": "Compare men's, women's, and children's glove charts with measurement tips.",
+          "cta": "Check sizing"
+        },
+        "contactSupport": {
+          "title": "Contact support",
+          "description": "Send an inquiry with your order details or product questions to our team.",
+          "cta": "Contact us"
+        }
+      },
+      "faqSection": {
+        "eyebrow": "Help topics",
+        "title": "Browse popular FAQ topics",
+        "description": "Jump straight to answers covering orders, delivery, returns, sizing, and glove care.",
+        "viewAll": "View all FAQs",
+        "articleCount": "{count} answers",
+        "browseTopic": "Browse topic",
+        "emptyCategory": "Questions for this topic are being updated."
+      },
+      "policiesSection": {
+        "eyebrow": "Store policies",
+        "title": "Shipping, returns & legal terms",
+        "description": "Review our current delivery guidelines, return window, privacy practices, and terms of service.",
+        "readPolicy": "Read policy",
+        "items": {
+          "shipping": "Processing times, shipping regions, and delivery estimates.",
+          "returns": "Eligibility window, return steps, and refund timelines.",
+          "privacy": "How we collect, protect, and use your personal information.",
+          "terms": "Terms governing purchases and use of the OZERO storefront."
+        }
+      },
+      "cta": {
+        "eyebrow": "Customer care",
+        "title": "Still need help?",
+        "description": "Share your order number, product name, or sizing question and our team will get back to you.",
+        "button": "Contact customer care"
+      }
+    },
     "trust": {
       "freeShipping": "Free Shipping on orders USD 100+",
       "freeReturns": "Free Returns",

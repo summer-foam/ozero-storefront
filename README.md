@@ -1,5 +1,7 @@
 # OZERO 独立站前端
 
+2026-11-27 帮助中心 `/help` 正式上线：将原占位页 `app/pages/help.vue` 重构为 OZERO Help & Support 聚合页，串联 `/orders/track`、`/account/orders`、`/size-guide`、`/contact` 快捷自助入口、Shopify `faq_category`/`faq_item` 热门主题预览（`ContentStatus` 容错降级）、四大政策汇总及底部人工客服 CTA；同步补齐 `en`/`ja`/`ko` 三语词典（`content.help`）、可索引 SEO 与 `BreadcrumbList` JSON-LD。详见 [Help & Support 帮助中心](docs/help-center.md)。
+
 2026-11-27 Shopify Webhook 投递路径与规范域名兼容修复：`shopify/newsletter/shopify.app.toml` 中 `storefront-sync`（含 12 条 Metaobject 订阅）、`account-orders` 与 `restock` 全部改为绝对 HTTPS URL（`https://ozero.com/api/shopify/webhooks/...`），避免 Shopify 拼接到 `application_url` 子路径导致 404；服务端新增统一 Webhook 店铺域名白名单解析（`server/utils/shopify/webhook-shop.ts`，支持 `NUXT_SHOPIFY_WEBHOOK_SHOP_DOMAIN` 并自动兼容 `NUXT_SEVENTEEN_TRACK_SYNC_WEBHOOK_SHOP_DOMAIN` 与 `NUXT_SHOPIFY_STORE_DOMAIN`），修复改名别名与规范域名 `gv1j1n-cf.myshopify.com` 不一致导致的 401；同步修复 `/blog` 与 `/blog/[slug]` 在 `computed` 内调用 `useRuntimeConfig()` 引起的 SSR `[nuxt] instance unavailable` 异常。详见 [Shopify 动态 USD 市场与实时同步说明](docs/shopify-markets-realtime-sync.md)。
 
 2026-11-26 动态 USD 市场、统一服务端标签缓存与实时同步已完成：基于 Storefront API `localization` 动态加载并严格过滤 Shopify `USD` 市场（未配置/故障时安全降级静态 `US`/`JP`/`KR`），将收货国家（`ozero_country` Cookie）与 `@nuxtjs/i18n` 界面语言（`en`/`ja`/`ko`）解耦并保持全链路 USD 强校验；新建统一 Nitro 标签缓存（`storefront-cache`）接入全部 Shopify 公开读接口并防击穿；新增 `/api/shopify/webhooks/storefront-sync`（HMAC-SHA256、事件去重、突发合并）实时失效服务端标签并联动 Cloudflare CDN 边缘刷新（支持由 `NUXT_PUBLIC_SITE_URL` 自动发现 Zone ID）。详见 [Shopify 动态 USD 市场与实时同步说明](docs/shopify-markets-realtime-sync.md)。
@@ -524,6 +526,7 @@ app/pages/account/settings.vue     -> /account/settings
 app/pages/about.vue                -> /about
 app/pages/contact.vue              -> /contact
 app/pages/faq.vue                  -> /faq
+app/pages/help.vue                 -> /help
 app/pages/policies/shipping.vue    -> /policies/shipping
 app/pages/policies/returns.vue     -> /policies/returns
 app/pages/policies/privacy.vue     -> /policies/privacy
@@ -549,6 +552,7 @@ URL 约定：
 - Blog 详情：`/blog/{article-slug}`
 - 政策页：`/policies/{policy-type}`
 - FAQ：`/faq`（FAQPage schema + 分类锚点，内容来自 Shopify Metaobjects；`data/support.ts` 保留原始示例）
+- 帮助中心：`/help`（自助入口、Shopify FAQ 分类预览、政策汇总与客服 CTA，见 [`docs/help-center.md`](docs/help-center.md)）
 - 品牌页：`/about`
 - 联系页：`/contact`（邮件服务已替换旧后端；姓名、邮箱、电话、问题类别、主题、留言、订单号及最多 5 张 / 合计 10 MB 图片，Web Worker 压缩，预留人机验证）。收件邮箱通过 `NUXT_CONTACT_EMAIL_TO` 在部署时配置；生产环境当前投递到 `support@ozero.com`，使用 Resend，兼容 Plunk 或私有 HTTPS bridge 作为回滚选项。发信、共享可信客户端 IP 配置及上传限制见 [`docs/contact-email.md`](docs/contact-email.md)。
 - 国际化前缀：日文在上述路径前加 `/ja`，韩文加 `/ko`；slug 本身保持不变。

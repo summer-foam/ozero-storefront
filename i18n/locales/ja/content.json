@@ -38,6 +38,63 @@
       "contactCare": "カスタマーケアに連絡",
       "sendMessage": "メッセージを送信"
     },
+    "help": {
+      "eyebrow": "OZERO サポート",
+      "subtitle": "ご注文状況の確認、グローブのサイズガイド、よくある質問、カスタマーケアへのお問い合わせをまとめてご案内します。",
+      "seoTitle": "ヘルプ＆サポート",
+      "seoDescription": "OZEROのご注文確認、配送追跡、返品、グローブのサイズ選び、各種ポリシー、カスタマーケアへのご連絡はこちら。",
+      "quickActionsAria": "セルフサービスメニュー",
+      "quickActionsHeading": "主なサポートメニュー",
+      "quickActions": {
+        "trackOrder": {
+          "title": "注文を追跡する",
+          "description": "注文番号とメールアドレスで配送状況やお届け予定を確認できます。",
+          "cta": "配送状況を見る"
+        },
+        "ordersReturns": {
+          "title": "ご注文履歴と返品",
+          "description": "ログインして購入履歴や注文詳細の確認、返品手続きを行えます。",
+          "cta": "注文履歴を見る"
+        },
+        "sizeGuide": {
+          "title": "サイズガイド",
+          "description": "メンズ・ウィメンズ・キッズのサイズ表と採寸方法をご確認いただけます。",
+          "cta": "サイズを見る"
+        },
+        "contactSupport": {
+          "title": "カスタマーケアに連絡",
+          "description": "ご注文や商品に関するご質問をカスタマーケアチームへお送りいただけます。",
+          "cta": "お問い合わせ"
+        }
+      },
+      "faqSection": {
+        "eyebrow": "ヘルプトピック",
+        "title": "よくある質問をトピック別に探す",
+        "description": "注文、配送、返品、サイズ、グローブのお手入れに関する回答をカテゴリー別に確認できます。",
+        "viewAll": "すべてのFAQを見る",
+        "articleCount": "{count}件の回答",
+        "browseTopic": "トピックを見る",
+        "emptyCategory": "このトピックの質問はただいま更新中です。"
+      },
+      "policiesSection": {
+        "eyebrow": "ストアポリシー",
+        "title": "配送・返品・規約のご案内",
+        "description": "配送条件、返品・返金ポリシー、プライバシー保護、利用規約をご確認いただけます。",
+        "readPolicy": "ポリシーを読む",
+        "items": {
+          "shipping": "発送の目安、対応地域、お届け予定日数をご案内します。",
+          "returns": "返品条件、返送手続き、返金までの流れをご案内します。",
+          "privacy": "個人情報の収集・保護・利用方法についてご確認いただけます。",
+          "terms": "OZEROオンラインストアのご利用およびご購入に関する規約です。"
+        }
+      },
+      "cta": {
+        "eyebrow": "カスタマーケア",
+        "title": "お探しの情報が見つかりませんか？",
+        "description": "注文番号、商品名、サイズに関するご相談などをお知らせいただければ、担当チームよりご返信いたします。",
+        "button": "カスタマーケアに連絡"
+      }
+    },
     "trust": {
       "freeShipping": "100米ドル以上のご注文で送料無料",
       "freeReturns": "返品無料",
