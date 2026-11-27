@@ -49,12 +49,12 @@ Shopify Admin (商品 / 库存 / 合集 / Metaobjects / Markets / 菜单 / 商�
 ## 4. Shopify Webhook 实时同步与 App 配置
 
 - **接收路由**：[`server/api/shopify/webhooks/storefront-sync.post.ts`](../server/api/shopify/webhooks/storefront-sync.post.ts)
-- **处理核心**：[`server/utils/shopify/sync.ts`](../server/utils/shopify/sync.ts)
-  - 校验 2MB 原始请求体、`X-Shopify-Shop-Domain`、`X-Shopify-Event-Id` / `X-Shopify-Webhook-Id`，并使用 `timingSafeEqual` 验证 `X-Shopify-Hmac-Sha256`（密钥 `NUXT_SHOPIFY_ADMIN_CLIENT_SECRET`）。
+- **处理核心**：[`server/utils/shopify/sync.ts`](../server/utils/shopify/sync.ts)、[`server/utils/shopify/webhook-shop.ts`](../server/utils/shopify/webhook-shop.ts)
+  - 校验 2MB 原始请求体、`X-Shopify-Shop-Domain`（支持 `NUXT_SHOPIFY_WEBHOOK_SHOP_DOMAIN` 规范域名，并自动兼容已配置的 `NUXT_SEVENTEEN_TRACK_SYNC_WEBHOOK_SHOP_DOMAIN` 与 `NUXT_SHOPIFY_STORE_DOMAIN` 白名单，同时覆盖 `storefront-sync` / `account-orders` / `restock` / `tracking`）、`X-Shopify-Event-Id` / `X-Shopify-Webhook-Id`，并使用 `timingSafeEqual` 验证 `X-Shopify-Hmac-Sha256`（密钥 `NUXT_SHOPIFY_ADMIN_CLIENT_SECRET`）。
   - 保留大整数 ID 字符串精度并校验 `handle`/`id`。
   - 有界 `eventId` 去重（24 小时 / 上限 10,000 条），幂等处理 Shopify 重试投递。
   - 订阅并映射主题：`products/{create,update,delete}`、`inventory_levels/update`、`collections/{create,update,delete}`、`metaobjects/{create,update,delete}`、`markets/{create,update,delete}`、`shop/update`、`locales/{create,update}`（并在运行时兼容处理 `menus/update`、`pages/*`、`articles/*`）。
-- **App TOML 更新**：[`shopify/newsletter/shopify.app.toml`](../shopify/newsletter/shopify.app.toml) 已补充 `read_markets,read_locales` 权限作用域及 `/api/shopify/webhooks/storefront-sync` 订阅配置（API 版本 `2026-07`；其中 `metaobjects/{create,update,delete}` 按 Shopify 规范分别配置了 12 条 `filter = "type:<metaobject_type>"` 订阅，覆盖所有前端使用的 Metaobject 类型）。部署到 Shopify 时需执行 `shopify app config validate` 与 `shopify app deploy` 并确认新增权限。
+- **App TOML 更新**：[`shopify/newsletter/shopify.app.toml`](../shopify/newsletter/shopify.app.toml) 已补充 `read_markets,read_locales` 权限作用域，并将 `storefront-sync`（含 12 条 `filter = "type:<metaobject_type>"` 订阅）、`account-orders`、`restock` 全部统一为绝对 HTTPS 回调地址（`https://ozero.com/api/shopify/webhooks/...`，避免因 `application_url` 带 `/shopify/account-requests` 子路径而导致相对 URI 拼接 404）。部署到 Shopify 时需执行 `shopify app config validate` 与 `shopify app deploy`。
 
 ## 5. Cloudflare CDN 边缘缓存自动刷新
 

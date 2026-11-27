@@ -8,6 +8,7 @@ import {
 } from '~~/server/utils/cloudflare/purge'
 import { CustomerAuthError } from './customer-auth'
 import { invalidateStorefrontCacheTags } from './storefront-cache'
+import { matchesShopifyWebhookShop } from './webhook-shop'
 
 export const STOREFRONT_SYNC_TOPICS = new Set([
   'products/create',
@@ -164,14 +165,20 @@ export function expandLocalizedCloudflareUrls(siteUrl: string | undefined, paths
 export function parseShopifyStorefrontSyncEvent(
   raw: Buffer,
   headers: StorefrontSyncHeaders,
-  config: { secret: string; storeDomain: string },
+  config: { secret: string; storeDomain: string; allowedShopDomains?: readonly string[] },
 ): StorefrontSyncParsedEvent {
+  const allowedDomains = config.allowedShopDomains?.length
+    ? config.allowedShopDomains
+    : config.storeDomain
+      ? [config.storeDomain]
+      : []
+
   if (
     !raw.length
     || raw.length > MAX_WEBHOOK_BYTES
     || !config.secret
-    || !config.storeDomain
-    || headers.shop !== config.storeDomain
+    || !allowedDomains.length
+    || !matchesShopifyWebhookShop(headers.shop, allowedDomains)
     || !validEventId(headers.eventId)
     || !hmacMatches(createHmac('sha256', config.secret).update(raw).digest(), headers.signature ?? '')
   ) {

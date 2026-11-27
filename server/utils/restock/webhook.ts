@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { CustomerAuthError } from '../shopify/customer-auth'
+import { matchesShopifyWebhookShop } from '../shopify/webhook-shop'
 import type { EventRecord } from './contracts'
 
 const bad = () => new CustomerAuthError(401, 'Invalid webhook.')
@@ -14,8 +15,9 @@ function matches(expected: Buffer, encoded: string) {
   const received = Buffer.from(encoded, 'base64')
   return expected.length === received.length && timingSafeEqual(expected, received)
 }
-export function parseShopifyRestockEvent(raw: Buffer, headers: { signature?: string; shop?: string; topic?: string; eventId?: string }, config: { secret: string; storeDomain: string; now?: number; coalesceMs?: number }): EventRecord {
-  if (!raw.length || raw.length > 2_000_000 || !config.secret || headers.shop !== config.storeDomain || !validId(headers.eventId)
+export function parseShopifyRestockEvent(raw: Buffer, headers: { signature?: string; shop?: string; topic?: string; eventId?: string }, config: { secret: string; storeDomain: string; allowedShopDomains?: readonly string[]; now?: number; coalesceMs?: number }): EventRecord {
+  const allowedDomains = config.allowedShopDomains?.length ? config.allowedShopDomains : config.storeDomain ? [config.storeDomain] : []
+  if (!raw.length || raw.length > 2_000_000 || !config.secret || !allowedDomains.length || !matchesShopifyWebhookShop(headers.shop, allowedDomains) || !validId(headers.eventId)
     || !matches(createHmac('sha256', config.secret).update(raw).digest(), headers.signature ?? '')) throw bad()
   const topic = headers.topic ?? ''
   if (!['inventory_levels/update', 'products/update', 'products/delete', 'customers/delete'].includes(topic)) throw new CustomerAuthError(400, 'Unsupported webhook.')

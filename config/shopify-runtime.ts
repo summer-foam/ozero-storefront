@@ -1,5 +1,6 @@
 export interface ShopifyRuntimeConfig {
   storeDomain: string
+  webhookShopDomain?: string
   checkoutAllowedHosts?: string
   buyerIpHeader?: string
   storefrontPrivateToken: string
@@ -45,6 +46,7 @@ export function normalizeShopifyDomain(value: string): string {
 export function readShopifyRuntimeConfig(env: Record<string, unknown> = process.env): ShopifyRuntimeConfig {
   return {
     storeDomain: normalizeShopifyDomain(valueOf(env, 'NUXT_SHOPIFY_STORE_DOMAIN')),
+    webhookShopDomain: normalizeShopifyDomain(valueOf(env, 'NUXT_SHOPIFY_WEBHOOK_SHOP_DOMAIN')),
     checkoutAllowedHosts: valueOf(env, 'NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS'),
     buyerIpHeader: valueOf(env, 'NUXT_SHOPIFY_BUYER_IP_HEADER'),
     storefrontPrivateToken: valueOf(env, 'NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN'),

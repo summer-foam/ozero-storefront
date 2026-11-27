@@ -162,4 +162,23 @@ describe('Shopify storefront sync webhook', () => {
     expect(fetcher).toHaveBeenCalledTimes(1)
     expect(JSON.parse(fetcher.mock.calls[0]?.[1].body ?? '{}')).toEqual({ purge_everything: true })
   })
+
+  it('accepts canonical myshopify shop domain via allowedShopDomains while rejecting unrelated shops', () => {
+    const raw = Buffer.from('{"id":42,"handle":"winter-glove"}')
+    const canonicalShop = 'gv1j1n-cf.myshopify.com'
+    const parsed = parseShopifyStorefrontSyncEvent(
+      raw,
+      { ...signedHeaders(raw, 'products/update', 'evt_canonical_1'), shop: canonicalShop },
+      { secret, storeDomain: 'ozero-store.myshopify.com', allowedShopDomains: [canonicalShop, 'ozero-store.myshopify.com'] },
+    )
+    expect(parsed.handle).toBe('winter-glove')
+
+    expect(() =>
+      parseShopifyStorefrontSyncEvent(
+        raw,
+        { ...signedHeaders(raw, 'products/update', 'evt_canonical_2'), shop: 'other-store.myshopify.com' },
+        { secret, storeDomain: 'ozero-store.myshopify.com', allowedShopDomains: [canonicalShop, 'ozero-store.myshopify.com'] },
+      ),
+    ).toThrow()
+  })
 })

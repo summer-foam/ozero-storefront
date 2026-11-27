@@ -49,8 +49,8 @@ const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? '').trim())
 const { t } = useI18n()
 const localePath = useLocalePath()
-const baseUrl = computed(() => String(useRuntimeConfig().public.siteUrl).replace(/\/$/, ''))
-const canonicalUrl = computed(() => `${baseUrl.value}${localePath(`/blog/${slug.value}`)}`)
+const baseUrl = String(useRuntimeConfig().public.siteUrl).replace(/\/$/, '')
+const canonicalUrl = computed(() => `${baseUrl}${localePath(`/blog/${slug.value}`)}`)
 
 const { post } = await useBlogPost(slug)
 if (!post.value) {
@@ -84,8 +84,8 @@ useHead(() => {
     url: canonicalUrl.value,
   })
   const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: t('common.nav.home'), url: `${baseUrl.value}${localePath('/')}` },
-    { name: t('content.pages.blog'), url: `${baseUrl.value}${localePath('/blog')}` },
+    { name: t('common.nav.home'), url: `${baseUrl}${localePath('/')}` },
+    { name: t('content.pages.blog'), url: `${baseUrl}${localePath('/blog')}` },
     { name: post.value.title, url: canonicalUrl.value },
   ])
   return {

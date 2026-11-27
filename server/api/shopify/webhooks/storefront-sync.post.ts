@@ -6,6 +6,7 @@ import {
   parseShopifyStorefrontSyncEvent,
   processShopifyStorefrontSyncEvent,
 } from '~~/server/utils/shopify/sync'
+import { resolveShopifyWebhookShopDomains } from '~~/server/utils/shopify/webhook-shop'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'cache-control', 'no-store')
@@ -23,6 +24,7 @@ export default defineEventHandler(async (event) => {
       {
         secret: String(runtime.shopify?.adminClientSecret ?? ''),
         storeDomain: String(runtime.shopify?.storeDomain ?? ''),
+        allowedShopDomains: resolveShopifyWebhookShopDomains(runtime),
       },
     )
 

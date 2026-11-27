@@ -64,8 +64,8 @@ import { buildBreadcrumbSchema } from '~~/utils/schema'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const baseUrl = computed(() => String(useRuntimeConfig().public.siteUrl).replace(/\/$/, ''))
-const canonicalUrl = computed(() => `${baseUrl.value}${localePath('/blog')}`)
+const baseUrl = String(useRuntimeConfig().public.siteUrl).replace(/\/$/, '')
+const canonicalUrl = computed(() => `${baseUrl}${localePath('/blog')}`)
 
 const { posts, hasMore, pending, error, loadingMore, loadMoreError, loadMore, refresh } = await useBlogPosts(12)
 const selectedTag = ref('')
@@ -104,7 +104,7 @@ useHead(() => ({
     key: 'blog-breadcrumb',
     type: 'application/ld+json',
     innerHTML: JSON.stringify(buildBreadcrumbSchema([
-      { name: t('common.nav.home'), url: `${baseUrl.value}${localePath('/')}` },
+      { name: t('common.nav.home'), url: `${baseUrl}${localePath('/')}` },
       { name: t('content.pages.blog'), url: canonicalUrl.value },
     ])).replace(/</g, '\\u003c'),
   }],

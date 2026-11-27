@@ -16,6 +16,13 @@ describe('restock webhook trust boundary', () => {
     for (const override of [{ shop: 'other.myshopify.com' }, { topic: 'orders/paid' }, { eventId: '' }]) {
       expect(() => parseShopifyRestockEvent(raw, { ...headers(raw), ...override }, { secret, storeDomain: 'test.myshopify.com', now })).toThrow()
     }
+    expect(
+      parseShopifyRestockEvent(
+        raw,
+        { ...headers(raw), shop: 'gv1j1n-cf.myshopify.com' },
+        { secret, storeDomain: 'ozero-store.myshopify.com', allowedShopDomains: ['gv1j1n-cf.myshopify.com', 'ozero-store.myshopify.com'], now },
+      ).inventoryItemId,
+    ).toBe('gid://shopify/InventoryItem/1')
   })
   it('validates Resend timestamp and signatures before accepting tagged receipts', () => {
     const key = Buffer.from('a-webhook-secret-long-enough')

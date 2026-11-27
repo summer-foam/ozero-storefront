@@ -19,11 +19,11 @@ automatically_update_urls_on_dev = false
 
 [[webhooks.subscriptions]]
 topics = ["orders/updated", "orders/cancelled", "orders/paid", "refunds/create", "returns/approve", "returns/decline", "returns/close", "returns/update", "fulfillments/create", "fulfillments/update"]
-uri = "/api/shopify/webhooks/account-orders"
+uri = "https://ozero.com/api/shopify/webhooks/account-orders"
 
 [[webhooks.subscriptions]]
 topics = ["inventory_levels/update", "products/update", "products/delete", "customers/delete"]
-uri = "/api/shopify/webhooks/restock"
+uri = "https://ozero.com/api/shopify/webhooks/restock"
 
 [customer.metafields.app.nickname]
 name = "Nickname"
@@ -125,65 +125,65 @@ topics = [
   "locales/create",
   "locales/update",
 ]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 
 # Shopify requires a `type:<metaobject_type>` filter on metaobjects/* webhooks.
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:home_banner"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:home_featured_collection"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:home_editorial"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:home_trust_item"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:announcement_bar"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:social_link"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:newsletter_promotion"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:ozero_size_guide_row"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:about_section"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:about_item"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:faq_category"
 
 [[webhooks.subscriptions]]
 topics = ["metaobjects/create", "metaobjects/update", "metaobjects/delete"]
-uri = "/api/shopify/webhooks/storefront-sync"
+uri = "https://ozero.com/api/shopify/webhooks/storefront-sync"
 filter = "type:faq_item"

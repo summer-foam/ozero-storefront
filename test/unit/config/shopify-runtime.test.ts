@@ -8,6 +8,7 @@ describe('Shopify runtime configuration', () => {
   it('reads private Shopify settings without exposing them as public config', () => {
     const config = readShopifyRuntimeConfig({
       NUXT_SHOPIFY_STORE_DOMAIN: 'ozero.myshopify.com',
+      NUXT_SHOPIFY_WEBHOOK_SHOP_DOMAIN: 'https://gv1j1n-cf.myshopify.com/',
       NUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN: 'private-token',
       NUXT_SHOPIFY_STOREFRONT_API_VERSION: '2026-07',
       NUXT_SHOPIFY_DEFAULT_CURRENCY: 'usd',
@@ -17,6 +18,7 @@ describe('Shopify runtime configuration', () => {
 
     expect(config).toEqual({
       storeDomain: 'ozero.myshopify.com',
+      webhookShopDomain: 'gv1j1n-cf.myshopify.com',
       checkoutAllowedHosts: '',
       buyerIpHeader: '',
       storefrontPrivateToken: 'private-token',
