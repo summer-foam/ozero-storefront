@@ -55,3 +55,24 @@ test('imports and starts the wrapper from the actual packaged /app/deploy layout
   assert.equal(imports.length, 1)
   assert.match(imports[0], /\/app\/\.output\/server\/index\.mjs$/)
 })
+
+test('keeps Dockerfile and workflow Node/pnpm versions and cache layering aligned', () => {
+  const dockerfile = readFileSync(join(root, 'Dockerfile'), 'utf8')
+  const workflow = readFileSync(join(root, '.github', 'workflows', 'deploy.yml'), 'utf8')
+  const nodeVersion = readFileSync(join(root, '.node-version'), 'utf8').trim()
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  const pnpmMatch = /^pnpm@([0-9]+\.[0-9]+\.[0-9]+)$/.exec(pkg.packageManager || '')
+  assert.ok(pnpmMatch, 'package.json#packageManager must pin an exact pnpm version')
+
+  assert.match(dockerfile, new RegExp(`^ARG NODE_VERSION=${nodeVersion.replaceAll('.', '\\.')}$`, 'm'))
+  assert.match(dockerfile, new RegExp(`^ARG PNPM_VERSION=${pnpmMatch[1].replaceAll('.', '\\.')}$`, 'm'))
+
+  const builderStage = dockerfile.split(/^FROM .+ AS runtime$/m)[0]
+  const buildIndex = builderStage.indexOf('pnpm build')
+  const releaseArgIndex = builderStage.indexOf('ARG RELEASE_ID')
+  assert.ok(buildIndex > 0, 'Dockerfile builder stage must run pnpm build')
+  assert.ok(releaseArgIndex > buildIndex, 'ARG RELEASE_ID must be declared after pnpm build to preserve build cache')
+
+  assert.match(workflow, /PNPM_VERSION=\$\{\{ steps\.release\.outputs\.pnpm_version \}\}/)
+  assert.match(workflow, /NUXT_DISABLE_REMOTE_FONT_PROVIDERS=\$\{\{ env\.NUXT_DISABLE_REMOTE_FONT_PROVIDERS \}\}/)
+})

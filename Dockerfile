@@ -2,17 +2,18 @@
 ARG NODE_VERSION=24.22.1
 FROM node:${NODE_VERSION}-bookworm-slim AS builder
 WORKDIR /app
+ARG PNPM_VERSION=11.13.1
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install --global pnpm@11.13.1
+    && npm install --global "pnpm@${PNPM_VERSION}"
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch --frozen-lockfile
 COPY . .
 ARG SITE_URL
-ARG RELEASE_ID
+ARG NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true
 ENV NUXT_PUBLIC_SITE_URL=${SITE_URL} \
     NUXT_PUBLIC_USE_MOCK=false \
-    NUXT_DISABLE_REMOTE_FONT_PROVIDERS=true \
+    NUXT_DISABLE_REMOTE_FONT_PROVIDERS=${NUXT_DISABLE_REMOTE_FONT_PROVIDERS} \
     NITRO_PRESET=node-server \
     NODE_OPTIONS=--max-old-space-size=4096
 RUN SITE_URL="${SITE_URL}" node --input-type=module -e \
@@ -20,6 +21,7 @@ RUN SITE_URL="${SITE_URL}" node --input-type=module -e \
     && pnpm install --frozen-lockfile --offline \
     && cp .env.production.example .env.production \
     && pnpm build
+ARG RELEASE_ID
 RUN RELEASE_ID=${RELEASE_ID} SITE_URL=${SITE_URL} node --input-type=module -e \
     'import {writeFileSync} from "node:fs"; import {validateSiteUrl} from "./scripts/deploy/release.mjs"; if(!/^[a-f0-9]{40}-\d+-\d+$/.test(process.env.RELEASE_ID || "")) throw Error("Invalid release id"); const siteUrl=validateSiteUrl(process.env.SITE_URL); writeFileSync("release.json", JSON.stringify({id:process.env.RELEASE_ID,siteUrl,nodeMajor:Number(process.versions.node.split(".")[0]),platform:process.platform,arch:process.arch}));'
 

@@ -18,12 +18,16 @@ env:
 jobs:
   quality:
     name: Quality checks
-    if: github.ref == 'refs/heads/shopify-headless'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
     steps:
+      - name: Enforce deployment branch
+        if: github.ref != 'refs/heads/shopify-headless'
+        run: |
+          echo "::error::Deployments are restricted to refs/heads/shopify-headless (got $GITHUB_REF)"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
@@ -61,6 +65,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .node-version
       - name: Prepare immutable release
         id: release
         run: |
@@ -70,8 +77,9 @@ jobs:
           # Minimum patched release for the 2026-10-21 Node.js security advisory.
           minimum_node_version=24.22.1
           [[ "$(printf '%s\n' "$minimum_node_version" "$node_version" | sort -V | head -n 1)" == "$minimum_node_version" ]] || { echo "Expected Node >= $minimum_node_version within Node 24 LTS"; exit 1; }
+          pnpm_version="$(node --input-type=module -e 'import { readFileSync } from "node:fs"; const pm = JSON.parse(readFileSync("package.json", "utf8")).packageManager || ""; const m = /^pnpm@([0-9]+\.[0-9]+\.[0-9]+)$/.exec(pm); if (!m) { console.error("Invalid packageManager in package.json:", pm); process.exit(1); } process.stdout.write(m[1]);')"
           release_id="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          printf 'node_version=%s\nrelease_id=%s\nsite_url=%s\n' "$node_version" "$release_id" "$SITE_URL" >> "$GITHUB_OUTPUT"
+          printf 'node_version=%s\npnpm_version=%s\nrelease_id=%s\nsite_url=%s\n' "$node_version" "$pnpm_version" "$release_id" "$SITE_URL" >> "$GITHUB_OUTPUT"
       - name: Log in to GHCR
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
@@ -92,7 +100,9 @@ jobs:
           tags: ${{ env.IMAGE_REPOSITORY }}:${{ steps.release.outputs.release_id }}
           build-args: |
             NODE_VERSION=${{ steps.release.outputs.node_version }}
+            PNPM_VERSION=${{ steps.release.outputs.pnpm_version }}
             SITE_URL=${{ steps.release.outputs.site_url }}
+            NUXT_DISABLE_REMOTE_FONT_PROVIDERS=${{ env.NUXT_DISABLE_REMOTE_FONT_PROVIDERS }}
             RELEASE_ID=${{ steps.release.outputs.release_id }}
           cache-from: type=gha,scope=ozero-storefront
           cache-to: type=gha,mode=max,scope=ozero-storefront
@@ -126,19 +136,25 @@ jobs:
         run: docker pull "$IMAGE_REF"
       - name: Verify container health and SSR
         run: |
-          fixture="$RUNNER_TEMP/ozero-smoke.env"
+          fixture_dir="$(mktemp -d)"
+          chmod 755 "$fixture_dir"
+          fixture="$fixture_dir/ozero-smoke.env"
           printf 'NUXT_PUBLIC_SITE_URL=%s\nNUXT_PUBLIC_USE_MOCK=false\nNUXT_SHOPIFY_STORE_DOMAIN=fixture.myshopify.com\nNUXT_SHOPIFY_STOREFRONT_PRIVATE_TOKEN=fixture-only\nNUXT_CUSTOMER_SESSION_SECRET=fixture-only-00000000000000000000000000000000\nNUXT_RESTOCK_ENABLED=false\n' "$SITE_URL" > "$fixture"
           chmod 644 "$fixture"
           container="ozero-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true; rm -rf "$fixture_dir"' EXIT
           docker run -d --name "$container" --network none --read-only \
             --tmpfs /tmp:uid=10001,gid=10001,size=32m \
             --tmpfs /app/.data:uid=10001,gid=10001,size=16m \
             --mount "type=bind,src=$fixture,dst=/app/runtime.env,readonly" \
             "$IMAGE_REF"
           for attempt in $(seq 1 30); do
+            if [[ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" != "true" ]]; then
+              echo 'Smoke container exited before becoming healthy' >&2
+              break
+            fi
             if docker exec "$container" node /app/deploy/healthcheck.mjs >/dev/null 2>&1; then
-              if docker exec "$container" node --input-type=module -e 'const response = await fetch("http://127.0.0.1:3000/", {signal: AbortSignal.timeout(60000)}); if(response.status !== 200 || !response.headers.get("content-type")?.includes("text/html") || !(await response.text()).includes("<html")) process.exit(1);'; then
+              if docker exec "$container" node --input-type=module -e 'const response = await fetch("http://127.0.0.1:3000/", {signal: AbortSignal.timeout(60000)}); const contentType = response.headers.get("content-type") || ""; const body = await response.text(); if(response.status !== 200 || !contentType.includes("text/html") || !body.toLowerCase().includes("<html")) { console.error("SSR check failed:", { status: response.status, contentType }); process.exit(1); }'; then
                 exit 0
               fi
               break
@@ -164,6 +180,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .node-version
       - name: Upload release and update 1Panel container
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -171,15 +190,17 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
-          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo 'Set DEPLOY_HOST to the origin IPv4 or SSH hostname'; exit 1; }
-          [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]] && (( DEPLOY_PORT >= 1 && DEPLOY_PORT <= 65535 ))
-          [[ "$IMAGE_REF" =~ ^ghcr.io/summer-foam/ozero-storefront@sha256:[a-f0-9]{64}$ ]]
-          [[ "$RELEASE_ID" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]]
-          test -n "$DEPLOY_SSH_KEY" && test -n "$DEPLOY_KNOWN_HOSTS"
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo 'Set DEPLOY_HOST to the origin IPv4 or SSH hostname' >&2; exit 1; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]] && (( DEPLOY_PORT >= 1 && DEPLOY_PORT <= 65535 )) || { echo "Invalid DEPLOY_PORT: $DEPLOY_PORT" >&2; exit 1; }
+          expected_prefix="${IMAGE_REPOSITORY}@sha256:"
+          [[ "$IMAGE_REF" == "${expected_prefix}"* && "${IMAGE_REF#"$expected_prefix"}" =~ ^[a-f0-9]{64}$ ]] || { echo "Invalid IMAGE_REF: $IMAGE_REF" >&2; exit 1; }
+          [[ "$RELEASE_ID" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]] || { echo "Invalid RELEASE_ID: $RELEASE_ID" >&2; exit 1; }
+          test -n "$DEPLOY_SSH_KEY" || { echo 'Missing DEPLOY_SSH_KEY secret' >&2; exit 1; }
+          test -n "$DEPLOY_KNOWN_HOSTS" || { echo 'Missing DEPLOY_KNOWN_HOSTS secret' >&2; exit 1; }
           install -d -m 700 "$HOME/.ssh"
           umask 077
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/ozero_deploy"
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "${DEPLOY_SSH_KEY//$'\r'/}" > "$HOME/.ssh/ozero_deploy"
+          printf '%s\n' "${DEPLOY_KNOWN_HOSTS//$'\r'/}" > "$HOME/.ssh/known_hosts"
           trap 'rm -f "$HOME/.ssh/ozero_deploy"' EXIT
           node --input-type=module <<'NODE'
           import { writeFileSync } from 'node:fs'

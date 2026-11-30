@@ -78,6 +78,9 @@ const productPageRouteRules = Object.fromEntries(ENABLED_STOREFRONT_MARKETS.flat
 export default defineNuxtConfig({
   compatibilityDate: '2026-06-15',
   devtools: { enabled: !isProduction },
+  // Production server sourcemaps significantly increase Nitro build memory;
+  // re-enable conditionally when Sentry source-map upload is merged.
+  sourcemap: !isProduction,
   app: {
     head: {
       link: [
