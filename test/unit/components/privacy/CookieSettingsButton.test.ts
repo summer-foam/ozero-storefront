@@ -32,7 +32,7 @@ function mountButton() {
     global: { stubs: {
       teleport: true,
       NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
-      UModal: { name: 'UModal', props: ['open', 'content'], template: '<div v-if="open"><slot name="body" /><slot name="footer" /></div>' },
+      UModal: { name: 'UModal', props: ['open', 'content'], emits: ['update:open'], template: '<div v-if="open"><slot name="body" /><slot name="footer" /></div>' },
       UButton: { props: ['disabled', 'loading'], template: '<button :disabled="disabled || loading"><slot /></button>' },
     } },
   })
@@ -184,7 +184,7 @@ describe('First-visit Cookie banner', () => {
     privacy.initialize.mockReset().mockResolvedValue(undefined)
     privacy.hasConsent.mockReset().mockReturnValue(false)
     privacy.subscribe.mockReset().mockReturnValue(() => {})
-    privacy.getPreferences.mockReset().mockResolvedValue({ analytics: false, marketing: false, preferences: false })
+    privacy.getPreferences.mockReset().mockResolvedValue({ analytics: true, marketing: true, preferences: true })
     privacy.savePreferences.mockReset().mockResolvedValue(undefined)
   })
 
@@ -193,8 +193,17 @@ describe('First-visit Cookie banner', () => {
     await flushPromises()
     expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(true)
     expect(wrapper.get('[data-test="cookie-accept"]').text()).toBe('Accept all')
-    expect(wrapper.get('[data-test="cookie-reject"]').text()).toBe('Reject optional cookies')
+    expect(wrapper.get('[data-test="cookie-reject"]').text()).toBe('Opt out of optional cookies')
     expect(privacy.savePreferences).not.toHaveBeenCalled()
+  })
+
+  it('explains the regional default and where to change choices', async () => {
+    const wrapper = mountButton()
+    await flushPromises()
+
+    const description = wrapper.get('[data-test="cookie-banner"] p').text()
+    expect(description).toContain('on by default')
+    expect(description).toContain('Cookie settings')
   })
 
   it('does not flash a banner while checking a returning visitor', async () => {
@@ -234,15 +243,45 @@ describe('First-visit Cookie banner', () => {
     expect(privacy.savePreferences).not.toHaveBeenCalled()
   })
 
+  it('restores the banner when the modal is dismissed without saving', async () => {
+    const wrapper = mountButton()
+    await flushPromises()
+    await wrapper.get('[data-test="cookie-customize"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-test="cookie-banner"]').isVisible()).toBe(false)
+
+    wrapper.getComponent({ name: 'UModal' }).vm.$emit('update:open', false)
+    await flushPromises()
+
+    expect(wrapper.find('input[name="analytics"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="cookie-banner"]').isVisible()).toBe(true)
+    expect(privacy.savePreferences).not.toHaveBeenCalled()
+  })
+
   it('hides the banner after saving custom preferences', async () => {
     const wrapper = mountButton()
     await flushPromises()
     await wrapper.get('[data-test="cookie-customize"]').trigger('click')
     await flushPromises()
-    await wrapper.get('input[name="preferences"]').setValue(true)
+    await wrapper.get('input[name="analytics"]').setValue(false)
     await wrapper.get('[data-test="cookie-save"]').trigger('click')
     await flushPromises()
-    expect(privacy.savePreferences).toHaveBeenCalledWith({ analytics: false, marketing: false, preferences: true })
+    expect(privacy.savePreferences).toHaveBeenCalledWith({ analytics: false, marketing: true, preferences: true })
+    expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
+  })
+
+  it('saves the default choices and hides the banner when customization is unchanged', async () => {
+    const wrapper = mountButton()
+    await flushPromises()
+    await wrapper.get('[data-test="cookie-customize"]').trigger('click')
+    await flushPromises()
+    for (const category of ['analytics', 'marketing', 'preferences']) {
+      expect(wrapper.get<HTMLInputElement>(`input[name="${category}"]`).element.checked).toBe(true)
+    }
+    await wrapper.get('[data-test="cookie-save"]').trigger('click')
+    await flushPromises()
+
+    expect(privacy.savePreferences).toHaveBeenCalledWith({ analytics: true, marketing: true, preferences: true })
     expect(wrapper.find('[data-test="cookie-banner"]').exists()).toBe(false)
   })
 

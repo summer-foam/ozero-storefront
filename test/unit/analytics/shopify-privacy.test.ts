@@ -82,6 +82,15 @@ describe('Shopify privacy controller', () => {
     expect(context.loadScript).toHaveBeenCalledWith(SHOPIFY_PRIVACY_API_SRC, 8000)
   })
 
+  it('allows analytics on initialization when consent is unset and Shopify permits it', async () => {
+    const context = harness()
+    vi.spyOn(context.customerPrivacy, 'currentVisitorConsent').mockReturnValue({ analytics: '', marketing: '', preferences: '', sale_of_data: '' })
+
+    await context.controller.initialize()
+
+    expect(context.controller.getPermissions()).toMatchObject({ ready: true, analytics: true })
+  })
+
   it('re-reads all permissions and publishes them when Shopify reports a consent change', async () => {
     const context = harness()
     const listener = vi.fn()

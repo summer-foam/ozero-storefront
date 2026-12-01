@@ -9,7 +9,7 @@ import { createPageLifecycle } from '~~/services/analytics/page-lifecycle'
 import type { ShopifyPrivacyController } from '~~/services/analytics/shopify-privacy.client'
 import { createAnalyticsRegistry } from '~~/services/analytics/registry'
 import { createShopifyAnalyticsSink } from '~~/services/analytics/shopify-analytics.sink'
-import { syncShopifyAttributionCookies } from '~~/services/analytics/shopify-cookies.client'
+import { applyShopifyAttributionConsent, syncShopifyAttributionCookies } from '~~/services/analytics/shopify-cookies.client'
 
 export default defineNuxtPlugin<{ analytics: AnalyticsRuntime }>({
   name: 'analytics',
@@ -159,12 +159,10 @@ export default defineNuxtPlugin<{ analytics: AnalyticsRuntime }>({
       runtime.setTransportReady(false)
       runtime.setPermissions(permissions)
       syncClarityConsent(permissions)
-      if (shopifyAnalyticsEnabled && permissions.ready && permissions.analytics) {
-        syncShopifyAttributionCookies({
-          allowed: true,
-          storefrontRootDomain: String(shopifyPrivacyConfig.storefrontRootDomain || ''),
-        })
-      }
+      applyShopifyAttributionConsent(permissions, {
+        enabled: shopifyAnalyticsEnabled,
+        storefrontRootDomain: String(shopifyPrivacyConfig.storefrontRootDomain || ''),
+      })
       if (!gtmAllowed && shopifyAnalyticsEnabled) {
         runtime.setTransportReady(permissions.ready && permissions.analytics)
       }

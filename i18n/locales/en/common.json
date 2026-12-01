@@ -68,14 +68,14 @@
     },
     "cookieBanner": {
       "title": "Your cookie choices",
-      "description": "We and our partners, including Shopify, use cookies to personalize your experience, understand how you use our site, and show relevant ads. Optional cookies are used only with your permission.",
+      "description": "We and our partners, including Shopify, use cookies to personalize your experience, understand how you use our site, and show relevant ads. Where permitted in your region, optional cookies are on by default. You can opt out or change your choices at any time in Cookie settings.",
       "accept": "Accept all",
-      "reject": "Reject optional cookies",
+      "reject": "Opt out of optional cookies",
       "customize": "Customize settings"
     },
     "cookiePreferences": {
       "title": "Cookie preferences",
-      "description": "Choose which optional cookies you allow. You can change your choices at any time.",
+      "description": "Optional cookies are on by default where permitted in your region. Clear a category to opt out. You can change your choices at any time.",
       "necessary": "Essential — always active",
       "necessaryDescription": "Required for core features such as your shopping bag, checkout, and saving your cookie choices.",
       "preferences": "Personalization",

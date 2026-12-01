@@ -4,6 +4,10 @@
 
 ## 带日期的变更记录
 
+### 2026-12
+
+- **2026-12-01** Cookie Preferences 改为 opt-out。分析和营销在 Shopify 地区权限允许时默认启用，显式退出立即生效。GPC 禁用出售数据权限，退出分析时清理 host-only 和共享根域的 Shopify 归因 Cookie。同步更新英、日、韩文案和回归测试。详见 [Cookie 设置](docs/cookie-settings.md)。
+
 ### 2026-11
 
 - **2026-11-30** GitHub Actions 构建与部署加固：生产模式关闭默认 sourcemap（`nuxt.config.ts` `sourcemap: !isProduction`，待 `codex/sentry-observability` 合并后再按需开启上传），降低 Nitro 构建 OOM 风险；`Dockerfile` 将 `ARG RELEASE_ID` 后移至 `pnpm build` 之后以保留重跑缓存，并将 `PNPM_VERSION` 与 `NUXT_DISABLE_REMOTE_FONT_PROVIDERS` 参数化由工作流透传；`build_image` 与 `deploy` 统一通过 `actions/setup-node` 锁定 `.node-version`；新增 `scripts/deploy/run-python-tests.mjs` 跨平台调用 Python 单元测试并防止通配符展开；加固 `smoke_image` 临时目录权限、早退检测与 SSR 诊断，以及 `deploy` 凭据校验与私钥 CRLF 清理，并补充对齐回归测试。详见 [GitHub Actions 质量检查与部署](docs/github-actions.md)。

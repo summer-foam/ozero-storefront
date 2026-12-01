@@ -47,6 +47,7 @@ export interface ShopifyPrivacyController {
 export interface ShopifyPrivacyDependencies {
   browser?: ShopifyPrivacyBrowser
   loadScript?: (src: string, timeoutMs: number) => Promise<void>
+  readGlobalPrivacyControl?: () => boolean
 }
 
 export class ShopifyPrivacySavePendingError extends Error {
@@ -151,6 +152,8 @@ export function createShopifyPrivacyController(
 ): ShopifyPrivacyController {
   const browser = dependencies.browser ?? browserApi()
   const scriptLoader = dependencies.loadScript ?? loadScript
+  const readGlobalPrivacyControl = dependencies.readGlobalPrivacyControl
+    ?? (() => typeof navigator !== 'undefined' && (navigator as Navigator & { globalPrivacyControl?: unknown }).globalPrivacyControl === true)
   const enabled = canInitialize(config)
   const subscribers = new Set<(permissions: PrivacyPermissions) => void>()
   const consentListener: EventListener = () => refreshPermissions()
@@ -180,10 +183,10 @@ export function createShopifyPrivacyController(
     const consent = api.currentVisitorConsent()
     return {
       ready: true,
-      // Global opt-in: regional permission alone is not a visitor's choice.
-      analytics: api.analyticsProcessingAllowed() && consent.analytics === 'yes',
-      marketing: api.marketingAllowed() && consent.marketing === 'yes',
-      saleOfData: api.saleOfDataAllowed(),
+      // Opt-out: an explicit "no" always wins; otherwise Shopify's regional permission decides.
+      analytics: api.analyticsProcessingAllowed() && consent.analytics !== 'no',
+      marketing: api.marketingAllowed() && consent.marketing !== 'no',
+      saleOfData: api.saleOfDataAllowed() && !readGlobalPrivacyControl(),
     }
   }
 
@@ -248,11 +251,11 @@ export function createShopifyPrivacyController(
     async getPreferences() {
       const api = await preferenceApi()
       const consent = api.currentVisitorConsent()
-      // Allowed processing can be true without explicit consent in some regions.
+      // Opt-out drafts show categories as enabled unless the visitor explicitly opted out.
       return {
-        analytics: consent.analytics === 'yes',
-        marketing: consent.marketing === 'yes',
-        preferences: consent.preferences === 'yes',
+        analytics: consent.analytics !== 'no',
+        marketing: consent.marketing !== 'no',
+        preferences: consent.preferences !== 'no',
       }
     },
     async savePreferences(preferences) {

@@ -4,7 +4,7 @@ The Nuxt storefront treats Shopify Customer Privacy as the source of truth. Unti
 
 This custom-storefront integration loads Shopify's standalone `https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js`, without rendering the native banner or writing consent on startup. User-initiated saves pass a **public** Storefront API token, the checkout host, the shared storefront root domain and `headlessStorefront: true` to `setTrackingConsent`. The checkout and storefront must share that root domain for checkout to read the consent cookie. See [Shopify Customer Privacy API](https://shopify.dev/docs/api/customer-privacy).
 
-The footer **Cookie settings** action opens a storefront-owned preference modal and reads/writes choices through Shopify Customer Privacy. It does not depend on the native banner being enabled for the visitor. A matching storefront-owned banner appears globally when no explicit Cookie choice exists; the Nuxt app does not load Shopify's bundled banner. Backend checkout privacy settings are unchanged. See [Cookie settings](../cookie-settings.md) for the SDK rendering issue and regression coverage.
+The footer **Cookie settings** action opens a storefront-owned preference modal and reads and writes choices through Shopify Customer Privacy. The storefront displays its own banner globally when no explicit cookie choice exists. Optional categories are on by default where Shopify permits processing, and visitors can opt out at any time. See [Cookie settings](../cookie-settings.md).
 
 ## Runtime configuration
 
@@ -74,11 +74,11 @@ The Nuxt mapping is:
 
 | Shopify permission | Google consent |
 | --- | --- |
-| `consent.analytics === "yes" && analyticsProcessingAllowed()` | `analytics_storage` |
-| `consent.marketing === "yes" && marketingAllowed()` | `ad_storage` |
-| `consent.marketing === "yes" && marketingAllowed() && saleOfDataAllowed()` | `ad_user_data`, `ad_personalization` |
+| `consent.analytics !== "no" && analyticsProcessingAllowed()` | `analytics_storage` |
+| `consent.marketing !== "no" && marketingAllowed()` | `ad_storage` |
+| `consent.marketing !== "no" && marketingAllowed() && (saleOfDataAllowed() && !GPC)` | `ad_user_data`, `ad_personalization` |
 
-Here `consent` is returned by `currentVisitorConsent()`. The storefront applies explicit opt-in globally, including regions where Shopify would otherwise allow processing by default. This means analytics-only consent does not enable Ads. Marketing permission without sale-of-data permission does not enable advertising user data or personalization.
+`currentVisitorConsent()` supplies `consent`. Once Shopify is ready, an unset choice follows the corresponding Shopify regional permission. An explicit opt-out denies that category. `GPC` is true when `navigator.globalPrivacyControl === true` and only affects sale-of-data eligibility. Only `analytics_storage` is granted when analytics is the sole permitted category. When marketing is permitted and sale of data is blocked, `ad_storage` is the only Ads signal granted.
 
 ## Template tests
 
@@ -101,9 +101,10 @@ Record the exported `.tpl` template version and GTM container version here after
 Keep real reporting disabled until the GTM container and GA4 property exist. In a non-production browser configured with test credentials:
 
 1. Open English, Japanese and Korean routes and confirm the custom banner language.
-2. Grant analytics only; verify `analytics_storage=granted` and all Ads fields remain denied.
-3. Grant marketing while sale of data remains blocked; verify `ad_storage=granted`, with `ad_user_data` and `ad_personalization` denied.
-4. Reopen preferences from the footer, withdraw consent, and confirm both Shopify's allowed methods and the `ozero_consent_update` event return to denied.
-5. Complete a newsletter opt-in and confirm it does not change Shopify or Google consent state.
+2. Start a fresh visit in a region where Shopify allows processing. Before making a choice, verify that `ozero_consent_update` grants the eligible signals once the SDK is ready. Confirm that a regional block keeps the corresponding signal denied.
+3. Set analytics as the only permitted category and verify `analytics_storage=granted` and all Ads fields denied.
+4. Verify that when Shopify permits marketing but sale of data is denied, including when GPC is active, `ad_storage=granted` and `ad_user_data` and `ad_personalization` are denied.
+5. Opt out of all optional cookies from the banner or footer. Confirm Shopify reports `no` for the saved categories, the app denies analytics and marketing, and `ozero_consent_update` sets all four signals to denied. Check that both Shopify attribution cookies disappear on HTTPS.
+6. Complete a newsletter opt-in and confirm it does not change Shopify or Google consent state.
 
 Production validation must record only redacted host/status conclusions. Do not capture tokens, consent cookie values, customer identifiers, or checkout URLs with opaque parameters.

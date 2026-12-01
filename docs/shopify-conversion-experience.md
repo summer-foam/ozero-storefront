@@ -54,9 +54,9 @@
 
 - **事件与隐私控制**：
   - `services/adapters/shopify-analytics.adapter.ts` 与 `services/analytics/shopify-analytics.sink.ts` 将全站规范事件（`page_view`、`view_item`、`view_item_list`、`search`、`add_to_cart`）转换为 Shopify 原生 `PAGE_VIEW` / `PRODUCT_VIEW` / `COLLECTION_VIEW` / `SEARCH_VIEW` / `ADD_TO_CART` 并通过 `sendShopifyAnalytics` 上报。
-  - 严格受 `shopify-privacy.client.ts`（Shopify Customer Privacy API）同意状态门禁控制；未获 `analytics` 授权或处于 `/private` 页面时绝不写 Cookie 也不上报。即使未配置 GTM，Shopify 原生分析仍可独立工作；两者同开时共享 `analytics` registry 不重复触发。
+  - Shopify 原生分析由 `shopify-privacy.client.ts`（Shopify Customer Privacy API）控制写入和上报权限。只有获得 `analytics` 授权才会创建或续期归因 Cookie，私密页面也会阻止事件上报。即使未配置 GTM，Shopify 原生分析仍可独立工作。两者同开时共享 `analytics` registry，避免重复触发。
 - **全链路归因贯通**：
-  - 授权后由 `services/analytics/shopify-cookies.client.ts` 维护同根域 `_shopify_y`（1 年）与 `_shopify_s`（30 分钟滚动）Cookie，同根域 Checkout 自动共享。
+  - 授权后由 `services/analytics/shopify-cookies.client.ts` 维护同根域 `_shopify_y`（1 年）与 `_shopify_s`（30 分钟滚动）Cookie，同根域 Checkout 自动共享。撤回分析授权后，本站同时清理这两个 Cookie 的 host-only 和共享根域版本。
   - 购物车与结账请求自动携带 `X-Shopify-UniqueToken` 与 `X-Shopify-VisitToken` 请求头，经 `server/utils/shopify/attribution-headers.ts` 严格校验后透传至 Shopify Storefront API，确保 Headless 浏览、加购、结账与成交订单在 Shopify Analytics 中连贯归因，且不篡改 `checkoutUrl`。
 
 ---
