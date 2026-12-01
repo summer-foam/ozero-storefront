@@ -4,7 +4,10 @@
   <UApp :locale="uiLocale" :toaster="{ position: 'top-right', duration: 4000 }">
     <NuxtRouteAnnouncer />
     <NuxtLayout>
-      <NuxtPage />
+      <div v-if="isClarityMaskedRoute" data-clarity-mask="true" class="contents">
+        <NuxtPage />
+      </div>
+      <NuxtPage v-else />
     </NuxtLayout>
     <LazyNewsletterPopup
       v-if="newsletterPromotion.enabled && !isMerchantPage && !isVipPage && isNewsletterOpen"
@@ -21,6 +24,7 @@
 <script setup lang="ts">
 import { isVipCampaignPath } from '~~/config/vip-campaign'
 import { disabledNewsletterPromotion } from '~~/services/adapters/shopify-newsletter-promotion.adapter'
+import { isClarityMaskedPath } from '~~/services/analytics/privacy'
 import type { NewsletterPromotionConfig } from '~~/types/newsletter'
 import { en, ja, ko } from '@nuxt/ui/locale'
 import notoFonts from '~~/config/noto-fonts.json'
@@ -34,6 +38,7 @@ import { filterStorefrontAlternatives, isIndexableStorefrontPath, type ProductAl
 const currentRoute = useRoute()
 const isVipPage = computed(() => isVipCampaignPath(currentRoute.path))
 const isMerchantPage = computed(() => /^\/(?:(?:ja|ko)\/)?shopify(?:\/|$)/.test(currentRoute.path))
+const isClarityMaskedRoute = computed(() => isClarityMaskedPath(currentRoute.path))
 const { siteUrl, useMock } = useRuntimeConfig().public
 const { t, locale } = useI18n()
 const storefront = useStorefrontMarket()
@@ -99,6 +104,9 @@ useSchemaOrg([
 
 useHead(() => ({
   htmlAttrs: localeHead.value.htmlAttrs,
+  bodyAttrs: {
+    'data-clarity-mask': isClarityMaskedRoute.value ? 'true' : undefined,
+  },
   link: [
     ...(localeFont.value ? [{ key: 'locale-font', rel: 'stylesheet', href: localeFont.value.stylesheet }] : []),
     ...filterStorefrontAlternatives(localeHead.value.link ?? [], currentRoute.path, productAlternatives.value, siteUrl),

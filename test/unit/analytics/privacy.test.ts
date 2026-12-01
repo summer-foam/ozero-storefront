@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizePage, sanitizeSearchTerm, toGoogleConsent } from '../../../services/analytics/privacy'
+import { isClarityMaskedPath, sanitizePage, sanitizeSearchTerm, toGoogleConsent } from '../../../services/analytics/privacy'
 
 describe('analytics privacy boundary', () => {
   it('removes personal search paths, query values and titles', () => {
@@ -29,5 +29,39 @@ describe('analytics privacy boundary', () => {
     expect(toGoogleConsent({ ready: true, analytics: true, marketing: false, saleOfData: false })).toEqual({ analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
     expect(toGoogleConsent({ ready: true, analytics: false, marketing: true, saleOfData: false }).ad_personalization).toBe('denied')
     expect(Object.values(toGoogleConsent({ ready: false, analytics: true, marketing: true, saleOfData: true }))).toEqual(['denied', 'denied', 'denied', 'denied'])
+  })
+  it.each([
+    '/account',
+    '/account/orders/123',
+    '/ja/account/address-book',
+    '/ko/orders/track?order=1001',
+    '/auth/callback',
+    '/login',
+    '/ja/register',
+    '/forgot-password',
+    '/payment/success',
+    '/shopify/account-requests',
+    '/checkout/complete',
+    '/private/aramco-shenzhen',
+    '/%E0%A4%A',
+  ])('masks Clarity on private or malformed route %s', path => {
+    expect(isClarityMaskedPath(path)).toBe(true)
+  })
+  it.each([
+    '/',
+    '/ja',
+    '/ko',
+    '/collections/all',
+    '/product/winter-gloves',
+    '/best-sellers',
+    '/new-arrivals',
+    '/search/gloves',
+    '/cart',
+    '/size-guide',
+    '/about',
+    '/contact',
+    '/policies/privacy',
+  ])('keeps Clarity unmasked on public storefront route %s', path => {
+    expect(isClarityMaskedPath(path)).toBe(false)
   })
 })

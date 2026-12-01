@@ -2,6 +2,7 @@ import { parseAnalyticsConfig } from '~~/config/analytics-runtime'
 import { createAnalyticsRuntime, type AnalyticsRuntime } from '~~/services/analytics/runtime'
 import { createGtmSink } from '~~/services/analytics/gtm.sink'
 import { createGoogleTransport } from '~~/services/analytics/google-transport'
+import { syncClarityConsent } from '~~/services/analytics/clarity'
 import { sanitizePage } from '~~/services/analytics/privacy'
 import type { PrivacyPermissions } from '~~/types/analytics'
 import { createPageLifecycle } from '~~/services/analytics/page-lifecycle'
@@ -157,6 +158,7 @@ export default defineNuxtPlugin<{ analytics: AnalyticsRuntime }>({
     function applyPermissions(permissions: PrivacyPermissions) {
       runtime.setTransportReady(false)
       runtime.setPermissions(permissions)
+      syncClarityConsent(permissions)
       if (shopifyAnalyticsEnabled && permissions.ready && permissions.analytics) {
         syncShopifyAttributionCookies({
           allowed: true,

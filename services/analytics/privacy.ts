@@ -4,7 +4,22 @@ export const DENIED_PERMISSIONS: PrivacyPermissions = { ready: false, analytics:
 const CAMPAIGN_KEYS = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'])
 const CLICK_KEYS = new Set(['gclid', 'dclid', 'gbraid', 'wbraid', '_gl'])
 const PRIVATE_ROUTE = /^\/(?:account|auth|login|register|forgot-password|orders|payment|shopify|checkout)(?:\/|$)/
+const CLARITY_MASKED_ROUTE = /^\/(?:account|auth|login|register|forgot-password|orders|payment|shopify|checkout|private)(?:\/|$)/
 const PUBLIC_ROUTE = /^\/(?:$|about$|contact$|faq$|help$|cart$|search(?:\/.*)?$|collections(?:\/[\p{L}\p{N}_-]+)?$|product\/[\p{L}\p{N}_-]+$|blog(?:\/[\p{L}\p{N}_-]+)?$|policies\/(?:privacy|returns|terms|shipping)$)/u
+
+export function isClarityMaskedPath(pathname: string): boolean {
+  try {
+    const rawPath = pathname.split(/[?#]/, 1)[0] || '/'
+    const decoded = decodeURIComponent(rawPath)
+    const prefix = decoded.match(/^\/(?:ja|ko)(?=\/|$)/)?.[0] ?? ''
+    const normalized = decoded.slice(prefix.length) || '/'
+    return CLARITY_MASKED_ROUTE.test(normalized)
+  }
+  catch {
+    // Malformed percent-encoding falls back to masking conservatively.
+    return true
+  }
+}
 
 export function safeAnalyticsText(value: unknown, maxLength = 100): string | null {
   // eslint-disable-next-line no-control-regex -- Control characters must not enter event parameters.

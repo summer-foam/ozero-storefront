@@ -17,3 +17,5 @@
 查看工作区：[GTM 配置](https://tagmanager.google.com/#/container/accounts/6376296809/containers/263842048/workspaces/2/tags)。不要在未完成下述联调前将工作区保存视作上线。
 
 后续还需用真实 Shopify 商品样本解除电商门禁并完成真实订单 purchase/退款/跨域验收；Google Ads AW ID 和可用 Ads 项目仍未提供，当前未增加 Ads 标签。Nuxt 不发送 purchase，购买继续由 Shopify 官方应用负责。
+
+行为热力图与轨迹回放通过 GTM 社区模板库的 **Microsoft Clarity - Official**（Project ID：`zm1lkud81z`）接入（复用现有 `CE - ozero_analytics_ready` 触发器与 `analytics_storage` 同意门控，不手改 `ozero-test-container.json`），详见 [Microsoft Clarity 接入指南](../microsoft-clarity.md)。
