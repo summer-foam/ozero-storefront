@@ -4,6 +4,7 @@ import type { ProductCard, BestSeller } from '~~/types/product'
 import type { Category } from '~~/types/category'
 import { mapShopifyCollectionToCategory } from '~~/services/adapters/shopify-collection.adapter'
 import {
+  getShopifyBestSellers,
   getShopifyCollections,
   getShopifyProducts,
 } from '~~/services/api/shopify'
@@ -44,7 +45,7 @@ export async function useHomePage() {
           slides => ({ slides, unavailable: false }),
           () => ({ slides: [] as HomeHero[], unavailable: true }),
         ),
-        getShopifyProducts({ first: 8, sortKey: 'BEST_SELLING' }, context)
+        getShopifyBestSellers({ first: 8 }, context)
           .then(result => result.products)
           .catch(() => [] as BestSeller[]),
         getShopifyProducts({ first: 8, sortKey: 'CREATED_AT', reverse: true }, context)

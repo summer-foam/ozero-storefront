@@ -42,6 +42,21 @@ describe('Shopify catalog request boundary', () => {
     expect(built.query).not.toContain('query: $query')
   })
 
+  it('queries the fixed Best Sellers collection in its default order without facets or reverse', () => {
+    const base = { operation: 'best-sellers', country: 'JP', language: 'JA' }
+    const home = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ ...base, first: 8 }))
+    const next = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ ...base, first: 12, after: 'manual-cursor' }))
+    expect(home.variables).toEqual({ handle: 'best-sellers', first: 8, sortKey: 'COLLECTION_DEFAULT', country: 'JP', language: 'JA' })
+    expect(next.variables).toEqual({ ...home.variables, first: 12, after: 'manual-cursor' })
+    expect(next.query).toContain('collection(handle: $handle)')
+    expect(next.query).toContain('$sortKey: ProductCollectionSortKeys')
+    expect(next.query).toContain('products(first: $first, after: $after, sortKey: $sortKey)')
+    expect(next.query).not.toMatch(/filters|reverse/)
+    for (const override of [{ handle: 'men' }, { sortKey: 'BEST_SELLING' }, { reverse: true }, { filters: '[]' }]) {
+      expect(() => parseShopifyCatalogRequest({ ...base, ...override })).toThrow(/Best Sellers only accepts/)
+    }
+  })
+
   it('rejects malformed filters and parameters unsupported by collection.products', () => {
     const base = { operation: 'collection', handle: 'men' }
     for (const filters of ['{', '{}', '[{"available":"true"}]', '[{"price":{"min":-1}}]', '[{"price":{"min":50,"max":10}}]', '[{"variantOption":{"name":"Color"}}]', '[{"unknown":true}]']) {

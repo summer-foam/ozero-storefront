@@ -14,7 +14,7 @@
       "allArticles": "All Articles"
     },
     "rankings": {
-      "bestSellersDescription": "Explore the OZERO products customers choose most, ranked by sales.",
+      "bestSellersDescription": "Explore popular products from OZERO.",
       "newArrivalsDescription": "Discover the latest OZERO products, ordered from newest to oldest.",
       "empty": "No products are available in this ranking yet.",
       "loadError": "We couldn't load this product ranking. Please try again."

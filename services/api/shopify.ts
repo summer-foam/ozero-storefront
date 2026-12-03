@@ -1,7 +1,7 @@
 import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 import type { ProductCard, ProductDetail } from '~~/types/product'
-import type { ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
+import type { ShopifyCatalogBestSellersResult, ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
 import type { PredictiveSearchResult, SearchDiscovery } from '~~/types/search'
 import type { SpecData } from '~~/types/spec'
 import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
@@ -17,6 +17,12 @@ export interface ShopifyCatalogContext {
 }
 
 export type ShopifyProductListResponse = ShopifyCatalogProductsResult
+
+export type ShopifyRankingSource = 'collection' | 'products'
+
+type ShopifyBestSellersOptions = Pick<ShopifyProductListOptions, 'first'> & (
+  { source?: undefined, after?: never } | { source: ShopifyRankingSource, after?: string }
+)
 
 export interface ShopifyCollectionResponse extends ShopifyCatalogProductsResult {
   spec: SpecData
@@ -115,6 +121,33 @@ export async function getShopifyProducts(
       ...contextQuery(context),
     },
   })
+}
+
+export async function getShopifyBestSellers(
+  { first = 12, after, source }: ShopifyBestSellersOptions = {},
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifyProductListResponse & { source: ShopifyRankingSource }> {
+  if (source !== 'products') {
+    const result = await $fetch<ShopifyCatalogBestSellersResult>('/api/shopify/catalog', {
+      method: 'GET',
+      query: {
+        operation: 'best-sellers',
+        first,
+        ...(after ? { after } : {}),
+        ...contextQuery(context),
+      },
+    }).catch((error: unknown) => {
+      if (source === 'collection') throw error
+      return null
+    })
+    if (result?.collection && (after || result.collection.products.length)) {
+      return { ...result.collection, source: 'collection' }
+    }
+    if (source === 'collection') throw new Error('Shopify Best Sellers collection is unavailable')
+  }
+
+  const result = await getShopifyProducts({ first, ...(after ? { after } : {}), sortKey: 'BEST_SELLING' }, context)
+  return { ...result, source: 'products' }
 }
 
 export async function getShopifyCollectionByHandle(

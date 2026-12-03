@@ -9,13 +9,9 @@ import { useRankedProducts } from '../../../composables/useRankedProducts'
 
 const mocks = vi.hoisted(() => ({
   getProducts: vi.fn(),
+  getRanking: vi.fn(),
   getBestSellers: vi.fn(),
   getNewArrivals: vi.fn(),
-}))
-
-vi.mock('~~/services/api/shopify', async (importOriginal) => ({
-  ...await importOriginal<typeof import('~~/services/api/shopify')>(),
-  getShopifyProducts: mocks.getProducts,
 }))
 
 vi.mock('~~/services/mock/home-api.mock', () => ({
@@ -65,6 +61,10 @@ describe('useRankedProducts', () => {
     scope = effectScope()
     market.value = 'en'
     mocks.getProducts.mockReset().mockImplementation(async options => response(Number(options.after ?? 0), !options.after))
+    mocks.getRanking.mockReset().mockResolvedValue({ collection: null })
+    vi.stubGlobal('$fetch', vi.fn((_url, { query }) => query.operation === 'best-sellers'
+      ? mocks.getRanking(query)
+      : mocks.getProducts(query)))
     mocks.getBestSellers.mockReset().mockResolvedValue([])
     mocks.getNewArrivals.mockReset().mockResolvedValue([])
     clearNuxtData()
@@ -74,14 +74,14 @@ describe('useRankedProducts', () => {
   afterEach(() => {
     scope.stop()
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
-  it('loads and appends Shopify best sellers in authoritative order', async () => {
+  it('keeps appending the automatic ranking after falling back on the first page', async () => {
     const result = await setup('best-sellers')
 
     expect(mocks.getProducts).toHaveBeenCalledWith(
-      { first: 12, sortKey: 'BEST_SELLING' },
-      { country: 'US', language: 'en-US' },
+      { operation: 'products', first: 12, sortKey: 'BEST_SELLING', country: 'US', language: 'EN' },
     )
     expect(result.products.value).toHaveLength(12)
     expect(result.totalCount.value).toBeUndefined()
@@ -89,12 +89,61 @@ describe('useRankedProducts', () => {
     await result.loadMore()
 
     expect(mocks.getProducts).toHaveBeenLastCalledWith(
-      { first: 12, after: '12', sortKey: 'BEST_SELLING' },
-      { country: 'US', language: 'en-US' },
+      { operation: 'products', first: 12, after: '12', sortKey: 'BEST_SELLING', country: 'US', language: 'EN' },
     )
     expect(result.products.value).toHaveLength(24)
     expect(result.totalCount.value).toBe(24)
     expect(useRouter().currentRoute.value.query.page).toBe('2')
+    expect(mocks.getRanking).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([1, 2])('preserves manual order and collection cursors from page %i', async (page) => {
+    const collectionPage = (offset: number, cursor: string | null) => {
+      const result = response(offset, Boolean(cursor))
+      return { collection: {
+        products: result.products.reverse(),
+        pageInfo: { ...result.pageInfo, endCursor: cursor },
+      } }
+    }
+    mocks.getRanking
+      .mockResolvedValueOnce(collectionPage(100, 'manual-2'))
+      .mockResolvedValueOnce(collectionPage(112, 'manual-3'))
+      .mockResolvedValueOnce(collectionPage(124, null))
+    if (page > 1) await useRouter().push(`/best-sellers?page=${page}`)
+
+    const result = await setup('best-sellers')
+
+    expect(result.products.value).toHaveLength(12 * page)
+    expect(result.products.value.slice(0, 2).map(product => product.id)).toEqual(['111', '110'])
+    expect(result.totalCount.value).toBeUndefined()
+    await result.loadMore()
+
+    expect(mocks.getRanking.mock.calls.map(([query]) => query.after)).toEqual(page === 1
+      ? [undefined, 'manual-2'] : [undefined, 'manual-2', 'manual-3'])
+    expect(mocks.getRanking).toHaveBeenCalledWith({ operation: 'best-sellers', first: 12, country: 'US', language: 'EN' })
+    expect(mocks.getProducts).not.toHaveBeenCalled()
+    expect(result.products.value).toHaveLength(12 * (page + 1))
+    expect(result.totalCount.value).toBe(page === 1 ? undefined : 36)
+    expect(useRouter().currentRoute.value.query.page).toBe(String(page + 1))
+  })
+
+  it('keeps the current collection page and retries its cursor when Load More fails', async () => {
+    mocks.getRanking
+      .mockResolvedValueOnce({ collection: response(0, true) })
+      .mockRejectedValueOnce(new Error('Collection unavailable'))
+      .mockResolvedValueOnce({ collection: response(12, false) })
+    const result = await setup('best-sellers')
+
+    await result.loadMore()
+    expect(result.products.value).toHaveLength(12)
+    expect(result.loadMoreError.value).toBeTruthy()
+    expect(useRouter().currentRoute.value.query.page).toBeUndefined()
+    await result.loadMore()
+
+    expect(result.products.value).toHaveLength(24)
+    expect(result.loadMoreError.value).toBeNull()
+    expect(mocks.getRanking.mock.calls.map(([query]) => query.after)).toEqual([undefined, '12', '12'])
+    expect(mocks.getProducts).not.toHaveBeenCalled()
   })
 
   it('requests Shopify new arrivals by creation time descending', async () => {
@@ -103,18 +152,31 @@ describe('useRankedProducts', () => {
     await setup('new-arrivals')
 
     expect(mocks.getProducts).toHaveBeenCalledWith(
-      { first: 12, sortKey: 'CREATED_AT', reverse: true },
-      { country: 'US', language: 'en-US' },
+      { operation: 'products', first: 12, sortKey: 'CREATED_AT', reverse: 'true', country: 'US', language: 'EN' },
     )
+    expect(mocks.getRanking).not.toHaveBeenCalled()
   })
 
-  it('restores a paginated ranking link by following Shopify cursors', async () => {
+  it.each([false, true])('restores a fallback ranking from its own first page (collection failed mid-fetch: %s)', async (failedMidFetch) => {
+    if (failedMidFetch) {
+      mocks.getRanking.mockResolvedValueOnce({ collection: response(100, true) })
+        .mockRejectedValueOnce(new Error('Collection unavailable'))
+    }
+    mocks.getProducts
+      .mockResolvedValueOnce({ ...response(0, true), pageInfo: { hasNextPage: true, hasPreviousPage: false, endCursor: 'automatic-2' } })
+      .mockResolvedValueOnce({ ...response(12, true), pageInfo: { hasNextPage: true, hasPreviousPage: true, endCursor: 'automatic-3' } })
+      .mockResolvedValueOnce(response(24, false))
     await useRouter().push('/best-sellers?page=2')
 
     const result = await setup('best-sellers')
 
-    expect(mocks.getProducts).toHaveBeenCalledTimes(2)
-    expect(result.products.value).toHaveLength(24)
+    expect(result.products.value.map(product => product.id)).toEqual(Array.from({ length: 24 }, (_, index) => String(index)))
+    await result.loadMore()
+
+    expect(mocks.getProducts.mock.calls.map(([query]) => [query.sortKey, query.after])).toEqual([
+      ['BEST_SELLING', undefined], ['BEST_SELLING', 'automatic-2'], ['BEST_SELLING', 'automatic-3'],
+    ])
+    expect(result.products.value).toHaveLength(36)
     expect(result.hasMore.value).toBe(false)
   })
 
@@ -131,5 +193,18 @@ describe('useRankedProducts', () => {
     expect(result.products.value.map(product => product.id)).toEqual(['new', 'old'])
     expect(result.totalCount.value).toBe(2)
     expect(result.hasMore.value).toBe(false)
+    expect(mocks.getProducts).not.toHaveBeenCalled()
+    expect(mocks.getRanking).not.toHaveBeenCalled()
+  })
+
+  it('uses the mock best sellers in fixture order without a Shopify request', async () => {
+    useRuntimeConfig().public.useMock = true
+    mocks.getBestSellers.mockResolvedValue([{ id: 2, productName: 'First' }, { id: 1, productName: 'Second' }])
+
+    const result = await setup('best-sellers')
+
+    expect(result.products.value.map(product => product.title)).toEqual(['First', 'Second'])
+    expect(mocks.getProducts).not.toHaveBeenCalled()
+    expect(mocks.getRanking).not.toHaveBeenCalled()
   })
 })

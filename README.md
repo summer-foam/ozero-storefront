@@ -123,6 +123,7 @@ pnpm preview
 
 ### 核心业务与数据接入
 
+- **Best Sellers** 优先展示 Shopify 后台人工排序的集合，集合不可用时自动采用全店销量排序。[榜单运营与分页说明](docs/ranked-product-pages.md)
 - **目录、购物车与结账**：使用 Shopify Storefront / Admin API 提供商品、集合、预测搜索、动态运费与购物车能力。结算采用 Shopify Hosted Checkout 与 Checkout Kit Web，经 `POST /api/shopify/checkout` 在服务端校验客户身份、传递买家 IP 并返回受信任的结账地址。详见 [登录与结账衔接](docs/shopify-checkout-authentication.md)、[Shopify 结账与支付边界](docs/shopify-checkout-payment.md) 与 [Kit Web 业务接入文档](docs/shopify-checkout-kit-web.md)。
 - **账户与订单**：使用 Shopify Customer Account 提供登录、资料、地址簿、收藏、浏览历史与订单自助查询，游客可通过订单号与下单邮箱只读查单，物流轨迹接入 17TRACK。详见 [Shopify 账户中心](docs/shopify-account.md)、[游客查单](docs/guest-order-lookup.md) 与 [17TRACK 物流追踪](docs/seventeen-track.md)。
 - **内容与运营配置**：首页轮播（`home_banner`）、精选分类（`home_featured_collection`）、品牌图文与信任栏（`home_editorial` / `home_trust_item`）、公告栏（`announcement_bar`）、导航菜单（`main-menu` / `footer`）、尺码表（`ozero_size_guide_row`）、FAQ / 政策、社媒链接及博客均通过 Shopify Metaobjects、Navigation Menus 与 Blog API 驱动，并配合服务端标签缓存与 Webhook 实时刷新。详见 [运营可控性整合说明](docs/shopify-operational-controllability.md) 与 [动态 USD 市场与实时同步说明](docs/shopify-markets-realtime-sync.md)。

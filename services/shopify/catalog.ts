@@ -24,6 +24,10 @@ export interface ShopifyCatalogProductsResult {
   pageInfo: ShopifyPageInfo
 }
 
+export interface ShopifyCatalogBestSellersResult {
+  collection: ShopifyCatalogProductsResult | null
+}
+
 export interface ShopifyCatalogCollectionResult extends ShopifyCatalogProductsResult {
   spec: SpecData
   totalCount: number
@@ -98,7 +102,7 @@ export async function fetchShopifyCatalog(
   client: StorefrontGraphqlClient,
 ): Promise<{
   product: ReturnType<typeof mapShopifyProductDetail> | null
-} | ShopifyCatalogProductsResult | ShopifyCatalogCollectionResult | ShopifyCatalogCollectionsResult | ShopifyCatalogSearchResult> {
+} | ShopifyCatalogProductsResult | ShopifyCatalogCollectionResult | ShopifyCatalogCollectionsResult | ShopifyCatalogSearchResult | ShopifyCatalogBestSellersResult> {
   const built = buildShopifyCatalogQuery(request)
 
   if (request.operation === 'product') {
@@ -130,6 +134,17 @@ export async function fetchShopifyCatalog(
       source = await loadVariants(baseline.product, sourceRequest)
     }
     return { product: mapShopifyProductDetail(product, source) }
+  }
+
+  if (request.operation === 'best-sellers') {
+    const payload = await client.query<ShopifyCatalogCollectionPayload>(built.query, built.variables)
+    const products = payload.collection?.products
+    return {
+      collection: products ? {
+        products: (products.nodes ?? []).map(mapShopifyProductCard),
+        pageInfo: pageInfo(products.pageInfo),
+      } : null,
+    }
   }
 
   if (request.operation === 'collection') {

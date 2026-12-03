@@ -1,6 +1,6 @@
 import type { ProductCard } from '~~/types/product'
 import type { ShopifyPageInfo } from '~~/services/shopify/catalog'
-import { getShopifyProducts } from '~~/services/api/shopify'
+import { getShopifyBestSellers, getShopifyProducts, type ShopifyRankingSource } from '~~/services/api/shopify'
 import { getBestSellers, getNewArrivals } from '~~/services/mock/home-api.mock'
 import { mapProductCard } from '~~/services/adapters/product.adapter'
 import { orderMockRankedProducts, rankedProductRequest, type RankedProductKind } from '~~/utils/ranked-products'
@@ -8,6 +8,7 @@ import { orderMockRankedProducts, rankedProductRequest, type RankedProductKind }
 const PAGE_SIZE = 12
 
 interface RankedProductsState {
+  source: ShopifyRankingSource | 'mock'
   products: ProductCard[]
   pageInfo: ShopifyPageInfo
   loadedPage: number
@@ -42,6 +43,14 @@ export async function useRankedProducts(kind: RankedProductKind) {
     language: storefront.language.value,
   })
 
+  async function fetchPage(market: ReturnType<typeof context>, source?: ShopifyRankingSource, after?: string) {
+    if (kind === 'best-sellers') {
+      return getShopifyBestSellers(source ? { first: PAGE_SIZE, source, after } : { first: PAGE_SIZE }, market)
+    }
+    const result = await getShopifyProducts({ first: PAGE_SIZE, ...(after ? { after } : {}), ...requestOptions }, market)
+    return { ...result, source: 'products' as const }
+  }
+
   const state = await useAsyncData<RankedProductsState>(
     () => storefront.cacheKey('ranked-products', kind),
     async () => {
@@ -49,6 +58,7 @@ export async function useRankedProducts(kind: RankedProductKind) {
         const raw = kind === 'best-sellers' ? await getBestSellers() : await getNewArrivals()
         const products = orderMockRankedProducts(kind, raw).map(mapProductCard)
         return {
+          source: 'mock',
           products,
           totalCount: products.length,
           loadedPage: Math.max(1, Math.ceil(products.length / PAGE_SIZE)),
@@ -56,28 +66,35 @@ export async function useRankedProducts(kind: RankedProductKind) {
         }
       }
 
-      const products: ProductCard[] = []
-      let after: string | undefined
-      let pageInfo: ShopifyPageInfo
-      let loadedPage = 0
       const targetPage = page.value
-      do {
-        const result = await getShopifyProducts({
-          first: PAGE_SIZE,
-          ...(after ? { after } : {}),
-          ...requestOptions,
-        }, context())
-        products.push(...result.products)
-        pageInfo = result.pageInfo
-        loadedPage++
-        if (!pageInfo.hasNextPage) break
-        if (!pageInfo.endCursor || pageInfo.endCursor === after) {
-          throw new Error('Shopify ranking pagination did not advance')
-        }
-        after = pageInfo.endCursor
-      } while (loadedPage < targetPage)
+      const market = context()
 
-      return { products: uniqueProducts(products), pageInfo, loadedPage }
+      async function restorePages(first: Awaited<ReturnType<typeof fetchPage>>): Promise<RankedProductsState> {
+        const { source } = first
+        const products = [...first.products]
+        let pageInfo = first.pageInfo
+        let loadedPage = 1
+        const cursors = new Set<string>()
+        while (pageInfo.hasNextPage) {
+          const after = pageInfo.endCursor
+          if (!after || cursors.has(after)) throw new Error('Shopify ranking pagination did not advance')
+          if (loadedPage >= targetPage) break
+          cursors.add(after)
+          const next = await fetchPage(market, source, after)
+          products.push(...next.products)
+          pageInfo = next.pageInfo
+          loadedPage++
+        }
+        return { source, products: uniqueProducts(products), pageInfo, loadedPage }
+      }
+
+      const first = await fetchPage(market)
+      try {
+        return await restorePages(first)
+      } catch (error) {
+        if (first.source !== 'collection') throw error
+        return restorePages(await fetchPage(market, 'products'))
+      }
     },
     { watch: [storefront.market] },
   )
@@ -98,25 +115,23 @@ export async function useRankedProducts(kind: RankedProductKind) {
   })
 
   async function loadMore() {
-    if (!data.value || !hasMore.value || loadingMore.value) return
+    const current = data.value
+    if (!current || !hasMore.value || loadingMore.value || pending.value) return
     loadMoreError.value = null
     loadingMore.value = true
     try {
       const nextPage = page.value + 1
-      if (nextPage > data.value.loadedPage) {
-        const after = data.value.pageInfo.endCursor
+      if (nextPage > current.loadedPage && current.source !== 'mock') {
+        const after = current.pageInfo.endCursor
         if (!after) throw new Error('Shopify ranking cursor is missing')
-        const result = await getShopifyProducts({
-          first: PAGE_SIZE,
-          after,
-          ...requestOptions,
-        }, context())
+        const result = await fetchPage(context(), current.source, after)
+        if (data.value !== current || pending.value) return
         if (result.pageInfo.hasNextPage && (!result.pageInfo.endCursor || result.pageInfo.endCursor === after)) {
           throw new Error('Shopify ranking pagination did not advance')
         }
         data.value = {
-          ...data.value,
-          products: uniqueProducts([...data.value.products, ...result.products]),
+          ...current,
+          products: uniqueProducts([...current.products, ...result.products]),
           pageInfo: result.pageInfo,
           loadedPage: nextPage,
         }

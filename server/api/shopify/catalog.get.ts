@@ -44,7 +44,7 @@ function catalogCacheTags(
     }
     return tags
   }
-  if (request.operation === 'collection') {
+  if (request.operation === 'collection' || request.operation === 'best-sellers') {
     tags.push('collections')
     if (request.handle) tags.push(`collection:${request.handle}`)
   }
@@ -54,11 +54,11 @@ function catalogCacheTags(
   else if (request.operation === 'search') {
     tags.push('search')
   }
-  if ('products' in result && Array.isArray(result.products)) {
-    for (const item of result.products) {
-      if (item.slug) tags.push(`product:${item.slug}`)
-      if (item.id) tags.push(`product-id:${item.id}`)
-    }
+  const products = 'products' in result ? result.products
+    : 'collection' in result && result.collection && 'products' in result.collection ? result.collection.products : []
+  for (const item of products) {
+    if (item.slug) tags.push(`product:${item.slug}`)
+    if (item.id) tags.push(`product-id:${item.id}`)
   }
   return tags
 }
@@ -94,7 +94,7 @@ export default defineEventHandler(async (event) => {
     const baseTags = ['catalog']
     if (request.operation === 'product' && request.handle) baseTags.push(`product:${request.handle}`)
     if (request.operation === 'product' && request.productId) baseTags.push(`product-id:${request.productId}`)
-    if (request.operation === 'collection') {
+    if (request.operation === 'collection' || request.operation === 'best-sellers') {
       baseTags.push('collections')
       if (request.handle) baseTags.push(`collection:${request.handle}`)
     }

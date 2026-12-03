@@ -1,7 +1,7 @@
 import { resolveStorefrontContext, type StorefrontContextOptions } from '~~/config/storefront-markets'
 import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
 
-export type ShopifyCatalogOperation = 'product' | 'products' | 'collection' | 'collections' | 'search'
+export type ShopifyCatalogOperation = 'product' | 'products' | 'collection' | 'collections' | 'best-sellers' | 'search'
 export type ShopifyCollectionSortKey = 'BEST_SELLING' | 'CREATED' | 'ID' | 'PRICE' | 'TITLE' | 'MANUAL' | 'COLLECTION_DEFAULT'
 
 export type ShopifyProductSortKey =
@@ -39,7 +39,8 @@ export class ShopifyCatalogInputError extends Error {
   }
 }
 
-const OPERATIONS = new Set<ShopifyCatalogOperation>(['product', 'products', 'collection', 'collections', 'search'])
+const BEST_SELLERS_COLLECTION_HANDLE = 'best-sellers'
+const OPERATIONS = new Set<ShopifyCatalogOperation>(['product', 'products', 'collection', 'collections', 'best-sellers', 'search'])
 const SORT_KEYS = new Set<ShopifyProductSortKey>([
   'BEST_SELLING',
   'CREATED_AT',
@@ -149,17 +150,21 @@ export function parseShopifyCatalogRequest(
     throw new ShopifyCatalogInputError('Invalid catalog operation')
   }
 
+  const bestSellers = operation === 'best-sellers'
+  if (bestSellers && ['handle', 'productId', 'query', 'sortKey', 'filters', 'reverse'].some(key => query[key] != null)) {
+    throw new ShopifyCatalogInputError('Best Sellers only accepts pagination and storefront context')
+  }
   const productId = stringQueryValue(query.productId)
   if (productId && (operation !== 'product' || !/^gid:\/\/shopify\/Product\/\d+$/.test(productId) || stringQueryValue(query.handle))) {
     throw new ShopifyCatalogInputError('Invalid product ID or conflicting handle')
   }
-  const handle = productId ? undefined : parseHandle(query.handle, operation)
+  const handle = bestSellers ? BEST_SELLERS_COLLECTION_HANDLE : productId ? undefined : parseHandle(query.handle, operation)
   const after = parseOptionalText(query.after, 'after', 500)
   const searchQuery = parseOptionalText(query.query, 'query', 250)
   if (operation === 'collection' && searchQuery) throw new ShopifyCatalogInputError('Use filters for collection products')
   if (operation !== 'collection' && query.filters != null) throw new ShopifyCatalogInputError('filters require a collection')
   const filters = parseFilters(query.filters)
-  const sortKey = parseSortKey(query.sortKey, operation)
+  const sortKey = bestSellers ? 'COLLECTION_DEFAULT' : parseSortKey(query.sortKey, operation)
   if (operation === 'search' && !searchQuery) {
     throw new ShopifyCatalogInputError('query is required for search')
   }
@@ -291,19 +296,20 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
     }
   }
 
-  if (request.operation === 'collection') {
+  if (request.operation === 'collection' || request.operation === 'best-sellers') {
+    const includeFacets = request.operation === 'collection'
     return {
       query: `query Catalog($handle: String!, $first: Int!${request.after ? ', $after: String' : ''}${request.filters ? ', $filters: [ProductFilter!]' : ''}${request.sortKey ? ', $sortKey: ProductCollectionSortKeys' : ''}${request.reverse ? ', $reverse: Boolean!' : ''}${definitions ? `, ${definitions}` : ''})${directive} {
   collection(handle: $handle) {
-    handle
+    ${includeFacets ? `handle
     title
     description
-    image { url altText }
+    image { url altText }` : ''}
     products(${productListArguments(request)}${request.filters ? ', filters: $filters' : ''}) {
       nodes {${PRODUCT_FIELDS(2)}
       }
       pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
-      filters { id values { id label count input } }
+      ${includeFacets ? 'filters { id values { id label count input } }' : ''}
     }
   }
 }`,

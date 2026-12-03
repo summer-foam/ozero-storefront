@@ -23,6 +23,32 @@ describe('Shopify catalog service', () => {
     const result = await fetchShopifyCatalog(parseShopifyCatalogRequest({ operation: 'collection', handle: 'men', first: 1 }), client)
     expect(result).toMatchObject({ totalCount: 33, spec: { maxPrice: 99.5, facets: [{ id: '5' }, { id: '6' }] } })
   })
+  it.each([undefined, 'manual-cursor'])('paginates manual best sellers without availability facets (cursor: %s)', async (after) => {
+    const pageInfo = { hasNextPage: !after, hasPreviousPage: Boolean(after), endCursor: 'next' }
+    const client = { query: vi.fn().mockResolvedValue({ collection: { products: {
+      nodes: [{ id: '2', handle: 'second' }, { id: '1', handle: 'first' }], pageInfo,
+    } } }) }
+    const request = { first: 12, after }
+
+    const result = await fetchShopifyCatalog(parseShopifyCatalogRequest({ ...request, operation: 'best-sellers' }), client)
+
+    expect(result).toMatchObject({ collection: { products: [{ id: '2' }, { id: '1' }], pageInfo } })
+    expect(result).not.toHaveProperty('collection.totalCount')
+    await expect(fetchShopifyCatalog(parseShopifyCatalogRequest({ ...request, operation: 'collection', handle: 'best-sellers' }), client))
+      .rejects.toThrow('Shopify availability filter is required for collection counts')
+  })
+
+  it('distinguishes an unpublished or missing ranking collection from an empty collection', async () => {
+    const client = { query: vi.fn()
+      .mockResolvedValueOnce({ collection: null })
+      .mockResolvedValueOnce({ collection: { products: { nodes: [] } } }) }
+    const request = parseShopifyCatalogRequest({ operation: 'best-sellers', first: 8 })
+
+    await expect(fetchShopifyCatalog(request, client)).resolves.toEqual({ collection: null })
+    await expect(fetchShopifyCatalog(request, client)).resolves.toEqual({ collection: {
+      products: [], pageInfo: { hasNextPage: false, hasPreviousPage: false },
+    } })
+  })
   it('preserves the search total independently from page size', async () => {
     const client = { query: vi.fn().mockResolvedValue({ search: {
       totalCount: 301,

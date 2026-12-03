@@ -1,7 +1,7 @@
 // @vitest-environment nuxt
 
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HomeHero } from '~~/types/cms-section'
 import type { ProductCard } from '~~/types/product'
 import { useHomePage } from '../../../composables/useHomePage'
@@ -11,6 +11,7 @@ const shopifyMocks = vi.hoisted(() => ({
   getFeaturedCollections: vi.fn(),
   getSupportingContent: vi.fn(),
   getProducts: vi.fn(),
+  getRanking: vi.fn(),
   getCollections: vi.fn(),
 }))
 
@@ -40,7 +41,6 @@ vi.mock('~~/services/api/shopify', async (importOriginal) => {
   const original = await importOriginal<typeof import('~~/services/api/shopify')>()
   return {
     ...original,
-    getShopifyProducts: shopifyMocks.getProducts,
     getShopifyCollections: shopifyMocks.getCollections,
   }
 })
@@ -62,6 +62,7 @@ const newArrival: ProductCard = {
   id: 'gid://shopify/Product/2', slug: 'shopify-new-arrival', title: 'Shopify New Arrival',
   image: 'https://cdn.shopify.com/new-arrival.jpg', price: 49, currency: 'USD', available: true,
 }
+const lastPage = { hasNextPage: false, hasPreviousPage: false }
 
 describe('useHomePage with Shopify', () => {
   beforeEach(async () => {
@@ -78,12 +79,19 @@ describe('useHomePage with Shopify', () => {
       },
       trustItems: [{ id: 'shipping', text: 'Shopify shipping', icon: 'i-lucide-truck' }],
     })
-    shopifyMocks.getProducts.mockReset()
-      .mockResolvedValueOnce({ products: [], pageInfo: {} })
-      .mockResolvedValueOnce({ products: [], pageInfo: {} })
+    shopifyMocks.getProducts.mockReset().mockResolvedValue({ products: [], pageInfo: lastPage })
+    shopifyMocks.getRanking.mockReset().mockResolvedValue({ collection: null })
+    vi.stubGlobal('$fetch', vi.fn((url, { query }) => {
+      if (url === '/api/shopify/blog') return Promise.resolve({ posts: [], pageInfo: lastPage })
+      return query.operation === 'best-sellers'
+        ? shopifyMocks.getRanking(query)
+        : shopifyMocks.getProducts(query)
+    }))
     shopifyMocks.getCollections.mockReset().mockResolvedValue({ collections: [], pageInfo: {} })
     await clearNuxtData()
   })
+
+  afterEach(() => vi.unstubAllGlobals())
 
   it('exposes Shopify metaobject banners in real API mode', async () => {
     const page = await useHomePage()
@@ -169,7 +177,24 @@ describe('useHomePage with Shopify', () => {
     expect(page.categories.value).toEqual([])
   })
 
-  it('preserves real Shopify products in both product sections', async () => {
+  it('uses the first eight positions in the manual collection and keeps new arrivals independent', async () => {
+    const curated = [bestSeller, { ...bestSeller, id: 'curated-second', slug: 'curated-second' }]
+    shopifyMocks.getRanking.mockResolvedValue({ collection: { products: curated, pageInfo: lastPage } })
+    shopifyMocks.getProducts.mockResolvedValue({ products: [newArrival], pageInfo: lastPage })
+
+    const page = await useHomePage()
+
+    expect(page.products.value).toEqual(curated)
+    expect(page.bestSellers.value).toEqual(curated)
+    expect(page.newArrivals.value).toEqual([newArrival])
+    expect(shopifyMocks.getRanking).toHaveBeenCalledWith(expect.objectContaining({ first: 8 }))
+    expect(shopifyMocks.getProducts).toHaveBeenCalledTimes(1)
+    expect(shopifyMocks.getProducts).toHaveBeenCalledWith(expect.objectContaining({ first: 8, sortKey: 'CREATED_AT', reverse: 'true' }))
+  })
+
+  it.each(['missing', 'empty', 'unavailable'])('falls back to automatic best sellers when the collection is %s', async (outcome) => {
+    if (outcome === 'empty') shopifyMocks.getRanking.mockResolvedValue({ collection: { products: [], pageInfo: lastPage } })
+    if (outcome === 'unavailable') shopifyMocks.getRanking.mockRejectedValue(new Error('Shopify collection unavailable'))
     shopifyMocks.getProducts.mockReset().mockImplementation(async ({ sortKey }) => ({
       products: sortKey === 'BEST_SELLING' ? [bestSeller] : [newArrival],
       pageInfo: { hasNextPage: false, endCursor: null },
@@ -180,6 +205,7 @@ describe('useHomePage with Shopify', () => {
     expect(page.products.value).toEqual([bestSeller])
     expect(page.bestSellers.value).toEqual([bestSeller])
     expect(page.newArrivals.value).toEqual([newArrival])
+    expect(shopifyMocks.getProducts).toHaveBeenCalledWith(expect.objectContaining({ first: 8, sortKey: 'BEST_SELLING' }))
   })
 
   it.each([
