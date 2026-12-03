@@ -24,6 +24,7 @@
           format="webp"
           quality="76"
           :fit="containImage ? 'contain' : undefined"
+          :modifiers="containImage ? { background: 'white' } : undefined"
           class="absolute inset-0 h-full w-full transition duration-500 motion-reduce:transition-none"
           :class="[containImage ? 'object-contain' : 'object-cover group-hover:scale-105', product.hoverImage ? 'group-hover:opacity-0' : '']"
         />
@@ -39,6 +40,7 @@
           format="webp"
           quality="76"
           :fit="containImage ? 'contain' : undefined"
+          :modifiers="containImage ? { background: 'white' } : undefined"
           class="absolute inset-0 h-full w-full opacity-0 transition duration-500 group-hover:opacity-100 motion-reduce:transition-none"
           :class="containImage ? 'object-contain' : 'object-cover group-hover:scale-105'"
         />
