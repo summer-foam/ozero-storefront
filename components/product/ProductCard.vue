@@ -5,7 +5,7 @@
     @pointerenter="prepareHoverImage"
     @focusin="prepareHoverImage"
   >
-    <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+    <div class="relative aspect-[3/4] overflow-hidden bg-white">
       <NuxtLinkLocale
         :to="productUrl"
         class="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900"

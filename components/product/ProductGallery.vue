@@ -3,7 +3,7 @@
     <!-- Empty state: keep layout stable with the same 22:27 ratio box -->
     <div
       v-if="!images.length"
-      class="aspect-[22/27] w-full overflow-hidden rounded-lg bg-neutral-100"
+      class="aspect-[22/27] w-full overflow-hidden rounded-lg bg-white"
     />
 
     <template v-else>
@@ -25,7 +25,7 @@
       >
         <button
           type="button"
-          class="block aspect-[22/27] w-full cursor-zoom-in overflow-hidden rounded-lg bg-neutral-100"
+          class="block aspect-[22/27] w-full cursor-zoom-in overflow-hidden rounded-lg bg-white"
           :aria-label="`Zoom ${alt} — image ${index + 1}`"
           @pointerdown="onPointerDown"
           @click="openLightbox($event, index)"
@@ -67,7 +67,7 @@
           v-for="(img, i) in images"
           :key="i"
           type="button"
-          class="aspect-[22/27] w-16 overflow-hidden rounded-md bg-neutral-100 ring-offset-2 transition-all"
+          class="aspect-[22/27] w-16 overflow-hidden rounded-md bg-white ring-offset-2 transition-all"
           :class="i === selectedIndex ? 'ring-2 ring-neutral-900' : 'opacity-60 hover:opacity-100'"
           :aria-label="`View image ${i + 1}`"
           :aria-current="i === selectedIndex"
