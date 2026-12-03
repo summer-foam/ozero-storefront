@@ -1,0 +1,11 @@
+query JournalPreflight($blogsAfter: String, $definitionsAfter: String) {
+  currentAppInstallation { accessScopes { handle } }
+  blogs(first: 100, after: $blogsAfter) {
+    nodes { id handle title }
+    pageInfo { hasNextPage endCursor }
+  }
+  metafieldDefinitions(first: 100, after: $definitionsAfter, ownerType: ARTICLE, namespace: "custom", key: "related_products") {
+    nodes { id namespace key ownerType type { name } access { storefront } }
+    pageInfo { hasNextPage endCursor }
+  }
+}

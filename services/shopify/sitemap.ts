@@ -30,16 +30,6 @@ export const SHOPIFY_COLLECTION_SITEMAP_QUERY = `
   }
 `
 
-export const SHOPIFY_ARTICLE_SITEMAP_QUERY = `
-  query ArticleSitemap($first: Int!, $after: String, $country: CountryCode!, $language: LanguageCode!)
-  @inContext(country: $country, language: $language) {
-    articles(first: $first, after: $after, sortKey: PUBLISHED_AT, reverse: true) {
-      nodes { id handle publishedAt }
-      pageInfo { hasNextPage endCursor }
-    }
-  }
-`
-
 interface SitemapConnectionPayload {
   products?: {
     nodes?: ShopifySitemapProduct[]
@@ -49,17 +39,13 @@ interface SitemapConnectionPayload {
     nodes?: ShopifySitemapProduct[]
     pageInfo?: { hasNextPage: boolean; endCursor?: string | null }
   } | null
-  articles?: {
-    nodes?: Array<{ id?: string | null; handle?: string | null; publishedAt?: string | null }>
-    pageInfo?: { hasNextPage: boolean; endCursor?: string | null }
-  } | null
 }
 
 async function fetchMarketNodes(
   client: StorefrontGraphqlClient,
   market: EnabledStorefrontMarket,
   query: string,
-  field: 'products' | 'collections' | 'articles',
+  field: 'products' | 'collections',
 ): Promise<SitemapProduct[]> {
   const entries = new Map<string, SitemapProduct>()
   const cursors = new Set<string>()
@@ -76,10 +62,7 @@ async function fetchMarketNodes(
       throw new Error(`Invalid Shopify sitemap ${field} connection`)
     }
     for (const raw of connection.nodes) {
-      const normalized = field === 'articles'
-        ? { id: raw?.id, handle: raw?.handle, updatedAt: (raw as { publishedAt?: string | null })?.publishedAt }
-        : raw as ShopifySitemapProduct
-      const entry = mapShopifySitemapProduct(normalized)
+      const entry = mapShopifySitemapProduct(raw)
       if (entry) entries.set(entry.id, entry)
     }
     if (!connection.pageInfo.hasNextPage) break
@@ -132,7 +115,7 @@ export async function fetchShopifyProductSitemap(client: StorefrontGraphqlClient
 }
 
 export async function fetchShopifyStorefrontSitemap(client: StorefrontGraphqlClient): Promise<SitemapUrl[]> {
-  const [productMarkets, collectionMarkets, articleMarkets] = await Promise.all([
+  const [productMarkets, collectionMarkets] = await Promise.all([
     Promise.all(INDEXABLE_STOREFRONT_MARKETS.map(async market => ({
       market,
       items: await fetchMarketNodes(client, market, SHOPIFY_PRODUCT_SITEMAP_QUERY, 'products'),
@@ -141,15 +124,10 @@ export async function fetchShopifyStorefrontSitemap(client: StorefrontGraphqlCli
       market,
       items: await fetchMarketNodes(client, market, SHOPIFY_COLLECTION_SITEMAP_QUERY, 'collections'),
     }))),
-    Promise.all(INDEXABLE_STOREFRONT_MARKETS.map(async market => ({
-      market,
-      items: await fetchMarketNodes(client, market, SHOPIFY_ARTICLE_SITEMAP_QUERY, 'articles').catch(() => [] as SitemapProduct[]),
-    }))),
   ])
 
   return [
     ...buildLocalizedSitemapUrls(productMarkets, '/product', 0.8),
     ...buildLocalizedSitemapUrls(collectionMarkets, '/collections', 0.7),
-    ...buildLocalizedSitemapUrls(articleMarkets, '/blog', 0.7),
   ].sort((a, b) => a.loc.localeCompare(b.loc))
 }

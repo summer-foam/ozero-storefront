@@ -40,6 +40,8 @@
     <ProductVideos :videos="product.videos" />
     <ProductPhotoPreview v-if="route.query.pdpPreview === 'coastal'" />
 
+    <!-- Blog reading recommendations require real article associations; see docs/blog-v1-plan.md. -->
+
     <ProductReviews
       :query="productReviews.query.value"
       :rating="reviewRating"

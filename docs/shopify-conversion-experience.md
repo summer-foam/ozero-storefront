@@ -10,7 +10,7 @@
 
 - **数据链路**：`SearchModal.vue` → `usePredictiveSearch` → `getShopifyPredictiveSearch` → `GET /api/shopify/predictive-search` → `services/shopify/predictive-search.ts` → `services/adapters/shopify-predictive-search.adapter.ts` → `SearchPredictiveResults.vue`
 - **关键能力**：
-  - 使用 Shopify Storefront API `predictiveSearch(limitScope: EACH, types: [QUERY, PRODUCT, COLLECTION, ARTICLE], unavailableProducts: LAST)`，并按 `@inContext(country, language)` 跟随当前市场语言与币种。
+  - 使用 Shopify Storefront API `predictiveSearch(limitScope: EACH, types: [QUERY, PRODUCT, COLLECTION], unavailableProducts: LAST)`，并按 `@inContext(country, language)` 跟随当前市场语言与币种。Blog V1 启用后，英文搜索才查询文章，并按 `NUXT_BLOG_HANDLE`（默认 `journal`）与发布时间过滤。
   - 防抖 200ms；拉丁字符 ≥ 2 字、CJK（中日韩）≥ 1 字即触发联想；自动 `AbortController` 取消过期请求，结合请求序号防乱序覆盖，客户端按 `country:language:query` 缓存 60 秒（最多 50 条）。
   - 安全防线：联想词高亮通过 `parsePredictiveHighlightSegments` 解析 `<mark>` 为结构化纯文本分段渲染，杜绝 `v-html` XSS；自动过滤 `VIP_PRIVATE_PRODUCT_HANDLES` 私密商品，不向普通搜索泄露。
   - 交互与无障碍：输入为空或未达阈值时保持原有 `SearchDiscovery`（热搜词 + 精选商品）；输入后切换至实时联想面板，支持 `ArrowUp` / `ArrowDown` / `Enter` / `Escape` 键盘导航及 `aria-activedescendant`。

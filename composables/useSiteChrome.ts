@@ -14,7 +14,6 @@ export async function useSiteChrome() {
   const defaultSocialLinks: FooterSocialLink[] = [...FOOTER_SOCIAL_LINKS]
   const defaultPromotion = disabledNewsletterPromotion()
   const sharedPromotion = useState<NewsletterPromotionConfig>('storefront-newsletter-promotion', () => disabledNewsletterPromotion())
-  const sharedHasPublishedBlog = useState<boolean>('storefront-has-published-blog', () => false)
   const sharedShopId = useState<string>('storefront-shopify-shop-id', () => '')
   const useMock = Boolean(useRuntimeConfig().public.useMock)
   const { data, pending, error, refresh } = await useAsyncData(
@@ -25,7 +24,6 @@ export async function useSiteChrome() {
           ...fallback,
           socialLinks: defaultSocialLinks,
           newsletterPromotion: defaultPromotion,
-          hasPublishedBlog: false,
           shopId: '',
         }
       }
@@ -36,23 +34,20 @@ export async function useSiteChrome() {
         footerGroups: content?.footerGroups.length ? content.footerGroups : fallback.footerGroups,
         socialLinks: content?.socialLinks?.length ? content.socialLinks : defaultSocialLinks,
         newsletterPromotion: content?.newsletterPromotion ?? defaultPromotion,
-        hasPublishedBlog: Boolean(content?.hasPublishedBlog),
         shopId: content?.shopId ?? '',
       }
     },
     { watch: [storefront.market] },
   )
 
-  const hasPublishedBlog = computed(() => Boolean(data.value?.hasPublishedBlog))
   const newsletterPromotion = computed<NewsletterPromotionConfig>(() => data.value?.newsletterPromotion ?? defaultPromotion)
 
   watchEffect(() => {
     sharedPromotion.value = newsletterPromotion.value
-    sharedHasPublishedBlog.value = hasPublishedBlog.value
     if (data.value?.shopId) sharedShopId.value = data.value.shopId
   })
 
-  const visibleContent = computed(() => filterBlogContent(data.value ?? fallback, hasPublishedBlog.value))
+  const visibleContent = computed(() => filterBlogContent(data.value ?? fallback))
   const announcements = computed<Announcement[]>(() => visibleContent.value.announcements)
   const headerLinks = computed<SiteMenuLink[]>(() => visibleContent.value.headerLinks)
   const footerGroups = computed<FooterMenuGroup[]>(() => visibleContent.value.footerGroups)
@@ -66,7 +61,6 @@ export async function useSiteChrome() {
     footerGroups,
     socialLinks,
     newsletterPromotion,
-    hasPublishedBlog,
     pending,
     error,
     refresh,

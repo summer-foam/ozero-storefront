@@ -4,6 +4,10 @@ OZERO 海外 DTC 独立站前端项目，基于 **Nuxt 4** 构建。使用 **Sho
 
 项目历史更改记录统一维护在 [catlog.md](catlog.md)。
 
+Blog V1 从 Shopify `journal` 读取英文文章，支持列表、栏目分页、正文、关联商品和 SEO。正式发布开关关闭，开发预览与验收见 [Blog V1 方案](docs/blog-v1-plan.md)，入口控制见 [Blog 暂时隐藏](docs/blog-visibility.md)。
+
+运营撰稿、Shopify 字段填写、封面与正文素材、关联商品及发布检查见 [Blog 编写与素材指南](docs/blog-editorial-guide.md)，含可复制的选题 brief 和英文正文模板。
+
 ## 目录
 
 - [技术栈](#技术栈)
@@ -234,7 +238,8 @@ app/pages → composables → services/api → services/adapters → types → c
 
 - Vue 组件：`PascalCase`（如 `ProductCard.vue`）；composable：`useXxx.ts`；adapter：`xxx.adapter.ts`；store / API / type 按业务域命名。
 - 样式优先使用 `@nuxt/ui` 和项目组件，全局样式放在 `app/assets/css/main.css`；图片优先使用 `<NuxtImg>`。
-- 核心页面配置 `title`、`description`、`canonical`、Open Graph 与结构化数据（Product / Breadcrumb / FAQPage / Article schema）。动态 Sitemap 通过 `server/api/__sitemap__/urls.ts` 接入 Shopify 商品、合集与已发布文章，详见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。
+- 核心页面配置 `title`、`description`、`canonical`、Open Graph 与结构化数据（Product / Breadcrumb / FAQPage / Article schema）。动态 Sitemap 通过 `/api/__sitemap__/urls` 接入 Shopify 商品与合集。Blog V1 启用后，由 `/api/__sitemap__/blog` 提供英文文章 URL。详见 [Shopify 商品 Sitemap](docs/shopify-product-sitemap.md)。
+- Blog 文章翻译发布与 Nuxt 草稿预览属于后续规划，见 [Blog V1 方案](docs/blog-v1-plan.md)。
 
 ## 路由约定
 

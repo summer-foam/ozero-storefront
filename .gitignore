@@ -20,6 +20,8 @@ dist/
 
 # Caches
 .cache/
+.taste-skill/
+.firecrawl/
 .vite/
 .turbo/
 .parcel-cache/
@@ -110,6 +112,8 @@ docs/*
 !docs/cart-recommendations-mobile.md
 !docs/cart-focus-sync.md
 !docs/blog-visibility.md
+!docs/blog-v1-plan.md
+!docs/blog-editorial-guide.md
 !docs/tarbo-runtime-cleanup.md
 !docs/search.md
 !docs/cart-skeleton-loading.md

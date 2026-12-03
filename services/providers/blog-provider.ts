@@ -1,6 +1,6 @@
-import type { BlogPost, BlogPostSummary } from '~~/types/blog'
+import type { BlogPage, BlogQuery, JournalPost } from '~~/types/blog'
 
 export interface BlogProvider {
-  getPosts(params: Record<string, unknown>): Promise<BlogPostSummary[]>
-  getPostDetail(slug: string): Promise<BlogPost>
+  getPosts(params: BlogQuery): Promise<BlogPage>
+  getPostDetail(slug: string): Promise<JournalPost>
 }

@@ -1,0 +1,6 @@
+mutation CreateGloveSizingDraft($article: ArticleCreateInput!) {
+  articleCreate(article: $article) {
+    article { id handle title isPublished blog { id handle } }
+    userErrors { field message }
+  }
+}

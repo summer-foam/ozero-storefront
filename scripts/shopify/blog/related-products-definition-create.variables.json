@@ -1,0 +1,11 @@
+{
+  "definition": {
+    "name": "Related products",
+    "namespace": "custom",
+    "key": "related_products",
+    "description": "Products related to this journal article.",
+    "ownerType": "ARTICLE",
+    "type": "list.product_reference",
+    "access": { "storefront": "PUBLIC_READ" }
+  }
+}

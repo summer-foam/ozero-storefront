@@ -23,6 +23,5 @@ export interface SiteChromeContent {
   footerGroups: FooterMenuGroup[]
   socialLinks?: FooterSocialLink[]
   newsletterPromotion?: NewsletterPromotionConfig
-  hasPublishedBlog?: boolean
   shopId?: string
 }

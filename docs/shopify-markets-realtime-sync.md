@@ -39,12 +39,12 @@ Shopify Admin (商品 / 库存 / 合集 / Metaobjects / Markets / 菜单 / 商�
 
 [`server/utils/shopify/storefront-cache.ts`](../server/utils/shopify/storefront-cache.ts) 基于 Nitro `useStorage('cache')`（并在无 Nitro 运行时的单测环境中自动回退到内存 `unstorage`）提供统一标签缓存：
 - **确定性缓存键**：`buildStorefrontCacheKey` 规范化 `domain`、`endpoint`、`country`、`language` 及排序哈希后的参数。
-- **语义标签索引**：支持 `markets`、`catalog`、`product:{handle}`、`product-id:{id}`、`collections`、`collection:{handle}`、`home`、`chrome`、`menus`、`content`、`metaobjects`、`blog`、`article:{slug}`、`support`、`search`、`size-guide`、`shipping`、`sitemap`。
+- **语义标签索引**：支持 `markets`、`catalog`、`product:{handle}`、`product-id:{id}`、`collections`、`collection:{handle}`、`home`、`chrome`、`menus`、`content`、`metaobjects`、`support`、`search`、`size-guide`、`shipping`、`sitemap`。
 - **防击穿与并发竞争保护**：
   - 同一缓存键的并发请求共享同一个 `inFlight` Promise（同步登记，消除同 tick 击穿）。
   - 记录单调递增的标签失效序列号；若加载过程中收到对应标签的 Webhook 失效，本次旧结果不会回写覆盖缓存。
   - 上游异常或 `shouldCache === false` 绝不写入缓存。
-- **已接入的读端点/工具**：`markets.get.ts`、`catalog.get.ts`、`home-sections.get.ts`、`site-chrome.get.ts`、`content.get.ts`、`featured-collections.get.ts`、`recommendations.get.ts`、`predictive-search.get.ts`、`search-terms.get.ts`、`blog.get.ts`、`support.get.ts`、`size-guide.get.ts`、`shipping-policy.ts`、`sitemap.ts`，并在 `metaobjects`/`chrome`/`content` 失效时同步清理 [`newsletter-promotion.ts`](../server/utils/shopify/newsletter-promotion.ts) 内存缓存。
+- **已接入的读端点/工具**：`markets.get.ts`、`catalog.get.ts`、`home-sections.get.ts`、`site-chrome.get.ts`、`content.get.ts`、`featured-collections.get.ts`、`recommendations.get.ts`、`predictive-search.get.ts`、`search-terms.get.ts`、`support.get.ts`、`size-guide.get.ts`、`shipping-policy.ts`、`sitemap.ts`。`metaobjects`、`chrome` 或 `content` 失效时同步清理 [`newsletter-promotion.ts`](../server/utils/shopify/newsletter-promotion.ts) 内存缓存。Blog V1 内容端点使用 `no-store`。
 
 ## 4. Shopify Webhook 实时同步与 App 配置
 
@@ -54,6 +54,7 @@ Shopify Admin (商品 / 库存 / 合集 / Metaobjects / Markets / 菜单 / 商�
   - 保留大整数 ID 字符串精度并校验 `handle`/`id`。
   - 有界 `eventId` 去重（24 小时 / 上限 10,000 条），幂等处理 Shopify 重试投递。
   - 订阅并映射主题：`products/{create,update,delete}`、`inventory_levels/update`、`collections/{create,update,delete}`、`metaobjects/{create,update,delete}`、`markets/{create,update,delete}`、`shop/update`、`locales/{create,update}`（并在运行时兼容处理 `menus/update`、`pages/*`、`articles/*`）。
+  - `articles/*` 失效 Nitro `search` 标签，并按市场 URL 刷新 Cloudflare 首页、`/blog`、`/sitemap.xml` 及带有效 handle 的文章页。Nuxt Sitemap 的独立 XML 缓存仍按模块配置过期。
 - **App TOML 更新**：[`shopify/newsletter/shopify.app.toml`](../shopify/newsletter/shopify.app.toml) 已补充 `read_markets,read_locales` 权限作用域，并将 `storefront-sync`（含 12 条 `filter = "type:<metaobject_type>"` 订阅）、`account-orders`、`restock` 全部统一为绝对 HTTPS 回调地址（`https://ozero.com/api/shopify/webhooks/...`，避免因 `application_url` 带 `/shopify/account-requests` 子路径而导致相对 URI 拼接 404）。部署到 Shopify 时需执行 `shopify app config validate` 与 `shopify app deploy`。
 
 ## 5. Cloudflare CDN 边缘缓存自动刷新

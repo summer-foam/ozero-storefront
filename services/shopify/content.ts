@@ -2,6 +2,8 @@ import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import type { ShopifyCatalogContext } from '~~/services/api/shopify'
 import type { StorefrontGraphqlClient } from './storefront.client'
 import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
+import type { ShopifySocialLinkMetaobject } from '~~/services/adapters/shopify-social-link.adapter'
+import type { ShopifyNewsletterPromotionMetaobject } from '~~/services/adapters/shopify-newsletter-promotion.adapter'
 
 export function contentContext(context: ShopifyCatalogContext = {}) {
   const market = resolveStorefrontContext(context)
@@ -107,9 +109,6 @@ interface ShopifyHomeSupportingContentPayload {
   } | null
 }
 
-import type { ShopifySocialLinkMetaobject } from '~~/services/adapters/shopify-social-link.adapter'
-import type { ShopifyNewsletterPromotionMetaobject } from '~~/services/adapters/shopify-newsletter-promotion.adapter'
-
 interface ShopifySiteChromePayload {
   shop?: { id?: string | null; primaryDomain?: { host?: string | null } | null } | null
   announcements?: { nodes?: ShopifyAnnouncementMetaobject[] | null } | null
@@ -117,7 +116,6 @@ interface ShopifySiteChromePayload {
   footerMenu?: ShopifyMenu | null
   socialLinks?: { nodes?: ShopifySocialLinkMetaobject[] | null } | null
   newsletterPromotions?: { nodes?: ShopifyNewsletterPromotionMetaobject[] | null } | null
-  blogCheck?: { nodes?: Array<{ id?: string | null }> | null } | null
 }
 
 const HOME_BANNERS_QUERY = `query HomeBanners($type: String!, $first: Int!, $country: CountryCode!, $language: LanguageCode!) @inContext(country: $country, language: $language) {
@@ -270,9 +268,6 @@ const SITE_CHROME_QUERY = `query SiteChrome(
       }
     }
   }
-  blogCheck: articles(first: 1) {
-    nodes { id }
-  }
 }`
 
 const NEWSLETTER_PROMOTION_QUERY = `query NewsletterPromotion(
@@ -355,7 +350,6 @@ export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, co
   footerMenu: ShopifyMenu | null
   socialLinks: ShopifySocialLinkMetaobject[]
   newsletterPromotions: ShopifyNewsletterPromotionMetaobject[]
-  hasPublishedBlog: boolean
 }> {
   const payload = await client.query<ShopifySiteChromePayload>(SITE_CHROME_QUERY, {
     ...contentContext(context),
@@ -377,7 +371,6 @@ export async function fetchShopifySiteChrome(client: StorefrontGraphqlClient, co
     footerMenu: payload.footerMenu ?? null,
     socialLinks: payload.socialLinks?.nodes ?? [],
     newsletterPromotions: payload.newsletterPromotions?.nodes ?? [],
-    hasPublishedBlog: Boolean(payload.blogCheck?.nodes?.length),
   }
 }
 

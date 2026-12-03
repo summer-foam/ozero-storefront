@@ -24,7 +24,7 @@ const DEFAULT_LIMIT = 6
 const MAX_LIMIT = 8
 const MAX_QUERY_LENGTH = 100
 
-const PREDICTIVE_SEARCH_QUERY = `
+const predictiveSearchQuery = (includeArticles: boolean) => `
   query PredictiveSearch(
     $query: String!
     $limit: Int!
@@ -35,7 +35,7 @@ const PREDICTIVE_SEARCH_QUERY = `
       query: $query
       limit: $limit
       limitScope: EACH
-      types: [QUERY, PRODUCT, COLLECTION, ARTICLE]
+      types: [QUERY, PRODUCT, COLLECTION${includeArticles ? ', ARTICLE' : ''}]
       unavailableProducts: LAST
     ) {
       queries {
@@ -71,13 +71,14 @@ const PREDICTIVE_SEARCH_QUERY = `
         title
         image { url altText }
       }
-      articles {
+      ${includeArticles ? `articles {
         id
         handle
         title
         publishedAt
         image { url altText }
-      }
+        blog { handle }
+      }` : ''}
     }
   }
 `
@@ -130,9 +131,10 @@ export function parseShopifyPredictiveSearchRequest(
 export async function fetchShopifyPredictiveSearch(
   request: ShopifyPredictiveSearchRequest,
   client: StorefrontGraphqlClient,
+  blogHandle?: string,
 ): Promise<PredictiveSearchResult> {
   const payload = await client.query<{ predictiveSearch?: ShopifyPredictiveSearchPayload | null }>(
-    PREDICTIVE_SEARCH_QUERY,
+    predictiveSearchQuery(Boolean(blogHandle)),
     {
       query: request.query,
       limit: request.limit,
@@ -141,5 +143,5 @@ export async function fetchShopifyPredictiveSearch(
     },
     { timeoutMs: 8_000 },
   )
-  return mapShopifyPredictiveSearch(request.query, payload.predictiveSearch)
+  return mapShopifyPredictiveSearch(request.query, payload.predictiveSearch, blogHandle)
 }

@@ -25,7 +25,7 @@ describe('shopify-predictive-search adapter & service', () => {
   })
 
   it('filters private VIP products and deduplicates query suggestions', () => {
-    const result = mapShopifyPredictiveSearch('gloves', {
+    const payload = {
       queries: [
         { text: 'Winter Gloves', styledText: '<mark>Winter</mark> Gloves' },
         { text: 'winter gloves', styledText: 'winter gloves' },
@@ -51,16 +51,20 @@ describe('shopify-predictive-search adapter & service', () => {
         { id: 'gid://shopify/Collection/1', handle: 'winter', title: 'Winter Collection', image: { url: 'https://cdn.shopify.com/col.jpg' } },
       ],
       articles: [
-        { id: 'gid://shopify/Article/1', handle: 'cold-weather-guide', title: 'Cold Weather Guide', publishedAt: '2026-10-01T00:00:00Z' },
+        { id: 'gid://shopify/Article/1', handle: 'cold-weather-guide', title: 'Cold Weather Guide', publishedAt: '2026-01-01T00:00:00Z', blog: { handle: 'journal' } },
+        { id: 'gid://shopify/Article/2', handle: 'store-news', title: 'Store News', publishedAt: '2026-01-01T00:00:00Z', blog: { handle: 'news' } },
+        { id: 'gid://shopify/Article/3', handle: 'scheduled', title: 'Scheduled', publishedAt: '2099-01-01T00:00:00Z', blog: { handle: 'journal' } },
       ],
-    })
+    }
+    const result = mapShopifyPredictiveSearch('gloves', payload, 'journal')
 
     expect(result.queries).toHaveLength(1)
     expect(result.queries[0]!.text).toBe('Winter Gloves')
     expect(result.products).toHaveLength(1)
     expect(result.products[0]!.slug).toBe('ozero-winter-gloves')
     expect(result.collections[0]).toMatchObject({ handle: 'winter', title: 'Winter Collection' })
-    expect(result.articles[0]).toMatchObject({ handle: 'cold-weather-guide', title: 'Cold Weather Guide' })
+    expect(result.articles).toEqual([expect.objectContaining({ handle: 'cold-weather-guide', title: 'Cold Weather Guide' })])
+    expect(mapShopifyPredictiveSearch('gloves', payload).articles).toEqual([])
   })
 
   it('validates request inputs and queries Storefront predictiveSearch with @inContext', async () => {
@@ -84,7 +88,13 @@ describe('shopify-predictive-search adapter & service', () => {
 
     expect(query).toHaveBeenCalledOnce()
     expect(query.mock.calls[0]![0]).toContain('predictiveSearch(')
+    expect(query.mock.calls[0]![0]).toContain('types: [QUERY, PRODUCT, COLLECTION]')
+    expect(query.mock.calls[0]![0]).not.toContain('articles {')
     expect(query.mock.calls[0]![1]).toEqual({ query: 'gloves', limit: 4, country: 'US', language: 'EN' })
     expect(result.queries[0]!.text).toBe('gloves')
+
+    await fetchShopifyPredictiveSearch(parsed, client, 'journal')
+    expect(query.mock.calls[1]![0]).toContain('types: [QUERY, PRODUCT, COLLECTION, ARTICLE]')
+    expect(query.mock.calls[1]![0]).toContain('blog { handle }')
   })
 })

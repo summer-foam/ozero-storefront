@@ -1,0 +1,10 @@
+query JournalArticles($blogId: ID!, $after: String) {
+  blog(id: $blogId) {
+    id
+    handle
+    articles(first: 100, after: $after) {
+      nodes { id handle title isPublished }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}

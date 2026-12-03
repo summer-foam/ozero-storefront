@@ -26,6 +26,7 @@ export interface ShopifyPredictiveArticlePayload {
   title?: string | null
   publishedAt?: string | null
   image?: { url?: string | null } | null
+  blog?: { handle?: string | null } | null
 }
 
 export interface ShopifyPredictiveSearchPayload {
@@ -110,23 +111,25 @@ function mapCollection(raw: ShopifyPredictiveCollectionPayload): PredictiveSearc
   }
 }
 
-function mapArticle(raw: ShopifyPredictiveArticlePayload): PredictiveSearchArticle | null {
+function mapArticle(raw: ShopifyPredictiveArticlePayload, now: number): PredictiveSearchArticle | null {
   const handle = String(raw.handle ?? '').trim()
   const title = String(raw.title ?? '').trim()
-  if (!handle || !title) return null
   const publishedAt = String(raw.publishedAt ?? '').trim()
+  const published = Date.parse(publishedAt)
+  if (!/^[a-z0-9][a-z0-9-]{0,199}$/i.test(handle) || !title || !Number.isFinite(published) || published > now) return null
   return {
     id: String(raw.id ?? handle),
     handle,
     title,
     image: String(raw.image?.url ?? '').trim(),
-    ...(publishedAt ? { publishedAt } : {}),
+    publishedAt,
   }
 }
 
 export function mapShopifyPredictiveSearch(
   query: string,
   payload: ShopifyPredictiveSearchPayload | null | undefined,
+  blogHandle?: string,
 ): PredictiveSearchResult {
   const normalizedQuery = query.trim()
   const seenQueries = new Set<string>()
@@ -151,8 +154,10 @@ export function mapShopifyPredictiveSearch(
     .map(mapCollection)
     .filter((item): item is PredictiveSearchCollection => item !== null)
 
-  const articles = (payload?.articles ?? [])
-    .map(mapArticle)
+  const now = Date.now()
+  const articles = (blogHandle ? payload?.articles ?? [] : [])
+    .filter(article => article.blog?.handle === blogHandle)
+    .map(article => mapArticle(article, now))
     .filter((item): item is PredictiveSearchArticle => item !== null)
 
   return {

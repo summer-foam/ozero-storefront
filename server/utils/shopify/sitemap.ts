@@ -14,12 +14,12 @@ export function readShopifySitemap(config: ShopifyRuntimeConfig) {
   const cacheKey = buildStorefrontCacheKey({
     domain: config.storeDomain,
     endpoint: 'sitemap',
-    params: { release, apiVersion: config.storefrontApiVersion || '2026-07' },
+    params: { release, apiVersion: config.storefrontApiVersion || '2026-07', scope: 'catalog' },
   })
   return withStorefrontCache({
     key: cacheKey,
     ttlSeconds: 300,
-    tags: ['sitemap', 'catalog', 'collections', 'blog'],
+    tags: ['sitemap', 'catalog', 'collections'],
     loader: () => {
       const client = createConfiguredStorefrontGraphqlClient(config, (url, options) => $fetch<unknown>(url, { ...options, timeout: 15000, retry: 1 }))
       return fetchShopifyStorefrontSitemap(client)

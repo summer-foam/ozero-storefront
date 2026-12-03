@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BLOG_ENABLED, isBlogUrl } from '../../../config/blog'
+import { BLOG_ENABLED, BLOG_SITEMAP_EXCLUDES, isBlogAccessible, isBlogUrl } from '../../../config/blog'
 import { filterBlogContent } from '../../../utils/blog-visibility'
 import type { SiteMenuLink } from '../../../types/navigation'
 
@@ -8,6 +8,15 @@ const link = (to: string, children: SiteMenuLink[] = []): SiteMenuLink => ({
 })
 
 describe('temporary blog visibility', () => {
+  it('allows explicit dev preview only and keeps all localized/native URLs excluded', () => {
+    expect(isBlogAccessible(true, true)).toBe(true)
+    expect(isBlogAccessible(true, 'true')).toBe(true)
+    for (const preview of [true, 'true', false, 'false', undefined, 1, '1']) {
+      expect(isBlogAccessible(false, preview)).toBe(false)
+    }
+    expect(isBlogAccessible(true, 'false')).toBe(false)
+    expect(BLOG_SITEMAP_EXCLUDES).toEqual(expect.arrayContaining(['/*/blog', '/*/blog/**', '/blogs/**', '/blog/**']))
+  })
   it('is disabled and recognizes localized, encoded and Shopify blog paths', () => {
     expect(BLOG_ENABLED).toBe(false)
     for (const path of ['/blog', '/blog/', '/blog/story?from=home#top', '/ja/blog/story', '/en/blog', '/blogs/news/story', '/ja/blogs/news', '/%62log/story', 'https://shop.example.com/en-US/blogs/news']) {

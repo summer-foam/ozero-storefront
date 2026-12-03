@@ -1,4 +1,3 @@
-import type { BlogPostSummary } from '~~/types/blog'
 import type { HomeEditorial, HomeHero, HomeTrustItem } from '~~/types/cms-section'
 import type { ProductCard, BestSeller } from '~~/types/product'
 import type { Category } from '~~/types/category'
@@ -8,7 +7,6 @@ import {
   getShopifyCollections,
   getShopifyProducts,
 } from '~~/services/api/shopify'
-import { getShopifyBlogPosts } from '~~/services/api/shopify-blog'
 import {
   getShopifyHomeBanners,
   getShopifyHomeFeaturedCollections,
@@ -40,7 +38,7 @@ export async function useHomePage() {
             .catch(() => [] as Category[])
           return collectionList
         })
-      const [hero, bestSellers, newArrivals, featuredCategories, supportingContent, blogPosts] = await Promise.all([
+      const [hero, bestSellers, newArrivals, featuredCategories, supportingContent] = await Promise.all([
         getShopifyHomeBanners(context).then(
           slides => ({ slides, unavailable: false }),
           () => ({ slides: [] as HomeHero[], unavailable: true }),
@@ -53,9 +51,6 @@ export async function useHomePage() {
           .catch(() => [] as ProductCard[]),
         categories,
         getShopifyHomeSupportingContent(context).catch(() => null),
-        getShopifyBlogPosts({ first: 3 }, context)
-          .then(result => result.posts)
-          .catch(() => [] as BlogPostSummary[]),
       ])
       return {
         slides: hero.slides,
@@ -68,7 +63,6 @@ export async function useHomePage() {
         trustItems: supportingContent?.trustItems.length
           ? supportingContent.trustItems
           : contentFallback.trustItems,
-        blogPosts,
       }
     }
 
@@ -88,7 +82,6 @@ export async function useHomePage() {
       newArrivals: newArrivals.map(mapProductCard),
       editorial: contentFallback.editorial,
       trustItems: contentFallback.trustItems,
-      blogPosts: [] as BlogPostSummary[],
     }
   }, { watch: [storefront.market] })
 
@@ -100,7 +93,6 @@ export async function useHomePage() {
   const newArrivals = computed<ProductCard[]>(() => data.value?.newArrivals ?? [])
   const editorial = computed<HomeEditorial>(() => data.value?.editorial ?? contentFallback.editorial)
   const trustItems = computed<HomeTrustItem[]>(() => data.value?.trustItems ?? contentFallback.trustItems)
-  const blogPosts = computed<BlogPostSummary[]>(() => data.value?.blogPosts ?? [])
 
-  return { heroSlides, heroUnavailable, products, categories, bestSellers, newArrivals, editorial, trustItems, blogPosts, pending, error, refresh }
+  return { heroSlides, heroUnavailable, products, categories, bestSellers, newArrivals, editorial, trustItems, pending, error, refresh }
 }

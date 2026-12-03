@@ -18,10 +18,9 @@ vi.mock('nitropack/runtime', () => ({
 
 const updatedAt = '2026-09-08T10:00:00Z'
 const entry = (id: string, handle: string, date = updatedAt) => ({ id, handle, updatedAt: date })
-const articleEntry = (id: string, handle: string, date = updatedAt) => ({ id, handle, publishedAt: date })
 
 function pageFor(
-  field: 'products' | 'collections' | 'articles',
+  field: 'products' | 'collections',
   nodes: unknown[],
   hasNextPage = false,
   endCursor: string | null = null,
@@ -31,9 +30,9 @@ function pageFor(
   }
 }
 
-function queryField(query: string): 'products' | 'collections' | 'articles' {
+function queryField(query: string): 'products' | 'collections' {
   if (query.includes('CollectionSitemap')) return 'collections'
-  if (query.includes('ArticleSitemap')) return 'articles'
+  expect(query).toContain('ProductSitemap')
   return 'products'
 }
 
@@ -66,7 +65,7 @@ describe('storefront sitemap source', () => {
     return handler({} as never)
   }
 
-  it('reads products, collections, and published articles across markets with hreflang alternatives', async () => {
+  it('reads only products and collections across markets with hreflang alternatives', async () => {
     fetcher.mockImplementation(async (_url, { body }) => {
       const field = queryField(String(body.query))
       expect(body.variables.first).toBe(250)
@@ -80,14 +79,7 @@ describe('storefront sitemap source', () => {
         expect(body.variables).toMatchObject({ country: 'JP', language: 'JA' })
         return pageFor('products', [entry('1', 'fuyu-glove')])
       }
-      if (field === 'collections') {
-        return body.variables.country === 'US'
-          ? pageFor('collections', [entry('c1', 'gardening-gloves')])
-          : pageFor('collections', [entry('c1', 'gardening-gloves')])
-      }
-      return body.variables.country === 'US'
-        ? pageFor('articles', [articleEntry('a1', 'winter-care-guide')])
-        : pageFor('articles', [])
+      return pageFor('collections', [entry('c1', 'gardening-gloves')])
     })
 
     const urls = await run()
@@ -97,9 +89,9 @@ describe('storefront sitemap source', () => {
       expect.objectContaining({ loc: '/ja/product/fuyu-glove' }),
       expect.objectContaining({ loc: '/collections/gardening-gloves', priority: 0.7 }),
       expect.objectContaining({ loc: '/ja/collections/gardening-gloves', priority: 0.7 }),
-      expect.objectContaining({ loc: '/blog/winter-care-guide', priority: 0.7 }),
     ]))
-    expect(urls).toHaveLength(6)
+    expect(urls).toHaveLength(5)
+    expect(fetcher).toHaveBeenCalledTimes(5)
     const productAlternatives = [
       { hreflang: 'en-US', href: '/product/winter-glove' },
       { hreflang: 'ja-JP', href: '/ja/product/fuyu-glove' },

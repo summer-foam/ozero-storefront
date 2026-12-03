@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 import { resolveCaptchaProviders } from './scripts/deploy/captcha-providers.mjs'
 import { fontsConfig } from './config/nuxt-fonts'
 import { VIP_PRODUCT_HANDLE, VIP_PRIVATE_PRODUCT_HANDLES } from './config/vip-campaign'
+import { BLOG_SITEMAP_EXCLUDES } from './config/blog'
 import { parsePublicMockFlag } from './config/runtime-flags'
 import { readShopifyRuntimeConfig } from './config/shopify-runtime'
 import { OZERO_SOCIAL_ICON_COLLECTION } from './config/social-icons'
@@ -113,6 +114,12 @@ export default defineNuxtConfig({
     ...publicHtmlRouteRules,
     ...privatePageRouteRules,
     ...productPageRouteRules,
+    '/blog': { headers: { 'Cache-Control': privateNoStoreCacheControl } },
+    '/blog/**': { headers: { 'Cache-Control': privateNoStoreCacheControl } },
+    '/ja/blog': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
+    '/ja/blog/**': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
+    '/ko/blog': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
+    '/ko/blog/**': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
     '/api/**': { robots: false, headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
     '/collections': { redirect: { to: '/', statusCode: 301 } },
     '/collections/': { redirect: { to: '/', statusCode: 301 } },
@@ -160,6 +167,7 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
+    blogHandle: 'journal',
     seventeenTrack: {
       apiKey: '',
       carrierCodes: '',
@@ -234,6 +242,7 @@ export default defineNuxtConfig({
     },
     shopify: shopifyRuntime,
     public: {
+      blogPreview: false,
       guestOrderCaptchaProvider,
       contactCaptchaProvider,
       newsletterCaptchaProvider,
@@ -310,6 +319,7 @@ export default defineNuxtConfig({
     // Keep automatic locale URLs/hreflang within this single sitemap.
     sitemaps: false,
     exclude: [
+      ...BLOG_SITEMAP_EXCLUDES,
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => VIP_PRIVATE_PRODUCT_HANDLES.map(handle => (market.locale === 'en' ? '' : '/' + market.locale) + '/product/' + handle)),
       ...ENABLED_STOREFRONT_MARKETS.filter(market => !market.indexable).flatMap(market => [`/${market.locale}`, `/${market.locale}/**`]),
       ...ENABLED_STOREFRONT_MARKETS.flatMap(market => {
@@ -317,10 +327,10 @@ export default defineNuxtConfig({
         return ['private', 'cart', 'account', 'shopify', 'checkout', 'orders', 'login', 'register', 'forgot-password'].flatMap(section => [`${prefix}/${section}`, `${prefix}/${section}/**`])
       }),
     ],
-    // Dynamic Shopify products, collections and published blog articles come from /api/__sitemap__/urls.
+    // The catalog and English journal supply separate dynamic URL sources.
     urls: [...rankedProductSitemapUrls],
     // A cold Shopify snapshot may need several cursor pages in each market.
-    sources: [['/api/__sitemap__/urls', { timeout: 60000 }]],
+    sources: [['/api/__sitemap__/urls', { timeout: 60000 }], ['/api/__sitemap__/blog', { timeout: 60000 }]],
   },
   ogImage: {
     enabled: false

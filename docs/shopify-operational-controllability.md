@@ -23,8 +23,8 @@
 
 ## 3. 合集与博客动态 Sitemap / 路由去硬编码
 
-- `services/shopify/sitemap.ts` 与 `server/api/__sitemap__/urls.ts` 统一按可索引市场分页拉取 Shopify **Products、Collections 与已发布 Articles**，生成带 `hreflang` 的动态 Sitemap（缓存 5 分钟）。
-- `nuxt.config.ts` 移除静态硬编码的 `collectionSitemapUrls` 与静态 `BLOG_SITEMAP_EXCLUDES`；非 mock 模式下 `/collections/[slug]` 以 Shopify 真实存在的集合为准，已删除合集直接返回 404。`config/storefront-collections.ts` 仅保留给本地 mock 模式。
+- `/api/__sitemap__/urls` 按可索引市场分页拉取 Shopify 商品与合集，生成带 `hreflang` 的动态链接（目录快照缓存 5 分钟）。`/api/__sitemap__/blog` 提供启用后的英文 Journal 文章，`BLOG_SITEMAP_EXCLUDES` 控制博客路径在单一 `/sitemap.xml` 中的收录范围。
+- 非 mock 模式下，`/collections/[slug]` 以 Shopify 实际存在的集合为准，已删除合集返回 404。`config/storefront-collections.ts` 供本地 mock 模式使用。
 
 ## 4. 页脚社媒链接与 Newsletter 欢迎优惠（Metaobjects）
 
@@ -53,7 +53,5 @@ python scripts/shopify-ops-metaobjects-setup.py --store gv1j1n-cf.myshopify.com 
 
 ## 5. 博客接入 Shopify Blog / Articles
 
-- 新增 `services/shopify/blog.ts`、`services/adapters/shopify-blog.adapter.ts`、`server/api/shopify/blog.get.ts`、`services/api/shopify-blog.ts` 与 `composables/useBlog.ts`，正文 HTML 在服务端经 `sanitize-html` 清洗。
-- 移除了 `BLOG_ENABLED` 静态写死拦截：
-  - 当 Shopify 已发布文章数为 0 时，导航/页脚/公告中的博客链接与首页 `BlogPreview` 自动隐藏，`/blog` 渲染空态并标记 `noindex, follow`；
-  - 当 Shopify 发布任意文章后，首页、导航、`/blog` 列表页、`/blog/[slug]` 详情页（含 Article/Breadcrumb JSON-LD）及 Sitemap 均自动生效。
+- Blog V1 通过 `server/api/blog/`、`services/shopify/blog.ts` 与 `composables/useBlog.ts` 读取 Shopify `journal` 容器。正文 HTML 在服务端经 `sanitize-html` 清洗。
+- `BLOG_ENABLED` 控制公开入口、页面、预测搜索和 sitemap，目前关闭。开发环境可通过 `NUXT_PUBLIC_BLOG_PREVIEW=true` 预览路由及首页文章区块。内容配置与验收见 [Blog V1 方案](blog-v1-plan.md)。

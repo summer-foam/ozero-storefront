@@ -2,6 +2,18 @@ import type { AnalyticsContext, AnalyticsEvent, AnalyticsItem, Ga4Event } from '
 import { safeAnalyticsText, sanitizePage, sanitizeSearchTerm } from '../analytics/privacy'
 
 export const ECOMMERCE_EVENTS = new Set(['view_item_list', 'select_item', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'begin_checkout'])
+export const BLOG_EVENTS = new Set(['view_article', 'select_article_product', 'select_related_article'])
+const BLOG_CATEGORIES = new Set(['buying-guides', 'care', 'stories'])
+
+function blogSlug(value: unknown): string | null {
+  return typeof value === 'string' && /^[\p{L}\p{N}_-]{1,150}$/u.test(value) && safeAnalyticsText(value, 150) ? value : null
+}
+
+function blogId(value: unknown, kind: 'Article' | 'Product'): string | null {
+  if (typeof value !== 'string') return null
+  const id = new RegExp(`^gid://shopify/${kind}/(\\d+)$`).exec(value)?.[1] ?? value
+  return /^[a-zA-Z0-9_-]{1,100}$/.test(id) ? id : null
+}
 const NEWSLETTER_EVENTS = new Set(['newsletter_popup_view', 'newsletter_popup_close', 'newsletter_popup_submit', 'newsletter_popup_success', 'newsletter_popup_error', 'newsletter_coupon_copy'])
 
 /** Canonical storefront product identity. Checkout matching still requires a real app sample. */
@@ -35,6 +47,25 @@ export function toGa4Event(event: AnalyticsEvent, context: AnalyticsContext): Ga
   }
   const payload = event.payload
   if (event.name === 'page_view') return { name: event.name, params }
+  if (BLOG_EVENTS.has(event.name)) {
+    const slug = blogSlug(payload.articleSlug)
+    if (!slug) return null
+    params.article_slug = slug
+    const id = blogId(payload.articleId, 'Article')
+    if (id) params.article_id = id
+    if (typeof payload.category === 'string' && BLOG_CATEGORIES.has(payload.category)) params.article_category = payload.category
+    if (event.name === 'select_article_product') {
+      const productId = blogId(payload.productId, 'Product')
+      if (!productId) return null
+      params.product_id = productId
+    }
+    if (event.name === 'select_related_article') {
+      const relatedSlug = blogSlug(payload.relatedArticleSlug)
+      if (!relatedSlug) return null
+      params.related_article_slug = relatedSlug
+    }
+    return { name: event.name, params }
+  }
   if (ECOMMERCE_EVENTS.has(event.name)) {
     if (typeof payload.currency !== 'string' || !/^[A-Z]{3}$/.test(payload.currency) || !Array.isArray(payload.items) || !payload.items.length || payload.items.length > 200) return null
     const items = payload.items.map(mapItem)

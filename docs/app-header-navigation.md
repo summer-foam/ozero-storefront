@@ -2,7 +2,7 @@
 
 ## 分类链接
 
-顶栏主导航现直接由 Shopify **Content → Menus → Main menu**（`main-menu`）驱动，不再在 `useSiteChrome()` 中用 `config/header-navigation.ts` 覆盖；仅当 Shopify 菜单为空或接口不可用时回退到本地默认分类。桌面端限制最多展示 6 个一级链接（`MAX_DESKTOP_NAV_LINKS = 6`）并开启 `whitespace-nowrap` 防止三栏居中布局换行溢出；移动端抽屉展示完整菜单与子菜单。Shopify 无已发布博客文章时会自动隐藏博客链接。详见 [Shopify 运营可控性整合说明](shopify-operational-controllability.md)。
+顶栏主导航由 Shopify **Content → Menus → Main menu**（`main-menu`）驱动，菜单为空或接口不可用时回退到本地默认分类。桌面端最多展示 6 个一级链接（`MAX_DESKTOP_NAV_LINKS = 6`），使用 `whitespace-nowrap` 保持单行。移动端抽屉展示完整菜单与子菜单。`BLOG_ENABLED` 关闭时隐藏博客链接。详见 [Shopify 运营可控性整合说明](shopify-operational-controllability.md)。
 
 旧版静态兜底分类保留在 `config/header-navigation.ts`（供 mock 与异常回退）：
 

@@ -123,7 +123,6 @@ describe('Shopify content service', () => {
       footerMenu,
       socialLinks: [],
       newsletterPromotions: [],
-      hasPublishedBlog: false,
     })
     expect(client.query).toHaveBeenCalledWith(
       expect.stringContaining('headerMenu: menu(handle: $headerMenuHandle)'),
@@ -145,7 +144,7 @@ describe('Shopify content service', () => {
     expect(query).toContain('footerMenu: menu(handle: $footerMenuHandle)')
     expect(query).toContain('socialLinks: metaobjects')
     expect(query).toContain('newsletterPromotions: metaobjects')
-    expect(query).toContain('blogCheck: articles')
+    expect(query).not.toContain('articles(')
     expect(query).toContain('items {')
   })
 
@@ -160,7 +159,6 @@ describe('Shopify content service', () => {
       footerMenu: null,
       socialLinks: [],
       newsletterPromotions: [],
-      hasPublishedBlog: false,
     })
   })
 })

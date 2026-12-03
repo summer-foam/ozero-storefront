@@ -273,7 +273,6 @@ export function parseShopifyStorefrontSyncEvent(
         'home',
         'chrome',
         'content',
-        'blog',
         'support',
         'size-guide',
         'search',
@@ -298,7 +297,7 @@ export function parseShopifyStorefrontSyncEvent(
       topic,
       eventId: headers.eventId,
       ...(handle ? { handle } : {}),
-      tags: ['blog', 'chrome', 'home', 'search', 'sitemap', ...(handle ? [`article:${handle}`] : [])],
+      tags: ['search'],
       cloudflare: {
         paths: ['/', '/blog', '/sitemap.xml', ...(handle ? [`/blog/${handle}`] : [])],
       },

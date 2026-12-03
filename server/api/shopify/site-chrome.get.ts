@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
     const result = await withStorefrontCache({
       key: cacheKey,
       ttlSeconds: 300,
-      tags: ['chrome', 'menus', 'content', 'metaobjects', 'blog'],
+      tags: ['chrome', 'menus', 'content', 'metaobjects'],
       loader: async () => {
         const client = createConfiguredStorefrontGraphqlClient(config)
         const content = await fetchShopifySiteChrome(client, context)
@@ -54,7 +54,6 @@ export default defineEventHandler(async (event) => {
           footerGroups: mapShopifyFooterGroups(content.footerMenu, internalHosts, context.locale),
           socialLinks: mapShopifySocialLinks(content.socialLinks),
           newsletterPromotion: mapShopifyNewsletterPromotion(content.newsletterPromotions),
-          hasPublishedBlog: content.hasPublishedBlog,
           ...(content.shopId ? { shopId: content.shopId } : {}),
         }
       },

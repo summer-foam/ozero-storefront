@@ -2,6 +2,8 @@
 
 商品页继续由 Nuxt 提供，商品 Sitemap 数据源改为 Shopify Storefront API。入口是当前站点的 `/sitemap.xml`，直接返回包含各语言 URL 的单个 XML；`/api/__sitemap__/urls` 是内部使用的 JSON 商品源，不是提交给搜索引擎的 XML 地址。
 
+`/api/__sitemap__/urls` 提供商品与合集。Blog V1 启用时，`/api/__sitemap__/blog` 单独提供英文 `journal` 文章。文章源关闭时返回空数组，启用时保留 `_i18nTransform: false`，防止自动生成日语或韩语文章 URL。
+
 `sitemap.sitemaps=false` 关闭自动语言分图，继续保留 i18n URL 和 hreflang 生成及现有排除规则。这样 `/sitemap.xml` 直接返回 `urlset`，避免 `nuxt-ai-ready` 的 Nitro 内部抓取将跳转到 `/sitemap_index.xml` 的响应当成 XML，误报 `XML does not contain a valid urlset element` 和 `Sitemap not found`。修改配置后需要重启开发服务或重新构建部署。
 
 ## 数据与链接

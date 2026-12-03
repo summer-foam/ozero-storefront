@@ -1,136 +1,124 @@
 import sanitizeHtml from 'sanitize-html'
-import type { BlogPost, BlogPostSummary } from '~~/types/blog'
+import { parseFragment, type DefaultTreeAdapterMap } from 'parse5'
+import type { BlogCategory, BlogNode, JournalPost } from '~~/types/blog'
+import { VIP_PRIVATE_PRODUCT_HANDLES } from '~~/config/vip-campaign'
+import { isSafeBlogAnchor } from '~~/utils/blog-anchor'
 
-export interface ShopifyArticleNode {
-  id?: string | null
-  handle?: string | null
-  title?: string | null
-  excerpt?: string | null
-  contentHtml?: string | null
-  publishedAt?: string | null
-  tags?: string[] | null
-  image?: {
-    url?: string | null
-    altText?: string | null
-  } | null
-  authorV2?: {
-    name?: string | null
-  } | null
-  blog?: {
-    handle?: string | null
-    title?: string | null
-  } | null
-  seo?: {
-    title?: string | null
-    description?: string | null
-  } | null
+export interface ShopifyArticle {
+  id: string; handle: string; title: string; contentHtml: string; excerpt?: string | null
+  publishedAt: string; tags: string[]; authorV2?: { name: string } | null
+  image?: { url: string; altText?: string | null } | null
+  seo?: { title?: string | null; description?: string | null } | null
+  relatedProducts?: { references?: { nodes: Array<{ id: string; handle: string; title: string; featuredImage?: { url: string } | null }> } } | null
 }
-
-const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: [
-    'p', 'br', 'hr',
-    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-    'ul', 'ol', 'li',
-    'blockquote', 'pre', 'code',
-    'strong', 'b', 'em', 'i', 'u', 's', 'span',
-    'a', 'img', 'figure', 'figcaption',
-    'table', 'thead', 'tbody', 'tr', 'th', 'td',
-  ],
-  allowedAttributes: {
-    a: ['href', 'title', 'target', 'rel'],
-    img: ['src', 'alt', 'title', 'width', 'height'],
-    th: ['colspan', 'rowspan'],
-    td: ['colspan', 'rowspan'],
-  },
-  allowedSchemes: ['http', 'https', 'mailto'],
-  allowedSchemesAppliedToAttributes: ['href', 'src'],
-  allowProtocolRelative: false,
-  transformTags: {
-    a: (tagName, attribs) => {
-      const href = String(attribs.href ?? '').trim()
-      const isExternal = /^https?:\/\//i.test(href)
-      return {
-        tagName,
-        attribs: {
-          ...attribs,
-          ...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
-        },
-      }
-    },
-  },
+export const BLOG_CATEGORIES: BlogCategory[] = ['buying-guides', 'care', 'stories']
+const MAX_CONTENT_HTML_BYTES = 1024 * 1024
+export function assertShopifyArticle(raw: unknown): asserts raw is ShopifyArticle {
+  if (!raw || typeof raw !== 'object') throw new Error('Invalid blog article response')
+  const item = raw as Record<string, unknown>
+  if (['id', 'handle', 'title', 'contentHtml', 'publishedAt'].some(key => typeof item[key] !== 'string')
+    || !Array.isArray(item.tags) || item.tags.some(tag => typeof tag !== 'string')) throw new Error('Invalid blog article response')
+  const html = item.contentHtml as string
+  // Reject before sanitizing/parsing; UTF-8 bytes also bound non-ASCII content.
+  if (html.length > MAX_CONTENT_HTML_BYTES || new TextEncoder().encode(html).byteLength > MAX_CONTENT_HTML_BYTES) throw new Error('Blog article content exceeds size limit')
+  if (!(item.id as string).trim() || !(item.title as string).trim() || !/^[a-z0-9][a-z0-9-]{0,199}$/i.test(item.handle as string)
+    || !Number.isFinite(Date.parse(item.publishedAt as string))) throw new Error('Invalid blog article response')
+  for (const key of ['excerpt'] as const) if (item[key] != null && typeof item[key] !== 'string') throw new Error('Invalid blog article response')
+  for (const [key, fields] of Object.entries({ authorV2: ['name'], image: ['url', 'altText'], seo: ['title', 'description'] })) {
+    const value = item[key]
+    if (value == null) continue
+    if (typeof value !== 'object' || Array.isArray(value) || fields.some(field => (value as Record<string, unknown>)[field] != null && typeof (value as Record<string, unknown>)[field] !== 'string')) throw new Error('Invalid blog article response')
+  }
 }
-
-function formatPublishedDate(iso: string | null | undefined, locale = 'en-US'): { label?: string; iso?: string } {
-  const raw = String(iso ?? '').trim()
-  if (!raw) return {}
-  const parsed = new Date(raw)
-  if (!Number.isFinite(parsed.getTime())) return {}
+export function blogLink(input: string, hosts: string[], blogHandle: string): string {
+  if (input.startsWith('#')) return input
   try {
-    const label = new Intl.DateTimeFormat(locale, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      timeZone: 'UTC',
-    }).format(parsed)
-    return { label, iso: parsed.toISOString() }
-  }
-  catch {
-    return { label: parsed.toISOString().slice(0, 10), iso: parsed.toISOString() }
-  }
+    const url = new URL(input, 'https://storefront.invalid')
+    if (!['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol) || url.username || url.password) return ''
+    if (url.hostname === 'storefront.invalid' || hosts.includes(url.hostname)) {
+      let path = url.pathname.replace(/^\/(?:en|ja|ko)(?=\/)/, '')
+      path = path.replace(/^\/products\//, '/product/')
+      const prefix = `/blogs/${blogHandle}`
+      if (path === prefix) path = '/blog'
+      else if (path.startsWith(`${prefix}/`)) path = `/blog/${path.slice(prefix.length + 1)}`
+      return `${path}${url.search}${url.hash}`
+    }
+    return url.href
+  } catch { return '' }
 }
-
-export function sanitizeShopifyArticleHtml(html: string | null | undefined): string {
-  return sanitizeHtml(String(html ?? ''), SANITIZE_OPTIONS).trim()
+function imageUrl(value: string | undefined): string | undefined {
+  try { const url = new URL(value ?? ''); return url.protocol === 'https:' && url.hostname === 'cdn.shopify.com' ? url.href : undefined } catch { return undefined }
 }
+type Node = DefaultTreeAdapterMap['node']
+const textOf = (node: Node): string => 'value' in node ? node.value : 'childNodes' in node ? node.childNodes.map(textOf).join(' ') : ''
 
-export function mapShopifyBlogPostSummary(
-  node: ShopifyArticleNode | null | undefined,
-  locale = 'en-US',
-): BlogPostSummary | null {
-  const id = String(node?.id ?? '').trim()
-  const slug = String(node?.handle ?? '').trim()
-  const title = String(node?.title ?? '').trim()
-  if (!id || !slug || !title || slug.length > 255 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(slug)) {
-    return null
+export function mapShopifyArticle(raw: ShopifyArticle, hosts: string[] = [], blogHandle = 'journal', now = Date.now()): JournalPost | null {
+  assertShopifyArticle(raw)
+  if (!raw?.id || !raw.title?.trim() || !/^[a-z0-9][a-z0-9-]*$/i.test(raw.handle) || !Number.isFinite(Date.parse(raw.publishedAt)) || Date.parse(raw.publishedAt) > now) return null
+  const clean = sanitizeHtml(raw.contentHtml, {
+    allowedTags: ['p', 'div', 'span', 'h2', 'h3', 'h4', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'a', 'ul', 'ol', 'li', 'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'caption', 'img', 'figure', 'figcaption', 'sup', 'sub'],
+    allowedAttributes: { '*': ['id'], a: ['href', 'title', 'name'], img: ['src', 'alt', 'width', 'height'], th: ['colspan', 'rowspan'], td: ['colspan', 'rowspan'], ol: ['start'] },
+    allowedSchemes: ['https', 'http', 'mailto', 'tel'], allowProtocolRelative: false, transformTags: { h1: 'h2' },
+  })
+  const root = parseFragment(clean)
+  const text = textOf(root).replace(/\s+/g, ' ').trim()
+  if (!text) return null
+  const contents: JournalPost['contents'] = []
+  const usedIds = new Set<string>()
+  const reservedIds = new Set<string>()
+  function reserveIds(node: Node) {
+    if ('attrs' in node) for (const attr of node.attrs) if (['id', 'name'].includes(attr.name) && isSafeBlogAnchor(attr.value)) reservedIds.add(attr.value)
+    if ('childNodes' in node) node.childNodes.forEach(reserveIds)
   }
-  const tags = (node?.tags ?? []).map(tag => String(tag ?? '').trim()).filter(Boolean)
-  const published = formatPublishedDate(node?.publishedAt, locale)
-  const coverImage = String(node?.image?.url ?? '').trim() || undefined
-  const coverAlt = String(node?.image?.altText ?? '').trim() || undefined
-  const excerpt = String(node?.excerpt ?? '').trim() || undefined
-  const author = String(node?.authorV2?.name ?? '').trim() || undefined
-  const blogHandle = String(node?.blog?.handle ?? '').trim() || undefined
-  const blogTitle = String(node?.blog?.title ?? '').trim() || undefined
-
+  reserveIds(root)
+  function convert(node: Node): BlogNode | null {
+    if ('value' in node) return { tag: '#text', text: node.value }
+    if (!('tagName' in node)) return null
+    const attrs = Object.fromEntries(node.attrs.map(attr => [attr.name, attr.value]))
+    const originalId = isSafeBlogAnchor(attrs.id) ? attrs.id : node.tagName === 'a' && isSafeBlogAnchor(attrs.name) ? attrs.name : undefined
+    delete attrs.name
+    delete attrs.id
+    if (isSafeBlogAnchor(originalId) && !usedIds.has(originalId)) {
+      attrs.id = originalId
+      usedIds.add(originalId)
+    }
+    if (node.tagName === 'img') {
+      const src = imageUrl(attrs.src)
+      if (!src) return null
+      attrs.src = src
+      if (!/^\d{1,5}$/.test(attrs.width ?? '')) delete attrs.width
+      if (!/^\d{1,5}$/.test(attrs.height ?? '')) delete attrs.height
+    }
+    if (node.tagName === 'a') attrs.href = blogLink(attrs.href ?? '', hosts, blogHandle)
+    if (['h2', 'h3'].includes(node.tagName)) {
+      if (!attrs.id) {
+        let suffix = contents.length + 1
+        while (reservedIds.has(`article-section-${suffix}`) || usedIds.has(`article-section-${suffix}`)) suffix++
+        attrs.id = `article-section-${suffix}`
+        usedIds.add(attrs.id)
+      }
+      contents.push({ id: attrs.id, title: textOf(node).trim() })
+    }
+    return { tag: node.tagName, attrs, children: node.childNodes.map(convert).filter((value): value is BlogNode => value !== null) }
+  }
+  const category = BLOG_CATEGORIES.find(item => raw.tags?.includes(`category:${item}`)) ?? 'stories'
+  const excerpt = sanitizeHtml(raw.excerpt || text.slice(0, 180), { allowedTags: [], allowedAttributes: {} })
   return {
-    id,
-    slug,
-    title,
-    ...(tags[0] ? { tag: tags[0] } : {}),
-    ...(tags.length ? { tags } : {}),
-    ...(excerpt ? { excerpt } : {}),
-    ...(published.label ? { publishedAt: published.label } : {}),
-    ...(published.iso ? { publishedIso: published.iso } : {}),
-    ...(coverImage ? { coverImage } : {}),
-    ...(coverAlt ? { coverAlt } : {}),
-    ...(author ? { author } : {}),
-    ...(blogHandle ? { blogHandle } : {}),
-    ...(blogTitle ? { blogTitle } : {}),
+    id: raw.id, slug: raw.handle, title: raw.title.trim(), category, tag: category,
+    excerpt, publishedAt: raw.publishedAt, author: raw.authorV2?.name?.trim() || 'OZERO',
+    coverImage: imageUrl(raw.image?.url), imageAlt: raw.image?.altText || raw.title,
+    seo: { title: raw.seo?.title || raw.title, description: raw.seo?.description || excerpt },
+    body: root.childNodes.map(convert).filter((value): value is BlogNode => value !== null), contents,
+    readingMinutes: Math.max(1, Math.ceil(text.split(/\s+/).length / 220)),
+    products: mapRelatedProducts(raw.relatedProducts),
   }
 }
 
-export function mapShopifyBlogPost(
-  node: ShopifyArticleNode | null | undefined,
-  locale = 'en-US',
-): BlogPost | null {
-  const summary = mapShopifyBlogPostSummary(node, locale)
-  if (!summary) return null
-  const seoTitle = String(node?.seo?.title ?? '').trim() || undefined
-  const seoDescription = String(node?.seo?.description ?? '').trim() || undefined
-  return {
-    ...summary,
-    content: sanitizeShopifyArticleHtml(node?.contentHtml),
-    ...(seoTitle ? { seoTitle } : {}),
-    ...(seoDescription ? { seoDescription } : {}),
-  }
+export function mapRelatedProducts(value: ShopifyArticle['relatedProducts']): JournalPost['products'] {
+  const nodes = value?.references?.nodes
+  if (!Array.isArray(nodes)) return []
+  return nodes.filter(item => item && typeof item.id === 'string' && item.id.trim() && typeof item.handle === 'string'
+    && /^[a-z0-9][a-z0-9-]*$/i.test(item.handle) && typeof item.title === 'string' && item.title.trim()
+    && !VIP_PRIVATE_PRODUCT_HANDLES.some(handle => handle === item.handle.toLowerCase()))
+    .slice(0, 4).map(item => ({ id: item.id, slug: item.handle, title: item.title, image: imageUrl(item.featuredImage?.url) }))
 }

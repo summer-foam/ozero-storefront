@@ -1,3 +1,8 @@
-// Blog availability is driven dynamically by published Shopify articles rather
-// than a static build-time flag. Individual missing slugs return 404 in /blog/[slug].
-export default defineNuxtRouteMiddleware(() => {})
+import { isBlogAccessible, isBlogUrl } from '~~/config/blog'
+
+export default defineNuxtRouteMiddleware(to => {
+  if (!isBlogUrl(to.path)) return
+  if (!isBlogAccessible(import.meta.dev, useRuntimeConfig().public.blogPreview)) {
+    throw createError({ statusCode: 404, statusMessage: 'Page not found' })
+  }
+})

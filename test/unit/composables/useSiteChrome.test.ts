@@ -51,7 +51,6 @@ describe('useSiteChrome', () => {
         enabled: true,
         offer: { code: 'WELCOME10', label: '10% off', terms: 'First order only.', autoExchange: false },
       },
-      hasPublishedBlog: false,
     })
     await clearNuxtData('site-chrome:US:en-US:USD')
   })
@@ -69,14 +68,13 @@ describe('useSiteChrome', () => {
     expect(chrome.newsletterPromotion.value.offer.code).toBe('WELCOME10')
   })
 
-  it('hides Shopify blog links when no articles are published and shows them when published', async () => {
+  it('hides Shopify blog links under the disabled release flag and keeps the rest of the menu', async () => {
     const blog = { id: 'blog', label: 'Blog', to: '/ja/blogs/news', external: false, children: [], accent: false }
     const shop = { id: 'shop', label: 'Shop', to: '/collections/all', external: false, children: [blog], accent: false }
     siteChromeMocks.getShopifySiteChrome.mockResolvedValue({
       announcements: [{ id: 'blog', text: 'Read more', subText: '', textColor: '', cta: { to: '/blog', external: false } }],
       headerLinks: [blog, shop],
       footerGroups: [{ id: 'blog', title: 'Blog', links: [blog] }],
-      hasPublishedBlog: false,
     })
     const hidden = await useSiteChrome()
 
@@ -84,18 +82,6 @@ describe('useSiteChrome', () => {
     expect(hidden.headerLinks.value).toEqual([{ ...shop, children: [] }])
     expect(hidden.footerGroups.value).toEqual([])
 
-    siteChromeMocks.getShopifySiteChrome.mockResolvedValue({
-      announcements: [{ id: 'blog', text: 'Read more', subText: '', textColor: '', cta: { to: '/blog', external: false } }],
-      headerLinks: [blog, shop],
-      footerGroups: [{ id: 'blog', title: 'Blog', links: [blog] }],
-      hasPublishedBlog: true,
-    })
-    await clearNuxtData('site-chrome:US:en-US:USD')
-    const visible = await useSiteChrome()
-
-    expect(visible.announcements.value).toHaveLength(1)
-    expect(visible.headerLinks.value.map(item => item.id)).toEqual(['blog', 'shop'])
-    expect(visible.footerGroups.value).toHaveLength(1)
   })
 
   it('falls back per section when Shopify returns empty content', async () => {
@@ -104,7 +90,6 @@ describe('useSiteChrome', () => {
       headerLinks: [],
       footerGroups: [],
       socialLinks: [],
-      hasPublishedBlog: false,
     })
     await clearNuxtData('site-chrome:US:en-US:USD')
 

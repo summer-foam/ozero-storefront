@@ -1,5 +1,6 @@
 import { createError, defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
+import { BLOG_ENABLED } from '~~/config/blog'
 import { readShopifyRuntimeConfig, type ShopifyRuntimeConfig } from '~~/config/shopify-runtime'
 import {
   ShopifyConfigurationError,
@@ -36,21 +37,22 @@ export default defineEventHandler(async (event) => {
     const config = runtimeShopifyConfig()
     const allowedCountries = await resolveAllowedUsdCountriesForRequest(config, query.country)
     const request = parseShopifyPredictiveSearchRequest(query, allowedCountries ? { allowedCountries } : {})
+    const blogHandle = BLOG_ENABLED && request.language === 'EN' ? useRuntimeConfig(event).blogHandle.trim() : ''
     const cacheKey = buildStorefrontCacheKey({
       domain: config.storeDomain,
       endpoint: 'predictive-search',
       country: request.country,
       language: request.language,
-      params: { q: request.query.toLowerCase(), limit: request.limit },
+      params: { q: request.query.toLowerCase(), limit: request.limit, blogHandle },
     })
 
     const result = await withStorefrontCache({
       key: cacheKey,
       ttlSeconds: 60,
-      tags: ['search', 'catalog', 'collections', 'blog'],
+      tags: ['search', 'catalog', 'collections'],
       loader: async () => {
         const client = createConfiguredStorefrontGraphqlClient(config)
-        return await fetchShopifyPredictiveSearch(request, client)
+        return await fetchShopifyPredictiveSearch(request, client, blogHandle)
       },
     })
     setResponseHeader(event, 'cache-control', 'public, max-age=30, s-maxage=60')

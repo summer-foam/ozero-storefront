@@ -138,10 +138,14 @@ describe('production deployment origin configuration', () => {
     expect(config.runtimeConfig.public.guestOrderCaptchaProvider).toBe('turnstile')
   })
 
-  it('serves sitemap XML directly for AI discovery while retaining the product source', async () => {
+  it('serves sitemap XML directly for AI discovery with separate catalog and journal sources', async () => {
     const config = await loadConfig(undefined, 'development')
     expect(config.sitemap.sitemaps).toBe(false)
-    expect(config.sitemap.sources).toEqual([['/api/__sitemap__/urls', { timeout: 60000 }]])
+    expect(config.sitemap.sources).toEqual([
+      ['/api/__sitemap__/urls', { timeout: 60000 }],
+      ['/api/__sitemap__/blog', { timeout: 60000 }],
+    ])
+    expect(config.sitemap.exclude).toEqual(expect.arrayContaining(['/blog/**', '/*/blog/**', '/blogs/**']))
   })
 
   it.each([
@@ -160,7 +164,6 @@ describe('production deployment origin configuration', () => {
     '/ja',
     '/collections/**',
     '/ko/search/**',
-    '/blog/**',
     '/ja/policies/**',
     '/contact',
   ])('allows only reviewed public HTML routes to be cached at the edge for five minutes: %s', async (route) => {
@@ -172,6 +175,12 @@ describe('production deployment origin configuration', () => {
   })
 
   it.each([
+    '/blog',
+    '/blog/**',
+    '/ja/blog',
+    '/ja/blog/**',
+    '/ko/blog',
+    '/ko/blog/**',
     '/product/**',
     '/ja/product/**',
     '/cart/**',

@@ -22,7 +22,7 @@
       :analytics-list="{ id: 'home_new_arrivals', name: 'Home new arrivals' }"
     />
     <CategoryTiles :items="categoryTiles" />
-    <BlogPreview v-if="blogPosts?.length" :posts="blogPosts" />
+    <BlogPreview v-if="blogPosts.length" :posts="blogPosts" />
   </div>
 </template>
 
@@ -39,7 +39,7 @@ useSeoMeta({
 // `pending` drives the Best Sellers / New Arrivals section skeletons below.
 // TODO: with the mock layer (NUXT_PUBLIC_USE_MOCK) data resolves instantly, so the
 // skeleton mainly serves the real-API path where the Home request is slower.
-const { heroSlides, bestSellers, newArrivals, categories, editorial, blogPosts, pending } = await useHomePage()
+const { heroSlides, bestSellers, newArrivals, categories, editorial, pending } = await useHomePage()
 const route = useRoute()
 
 // Keep the header readable when Shopify has no published, usable home banner.
@@ -64,4 +64,10 @@ const categoryTiles = computed(() =>
     image: c.image || HOME_CATEGORY_IMAGES[c.slug],
   }))
 )
+
+const { locale } = useI18n()
+const blogEnabled = useBlogEnabled()
+// The journal is optional: load after hydration without delaying the home SSR.
+const { data: blogPage, status: blogStatus } = useBlogPosts({}, { clientOnly: true, key: 'home-blog' })
+const blogPosts = computed(() => blogEnabled && locale.value === 'en' && blogStatus.value === 'success' ? (blogPage.value?.posts ?? []).slice(0, 3) : [])
 </script>

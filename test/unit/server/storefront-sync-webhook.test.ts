@@ -66,6 +66,14 @@ describe('Shopify storefront sync webhook', () => {
     }
   })
 
+  it('invalidates predictive results and schedules edge purges for journal routes on article updates', () => {
+    const raw = Buffer.from('{"handle":"glove-care"}')
+    const event = parseShopifyStorefrontSyncEvent(raw, signedHeaders(raw, 'articles/update'), { secret, storeDomain })
+
+    expect(event.tags).toEqual(['search'])
+    expect(event.cloudflare.paths).toEqual(['/', '/blog', '/sitemap.xml', '/blog/glove-care'])
+  })
+
   it('invalidates matching Nitro cache tags immediately and deduplicates duplicate event IDs', async () => {
     const productLoader = vi.fn().mockResolvedValue({ title: 'Glove' })
     await withStorefrontCache({

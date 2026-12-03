@@ -1,0 +1,6 @@
+mutation CreateOzeroJournal($blog: BlogCreateInput!) {
+  blogCreate(blog: $blog) {
+    blog { id title handle }
+    userErrors { field message }
+  }
+}
