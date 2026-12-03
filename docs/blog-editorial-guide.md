@@ -155,7 +155,7 @@ H2 和 H3 会自动生成目录及跳转锚点；H4 可以显示，但不进入�
 正文内部链接直接使用本站路径，并替换成真实 slug：
 
 - 商品：`/product/{slug}`，例如把 `{slug}` 替换为后台确认的商品 handle。
-- 文章：`/blog/{slug}`，现有尺码草稿未来对应 `/blog/how-to-choose-your-glove-size`。
+- 文章使用 `/blog/{slug}`，例如 `/blog/how-to-choose-your-glove-size`。
 - Journal 列表：`/blog`；链接文字说明目的，避免全部写成 “click here”。
 
 配置范围内的 Shopify 原生商品、文章链接可被转换，但编辑时优先直接写本站路径。
@@ -172,9 +172,14 @@ H2 和 H3 会自动生成目录及跳转锚点；H4 可以显示，但不进入�
 
 ## 8. 草稿、审核与发布检查
 
-已有草稿 **How to choose your glove size**（`how-to-choose-your-glove-size`）可继续复用。
-该草稿尚无封面和商品引用，内容需要运营审核；不用再创建一篇同名文章。
-截至 2026-10-26，正式 Blog 开关仍关闭；Shopify 发布不等于本站入口已经开放。
+截至 2026-12-03，正式 Blog 开关已开启。Shopify `journal` 首批已发布 3 篇英文文章，均有封面和关联商品。
+
+- **How to Choose Your Glove Size**（`how-to-choose-your-glove-size`）
+- **How to Care for Your OZERO Gloves by Material**（`how-to-care-for-your-gloves`）
+- **Getting Ready for a Cold Morning: Gloves and Layers**（`getting-ready-for-a-cold-morning`）
+
+运营在 Shopify 文章的搜索引擎列表中维护 SEO 标题和描述。Admin API 2026-07 实测可通过 `articleCreate` 或 `articleUpdate` 的 `article.metafields` 写入命名空间 `global` 下的 `title_tag` 和 `description_tag`，两项类型均为 `single_line_text_field`。首批文章的 SEO 字段已通过 Admin 查询和 Storefront 返回值核对。
+
 V1 没有 Nuxt 草稿预览。Shopify 主题预览只辅助检查内容，不代表本站排版。
 开发预览仅开放开发环境路由，不会把草稿变成可读文章，也不能绕过真实凭据。
 
@@ -192,14 +197,12 @@ V1 没有 Nuxt 草稿预览。Shopify 主题预览只辅助检查内容，不代
 
 本站开放且文章发布后，检查手机和桌面的列表、详情、目录跳转、图片及商品链接。
 同时核对首页文章入口、SEO/canonical 和 sitemap，记录检查日期、地址和异常。
-已有检查只确认过特定无 token 查询中该草稿不可见；真实 Nuxt 私有 token 的成功正文、
-图片、商品读取、定时发布及发布后隐藏等链路仍待验证，不能声称实时全链路已通过。
+真实 Shopify 验收覆盖正文、图片、关联商品，以及草稿、未来定时、发布、撤稿和恢复。详细时间与结果见 [Blog V1 方案](blog-v1-plan.md)。
 
 ## 9. 撤稿与每篇交付目录
 
 需要撤稿时，在 Shopify 隐藏文章，并检查详情、列表、首页与 sitemap 是否移除。
-内容接口和文章 HTML 设计为 no-store、下次请求重读，但已打开页面不会自动消失；
-上游隐藏行为、sitemap 聚合缓存和搜索引擎更新时效仍需实际核验，不能承诺即时全网下线。
+内容接口和文章 HTML 使用 `no-store`，下一次请求重新读取 Storefront。已打开的页面需重新加载，Shopify 同步也可能延迟。聚合 Sitemap 的缓存时长为 600 秒，搜索引擎更新取决于后续抓取。见 [Blog 发布与撤稿](blog-visibility.md)。
 如发现残留，记录 URL、操作时间和页面表现交给开发；保留原稿与素材，不急于删除归档。
 
 每篇按 slug 建一个交付目录，文件形式可按团队工具调整：

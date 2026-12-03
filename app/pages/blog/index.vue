@@ -51,5 +51,18 @@ const canonical = computed(() => {
   return url.href
 })
 useSeoMeta({ title: 'OZERO Journal — Guides & Stories', description: () => t('content.blog.intro'), ogTitle: 'OZERO Journal', ogDescription: () => t('content.blog.intro'), ogUrl: canonical, robots: () => category.value || error.value || locale.value !== 'en' ? 'noindex, follow' : 'index, follow' })
-useHead(() => ({ link: [{ rel: 'canonical', href: canonical.value }] }))
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonical.value }],
+  script: locale.value === 'en' ? [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t('common.header.home'), item: new URL('/', runtime.public.siteUrl).href },
+        { '@type': 'ListItem', position: 2, name: t('content.blog.title'), item: canonical.value },
+      ],
+    }).replace(/</g, '\\u003c'),
+  }] : [],
+}))
 </script>

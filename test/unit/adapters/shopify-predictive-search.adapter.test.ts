@@ -97,4 +97,11 @@ describe('shopify-predictive-search adapter & service', () => {
     expect(query.mock.calls[1]![0]).toContain('types: [QUERY, PRODUCT, COLLECTION, ARTICLE]')
     expect(query.mock.calls[1]![0]).toContain('blog { handle }')
   })
+
+  it('recognizes the requested locale for journal eligibility while preserving explicit language', () => {
+    expect(parseShopifyPredictiveSearchRequest({ q: 'glove', locale: 'ja' })).toEqual({
+      query: 'glove', limit: 6, country: 'JP', language: 'JA',
+    })
+    expect(parseShopifyPredictiveSearchRequest({ q: 'glove', locale: 'ja', language: 'EN' }).language).toBe('EN')
+  })
 })

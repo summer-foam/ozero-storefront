@@ -113,7 +113,7 @@ export function parseShopifyPredictiveSearchRequest(
   try {
     market = resolveStorefrontContext({
       country: firstValue(query.country),
-      language: firstValue(query.language),
+      language: firstValue(query.language) ?? firstValue(query.locale),
     }, options)
   }
   catch {

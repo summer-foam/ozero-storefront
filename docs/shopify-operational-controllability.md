@@ -54,4 +54,4 @@ python scripts/shopify-ops-metaobjects-setup.py --store gv1j1n-cf.myshopify.com 
 ## 5. 博客接入 Shopify Blog / Articles
 
 - Blog V1 通过 `server/api/blog/`、`services/shopify/blog.ts` 与 `composables/useBlog.ts` 读取 Shopify `journal` 容器。正文 HTML 在服务端经 `sanitize-html` 清洗。
-- `BLOG_ENABLED` 控制公开入口、页面、预测搜索和 sitemap，目前关闭。开发环境可通过 `NUXT_PUBLIC_BLOG_PREVIEW=true` 预览路由及首页文章区块。内容配置与验收见 [Blog V1 方案](blog-v1-plan.md)。
+- `BLOG_ENABLED` 已开启，公开入口、英文页面、英文预测搜索与 sitemap 接入 Shopify `journal`。开发环境可通过 `NUXT_PUBLIC_BLOG_PREVIEW=true` 预览关闭状态下的路由及首页文章区。内容配置与验收见 [Blog V1 方案](blog-v1-plan.md)。

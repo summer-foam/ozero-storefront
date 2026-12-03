@@ -1,17 +1,18 @@
 # Blog V1：Shopify Blog + Nuxt
 
-V1 代码与本地验证已完成。2026-10-26 已在 Shopify 初始化 `journal` 容器、`custom.related_products` 定义及英文草稿。待配置 Nuxt Storefront 凭据、审核并发布真实文章、完成真实联调后再开启 Blog。`BLOG_ENABLED` 保持 `false`。本轮交付仅限本地提交，未推送或部署。
+V1 已完成真实 Shopify 联调、3 篇英文文章发布和本地生产构建验收。工作树已开启 `BLOG_ENABLED = true`，Deploy #2 待审核。
 
 ## 已确定的实施取舍
 
 - 视觉方向以 Bellroy 的简洁编辑排版为参考，适配 OZERO 现有字体与黑白橙品牌。采用适合少量常青文章的轻量 Journal，不要求高频更新或大型专题运营；优先维护选购、使用场景及护理短文。
 - 列表以图片和标题为核心，桌面两列、手机一列，分类入口保持低调。不能根据单页文章数推断全库规模或隐藏分类；详情突出阅读层次，文末商品推荐保持克制。
 
-- 内容接口与 Blog HTML 使用 no-store，首版不引入多层缓存；上游撤稿后下一次请求重新读取。首页文章区在 hydration 后独立加载，不延迟商品首屏 SSR，也不把文章摘要存入首页 HTML 缓存。sitemap 聚合缓存需在正式开启前核验。
+- 内容接口与 Blog HTML 使用 `no-store`，上游撤稿后下一次请求重新读取。首页文章区在 hydration 后独立加载，文章摘要独立于首页 HTML 缓存。`/sitemap.xml` 使用独立的聚合缓存。
 - 开发预览通过 `NUXT_PUBLIC_BLOG_PREVIEW=true` 且 Nuxt dev 模式启用；该变量在生产构建中不能绕过正式开关。它只开放路由，不生成或发布文章，不绕过 Shopify 凭据。
 - `NUXT_BLOG_HANDLE` 默认 `journal`。已有同源 API 与私有 Storefront token 配置继续复用。
 - V1 图像来源限定 Shopify CDN。运营将图片上传 Shopify Files，再在正文引用；外部图片不进入优化代理。
 - 正式 Blog 恢复时，不应连带恢复 PDP 上原有的通用 About 宣传带；商品相关阅读后续另行按真实文章关联接入。
+- 合并 `origin/shopify-headless` 时删除上游重复的 `/api/shopify/blog` 和客户端封装，统一使用 Blog V1 的 `/api/blog`、`BlogProvider` 与 Shopify adapter。列表、文章详情、首页与独立 Sitemap 源由同一内容链路供数。
 
 ## 编辑与上线前检查
 
@@ -21,11 +22,11 @@ V1 代码与本地验证已完成。2026-10-26 已在 Shopify 初始化 `journal
 4. 不向文章添加 VIP 私有商品；商品引用还需在服务端过滤私有商品及失效引用。
 5. 开发环境读取现有已发布文章，验证列表、详情和关联商品。草稿与未来发布文章必须在 API、页面和 sitemap 中不可见。
 6. 首批内容由运营审核，不能用开发 fixture 或示例性能宣称替代真实文章。
-7. 只有真实接口与内容验收完成后，修改 `config/blog.ts` 的正式开关并按现有部署流程发布。本轮仅本地提交，不推送、不部署。
+7. 真实接口与内容验收完成后，通过 `config/blog.ts` 的正式开关启用 Blog，按现有部署流程发布。
 
 关联商品定义：`ownerType=ARTICLE`、`namespace=custom`、`key=related_products`、`type=list.product_reference`、`access.storefront=PUBLIC_READ`。使用单值 product_reference 与当前 references 查询不兼容。
 
-官方文档确认 Blog.articles 支持 query/tag 和 PUBLISHED_AT 倒序。文章隐藏在 Online Store 的行为有官方说明，但 Storefront 查询对草稿/已发布后隐藏的具体返回仍需要店铺测试；当前不能仅凭 publishedAt 声称已验证所有撤稿情形。
+官方文档确认 Blog.articles 支持 query/tag 和 PUBLISHED_AT 倒序。草稿、未来定时及撤稿在目标店铺的 Storefront 返回行为已于阶段 2 实测。
 
 ## 目标与范围
 
@@ -55,7 +56,7 @@ Storefront API（2026-07）→ Shopify service → adapter → Nuxt Blog API →
 
 ## 发布与故障
 
-- 正式开关保持关闭，真实数据和验收完成后再开启；本地预览只能显式配置，线上 query 无法绕过开关。
+- 正式开关已开启。紧急关闭后，开发预览只能显式启用，生产构建始终使用正式开关。
 - 草稿、未来发布日期、空正文、不属于目标 Blog 的内容不展示；Storefront 发布行为须真实核验。
 - 400 非法参数；404 不存在/未发布；502 上游失败；503 配置缺失。失败不能伪装成空列表。
 - 首版采用单层短缓存或 no-store，明确撤稿时效，避免多层 TTL 叠加。内容发布不需要重新构建，开关变更需要构建。
@@ -103,11 +104,48 @@ SSR 正文、title/description/canonical、封面 OG、BlogPosting、BreadcrumbL
 - 三次写入均返回空 userErrors。操作文件位于 `scripts/shopify/blog/`，执行前先查询避免重复创建。
 - 无 token 直连真实 Storefront 2026-07 查询成功，`blog(handle:"journal")` 返回容器，`articles` 为空，草稿 `articleByHandle` 返回 `null`。由此确认当前草稿在这条访问链路中不可见。
 
-### 待真实联调与发布
+### 阶段 2：真实 Shopify 联调与发布（2026-12-03）
 
-1. 配置 Nuxt 服务端的私有 Storefront token，确认 `unauthenticated_read_content` 权限，并用 Nuxt 实际请求验证。
-2. 审核并发布真实英文文章，通过 Nuxt 核验列表、SSR 正文、封面与正文图片、关联商品的实际读取。同一链路验证草稿、已发布、定时发布、发布后隐藏及撤稿状态，并检查 API、页面、首页和 sitemap 随状态更新。
-3. 核验 sitemap 聚合缓存及撤稿后的移除时效。内容审核与真实联调全部通过后再开启 `BLOG_ENABLED`。
+Storefront API 2026-07 通过 Nuxt 私有 Storefront 凭据读取 `journal`。表中关联商品按详情页的展示顺序列出，封面为 Admin 最终读取到的 Shopify CDN 地址。
+
+| handle | Article GID | 栏目 | 关联商品 | 封面 |
+| --- | --- | --- | --- | --- |
+| `how-to-choose-your-glove-size` | `gid://shopify/Article/563913228423` | Buying Guides | `1017`（`8903128023175`）、`9002`（`8849136320647`）、`1004`（`8849091035271`） | [Shopify CDN](https://cdn.shopify.com/s/files/1/0764/6402/9831/articles/about-craft-glove-testing_c836abe2-c9d6-44e5-9929-8837bf65d740.jpg?v=1796293921) |
+| `how-to-care-for-your-gloves` | `gid://shopify/Article/565909618823` | Care | `1004`（`8849091035271`）、`8008`（`8849136124039`）、`0036`（`8905192702087`） | [Shopify CDN](https://cdn.shopify.com/s/files/1/0764/6402/9831/articles/ozero-1004-yellow-03.jpg?v=1796293970) |
+| `getting-ready-for-a-cold-morning` | `gid://shopify/Article/565909651591` | Stories | `8008`（`8849136124039`）、`9002`（`8849136320647`）、`1017`（`8903128023175`） | [Shopify CDN](https://cdn.shopify.com/s/files/1/0764/6402/9831/articles/about-hero-winter-gloves_85cda171-35ae-44be-8e88-18a2cb59b045.jpg?v=1796294042) |
+
+| UTC 时间 | 操作与实测结果 |
+| --- | --- |
+| `10:32:31`、`10:32:53`、`10:34:12` | 三篇草稿写入成功，Admin 返回 `isPublished=false`。`10:36:09` 开始的复查确认 `/api/blog` 列表为空，三篇详情的 API 与页面均为 404。 |
+| `10:37:35` | 第 3 篇保持 `isPublished=false`，设置未来日期 `2026-12-04T10:37:26Z`。`10:37:39` 前确认列表仍为空，详情 API 与页面仍为 404。 |
+| 生效时间 `10:37:38`、`10:37:51`、`10:38:19` | 三篇发布成功。`10:38:54` 起检查列表、SSR、SEO、目录、商品及封面。首次分类请求部分出现 502，分类复测确认每个栏目各返回 1 篇。 |
+| `10:39:51` | 第 3 篇撤稿。`10:39:54` 前确认列表只剩 2 篇，第 3 篇详情 API 与 SSR 变为 404。 |
+| `10:41:17` | 第 3 篇按原发布日期恢复，`10:41:22` 前确认列表恢复 3 篇且详情再次返回 200。`10:42:10` 的 Admin 最终读取确认三个 `isPublished=true`，同时核对关联商品和两个 SEO 字段。 |
+
+### 阶段 3A：启用 Blog 与生产构建验收（2026-12-03）
+
+使用 Nitro `node-server` 产物在 `127.0.0.1:3010` 本地运行，canonical 域名配置为 `https://ozero.com`，关闭 preview 和 mock。请求访问真实 Shopify，英文 Blog 页面、首页、About、Winter Gloves 合集、`/product/1017` 和 Aramco Shenzhen 邀请页均返回 200。旧 PDP 故事区块未出现在 SSR HTML 中。列表和详情均带 `private, no-store`、正式域名 canonical、`BreadcrumbList` 与页脚入口。三篇详情另带 `BlogPosting`。
+
+- `/api/blog` 和 `/api/__sitemap__/blog` 返回 200，均为 `no-store`。列表返回 3 篇，每个栏目返回 1 篇，Sitemap 源仅返回 3 个 `/blog/{slug}`。
+- `/sitemap.xml` 返回 200，包含 `https://ozero.com/blog` 和首批 3 篇规范 URL。Sitemap 中没有 `/ja/blog`、`/ko/blog` 或 `/blogs/`，文章节点的 hreflang 只有 `en-US` 与 `x-default`。聚合响应为 `public, max-age=600, s-maxage=600, stale-while-revalidate=3600`。
+- `/api/shopify/predictive-search?q=glove` 在 `locale=en` 与 `locale=ja` 均返回 200，分别返回 3 篇 `journal` 文章和 0 篇文章。保留现有 `language` 参数优先级。
+- 原生 `journal` URL 301 重定向到本站详情，其他博客容器返回 404。`/ja/blog` 与 `/ko/blog` 返回 200 和 `X-Robots-Tag: noindex, follow`。
+
+2026-12-03 首次撤稿在 `13:28:49.724Z` 获 Admin 确认，`13:28:51.102Z` 的首次源响应仍返回 3 篇，恢复后 Admin 与源接口均确认 3 篇。复测中，Admin 在 `13:33:30.380Z` 确认撤稿，`13:33:31.418Z` 的首次 `/api/__sitemap__/blog` 响应只剩 2 篇，约 1.04 秒。预热的 `/sitemap.xml` 仍列出第 3 篇，响应 SHA-256 与撤稿前一致，`X-Sitemap-Cache-Duration: 600s`。Admin 于 `13:33:36.442Z` 确认按原发布日期恢复，首次源响应仍为 2 篇。`13:35:16Z` 的源接口复查返回 3 篇，`13:35:23Z` 的 Admin 复查确认三篇均已发布。两次即时读取的差异记录了 Shopify Storefront 同步延迟。
+
+Playwright Chromium 以真实接口覆盖 `1440×1000`、`768×1024` 和 `390×844`，每个视口检查首页、Blog 列表、3 篇详情、日文和韩文入口以及 `/product/1017`。首页在 hydration 后出现 3 篇文章。24 次页面检查均为 HTTP 200，记录到 0 个 console error、0 个 pageerror、0 个 5xx 和 0 个横向溢出。54 张 Blog 封面及关联商品图的原始域名均为 `cdn.shopify.com`，且 `naturalWidth > 0`。逐屏滚动后，首页桌面及平板和手机 PDP 的复测脚本对仍待加载的 lazy 图片显式触发下载，再等待全部 `img.complete` 并截图。
+
+本地证据目录为 `C:/Users/Ryo/AppData/Local/Temp/opencode/ozero-blog-prod-preview/`，包含 `prod-http.json`、`withdrawn-retry-http.json`、`restored-http.json`、`evidence.json`、各视口截图和构建日志。
+
+| 全量检查（Node 24.22.1 / pnpm 11.13.1） | 结果 |
+| --- | --- |
+| `pnpm test` | 320 个文件、2,203 项通过。 |
+| `pnpm test:deploy` | 15 项 Node 测试通过；Python 执行 37 项，其中 3 项由既有 Windows 平台条件跳过，其余 34 项通过。 |
+| `pnpm lint` | 0 错误，`boutique.vue` 中 3 处既有告警。 |
+| `pnpm typecheck` | 通过。 |
+| `pnpm i18n:check` | 退出码 1，全部 36 项均为 Aramco Shenzhen 页面及 `VipShell.vue` 的既有静态文案问题，与 `cbb4244` 基线逐项一致，Blog 新增 0 项。 |
+| `pnpm build:dev` | 生产预览的 Nitro `node-server` 构建通过。最终质量检查的日志为 `final-build.log`。 |
+| `git diff --check` | 通过。发布配置经 `git grep` 确认是 `BLOG_ENABLED = true`。 |
 
 ### 轻量 Journal 视觉调整
 
@@ -124,7 +162,7 @@ SSR 正文、title/description/canonical、封面 OG、BlogPosting、BreadcrumbL
 
 成功 SSR 的隔离工具为 `scripts/blog-ssr-smoke.mjs`，上游 fixture 位于 `scripts/testing/blog-shopify-fixture.mjs`。仅测试进程通过 `NODE_OPTIONS=--import=./scripts/testing/blog-shopify-fixture.mjs` 显式加载，并设置虚拟店铺 `blog-fixture.myshopify.com`、测试 token `fixture`、dev preview、useMock 和匹配的 site URL。它只拦截该虚拟 host，其他请求透传；正常运行不得加载此 preload。验证命令：`node scripts/blog-ssr-smoke.mjs --base http://localhost:3010 --site http://localhost:3010`。
 
-### 本地收尾验证
+### 阶段 2 之前的本地收尾验证
 
 | 检查 | 实测结果 |
 | --- | --- |

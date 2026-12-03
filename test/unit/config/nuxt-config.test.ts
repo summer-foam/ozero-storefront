@@ -33,7 +33,7 @@ async function loadConfig(siteUrl: string | undefined, nodeEnv: 'development' | 
       }
     }
     site: { url: string, indexable: boolean }
-    sitemap: { sitemaps: false, sources: unknown[] }
+    sitemap: { sitemaps: false, sources: unknown[], exclude: string[] }
   }
 }
 
@@ -145,7 +145,9 @@ describe('production deployment origin configuration', () => {
       ['/api/__sitemap__/urls', { timeout: 60000 }],
       ['/api/__sitemap__/blog', { timeout: 60000 }],
     ])
-    expect(config.sitemap.exclude).toEqual(expect.arrayContaining(['/blog/**', '/*/blog/**', '/blogs/**']))
+    expect(config.sitemap.exclude).toEqual(expect.arrayContaining(['/*/blog', '/*/blog/**', '/blogs', '/blogs/**', '/*/blogs', '/*/blogs/**']))
+    expect(config.sitemap.exclude).not.toContain('/blog')
+    expect(config.sitemap.exclude).not.toContain('/blog/**')
   })
 
   it.each([

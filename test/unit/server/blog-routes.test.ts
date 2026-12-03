@@ -31,7 +31,7 @@ function loadRoute(file: string, dev: boolean): h3.EventHandler {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText
   const imports: Record<string, unknown> = {
-    '~~/config/blog': { isBlogAccessible: (dev: boolean, preview: unknown) => state.enabled || realIsBlogAccessible(dev, preview) },
+    '~~/config/blog': { isBlogAccessible: (dev: boolean, preview: unknown) => realIsBlogAccessible(dev, preview, state.enabled) },
     '~~/services/shopify/blog': { fetchBlogPage, fetchBlogPost },
     '~~/server/utils/shopify/blog': { parseBlogQuery },
     '~~/services/shopify/storefront.client': { createConfiguredStorefrontGraphqlClient: createClient, ShopifyConfigurationError },

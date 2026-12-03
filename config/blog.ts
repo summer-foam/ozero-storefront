@@ -1,14 +1,18 @@
-// Temporary storefront pause. Re-enable only when blog content is ready to publish.
-export const BLOG_ENABLED = false
+// The Shopify journal is publicly available on the storefront.
+export const BLOG_ENABLED = true
 
 // Native Shopify URLs and translated entry pages are never canonical articles.
-export const BLOG_SITEMAP_EXCLUDES = [
-  '/*/blog', '/*/blog/**', '/blogs', '/blogs/**', '/*/blogs', '/*/blogs/**',
-  ...(!BLOG_ENABLED ? ['/blog', '/blog/**'] : []),
-]
+export function blogSitemapExcludes(enabled = BLOG_ENABLED): string[] {
+  return [
+    '/*/blog', '/*/blog/**', '/blogs', '/blogs/**', '/*/blogs', '/*/blogs/**',
+    ...(!enabled ? ['/blog', '/blog/**'] : []),
+  ]
+}
 
-export function isBlogAccessible(dev: boolean, preview: unknown): boolean {
-  return BLOG_ENABLED || (dev && (preview === true || preview === 'true'))
+export const BLOG_SITEMAP_EXCLUDES = blogSitemapExcludes()
+
+export function isBlogAccessible(dev: boolean, preview: unknown, enabled = BLOG_ENABLED): boolean {
+  return enabled || (dev && (preview === true || preview === 'true'))
 }
 
 /** Recognize local and absolute blog URLs, including Shopify and locale prefixes. */

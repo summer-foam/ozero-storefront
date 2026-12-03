@@ -68,7 +68,7 @@ describe('useSiteChrome', () => {
     expect(chrome.newsletterPromotion.value.offer.code).toBe('WELCOME10')
   })
 
-  it('hides Shopify blog links under the disabled release flag and keeps the rest of the menu', async () => {
+  it('keeps Shopify blog links in the menu, footer, and announcements when published', async () => {
     const blog = { id: 'blog', label: 'Blog', to: '/ja/blogs/news', external: false, children: [], accent: false }
     const shop = { id: 'shop', label: 'Shop', to: '/collections/all', external: false, children: [blog], accent: false }
     siteChromeMocks.getShopifySiteChrome.mockResolvedValue({
@@ -76,12 +76,11 @@ describe('useSiteChrome', () => {
       headerLinks: [blog, shop],
       footerGroups: [{ id: 'blog', title: 'Blog', links: [blog] }],
     })
-    const hidden = await useSiteChrome()
+    const chrome = await useSiteChrome()
 
-    expect(hidden.announcements.value).toEqual([])
-    expect(hidden.headerLinks.value).toEqual([{ ...shop, children: [] }])
-    expect(hidden.footerGroups.value).toEqual([])
-
+    expect(chrome.announcements.value).toEqual([{ id: 'blog', text: 'Read more', subText: '', textColor: '', cta: { to: '/blog', external: false } }])
+    expect(chrome.headerLinks.value).toEqual([blog, shop])
+    expect(chrome.footerGroups.value).toEqual([{ id: 'blog', title: 'Blog', links: [blog] }])
   })
 
   it('falls back per section when Shopify returns empty content', async () => {
@@ -95,9 +94,11 @@ describe('useSiteChrome', () => {
 
     const chrome = await useSiteChrome()
 
-    expect(chrome.announcements.value.map(item => item.id)).toEqual(['returns'])
+    expect(chrome.announcements.value.map(item => item.id)).toEqual(['social', 'returns'])
     expect(chrome.headerLinks.value.map(({ label, to }) => [label, to])).toEqual(fallbackHeaderLinks)
     expect(chrome.footerGroups.value.map(group => group.title)).toEqual(['Shop', 'Help', 'Company'])
+    expect(chrome.footerGroups.value.flatMap(group => group.links).some(item => item.to === '/blog')).toBe(true)
+    expect(chrome.announcements.value.some(item => item.cta?.to === '/blog')).toBe(true)
     expect(chrome.socialLinks.value.length).toBeGreaterThan(0)
   })
 
@@ -107,14 +108,14 @@ describe('useSiteChrome', () => {
 
     const chrome = await useSiteChrome()
 
-    expect(chrome.announcements.value.map(item => item.id)).toEqual(['returns'])
+    expect(chrome.announcements.value.map(item => item.id)).toEqual(['social', 'returns'])
     expect(chrome.headerLinks.value.map(({ label, to }) => [label, to])).toEqual(fallbackHeaderLinks)
     expect(chrome.footerGroups.value).not.toHaveLength(0)
     expect(chrome.socialLinks.value.length).toBeGreaterThan(0)
     expect(chrome.newsletterPromotion.value.enabled).toBe(false)
     expect(chrome.headerLinks.value.some(item => item.to === '/blog')).toBe(false)
-    expect(chrome.footerGroups.value.flatMap(group => group.links).some(item => item.to === '/blog')).toBe(false)
-    expect(chrome.announcements.value.some(item => item.cta?.to === '/blog')).toBe(false)
+    expect(chrome.footerGroups.value.flatMap(group => group.links).some(item => item.to === '/blog')).toBe(true)
+    expect(chrome.announcements.value.some(item => item.cta?.to === '/blog')).toBe(true)
     expect(chrome.error.value?.message).toBe('Shopify unavailable')
   })
 })
