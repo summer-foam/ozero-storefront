@@ -1,7 +1,8 @@
-import { BLOG_ENABLED, isBlogUrl } from '~~/config/blog'
+import { isBlogAccessible, isBlogUrl } from '~~/config/blog'
 
 export default defineNuxtRouteMiddleware(to => {
-  if (!BLOG_ENABLED && isBlogUrl(to.path)) {
+  if (!isBlogUrl(to.path)) return
+  if (!isBlogAccessible(import.meta.dev, useRuntimeConfig().public.blogPreview)) {
     throw createError({ statusCode: 404, statusMessage: 'Page not found' })
   }
 })

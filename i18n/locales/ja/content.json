@@ -1,5 +1,19 @@
 {
   "content": {
+    "blog": {
+      "notFound": "記事が見つかりません",
+      "notFoundDescription": "この記事は現在ご覧いただけないか、公開が終了しています。",
+      "unavailable": "記事を一時的に表示できません",
+      "backToJournal": "記事一覧に戻る",
+      "title": "OZERO ジャーナル", "categoryNav": "記事カテゴリー", "paginationNav": "記事のページ切替", "breadcrumb": "パンくずリスト",
+      "intro": "OZEROグローブの選び方、使い方、お手入れをご紹介します。",
+      "englishNotice": "現在、記事は英語でご覧いただけます。", "readEnglish": "英語で読む",
+      "all": "すべての記事", "empty": "現在、表示できる記事はありません。",
+      "previous": "前の記事一覧", "next": "次の記事一覧", "readingTime": "読了時間：約{minutes}分",
+      "products": "関連商品", "viewProduct": "商品を見る", "related": "関連記事",
+      "share": "記事のリンクをコピー", "copied": "コピーしました", "copyFailed": "ブラウザのアドレスバーからリンクをコピーしてください。",
+      "categories": { "buying-guides": "選び方ガイド", "care": "お手入れ", "stories": "ストーリー" }
+    },
     "turnstilePrivacy": {
       "title": "Cloudflare Turnstile について",
       "description": "当社は、ログイン、アカウント登録、ニュースレター購読のフォームを自動化された不正利用から保護するため、Cloudflare Turnstile を使用しています。Turnstile は、IP アドレスやブラウザ情報などの技術的なシグナルを処理し、人間の訪問者とボットを区別するとともに、ボット検出を改善します。Cloudflare による情報の処理について詳しくは、Cloudflare Turnstile プライバシー補足条項をご覧ください。",

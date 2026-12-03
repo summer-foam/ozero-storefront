@@ -117,6 +117,12 @@ export default defineNuxtConfig({
     ...publicHtmlRouteRules,
     ...privatePageRouteRules,
     ...productPageRouteRules,
+    '/blog': { headers: { 'Cache-Control': privateNoStoreCacheControl } },
+    '/blog/**': { headers: { 'Cache-Control': privateNoStoreCacheControl } },
+    '/ja/blog': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
+    '/ja/blog/**': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
+    '/ko/blog': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
+    '/ko/blog/**': { headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, follow' } },
     '/api/**': { robots: false, headers: { 'Cache-Control': privateNoStoreCacheControl, 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } },
     '/collections': { redirect: { to: '/', statusCode: 301 } },
     '/collections/': { redirect: { to: '/', statusCode: 301 } },
@@ -164,6 +170,7 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
+    blogHandle: 'journal',
     seventeenTrack: {
       apiKey: '',
       carrierCodes: '',
@@ -233,6 +240,7 @@ export default defineNuxtConfig({
     accountOrdersManualFulfillmentVerified: false,
     shopify: shopifyRuntime,
     public: {
+      blogPreview: false,
       guestOrderCaptchaProvider,
       contactCaptchaProvider,
       newsletterCaptchaProvider,
@@ -311,7 +319,7 @@ export default defineNuxtConfig({
     // the dynamic server source currently enumerates product detail URLs.
     urls: [...collectionSitemapUrls, ...rankedProductSitemapUrls],
     // A cold Shopify snapshot may need several cursor pages in each market.
-    sources: [['/api/__sitemap__/urls', { timeout: 60000 }]],
+    sources: [['/api/__sitemap__/urls', { timeout: 60000 }], ['/api/__sitemap__/blog', { timeout: 60000 }]],
   },
   ogImage: {
     enabled: false

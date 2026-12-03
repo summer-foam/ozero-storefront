@@ -146,7 +146,6 @@ describe('production deployment origin configuration', () => {
     '/ja',
     '/collections/**',
     '/ko/search/**',
-    '/blog/**',
     '/ja/policies/**',
     '/contact',
   ])('allows only reviewed public HTML routes to be cached at the edge for five minutes: %s', async (route) => {
@@ -158,6 +157,12 @@ describe('production deployment origin configuration', () => {
   })
 
   it.each([
+    '/blog',
+    '/blog/**',
+    '/ja/blog',
+    '/ja/blog/**',
+    '/ko/blog',
+    '/ko/blog/**',
     '/product/**',
     '/ja/product/**',
     '/cart/**',

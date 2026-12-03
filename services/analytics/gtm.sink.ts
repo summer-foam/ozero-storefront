@@ -1,8 +1,8 @@
 import type { Ga4Event } from '../../types/analytics'
-import { ECOMMERCE_EVENTS } from '../adapters/ga4.adapter'
+import { BLOG_EVENTS, ECOMMERCE_EVENTS } from '../adapters/ga4.adapter'
 
 const ALLOWED = new Set([
-  'page_view', 'search', ...ECOMMERCE_EVENTS,
+  'page_view', 'search', ...ECOMMERCE_EVENTS, ...BLOG_EVENTS,
   'newsletter_popup_view', 'newsletter_popup_close', 'newsletter_popup_submit',
   'newsletter_popup_success', 'newsletter_popup_error', 'newsletter_coupon_copy',
 ])

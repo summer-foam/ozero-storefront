@@ -12,6 +12,9 @@ export interface AnalyticsSink {
 /** Canonical storefront event names. Extend as new events are wired. */
 export const AnalyticsEvents = {
   VIEW_PRODUCT: 'view_item',
+  VIEW_ARTICLE: 'view_article',
+  SELECT_ARTICLE_PRODUCT: 'select_article_product',
+  SELECT_RELATED_ARTICLE: 'select_related_article',
 } as const
 
 export interface AnalyticsItem {
@@ -54,7 +57,15 @@ export type GoogleConsent = Record<'analytics_storage' | 'ad_storage' | 'ad_user
 export interface Ga4Event { name: string; params: Record<string, unknown> }
 export interface EcommercePayload { currency: string; items: AnalyticsItem[]; cartSurface?: 'page' | 'drawer' }
 export interface NewsletterEventPayload { trigger?: 'delay' | 'exit_intent' | 'manual' | null; offerCode?: string; offerLabel?: string }
+export interface ArticleEventPayload {
+  articleSlug: string
+  articleId?: string
+  category?: 'buying-guides' | 'care' | 'stories'
+}
 export interface AnalyticsEventMap {
+  view_article: ArticleEventPayload
+  select_article_product: ArticleEventPayload & { productId: string }
+  select_related_article: ArticleEventPayload & { relatedArticleSlug: string }
   page_view: Record<string, never>
   view_item: EcommercePayload
   view_item_list: EcommercePayload

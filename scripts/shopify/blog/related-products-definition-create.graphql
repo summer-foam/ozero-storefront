@@ -1,0 +1,6 @@
+mutation CreateArticleRelatedProductsDefinition($definition: MetafieldDefinitionInput!) {
+  metafieldDefinitionCreate(definition: $definition) {
+    createdDefinition { id namespace key ownerType type { name } access { storefront } }
+    userErrors { field message }
+  }
+}

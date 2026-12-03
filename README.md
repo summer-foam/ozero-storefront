@@ -32,7 +32,9 @@ PDP 的 You May Also Like 推荐商品图及颜色替换图也采用等比完整
 
 商品页 **Size Chart** 弹窗和独立 **[Size Guide](docs/size-guide.md)** 页面（`/size-guide`，面包屑为 Home → FAQ → What size am I?）共用 Shopify Metaobject `ozero_size_guide_row` 中的儿童／女款／男款身高体重尺码表（初始数据来自 OZERO 提供的原图），支持公制与英制切换、移动端布局和本地化文案。关闭按钮已修复为桌面／手机右上角定位，并增加浏览器位置与关闭交互回归脚本。数据来源、维护位置与验证方式见文档。
 
-Blog 暂时关闭：隐藏全站博客入口、首页文章区和 PDP 故事区块，博客列表及文章地址返回 404。恢复开关与验证方式见 [Blog 暂时隐藏](docs/blog-visibility.md)。
+Blog 正式发布开关仍关闭：新版本接入 Shopify 文章列表、正文、栏目分页、关联商品和 SEO，采用适合少量常青内容的轻量 Journal 排版，等待真实店铺内容联调后开启。开发预览、内容配置与验收见 [Blog V1 方案](docs/blog-v1-plan.md)，正式显隐规则见 [Blog 暂时隐藏](docs/blog-visibility.md)。
+
+运营撰稿、Shopify 字段填写、封面与正文素材、关联商品及发布检查，见 [Blog 编写与素材指南](docs/blog-editorial-guide.md)，含可复制的选题 brief 和英文正文模板。
 
 搜索框热门词已接入 Shopify 商店字段 `custom.popular_search_terms`，后台维护有序英文词表，搜索抽屉和搜索页同步展示。配置入口、缓存及验证记录见 [Shopify 热门搜索词](docs/shopify-search-terms.md)。
 
@@ -52,7 +54,7 @@ OZERO 海外 DTC 独立站前端项目，基于 Nuxt 4 构建。
 
 会员附属功能已补齐：`/account/history` 跨设备同步最近 50 件浏览商品，支持删除和清空；`/account/reviews` 查看本人 Judge.me 评价及状态，并从本人已付款订单提交评价，包含持久化防重复保护。“我的优惠券”不在本次范围。部署所需的客户字段定义、账本目录和验收记录见 [会员浏览记录与我的评价](docs/shopify-member-extras.md)。
 
-第二期计划单独开发独立 Blog/内容后端。第一期前端已经通过 `provider / api / adapter / types` 分层预留替换空间，后续切换 Blog 数据源时尽量不影响页面和组件。
+Blog 采用 Shopify Blog + Nuxt，通过 `provider / api / adapter / types` 保留数据源替换能力。第一版范围、内容字段、发布与验收规则见 [Blog V1 方案](docs/blog-v1-plan.md)。
 
 ## 目录
 
@@ -821,13 +823,13 @@ pnpm preview
 - Review 模块
 - Filter / Sort
 - Newsletter（订阅折扣弹窗 1.0 范围见 [`docs/newsletter-discount-popup.md`](docs/newsletter-discount-popup.md)）
-- 使用现有后端接口展示 Blog 列表和详情
+- 从 Shopify `journal` 读取已发布文章，提供 Nuxt Blog 列表和详情。正式开放前完成内容审核与真实店铺联调。见 [Blog V1 方案](docs/blog-v1-plan.md)。
 - 推荐商品
 - 基础埋点封装
 
 ### P2 后续规划
 
-- 独立 Blog 后端
+- Blog 文章翻译发布与 Nuxt 草稿预览
 - 日/韩长篇文案母语校对与动态内容多语言 API
 - 未来经业务确认后扩展本地币种（首期 US / KR / JP 均为 USD）
 - Gift Guide
@@ -871,7 +873,7 @@ Nuxt 原生 `$fetch`、`useFetch`、`useAsyncData` 已经覆盖当前需求，�
 
 ### 为什么 Blog 还要加 provider？
 
-第一期 Blog 先适配现有后端，第二期会单独开发 Blog 后端。provider 层可以降低二期替换数据源时的改动范围。
+Blog V1 由运营在 Shopify 管理英文文章，Nuxt 通过服务端读取 `journal` 内容。provider 层为页面提供稳定的文章模型，后续可在这条链路上扩展翻译发布与草稿预览。见 [Blog V1 方案](docs/blog-v1-plan.md)。
 
 ### 开发环境如何避免 Google fonts/icons metadata 超时？
 

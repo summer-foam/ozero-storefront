@@ -1,5 +1,19 @@
 {
   "content": {
+    "blog": {
+      "notFound": "Article not found",
+      "notFoundDescription": "This article is unavailable or is no longer published.",
+      "unavailable": "Article temporarily unavailable",
+      "backToJournal": "Back to the journal",
+      "title": "OZERO Journal", "categoryNav": "Article categories", "paginationNav": "Article pagination", "breadcrumb": "Breadcrumb",
+      "intro": "Practical guides to choosing, using and caring for your OZERO gloves.",
+      "englishNotice": "Our journal is currently available in English.", "readEnglish": "Read in English",
+      "all": "All articles", "empty": "No articles to show here yet.",
+      "previous": "Previous articles", "next": "Next articles", "readingTime": "{minutes} min read",
+      "products": "Explore the gear", "viewProduct": "View product", "related": "Keep reading",
+      "share": "Copy article link", "copied": "Link copied", "copyFailed": "Please copy the link from your browser address bar.",
+      "categories": { "buying-guides": "Buying guides", "care": "Care & maintenance", "stories": "Stories" }
+    },
     "turnstilePrivacy": {
       "title": "Cloudflare Turnstile",
       "description": "We use Cloudflare Turnstile to protect our sign-in, registration and newsletter forms from automated abuse. Turnstile processes technical signals, including IP address and browser information, to distinguish human visitors from bots and improve bot detection. For details about Cloudflare's processing, see the Cloudflare Turnstile Privacy Addendum.",
