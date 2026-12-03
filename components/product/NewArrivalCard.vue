@@ -2,7 +2,7 @@
   <NuxtLinkLocale class="group block w-[72vw] flex-none snap-start sm:w-72 lg:w-auto" :to="`/product/${product.slug}`" @click="select">
     <div
       ref="analyticsElement"
-      class="relative aspect-[4/5] overflow-hidden bg-neutral-100"
+      class="relative aspect-[4/5] overflow-hidden bg-white"
       :class="elevated ? 'rounded-lg shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:-translate-y-1' : ''"
     >
       <span
