@@ -1,15 +1,31 @@
 import sanitizeHtml from 'sanitize-html'
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5'
-import type { BlogCategory, BlogNode, JournalPost } from '~~/types/blog'
+import type { BlogCategory, BlogNode, BlogRelatedProductPrice, JournalPost } from '~~/types/blog'
 import { VIP_PRIVATE_PRODUCT_HANDLES } from '~~/config/vip-campaign'
 import { isSafeBlogAnchor } from '~~/utils/blog-anchor'
+
+interface ShopifyRelatedProductMoney {
+  amount?: unknown
+  currencyCode?: unknown
+}
+
+interface ShopifyRelatedProduct {
+  id: string
+  handle: string
+  title: string
+  featuredImage?: { url: string } | null
+  priceRange?: {
+    minVariantPrice?: ShopifyRelatedProductMoney | null
+    maxVariantPrice?: ShopifyRelatedProductMoney | null
+  } | null
+}
 
 export interface ShopifyArticle {
   id: string; handle: string; title: string; contentHtml: string; excerpt?: string | null
   publishedAt: string; tags: string[]; authorV2?: { name: string } | null
   image?: { url: string; altText?: string | null } | null
   seo?: { title?: string | null; description?: string | null } | null
-  relatedProducts?: { references?: { nodes: Array<{ id: string; handle: string; title: string; featuredImage?: { url: string } | null }> } } | null
+  relatedProducts?: { references?: { nodes: ShopifyRelatedProduct[] } } | null
 }
 export const BLOG_CATEGORIES: BlogCategory[] = ['buying-guides', 'care', 'stories']
 const MAX_CONTENT_HTML_BYTES = 1024 * 1024
@@ -114,11 +130,36 @@ export function mapShopifyArticle(raw: ShopifyArticle, hosts: string[] = [], blo
   }
 }
 
+function mapRelatedProductMoney(value: ShopifyRelatedProductMoney | null | undefined): BlogRelatedProductPrice | undefined {
+  const { amount, currencyCode } = value ?? {}
+  if (typeof currencyCode !== 'string' || !/^[A-Z]{3}$/i.test(currencyCode)) return
+  let parsedAmount: number
+  if (typeof amount === 'string') {
+    const decimal = amount.trim()
+    if (!/^\d+(?:\.\d+)?$/.test(decimal)) return
+    parsedAmount = Number(decimal)
+  } else if (typeof amount === 'number') {
+    parsedAmount = amount
+  } else {
+    return
+  }
+  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return
+  return { amount: parsedAmount, currencyCode: currencyCode.toUpperCase() }
+}
+
 export function mapRelatedProducts(value: ShopifyArticle['relatedProducts']): JournalPost['products'] {
   const nodes = value?.references?.nodes
   if (!Array.isArray(nodes)) return []
   return nodes.filter(item => item && typeof item.id === 'string' && item.id.trim() && typeof item.handle === 'string'
     && /^[a-z0-9][a-z0-9-]*$/i.test(item.handle) && typeof item.title === 'string' && item.title.trim()
     && !VIP_PRIVATE_PRODUCT_HANDLES.some(handle => handle === item.handle.toLowerCase()))
-    .slice(0, 4).map(item => ({ id: item.id, slug: item.handle, title: item.title, image: imageUrl(item.featuredImage?.url) }))
+    .slice(0, 4).map((item) => {
+      const product = { id: item.id, slug: item.handle, title: item.title, image: imageUrl(item.featuredImage?.url) }
+      const min = mapRelatedProductMoney(item.priceRange?.minVariantPrice)
+      if (!min) return product
+
+      const max = mapRelatedProductMoney(item.priceRange?.maxVariantPrice)
+      const hasRange = max?.currencyCode === min.currencyCode && max.amount > min.amount
+      return { ...product, price: { ...min, hasRange } }
+    })
 }

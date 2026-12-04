@@ -6,7 +6,7 @@ OZERO 海外 DTC 独立站前端项目，基于 **Nuxt 4** 构建。使用 **Sho
 
 Blog V1 发布开关已开启，接入 Shopify `journal` 的首批 3 篇英文文章，支持列表、栏目分页、正文、关联商品和 SEO。验收记录与发布开关说明见 [Blog V1 方案](docs/blog-v1-plan.md) 和 [Blog 发布与撤稿](docs/blog-visibility.md)。
 
-运营撰稿、Shopify 字段填写、封面与正文素材、关联商品及发布检查见 [Blog 编写与素材指南](docs/blog-editorial-guide.md)，含可复制的选题 brief 和英文正文模板。
+日常 Shopify 后台发文、配图、挂商品、定时与撤稿步骤见 [OZERO Journal 运营操作手册](docs/blog-operations-guide.md)；选题 brief、英文写作与素材规范见 [Blog 编写与素材指南](docs/blog-editorial-guide.md)。
 
 ## 目录
 

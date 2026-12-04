@@ -13,7 +13,7 @@
       "englishNotice": "現在、記事は英語でご覧いただけます。", "readEnglish": "英語で読む",
       "all": "すべての記事", "empty": "現在、表示できる記事はありません。",
       "previous": "前の記事一覧", "next": "次の記事一覧", "readingTime": "読了時間：約{minutes}分",
-      "products": "関連商品", "viewProduct": "商品を見る", "related": "関連記事",
+      "products": "関連商品", "viewProduct": "商品を見る", "priceFrom": "{price}〜", "related": "関連記事",
       "share": "記事のリンクをコピー", "copied": "コピーしました", "copyFailed": "ブラウザのアドレスバーからリンクをコピーしてください。",
       "categories": { "buying-guides": "選び方ガイド", "care": "お手入れ", "stories": "ストーリー" }
     },

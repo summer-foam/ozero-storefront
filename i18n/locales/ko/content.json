@@ -13,7 +13,7 @@
       "englishNotice": "현재 저널은 영어로 제공됩니다.", "readEnglish": "영어로 읽기",
       "all": "전체 글", "empty": "현재 표시할 글이 없습니다.",
       "previous": "이전 글 목록", "next": "다음 글 목록", "readingTime": "읽는 시간 {minutes}분",
-      "products": "관련 제품", "viewProduct": "제품 보기", "related": "관련 글",
+      "products": "관련 제품", "viewProduct": "제품 보기", "priceFrom": "{price}~", "related": "관련 글",
       "share": "링크 복사", "copied": "복사 완료", "copyFailed": "브라우저 주소창에서 링크를 복사해 주세요.",
       "categories": { "buying-guides": "구매 가이드", "care": "관리 방법", "stories": "이야기" }
     },

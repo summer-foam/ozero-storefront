@@ -21,7 +21,10 @@ export const BLOG_DETAIL_QUERY = `query JournalArticle($handle: String!, $slug: 
 }`
 export const BLOG_RELATED_PRODUCTS_QUERY = `query JournalArticleProducts($handle: String!, $slug: String!) @inContext(country: US, language: EN) {
   blog(handle: $handle) { articleByHandle(handle: $slug) {
-    relatedProducts: metafield(namespace: "custom", key: "related_products") { references(first: 4) { nodes { ... on Product { id handle title featuredImage { url } } } } }
+    relatedProducts: metafield(namespace: "custom", key: "related_products") { references(first: 4) { nodes { ... on Product {
+      id handle title featuredImage { url }
+      priceRange { minVariantPrice { amount currencyCode } maxVariantPrice { amount currencyCode } }
+    } } } }
   } }
 }`
 function assertBlog(result: unknown): asserts result is { blog: Record<string, unknown> } {

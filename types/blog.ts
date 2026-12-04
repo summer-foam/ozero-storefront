@@ -14,6 +14,18 @@ export interface BlogPost extends BlogPostSummary {
 export type BlogCategory = 'buying-guides' | 'care' | 'stories'
 export interface BlogQuery { category?: BlogCategory; after?: string; before?: string }
 export interface BlogNode { tag: string; text?: string; attrs?: Record<string, string>; children?: BlogNode[] }
+export interface BlogRelatedProductPrice {
+  amount: number
+  currencyCode: string
+  hasRange?: boolean
+}
+export interface BlogRelatedProduct {
+  id: string
+  slug: string
+  title: string
+  image?: string
+  price?: BlogRelatedProductPrice
+}
 export interface JournalPost extends BlogPostSummary {
   excerpt: string
   category: BlogCategory
@@ -24,7 +36,7 @@ export interface JournalPost extends BlogPostSummary {
   body: BlogNode[]
   contents: Array<{ id: string; title: string }>
   readingMinutes: number
-  products: Array<{ id: string; slug: string; title: string; image?: string }>
+  products: BlogRelatedProduct[]
 }
 export interface BlogPage {
   posts: BlogPostSummary[]

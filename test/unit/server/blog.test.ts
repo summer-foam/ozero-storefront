@@ -49,6 +49,7 @@ describe('blog request contract', () => {
     }
     await fetchBlogPage({ query }, 'journal', {})
     expect(query.mock.lastCall?.[1].query).toBeNull()
+    expect(query.mock.lastCall?.[0]).toMatch(/sortKey: PUBLISHED_AT, reverse: true/)
   })
   it('does not disguise upstream failures or broken pagination as empty results', async () => {
     await expect(fetchBlogPage({ query: vi.fn().mockRejectedValue(new Error('outage')) }, 'journal', {})).rejects.toThrow('outage')
@@ -79,6 +80,22 @@ describe('blog request contract', () => {
     expect(query.mock.calls[0]?.[2]).toEqual({ timeoutMs: 10_000 })
     expect(query.mock.calls[1]?.[2]).toEqual({ timeoutMs: 5000 })
     expect(warn).toHaveBeenCalledExactlyOnceWith('[blog] Related products unavailable; serving article without recommendations')
+  })
+  it('fetches both current variant price bounds in the US Storefront context', async () => {
+    const relatedProducts = { references: { nodes: [{
+      id: 'p1', handle: 'glove', title: 'Glove', priceRange: {
+        minVariantPrice: { amount: '29.99', currencyCode: 'USD' },
+        maxVariantPrice: { amount: '39.99', currencyCode: 'USD' },
+      },
+    }] } }
+    const query = vi.fn()
+      .mockResolvedValueOnce({ blog: { articleByHandle: article } })
+      .mockResolvedValueOnce({ blog: { articleByHandle: { relatedProducts } } })
+    const post = await fetchBlogPost({ query }, 'journal', 'care')
+    const relatedQuery = query.mock.calls[1]?.[0]
+    expect(relatedQuery).toContain('@inContext(country: US, language: EN)')
+    expect(relatedQuery).toMatch(/priceRange\s*\{\s*minVariantPrice\s*\{\s*amount\s+currencyCode\s*\}\s*maxVariantPrice\s*\{\s*amount\s+currencyCode\s*\}\s*\}/)
+    expect(post?.products[0]?.price).toEqual({ amount: 29.99, currencyCode: 'USD', hasRange: true })
   })
   it('checks every pagination field and rejects malformed list nodes', async () => {
     for (const page of [{ ...pageInfo, hasPreviousPage: undefined }, { ...pageInfo, startCursor: undefined }, { ...pageInfo, endCursor: 4 }, { ...pageInfo, endCursor: 'bad\u007f' }, { ...pageInfo, hasPreviousPage: true }, { ...pageInfo, hasNextPage: true }]) {

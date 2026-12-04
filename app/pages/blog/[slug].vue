@@ -36,9 +36,12 @@
         <h2 class="text-2xl font-medium tracking-tight">{{ $t('content.blog.products') }}</h2>
         <div class="mt-6 grid gap-6" :class="articleProducts.length === 1 ? 'max-w-sm' : articleProducts.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'">
           <NuxtLink v-for="product in articleProducts" :key="product.id" :to="`/product/${product.slug}`" class="group grid grid-cols-[112px_minmax(0,1fr)] items-center gap-x-5 focus-visible:outline-2 focus-visible:outline-offset-4 sm:block" @click="selectArticleProduct(product.id)">
-            <NuxtImg v-if="product.image" :src="product.image" alt="" class="row-span-2 aspect-square w-full bg-neutral-100 object-contain" sizes="sm:112px md:240px" loading="lazy" />
-            <h3 class="font-medium group-hover:underline sm:mt-4" :class="!product.image ? 'col-span-2' : ''">{{ product.title }}</h3>
-            <p class="mt-2 text-sm underline underline-offset-4" :class="!product.image ? 'col-span-2' : ''">{{ $t('content.blog.viewProduct') }}</p>
+            <NuxtImg v-if="product.image" :src="product.image" alt="" class="aspect-square w-full bg-neutral-100 object-contain" sizes="sm:112px md:240px" loading="lazy" />
+            <div class="min-w-0" :class="product.image ? 'sm:mt-4' : 'col-span-2'">
+              <h3 class="font-medium group-hover:underline">{{ product.title }}</h3>
+              <p v-if="product.priceLabel" class="mt-1.5 text-sm font-medium text-neutral-900">{{ product.priceLabel }}</p>
+              <p class="mt-2 text-sm underline underline-offset-4">{{ $t('content.blog.viewProduct') }}</p>
+            </div>
           </NuxtLink>
         </div>
       </section>
@@ -51,6 +54,9 @@
 </template>
 
 <script setup lang="ts">
+import { selectRelatedArticles } from '~~/utils/blog-related'
+import { formatPrice } from '~~/utils/price'
+
 const route = useRoute()
 const { locale, t } = useI18n()
 const runtime = useRuntimeConfig()
@@ -59,7 +65,13 @@ const { data, error, status, refresh } = await useBlogPost(slug)
 // A previous successful response must never survive a failed slug transition.
 const post = computed(() => locale.value === 'en' && status.value === 'success' && !error.value && data.value?.slug === slug.value ? data.value : null)
 // Keep the publisher's order while limiting the reading page to a small gear edit.
-const articleProducts = computed(() => post.value?.products.slice(0, 3) ?? [])
+const articleProducts = computed(() => post.value?.products.slice(0, 3).map((product) => {
+  const price = product.price
+  if (price?.currencyCode !== 'USD') return { ...product, priceLabel: '' }
+
+  const formatted = formatPrice(price.amount, price.currencyCode, { locale: 'en-US' })
+  return { ...product, priceLabel: price.hasRange ? t('content.blog.priceFrom', { price: formatted }) : formatted }
+}) ?? [])
 const { selectArticleProduct, selectRelatedArticle } = useAnalyticsBlog({
   article: () => post.value,
   slug: () => String(route.params.slug ?? ''),
@@ -68,7 +80,15 @@ const { selectArticleProduct, selectRelatedArticle } = useAnalyticsBlog({
 const isNotFound = computed(() => error.value?.statusCode === 404 || (!error.value && status.value === 'success' && !post.value))
 if (import.meta.server && locale.value === 'en' && !post.value) setResponseStatus(error.value?.statusCode || (isNotFound.value ? 404 : 502))
 const { data: relatedPage, status: relatedStatus } = useBlogPosts(() => post.value ? { category: post.value.category } : {}, { clientOnly: true, enabled: () => Boolean(post.value), key: 'related-blog' })
-const related = computed(() => relatedStatus.value === 'success' ? (relatedPage.value?.posts ?? []).filter(item => item.slug !== slug.value).slice(0, 3) : [])
+const relatedLimit = 3
+const sameCategoryRelated = computed(() => post.value && relatedStatus.value === 'success'
+  ? selectRelatedArticles(slug.value, relatedPage.value?.posts, undefined, relatedLimit)
+  : [])
+const needsFallbackRelated = computed(() => Boolean(post.value) && relatedStatus.value === 'success' && sameCategoryRelated.value.length < relatedLimit)
+const { data: fallbackRelatedPage, status: fallbackRelatedStatus } = useBlogPosts({}, { clientOnly: true, enabled: needsFallbackRelated, key: 'related-blog-fallback' })
+const related = computed(() => needsFallbackRelated.value && fallbackRelatedStatus.value === 'success'
+  ? selectRelatedArticles(slug.value, sameCategoryRelated.value, fallbackRelatedPage.value?.posts, relatedLimit)
+  : sameCategoryRelated.value)
 const formattedDate = computed(() => post.value ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(post.value.publishedAt)) : '')
 const canonical = computed(() => new URL(`/blog/${slug.value}`, runtime.public.siteUrl).href)
 const copied = ref(false)
