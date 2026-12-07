@@ -19,3 +19,5 @@
 后续还需用真实 Shopify 商品样本解除电商门禁并完成真实订单 purchase/退款/跨域验收；Google Ads AW ID 和可用 Ads 项目仍未提供，当前未增加 Ads 标签。Nuxt 不发送 purchase，购买继续由 Shopify 官方应用负责。
 
 行为热力图与轨迹回放通过 GTM 社区模板库的 **Microsoft Clarity - Official**（Project ID：`zm1lkud81z`）接入（复用现有 `CE - ozero_analytics_ready` 触发器与 `analytics_storage` 同意门控，不手改 `ozero-test-container.json`），详见 [Microsoft Clarity 接入指南](../microsoft-clarity.md)。
+
+2026-12-07 补齐：**AppLovin Ads (Axon) Pixel** 已发布至容器 `GTM-NC2VH8NF` **版本 10（`Remove legacy AppLovin tags`）**（基于版本 9 `AppLovin Axon Pixel` 清理了 v5–v8 的 5 个旧版无同意门控 `AppLovin—*` 标签，版本 8 保留为回滚点）。当前线上含 27 个代码、18 个触发器（新增 `CE - ozero_ads_ready`）与 24 个自定义变量（新增 Event Key 常量与 Ecommerce / Search 两个 ES5 映射变量），全部 8 个 AppLovin 标签均绑定 `ad_storage` 同意检查且不含 `purchase`（由 AppLovin Shopify App 负责），详见 [AppLovin Pixel 接入指南](../applovin-pixel.md)。

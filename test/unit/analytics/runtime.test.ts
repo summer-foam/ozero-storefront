@@ -53,6 +53,21 @@ describe('analytics runtime', () => {
     expect(runtime.track({ name: 'page_view', payload: {} })).toBe('sent')
     expect(sent).toHaveLength(1)
   })
+  it('preserves AppLovin click attribution only with marketing permission and strips it on withdrawal', () => {
+    const { runtime, sent } = setup()
+    const landing = { ...context, pageLocation: 'https://www.ozero.com/product/gloves?aleid=al_click_123&alart=al_art_456&token=secret' }
+    runtime.setPermissions({ ...allowed, marketing: true })
+    runtime.setContext(landing)
+    expect(runtime.getState().context.pageLocation).toBe('https://www.ozero.com/product/gloves?aleid=al_click_123&alart=al_art_456')
+
+    expect(runtime.track({ name: 'page_view', payload: {} })).toBe('queued')
+    runtime.setPermissions({ ...allowed, marketing: false })
+    expect(runtime.getState().context.pageLocation).toBe('https://www.ozero.com/product/gloves')
+
+    runtime.setTransportReady(true)
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.params.page_location).toBe('https://www.ozero.com/product/gloves')
+  })
   it('stops after dispose', () => {
     const { runtime } = setup(); runtime.setPermissions(allowed); runtime.setTransportReady(true)
     runtime.dispose()

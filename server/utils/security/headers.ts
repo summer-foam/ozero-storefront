@@ -106,6 +106,20 @@ function contentSecurityPolicy(config: BrowserSecurityHeaderConfig, frameAncesto
   const googleImageSources = analyticsEnabled
     ? ['https://www.googletagmanager.com', 'https://www.google-analytics.com']
     : []
+  const applovinScriptSources = analyticsEnabled ? ['https://s.axon.ai'] : []
+  const applovinConnectSources = analyticsEnabled
+    ? [
+        'https://s.axon.ai',
+        'https://b.applovin.com',
+        'https://b.quantarelay.net',
+      ]
+    : []
+  const applovinImageSources = analyticsEnabled
+    ? [
+        'https://b.applovin.com',
+        'https://cm.g.doubleclick.net',
+      ]
+    : []
 
   const directives: Array<[string, string[]]> = [
     ['default-src', ["'self'"]],
@@ -113,10 +127,10 @@ function contentSecurityPolicy(config: BrowserSecurityHeaderConfig, frameAncesto
     ['object-src', ["'none'"]],
     ['form-action', ["'self'"]],
     ['frame-ancestors', frameAncestors],
-    ['script-src', ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com', 'https://cdn.shopify.com', ...googleScriptSources]],
+    ['script-src', ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com', 'https://cdn.shopify.com', ...googleScriptSources, ...applovinScriptSources]],
     ['style-src', ["'self'", "'unsafe-inline'"]],
-    ['connect-src', ["'self'", 'https://challenges.cloudflare.com', ...shopifyConnectSources, ...googleConnectSources]],
-    ['img-src', ["'self'", 'data:', 'blob:', 'https://cdn.shopify.com', 'https://images.unsplash.com', ...googleImageSources]],
+    ['connect-src', ["'self'", 'https://challenges.cloudflare.com', ...shopifyConnectSources, ...googleConnectSources, ...applovinConnectSources]],
+    ['img-src', ["'self'", 'data:', 'blob:', 'https://cdn.shopify.com', 'https://images.unsplash.com', ...googleImageSources, ...applovinImageSources]],
     ['media-src', ["'self'", 'blob:', 'https://cdn.shopify.com']],
     ['font-src', ["'self'", 'data:']],
     ['frame-src', ["'self'", 'https://challenges.cloudflare.com', 'https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com']],

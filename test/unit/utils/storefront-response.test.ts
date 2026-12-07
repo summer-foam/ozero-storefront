@@ -1,10 +1,11 @@
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
 import {
   createApp,
   createError,
   defineEventHandler,
   send,
   sendRedirect,
+  setCookie,
   setResponseHeader,
   setResponseStatus,
   toNodeListener,
@@ -27,7 +28,11 @@ vi.mock('nitropack/runtime', () => ({ useRuntimeConfig: () => runtime }))
 
 type RuntimeHook = (...args: unknown[]) => void | Promise<void>
 
-async function startResponseApp(): Promise<{ request(path: string, init?: RequestInit): Promise<Response>, close(): Promise<void> }> {
+async function startResponseApp(): Promise<{
+  request(path: string, init?: RequestInit): Promise<Response>
+  requestSetCookies(path: string, headers?: Record<string, string>): Promise<string[]>
+  close(): Promise<void>
+}> {
   vi.stubGlobal('defineNitroPlugin', <T>(callback: T) => callback)
   vi.resetModules()
   const plugin = (await import('../../../server/plugins/storefront-response')).default as (nitro: {
@@ -54,6 +59,10 @@ async function startResponseApp(): Promise<{ request(path: string, init?: Reques
   })
   app.use(merchantEmbedding)
   app.use('/direct', defineEventHandler(event => send(event, 'direct')))
+  app.use('/with-cookie', defineEventHandler((event) => {
+    setCookie(event, 'other_cookie', 'kept', { path: '/' })
+    return 'ok'
+  }))
   app.use('/api/direct', defineEventHandler(event => send(event, 'api')))
   app.use('/redirect', defineEventHandler(event => sendRedirect(event, '/target', 307)))
   app.use('/account/direct', defineEventHandler((event) => {
@@ -74,9 +83,18 @@ async function startResponseApp(): Promise<{ request(path: string, init?: Reques
 
   const server = createServer(toNodeListener(app))
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
-  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`
+  const port = (server.address() as { port: number }).port
+  const base = `http://127.0.0.1:${port}`
   return {
     request: (path, init) => fetch(bypass(`${base}${path}`, init)),
+    requestSetCookies: (path, headers = {}) => new Promise((resolve, reject) => {
+      const req = httpRequest({ hostname: '127.0.0.1', port, path, method: 'GET', headers }, (res) => {
+        res.resume()
+        res.on('end', () => resolve(res.headers['set-cookie'] ?? []))
+      })
+      req.on('error', reject)
+      req.end()
+    }),
     close: () => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())),
   }
 }
@@ -169,5 +187,38 @@ describe('storefront representation response policy', () => {
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(response.headers.has('x-frame-options')).toBe(false)
+  })
+
+  it('does not emit axwrt cookie when analytics is disabled', async () => {
+    const cookies = await responseApp.requestSetCookies('/with-cookie', {
+      host: 'ozero.cc',
+      cookie: '_axwrt=550e8400-e29b-41d4-a716-446655440000',
+    })
+    expect(cookies.filter(c => c.startsWith('axwrt='))).toEqual([])
+    expect(cookies.some(c => c.startsWith('other_cookie=kept'))).toBe(true)
+  })
+
+  it('emits axwrt cookie exactly once across request and beforeResponse hooks without clobbering other cookies when analytics is enabled', async () => {
+    const originalAnalytics = { ...runtime.public.analytics }
+    runtime.public.analytics = {
+      enabled: true,
+      environment: 'test',
+      gtmId: 'GTM-TEST01',
+      allowedHosts: 'ozero.cc',
+    }
+    try {
+      const cookies = await responseApp.requestSetCookies('/with-cookie', {
+        host: 'ozero.cc',
+        cookie: '_axwrt=550e8400-e29b-41d4-a716-446655440000',
+      })
+      const axwrtCookies = cookies.filter(c => c.startsWith('axwrt='))
+      expect(axwrtCookies).toHaveLength(1)
+      expect(axwrtCookies[0]).toMatch(/^axwrt=550e8400-e29b-41d4-a716-446655440000; Expires=[^;]+; Max-Age=31536000; Domain=\.ozero\.cc; Path=\/; SameSite=Lax; Secure$/)
+      expect(axwrtCookies[0]).not.toMatch(/HttpOnly/i)
+      expect(cookies.some(c => c.startsWith('other_cookie=kept'))).toBe(true)
+    }
+    finally {
+      runtime.public.analytics = originalAnalytics
+    }
   })
 })

@@ -21,6 +21,29 @@ describe('analytics privacy boundary', () => {
     expect(sanitizePage(input).location).toBe('https://www.ozero.com/product/gloves')
     expect(sanitizePage({ ...input, allowAttribution: true }).location).toBe('https://www.ozero.com/product/gloves?utm_source=google&utm_campaign=winter')
   })
+  it('preserves AppLovin click attribution parameters (aleid, alart) only when allowAttribution is true and rejects malformed values', () => {
+    const input = {
+      url: 'https://www.ozero.com/product/gloves?aleid=abc_123-XYZ.9&alart=rt~456*ok&token=secret',
+      title: 'Gloves',
+      referrer: '',
+    }
+    expect(sanitizePage(input).location).toBe('https://www.ozero.com/product/gloves')
+    expect(sanitizePage({ ...input, allowAttribution: false }).location).toBe('https://www.ozero.com/product/gloves')
+    const allowedPage = sanitizePage({ ...input, allowAttribution: true })
+    expect(allowedPage.location).toBe('https://www.ozero.com/product/gloves?aleid=abc_123-XYZ.9&alart=rt%7E456*ok')
+    const allowedParams = new URL(allowedPage.location).searchParams
+    expect(allowedParams.get('aleid')).toBe('abc_123-XYZ.9')
+    expect(allowedParams.get('alart')).toBe('rt~456*ok')
+
+    const malformed = {
+      url: `https://www.ozero.com/product/gloves?aleid=${encodeURIComponent('bad value;inject')}&alart=${'a'.repeat(2049)}`,
+      title: 'Gloves',
+      referrer: '',
+      allowAttribution: true,
+    }
+    expect(sanitizePage(malformed).location).toBe('https://www.ozero.com/product/gloves')
+    expect(sanitizePage({ url: 'https://www.ozero.com/product/gloves?aleid=&alart=user@example.com', title: 'Gloves', referrer: '', allowAttribution: true }).location).toBe('https://www.ozero.com/product/gloves')
+  })
   it.each(['alice@example.com', '+1 202 555 0100', 'https://example.com/token', 'a'.repeat(101), 'token=private'])('drops sensitive search %s', term => {
     expect(sanitizeSearchTerm(term)).toBeNull()
   })

@@ -50,6 +50,8 @@ Nuxt 4 使用 `runtimeConfig.public.analytics` 自动映射上述环境变量。
 | GA4 search | `ozero_search` | search_term/results_count + 页面字段；要求 analytics_storage |
 | GA4 newsletter | 六个具体 ozero_newsletter… 名称 | trigger/offer_code/offer_label + 页面字段；要求 analytics_storage |
 | Microsoft Clarity - Official | `ozero_analytics_ready` | 从 GTM 社区模板库导入并填入 Project ID `zm1lkud81z`；额外要求 analytics_storage；配置与前端私密页脱敏见 [Clarity 接入指南](microsoft-clarity.md) |
+| AppLovin - Init | `ozero_ads_ready` | 自定义 HTML，Once per page；加载 `https://s.axon.ai/pixel.js`，`axon("init", { historyObserver: false })`；额外要求 ad_storage；详见 [AppLovin Pixel 接入指南](applovin-pixel.md) |
+| AppLovin - page_view / ecommerce / search（7 个事件标签） | 对应 `CE - ozero_*` | 使用 `CJS - AppLovin Ecommerce Payload`（映射 `item_variant_id`）与 `CJS - AppLovin Search Payload`；不含 `purchase`（由 AppLovin Shopify App 负责）；均要求 ad_storage |
 
 电商 allowlist：`ozero_view_item_list`、`ozero_select_item`、`ozero_view_item`、`ozero_add_to_cart`、`ozero_remove_from_cart`、`ozero_view_cart`、`ozero_begin_checkout`。使用精确匹配 Lookup Table 对应移除前缀后的七个名称。newsletter 同理参考[事件目录](event-catalog.md)，最后一个是 `ozero_newsletter_coupon_copy`。未匹配值不得触发标签。不要使用 `ozero_.*` 全转发，否则会错误发送 consent/ready 控制事件。
 

@@ -73,7 +73,7 @@ describe('browser security headers', () => {
       ['object-src', ["'none'"]],
       ['form-action', ["'self'"]],
       ['frame-ancestors', ["'none'"]],
-      ['script-src', ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com', 'https://cdn.shopify.com', 'https://www.googletagmanager.com']],
+      ['script-src', ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com', 'https://cdn.shopify.com', 'https://www.googletagmanager.com', 'https://s.axon.ai']],
       ['style-src', ["'self'", "'unsafe-inline'"]],
       ['connect-src', [
         "'self'",
@@ -87,10 +87,14 @@ describe('browser security headers', () => {
         'https://analytics.google.com',
         'https://region1.google-analytics.com',
         'https://region1.analytics.google.com',
+        'https://s.axon.ai',
+        'https://b.applovin.com',
+        'https://b.quantarelay.net',
       ]],
       ['img-src', [
         "'self'", 'data:', 'blob:', 'https://cdn.shopify.com', 'https://images.unsplash.com',
         'https://www.googletagmanager.com', 'https://www.google-analytics.com',
+        'https://b.applovin.com', 'https://cm.g.doubleclick.net',
       ]],
       ['media-src', ["'self'", 'blob:', 'https://cdn.shopify.com']],
       ['font-src', ["'self'", 'data:']],
@@ -109,10 +113,14 @@ describe('browser security headers', () => {
     expect(csp.some(([name]) => name === 'report-to')).toBe(false)
   })
 
-  it('adds Google sources only when analytics is allowed for the configured deployment', () => {
+  it('adds Google and AppLovin sources only when analytics is allowed for the configured deployment', () => {
     const disabledRuntime = structuredClone(runtime)
     disabledRuntime.public.analytics.allowedHosts = 'attacker.example'
     const disabledPolicy = buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(disabledRuntime))['Content-Security-Policy-Report-Only']!
+    expect(disabledPolicy).not.toContain('s.axon.ai')
+    expect(disabledPolicy).not.toContain('b.applovin.com')
+    expect(disabledPolicy).not.toContain('b.quantarelay.net')
+    expect(disabledPolicy).not.toContain('cm.g.doubleclick.net')
     expect(directives(disabledPolicy)).toEqual([
       ['default-src', ["'self'"]],
       ['base-uri', ["'self'"]],

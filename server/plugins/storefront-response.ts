@@ -2,6 +2,7 @@ import { getRequestURL, getResponseHeader, setHeader } from 'h3'
 import type { H3Event } from 'h3'
 import { useRuntimeConfig } from 'nitropack/runtime'
 import { storefrontResponseHeaders } from '~~/utils/storefront-seo'
+import { applyApplovinCookie } from '~~/server/utils/analytics/applovin-cookie'
 import { buildBrowserSecurityHeaders, securityHeaderConfigFromRuntime } from '~~/server/utils/security/headers'
 
 function shouldPreserve(name: string, existing: unknown): boolean {
@@ -22,6 +23,7 @@ function applyStorefrontResponsePolicy(event: H3Event): void {
   for (const [name, value] of Object.entries(headers)) {
     if (!shouldPreserve(name, getResponseHeader(event, name))) setHeader(event, name, value)
   }
+  applyApplovinCookie(event, runtime)
 }
 
 export default defineNitroPlugin(nitro => {

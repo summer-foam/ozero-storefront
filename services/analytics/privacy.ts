@@ -2,7 +2,7 @@ import type { GoogleConsent, PrivacyPermissions } from '../../types/analytics'
 
 export const DENIED_PERMISSIONS: PrivacyPermissions = { ready: false, analytics: false, marketing: false, saleOfData: false }
 const CAMPAIGN_KEYS = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'])
-const CLICK_KEYS = new Set(['gclid', 'dclid', 'gbraid', 'wbraid', '_gl'])
+const CLICK_KEYS = new Set(['gclid', 'dclid', 'gbraid', 'wbraid', '_gl', 'aleid', 'alart'])
 const PRIVATE_ROUTE = /^\/(?:account|auth|login|register|forgot-password|orders|payment|shopify|checkout)(?:\/|$)/
 const CLARITY_MASKED_ROUTE = /^\/(?:account|auth|login|register|forgot-password|orders|payment|shopify|checkout|private)(?:\/|$)/
 const PUBLIC_ROUTE = /^\/(?:$|about$|contact$|faq$|help$|cart$|search(?:\/.*)?$|collections(?:\/[\p{L}\p{N}_-]+)?$|product\/[\p{L}\p{N}_-]+$|blog(?:\/[\p{L}\p{N}_-]+)?$|policies\/(?:privacy|returns|terms|shipping)$)/u
