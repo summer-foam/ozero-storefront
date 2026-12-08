@@ -99,7 +99,8 @@ describe('browser security headers', () => {
       ['media-src', ["'self'", 'blob:', 'https://cdn.shopify.com']],
       ['font-src', ["'self'", 'data:']],
       ['frame-src', [
-        "'self'", 'https://challenges.cloudflare.com', 'https://www.youtube.com',
+        "'self'", 'https://challenges.cloudflare.com', 'https://ozero-store.myshopify.com',
+        'https://checkout.ozero.com', 'https://checkout-alt.ozero.com', 'https://www.youtube.com',
         'https://www.youtube-nocookie.com', 'https://player.vimeo.com',
       ]],
       ['worker-src', ["'self'", 'blob:']],
@@ -137,7 +138,8 @@ describe('browser security headers', () => {
       ['media-src', ["'self'", 'blob:', 'https://cdn.shopify.com']],
       ['font-src', ["'self'", 'data:']],
       ['frame-src', [
-        "'self'", 'https://challenges.cloudflare.com', 'https://www.youtube.com',
+        "'self'", 'https://challenges.cloudflare.com', 'https://ozero-store.myshopify.com',
+        'https://checkout.ozero.com', 'https://checkout-alt.ozero.com', 'https://www.youtube.com',
         'https://www.youtube-nocookie.com', 'https://player.vimeo.com',
       ]],
       ['worker-src', ["'self'", 'blob:']],
@@ -152,7 +154,9 @@ describe('browser security headers', () => {
     invalidRuntime.public.shopifyPrivacy.storefrontRootDomain = 'evil.example/path'
 
     const policy = buildBrowserSecurityHeaders(securityHeaderConfigFromRuntime(invalidRuntime))['Content-Security-Policy-Report-Only']!
+    const frameSrc = directives(policy).find(([name]) => name === 'frame-src')?.[1] ?? []
     expect(policy).toContain('https://valid.example')
+    expect(frameSrc).toContain('https://valid.example')
     expect(policy).not.toContain('myshopify.com.evil.example')
     expect(policy).not.toContain('https://evil.example')
     expect(policy).not.toContain('wild.example')

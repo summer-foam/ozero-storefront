@@ -61,7 +61,7 @@ describe('Nuxt Checkout Kit integration', () => {
     await vi.waitFor(() => expect(kit.state.value.status).toBe('opening'))
     const firstElement = document.querySelector('shopify-checkout')!
     // Exercise the real SDK's popup.closed + window focus detection, not an
-    // injected ec.close event that would bypass its cancellation behavior.
+    // injected close event that would bypass its cancellation behavior.
     firstPopup.closed = true
     window.dispatchEvent(new Event('focus'))
     await vi.waitFor(() => expect(kit.state.value.status).toBe('closed'))
@@ -88,8 +88,8 @@ describe('Nuxt Checkout Kit integration', () => {
     const pending = kit.start()
     await vi.waitFor(() => expect(kit.state.value.status).toBe('opening'))
     const element = document.querySelector('shopify-checkout')!
-    element.dispatchEvent(new CustomEvent('ec.error', { detail: {
-      error: { messages: [{ severity: 'recoverable', code: 'card_declined' }] },
+    element.dispatchEvent(new CustomEvent('error', { detail: {
+      error: { code: 'sdk_error', message: 'card_declined' },
     } }))
     expect(kit.state.value.status).toBe('error')
     expect(popup.close).not.toHaveBeenCalled()
@@ -100,7 +100,7 @@ describe('Nuxt Checkout Kit integration', () => {
     expect(popup.focus).toHaveBeenCalledTimes(1)
     // The payment retry is inside the same Shopify window. It does not open
     // another checkout or resolve our pending session until completion.
-    element.dispatchEvent(new CustomEvent('ec.complete', { detail: {
+    element.dispatchEvent(new CustomEvent('complete', { detail: {
       checkout: { status: 'completed', order: { id: 'order-retry', label: '#1002', permalinkUrl: 'https://store.myshopify.com/orders/2' } },
     } }))
     await pending
@@ -109,7 +109,7 @@ describe('Nuxt Checkout Kit integration', () => {
     expect(store.syncRemoteCart).toHaveBeenCalledTimes(1)
     expect(useState('checkout-kit-receipt').value).toEqual({ label: '#1002', orderUrl: 'https://store.myshopify.com/orders/2' })
     expect(useRouter().currentRoute.value.path).toBe('/checkout/complete')
-    expect(kit.state.value.events).toEqual(['prepared', 'open', 'ec.error', 'ec.complete'])
+    expect(kit.state.value.events).toEqual(['prepared', 'open', 'error', 'complete'])
   })
   it('loads the real SDK only in the browser and returns to the local acknowledgement on completion', async () => {
     await useRouter().push('/cart')
@@ -119,8 +119,8 @@ describe('Nuxt Checkout Kit integration', () => {
     const pending = kit.start()
     await vi.waitFor(() => expect(kit.state.value.status).toBe('opening'))
     expect(open).toHaveBeenCalledTimes(2)
-    expect(String(open.mock.calls[1]![0])).toContain('ck_version=4.0.0-alpha.4')
-    document.querySelector('shopify-checkout')!.dispatchEvent(new CustomEvent('ec.complete', { detail: {
+    expect(String(open.mock.calls[1]![0])).toContain('ck_version=4.0.1')
+    document.querySelector('shopify-checkout')!.dispatchEvent(new CustomEvent('complete', { detail: {
       checkout: { status: 'completed', order: { id: 'order-1', label: '#1001', permalinkUrl: 'https://store.myshopify.com/orders/1' } },
     } }))
     await pending

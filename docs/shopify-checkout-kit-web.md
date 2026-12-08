@@ -8,8 +8,8 @@
 
 - [官方 Web 教程](https://shopify.dev/docs/storefronts/mobile/checkout-kit/web)
 - [官方仓库及 Web README](https://github.com/Shopify/checkout-kit/tree/main/platforms/web)
-- 依赖固定为 `@shopify/checkout-kit@4.0.0-alpha.4`，不使用浮动版本或 unstable CDN。
-- 检查时 npm `latest` 为 alpha.1，`next` 为 alpha.4。教程的 `Checkout` / `checkout:complete` 与 alpha.4 不一致；以已安装包的类型及实现为准：`ShopifyCheckout`、`ec.start`、`ec.complete`、`ec.close`、`ec.error`。
+- 依赖固定为 `@shopify/checkout-kit@4.0.1`（2026-12-08 自 `4.0.0-alpha.4` 升级至稳定版），不使用浮动版本或 unstable CDN。
+- `4.0.1` 包入口 `@shopify/checkout-kit` 不再自动注册 `<shopify-checkout>`，须在客户端显式调用 `ShopifyCheckout.register()`；生命周期事件由原 alpha 的 `ec.*` 前缀改为无前缀事件：`start`、`update`、`complete`、`close`、`error`、`blocked`。
 
 ## 开启与回退
 
@@ -274,3 +274,11 @@ node $pwCli -s=checkout-mobile open https://happened-erp-fleet-tune.trycloudflar
 诊断脚本适配：地址输入实际为 `combobox`，首次 `textbox` 定位超时，修正后继续同一结账；支付提交后读取弹窗正文时窗口恰好自动关闭，导致取证命令报错。随后只读检查确认真实完成事件、感谢页及购物车清空，没有再次提交付款。这两次为自动化脚本问题，不是本轮商城结账失败。
 
 证据目录：`.data/checkout-ozero-retest-20260915/`。脱敏断言日志 `result-redacted.log`；截图 `checkout-open.png`、`before-test-payment.png`、`thank-you.png`、`cart-after-payment.png`。临时浏览器状态文件测试结束后删除，原始 CLI 输出可能包含临时结账 URL，不分享或提交。
+
+## 2026-12-08 升级至 `@shopify/checkout-kit@4.0.1` 与 CSP `frame-src` 补齐
+
+- **SDK 升级与适配**：将 `package.json` 中的 `@shopify/checkout-kit` 从 `4.0.0-alpha.4` 固定升级至稳定版 `4.0.1`：
+  - `composables/useCheckoutKit.ts` 在动态导入后显式调用 `ShopifyCheckout.register()` 注册 `<shopify-checkout>`；
+  - `services/shopify/checkout-kit.ts` 将生命周期事件监听切换为稳定版无前缀事件 `start`、`complete`、`close`、`error`，并新增 `blocked` 事件监听（弹窗被拦截时立即切为 `unconfirmed` 以便回退标准结账）。
+- **CSP `frame-src` 结账源补齐**：`server/utils/security/headers.ts` 将严格校验后的 `shopifyStoreDomain`、`checkoutAllowedHosts` 与 `shopifyPrivacyCheckoutRootDomain` 同步纳入 `frame-src`，保持无通配符、非法主机名自动拒绝，与后端 `trustedShopifyUrl` 结账域名白名单保持一致。
+- **验证边界**：更新并执行安全头与 Checkout Kit 单元测试、全量 `pnpm test` 及 `pnpm build:dev`；真实浏览器端到端付款回归需部署后在正式结账域名复验。

@@ -54,7 +54,7 @@ it('opens during the click, then automatically loads validated checkout into the
   await vi.waitFor(() => expect(kit.state.value.status).toBe('opening'))
   expect(open).toHaveBeenCalledTimes(2)
   expect(open.mock.calls[1]![1]).toBe(name)
-  expect(String(open.mock.calls[1]![0])).toContain('ck_version=4.0.0-alpha.4')
+  expect(String(open.mock.calls[1]![0])).toContain('ck_version=4.0.1')
   expect(String(open.mock.calls[1]![0])).toContain('/checkouts/cn/fresh')
   kit.cancel()
   await pending

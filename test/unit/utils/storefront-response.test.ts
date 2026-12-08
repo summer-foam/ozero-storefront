@@ -99,7 +99,7 @@ async function startResponseApp(): Promise<{
   }
 }
 
-const REPORT_ONLY_CSP = "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://cdn.shopify.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://challenges.cloudflare.com https://ozero.myshopify.com https://checkout.ozero.com https://ozero.cc; img-src 'self' data: blob: https://cdn.shopify.com https://images.unsplash.com; media-src 'self' blob: https://cdn.shopify.com; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; worker-src 'self' blob:;"
+const REPORT_ONLY_CSP = "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://cdn.shopify.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://challenges.cloudflare.com https://ozero.myshopify.com https://checkout.ozero.com https://ozero.cc; img-src 'self' data: blob: https://cdn.shopify.com https://images.unsplash.com; media-src 'self' blob: https://cdn.shopify.com; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com https://ozero.myshopify.com https://checkout.ozero.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; worker-src 'self' blob:;"
 const MERCHANT_REPORT_ONLY_CSP = REPORT_ONLY_CSP.replace("frame-ancestors 'none';", 'frame-ancestors https://ozero.myshopify.com https://admin.shopify.com;')
 
 function expectBaseline(response: Response, csp = REPORT_ONLY_CSP) {

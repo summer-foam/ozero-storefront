@@ -13,19 +13,19 @@ const stubs = { UButton: { props: ['to'], template: '<a :href="to"><slot /></a>'
 beforeEach(() => {
   runtime.public.checkoutKitDebug = false
   useState('checkout-kit-receipt').value = null
-  useState('checkout-kit-trace').value = ['ec.complete']
+  useState('checkout-kit-trace').value = ['complete']
 })
 describe('Kit completion page', () => {
   it('hides integration events on the customer acknowledgement page', () => {
     const page = mount(CheckoutComplete, { global: { stubs, mocks: { $t: (key: string) => key } } })
     expect(page.find('details').exists()).toBe(false)
-    expect(page.text()).not.toContain('ec.complete')
+    expect(page.text()).not.toContain('complete')
   })
   it('shows events only when checkout debugging is explicitly enabled', () => {
     runtime.public.checkoutKitDebug = true
     const page = mount(CheckoutComplete, { global: { stubs, mocks: { $t: (key: string) => key } } })
     expect(page.find('details').exists()).toBe(true)
-    expect(page.text()).toContain('ec.complete')
+    expect(page.text()).toContain('complete')
   })
   it('does not infer completion or payment from URL parameters', async () => {
     await useRouter().push('/checkout/complete?status=paid&order=FORGED')

@@ -87,10 +87,13 @@ function contentSecurityPolicy(config: BrowserSecurityHeaderConfig, frameAncesto
   const analytics = parseAnalyticsConfig(config.analytics)
   const analyticsEnabled = Boolean(site && isAnalyticsAllowed(analytics, site.hostname.toLowerCase(), config.useMock))
   const checkoutOrigins = config.checkoutAllowedHosts.split(',').map(httpsOrigin)
-  const shopifyConnectSources = unique([
+  const shopifyCheckoutOrigins = unique([
     shopifyStoreOrigin(config.shopifyStoreDomain),
     ...checkoutOrigins,
     httpsOrigin(config.shopifyPrivacyCheckoutRootDomain),
+  ])
+  const shopifyConnectSources = unique([
+    ...shopifyCheckoutOrigins,
     httpsOrigin(config.shopifyPrivacyStorefrontRootDomain),
   ])
   const googleScriptSources = analyticsEnabled ? ['https://www.googletagmanager.com'] : []
@@ -133,7 +136,7 @@ function contentSecurityPolicy(config: BrowserSecurityHeaderConfig, frameAncesto
     ['img-src', ["'self'", 'data:', 'blob:', 'https://cdn.shopify.com', 'https://images.unsplash.com', ...googleImageSources, ...applovinImageSources]],
     ['media-src', ["'self'", 'blob:', 'https://cdn.shopify.com']],
     ['font-src', ["'self'", 'data:']],
-    ['frame-src', ["'self'", 'https://challenges.cloudflare.com', 'https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com']],
+    ['frame-src', ["'self'", 'https://challenges.cloudflare.com', ...shopifyCheckoutOrigins, 'https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com']],
     ['worker-src', ["'self'", 'blob:']],
   ]
   return directives.map(([name, sources]) => `${name} ${unique(sources).join(' ')}`).join('; ') + ';'

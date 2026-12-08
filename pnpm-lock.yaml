@@ -33,8 +33,8 @@ importers:
         specifier: ^0.11.3
         version: 0.11.3(magicast@0.5.3)(pinia@3.0.4(typescript@6.0.3)(vue@3.5.39(typescript@6.0.3)))
       '@shopify/checkout-kit':
-        specifier: 4.0.0-alpha.4
-        version: 4.0.0-alpha.4
+        specifier: 4.0.1
+        version: 4.0.1
       '@shopify/hydrogen-react':
         specifier: ^2026.4.4
         version: 2026.4.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.183.2)(vite@7.3.6(@types/node@26.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.48.0)(yaml@2.9.0))
@@ -3244,8 +3244,8 @@ packages:
   '@shikijs/vscode-textmate@10.0.2':
     resolution: {integrity: sha512-83yeghZ2xxin3Nj8z1NMd/NCuca+gsYXswywDy5bHvwlWL8tpTQmzGeUuHd9FC3E/SBEMvzJRwWEOz5gGes9Qg==}
 
-  '@shopify/checkout-kit@4.0.0-alpha.4':
-    resolution: {integrity: sha512-QKSB76U2Y9iZCNpg+F/V2lw0N9kHyhTAK6uasneptG5d+w9hiwrxY4tNpRiypWD7NRP/M0rWzGBaf7QMZEfH4g==}
+  '@shopify/checkout-kit@4.0.1':
+    resolution: {integrity: sha512-+Bnoh7RQ2TwAcTHNn300Y+YF4p5TN0YnvgxJAN/xxxJacDcGhritXuILRyt4UFhtU6OVsCn97fXjdNqt7MJGDA==}
     engines: {node: '>=22.14.0'}
 
   '@shopify/hydrogen-react@2026.4.4':
@@ -10905,7 +10905,7 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.0.2': {}
 
-  '@shopify/checkout-kit@4.0.0-alpha.4': {}
+  '@shopify/checkout-kit@4.0.1': {}
 
   '@shopify/hydrogen-react@2026.4.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.183.2)(vite@7.3.6(@types/node@26.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.48.0)(yaml@2.9.0))':
     dependencies:

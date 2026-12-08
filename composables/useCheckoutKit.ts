@@ -41,8 +41,9 @@ export function useCheckoutKit(cart: Pick<ReturnType<typeof useCart>, 'proceedTo
     try {
       const ok = await cart.proceedToCheckout(popup ? async (url, cartId) => {
         if (cancelled || disposed || popup.closed) { cancel(); return }
-        // The package registers a custom element and touches browser globals.
+        // The package root does not auto-register <shopify-checkout> in v4.0+.
         const { ShopifyCheckout } = await import('@shopify/checkout-kit')
+        ShopifyCheckout.register()
         if (cancelled || disposed || popup.closed) { cancel(); return }
         const element = new ShopifyCheckout()
         element.src = url

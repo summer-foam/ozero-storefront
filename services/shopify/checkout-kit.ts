@@ -44,7 +44,7 @@ export function createCheckoutKitSession(element: CheckoutElement, onChange: (st
     if (settled) return
     settled = true
     clearTimeout(timer)
-    update(value.status, value.status === 'completed' ? 'ec.complete' : 'ec.close', value.receipt)
+    update(value.status, value.status === 'completed' ? 'complete' : 'close', value.receipt)
     resolve(value)
   }
   function listen(name: string, handler: (event: CustomEvent) => void) {
@@ -52,16 +52,17 @@ export function createCheckoutKitSession(element: CheckoutElement, onChange: (st
     listeners.push([name, listener])
     element.addEventListener(name, listener)
   }
-  listen('ec.start', () => { clearTimeout(timer); update('active', 'ec.start') })
-  listen('ec.complete', event => {
+  listen('start', () => { clearTimeout(timer); update('active', 'start') })
+  listen('complete', event => {
     const receipt = receiptFrom(event.detail, element.src)
     if (!receipt) { update('error', 'invalid-completion'); return }
-    // Settle before close(): the SDK synchronously emits ec.close from close().
+    // Settle before close(): the SDK synchronously emits close from close().
     finish({ status: 'completed', receipt })
     element.close()
   })
-  listen('ec.close', () => finish({ status: 'closed' }))
-  listen('ec.error', () => { clearTimeout(timer); update('error', 'ec.error') })
+  listen('close', () => finish({ status: 'closed' }))
+  listen('error', () => { clearTimeout(timer); update('error', 'error') })
+  listen('blocked', () => { clearTimeout(timer); update('unconfirmed', 'blocked') })
   onChange(state)
   function cancel() {
     if (settled) return

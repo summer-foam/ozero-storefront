@@ -6,6 +6,7 @@
 
 ### 2026-12
 
+- **2026-12-08** CSP `frame-src` 结账源补齐与 Checkout Kit Web 稳定版升级：`server/utils/security/headers.ts` 将校验后的 Shopify 店铺域名、`NUXT_SHOPIFY_CHECKOUT_ALLOWED_HOSTS` 与 `NUXT_PUBLIC_SHOPIFY_PRIVACY_CHECKOUT_ROOT_DOMAIN` 同步加入 `Content-Security-Policy-Report-Only` 的 `frame-src`；将 `@shopify/checkout-kit` 从 `4.0.0-alpha.4` 固定升级至 `4.0.1`，适配显式 `ShopifyCheckout.register()` 与稳定版生命周期事件（`start`、`complete`、`close`、`error`、`blocked`），并更新单测与文档。详见 [Kit Web 业务接入文档](docs/shopify-checkout-kit-web.md#2026-12-08-升级至-shopifycheckout-kit401-与-csp-frame-src-补齐)。
 - **2026-12-01** Cookie Preferences 改为 opt-out。分析和营销在 Shopify 地区权限允许时默认启用，显式退出立即生效。GPC 禁用出售数据权限，退出分析时清理 host-only 和共享根域的 Shopify 归因 Cookie。同步更新英、日、韩文案和回归测试。详见 [Cookie 设置](docs/cookie-settings.md)。
 
 ### 2026-11
