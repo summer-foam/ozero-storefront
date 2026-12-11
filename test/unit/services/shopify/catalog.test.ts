@@ -38,11 +38,27 @@ describe('Shopify catalog service', () => {
       .rejects.toThrow('Shopify availability filter is required for collection counts')
   })
 
-  it('distinguishes an unpublished or missing ranking collection from an empty collection', async () => {
+  it('maps Only at OZERO products through the catalog card adapter without requiring facets', async () => {
+    const pageInfo = { hasNextPage: true, hasPreviousPage: false, endCursor: 'next-exclusive' }
+    const client = { query: vi.fn().mockResolvedValue({ collection: { products: {
+      nodes: [{ id: '2', handle: 'exclusive-glove', title: 'Exclusive Glove', featuredImage: { url: '/glove.jpg' }, priceRange: { minVariantPrice: { amount: '29.00', currencyCode: 'USD' } }, availableForSale: true }],
+      pageInfo,
+    } } }) }
+    const request = parseShopifyCatalogRequest({ operation: 'collection-products', handle: 'only-at-ozero' })
+
+    await expect(fetchShopifyCatalog(request, client)).resolves.toEqual({ collection: { products: [{
+      id: '2', slug: 'exclusive-glove', title: 'Exclusive Glove', image: '/glove.jpg', price: 29, currency: 'USD', available: true,
+    }], pageInfo } })
+  })
+
+  it.each([
+    { operation: 'best-sellers' },
+    { operation: 'collection-products', handle: 'only-at-ozero' },
+  ])('distinguishes a missing collection from an empty collection for $operation', async (query) => {
     const client = { query: vi.fn()
       .mockResolvedValueOnce({ collection: null })
       .mockResolvedValueOnce({ collection: { products: { nodes: [] } } }) }
-    const request = parseShopifyCatalogRequest({ operation: 'best-sellers', first: 8 })
+    const request = parseShopifyCatalogRequest({ ...query, first: 8 })
 
     await expect(fetchShopifyCatalog(request, client)).resolves.toEqual({ collection: null })
     await expect(fetchShopifyCatalog(request, client)).resolves.toEqual({ collection: {

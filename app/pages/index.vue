@@ -12,6 +12,19 @@
       :analytics-list="{ id: 'home_best_sellers', name: 'Home best sellers' }"
     />
     <EditorialBanner v-bind="editorial" />
+    <div v-if="pending" class="bg-stone-100">
+      <ProductGridSkeleton :title="$t('content.home.onlyAtOzero')" />
+    </div>
+    <BestSellersSection
+      v-else-if="onlyAtOzero.length"
+      elevated
+      view-all-on-mobile
+      tone="warm"
+      :title="$t('content.home.onlyAtOzero')"
+      :products="onlyAtOzero"
+      view-all-to="/only-at-ozero"
+      :analytics-list="{ id: 'home_only_at_ozero', name: 'Home only at OZERO' }"
+    />
     <ProductGridSkeleton v-if="pending" :title="$t('content.home.newArrivals')" />
     <NewArrivalsSection
       v-else
@@ -36,10 +49,10 @@ useSeoMeta({
   description: 'Premium gloves built for warmth, grip, and everyday comfort.',
 })
 
-// `pending` drives the Best Sellers / New Arrivals section skeletons below.
+// `pending` drives the homepage product section skeletons.
 // TODO: with the mock layer (NUXT_PUBLIC_USE_MOCK) data resolves instantly, so the
 // skeleton mainly serves the real-API path where the Home request is slower.
-const { heroSlides, bestSellers, newArrivals, categories, editorial, pending } = await useHomePage()
+const { heroSlides, bestSellers, onlyAtOzero, newArrivals, categories, editorial, pending } = await useHomePage()
 const route = useRoute()
 
 // Keep the header readable when Shopify has no published, usable home banner.

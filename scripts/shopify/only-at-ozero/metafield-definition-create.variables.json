@@ -1,0 +1,11 @@
+{
+  "definition": {
+    "name": "Only at OZERO",
+    "ownerType": "PRODUCT",
+    "namespace": "custom",
+    "key": "only_at_ozero",
+    "type": "boolean",
+    "access": { "storefront": "PUBLIC_READ" },
+    "capabilities": { "smartCollectionCondition": { "enabled": true } }
+  }
+}

@@ -12,6 +12,7 @@ const shopifyMocks = vi.hoisted(() => ({
   getSupportingContent: vi.fn(),
   getProducts: vi.fn(),
   getRanking: vi.fn(),
+  getCollectionProducts: vi.fn(),
   getCollections: vi.fn(),
 }))
 
@@ -81,14 +82,35 @@ describe('useHomePage with Shopify', () => {
     })
     shopifyMocks.getProducts.mockReset().mockResolvedValue({ products: [], pageInfo: lastPage })
     shopifyMocks.getRanking.mockReset().mockResolvedValue({ collection: null })
+    shopifyMocks.getCollectionProducts.mockReset().mockResolvedValue({ collection: null })
     vi.stubGlobal('$fetch', vi.fn((url, { query }) => {
       if (url === '/api/shopify/blog') return Promise.resolve({ posts: [], pageInfo: lastPage })
+      if (query.operation === 'collection-products') return shopifyMocks.getCollectionProducts(query)
       return query.operation === 'best-sellers'
         ? shopifyMocks.getRanking(query)
         : shopifyMocks.getProducts(query)
     }))
     shopifyMocks.getCollections.mockReset().mockResolvedValue({ collections: [], pageInfo: {} })
     await clearNuxtData()
+  })
+
+  it('loads the exclusive collection in the current market', async () => {
+    shopifyMocks.getCollectionProducts.mockResolvedValue({ collection: { products: [newArrival], pageInfo: lastPage } })
+
+    const page = await useHomePage()
+    await expect.poll(() => page.onlyAtOzero.value).toEqual([newArrival])
+    expect(shopifyMocks.getCollectionProducts).toHaveBeenCalledWith({
+      operation: 'collection-products', handle: 'only-at-ozero', first: 8, country: 'US', language: 'EN',
+    })
+  })
+
+  it.each([null, { products: [], pageInfo: lastPage }])('returns no exclusive products when the collection is missing or empty (%j)', async (collection) => {
+    shopifyMocks.getCollectionProducts.mockResolvedValue({ collection })
+
+    const page = await useHomePage()
+    await expect.poll(() => page.pending.value).toBe(false)
+    expect(page.onlyAtOzero.value).toEqual([])
+    expect(page.error.value).toBeUndefined()
   })
 
   afterEach(() => vi.unstubAllGlobals())

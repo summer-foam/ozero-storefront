@@ -1,0 +1,17 @@
+{
+  "input": {
+    "title": "Only at OZERO",
+    "handle": "only-at-ozero",
+    "ruleSet": {
+      "appliedDisjunctively": false,
+      "rules": [
+        {
+          "column": "PRODUCT_METAFIELD_DEFINITION",
+          "relation": "EQUALS",
+          "condition": "true",
+          "conditionObjectId": "REPLACE_WITH_VERIFIED_METAFIELD_DEFINITION_GID"
+        }
+      ]
+    }
+  }
+}

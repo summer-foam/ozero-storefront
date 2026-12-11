@@ -4,6 +4,7 @@ import type { Category } from '~~/types/category'
 import { mapShopifyCollectionToCategory } from '~~/services/adapters/shopify-collection.adapter'
 import {
   getShopifyBestSellers,
+  getShopifyCollectionProducts,
   getShopifyCollections,
   getShopifyProducts,
 } from '~~/services/api/shopify'
@@ -13,6 +14,7 @@ import {
   getShopifyHomeSupportingContent,
 } from '~~/services/api/shopify-content'
 import { getHomeContentFallback } from '~~/services/mock/home-content.mock'
+import { getOnlyAtOzero } from '~~/services/mock/home-api.mock'
 
 /**
  * Loads everything the homepage renders from the data layer: hero slides + product
@@ -38,13 +40,16 @@ export async function useHomePage() {
             .catch(() => [] as Category[])
           return collectionList
         })
-      const [hero, bestSellers, newArrivals, featuredCategories, supportingContent] = await Promise.all([
+      const [hero, bestSellers, onlyAtOzero, newArrivals, featuredCategories, supportingContent] = await Promise.all([
         getShopifyHomeBanners(context).then(
           slides => ({ slides, unavailable: false }),
           () => ({ slides: [] as HomeHero[], unavailable: true }),
         ),
         getShopifyBestSellers({ first: 8 }, context)
           .then(result => result.products)
+          .catch(() => [] as BestSeller[]),
+        getShopifyCollectionProducts('only-at-ozero', { first: 8 }, context)
+          .then(result => result?.products ?? [])
           .catch(() => [] as BestSeller[]),
         getShopifyProducts({ first: 8, sortKey: 'CREATED_AT', reverse: true }, context)
           .then(result => result.products)
@@ -58,6 +63,7 @@ export async function useHomePage() {
         products: bestSellers,
         categories: featuredCategories,
         bestSellers,
+        onlyAtOzero,
         newArrivals,
         editorial: supportingContent?.editorial ?? contentFallback.editorial,
         trustItems: supportingContent?.trustItems.length
@@ -66,10 +72,11 @@ export async function useHomePage() {
       }
     }
 
-    const [home, categories, bestSellers, newArrivals] = await Promise.all([
+    const [home, categories, bestSellers, onlyAtOzero, newArrivals] = await Promise.all([
       getHomeData(),
       getCategories(),
       getBestSellers(),
+      getOnlyAtOzero(),
       getNewArrivals()
     ])
     const mapped = mapHomeData(home)
@@ -79,6 +86,7 @@ export async function useHomePage() {
       products: mapped.products,
       categories: categories.map(mapCategory),
       bestSellers: bestSellers.map(mapBestSeller),
+      onlyAtOzero: onlyAtOzero.map(mapBestSeller),
       newArrivals: newArrivals.map(mapProductCard),
       editorial: contentFallback.editorial,
       trustItems: contentFallback.trustItems,
@@ -90,9 +98,10 @@ export async function useHomePage() {
   const products = computed<ProductCard[]>(() => data.value?.products ?? [])
   const categories = computed<Category[]>(() => data.value?.categories ?? [])
   const bestSellers = computed<BestSeller[]>(() => data.value?.bestSellers ?? [])
+  const onlyAtOzero = computed<BestSeller[]>(() => data.value?.onlyAtOzero ?? [])
   const newArrivals = computed<ProductCard[]>(() => data.value?.newArrivals ?? [])
   const editorial = computed<HomeEditorial>(() => data.value?.editorial ?? contentFallback.editorial)
   const trustItems = computed<HomeTrustItem[]>(() => data.value?.trustItems ?? contentFallback.trustItems)
 
-  return { heroSlides, heroUnavailable, products, categories, bestSellers, newArrivals, editorial, trustItems, pending, error, refresh }
+  return { heroSlides, heroUnavailable, products, categories, bestSellers, onlyAtOzero, newArrivals, editorial, trustItems, pending, error, refresh }
 }

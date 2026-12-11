@@ -1,0 +1,6 @@
+mutation PublishOnlyAtOzeroCollection($collectionId: ID!, $publications: [PublicationInput!]!) {
+  publishablePublish(id: $collectionId, input: $publications) {
+    publishable { resourcePublicationsCount { count } }
+    userErrors { field message }
+  }
+}

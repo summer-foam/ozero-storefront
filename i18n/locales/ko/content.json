@@ -24,6 +24,7 @@
     },
     "home": {
       "bestSellers": "베스트셀러",
+      "onlyAtOzero": "Only at OZERO",
       "newArrivals": "신상품",
       "shopAll": "전체 보기",
       "shopByCategory": "카테고리별 쇼핑",
@@ -32,6 +33,7 @@
     },
     "rankings": {
       "bestSellersDescription": "OZERO의 인기 상품을 확인해 보세요.",
+      "onlyAtOzeroDescription": "OZERO에서만 만나볼 수 있는 특별한 스타일을 둘러보세요.",
       "newArrivalsDescription": "OZERO의 최신 상품을 출시일이 최신인 순서로 만나보세요.",
       "empty": "현재 이 순위에 표시할 상품이 없습니다.",
       "loadError": "상품 순위를 불러오지 못했습니다. 다시 시도해 주세요."

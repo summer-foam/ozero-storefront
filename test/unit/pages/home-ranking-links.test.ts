@@ -5,14 +5,19 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import HomePage from '~~/app/pages/index.vue'
+import type { BestSeller } from '~~/types/product'
+
+const exclusiveProducts = ref<BestSeller[]>([])
+const pending = ref(false)
 
 mockNuxtImport('useHomePage', () => async () => ({
   heroSlides: ref([]),
   bestSellers: ref([]),
+  onlyAtOzero: exclusiveProducts,
   newArrivals: ref([]),
   categories: ref([]),
   editorial: ref({}),
-  pending: ref(false),
+  pending,
 }))
 
 const sectionStub = (name: string) => defineComponent({
@@ -21,28 +26,43 @@ const sectionStub = (name: string) => defineComponent({
   template: '<div :data-section="$options.name" :data-view-all="viewAllTo" />',
 })
 
-describe('homepage ranking links', () => {
-  it('links both product sections to their complete ranking pages', async () => {
-    const wrapper = mount(defineComponent({
-      components: { HomePage },
-      template: '<Suspense><HomePage /></Suspense>',
-    }), {
-      global: {
-        stubs: {
-          HeroSection: true,
-          ProductGridSkeleton: true,
-          BestSellersSection: sectionStub('BestSellersSection'),
-          NewArrivalsSection: sectionStub('NewArrivalsSection'),
-          EditorialBanner: true,
-          CategoryTiles: true,
-          BlogPreview: true,
-        },
+async function mountHome() {
+  const wrapper = mount(defineComponent({
+    components: { HomePage },
+    template: '<Suspense><HomePage /></Suspense>',
+  }), {
+    global: {
+      stubs: {
+        HeroSection: true,
+        ProductGridSkeleton: { props: ['title'], template: '<div :data-skeleton="title" />' },
+        BestSellersSection: sectionStub('BestSellersSection'),
+        NewArrivalsSection: sectionStub('NewArrivalsSection'),
+        EditorialBanner: { template: '<div data-editorial />' },
+        CategoryTiles: true,
+        BlogPreview: true,
       },
-    })
-    await flushPromises()
+    },
+  })
+  await flushPromises()
+  return wrapper
+}
 
-    expect(wrapper.get('[data-section="BestSellersSection"]').attributes('data-view-all')).toBe('/best-sellers')
-    expect(wrapper.get('[data-section="NewArrivalsSection"]').attributes('data-view-all')).toBe('/new-arrivals')
+describe('homepage ranking links', () => {
+  it('shows the exclusive section between Editorial and New Arrivals when products are available', async () => {
+    pending.value = true
+    exclusiveProducts.value = []
+    const wrapper = await mountHome()
+
+    expect(wrapper.find('[data-skeleton="Only at OZERO"]').exists()).toBe(true)
+    pending.value = false
+    await flushPromises()
+    expect(wrapper.find('[data-view-all="/only-at-ozero"]').exists()).toBe(false)
+
+    exclusiveProducts.value = [{ id: '1', slug: 'glove', title: 'Glove', image: '', price: 20, currency: 'USD', available: true }]
+    await flushPromises()
+    expect(wrapper.findAll('[data-view-all], [data-editorial]').map(section => section.attributes('data-view-all') ?? 'editorial')).toEqual([
+      '/best-sellers', 'editorial', '/only-at-ozero', '/new-arrivals',
+    ])
     wrapper.unmount()
   })
 })

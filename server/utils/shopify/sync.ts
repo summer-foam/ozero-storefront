@@ -212,7 +212,7 @@ export function parseShopifyStorefrontSyncEvent(
         ...(resourceId ? [`product-id:${resourceId}`] : []),
       ],
       cloudflare: {
-        paths: ['/', '/best-sellers', '/new-arrivals', '/sitemap.xml', ...(handle ? [`/product/${handle}`] : [])],
+        paths: ['/', '/best-sellers', '/new-arrivals', '/only-at-ozero', '/sitemap.xml', ...(handle ? [`/product/${handle}`] : [])],
       },
     }
   }
@@ -225,7 +225,7 @@ export function parseShopifyStorefrontSyncEvent(
       ...(itemId ? { resourceId: `gid://shopify/InventoryItem/${itemId}` } : {}),
       tags: ['catalog', 'search'],
       cloudflare: {
-        paths: ['/', '/best-sellers', '/new-arrivals'],
+        paths: ['/', '/best-sellers', '/new-arrivals', '/only-at-ozero'],
       },
     }
   }
@@ -246,7 +246,8 @@ export function parseShopifyStorefrontSyncEvent(
         ...(handle ? [`collection:${handle}`] : []),
       ],
       cloudflare: {
-        paths: ['/', '/collections', '/sitemap.xml', ...(handle ? [`/collections/${handle}`] : [])],
+        paths: ['/', '/collections', '/sitemap.xml', ...(handle ? [`/collections/${handle}`] : []),
+          ...(!handle || handle === 'only-at-ozero' ? ['/only-at-ozero'] : [])],
       },
     }
   }

@@ -74,6 +74,14 @@ describe('Shopify storefront sync webhook', () => {
     expect(event.cloudflare.paths).toEqual(['/', '/blog', '/sitemap.xml', '/blog/glove-care'])
   })
 
+  it('revalidates the Only at OZERO listing when its collection changes', () => {
+    const raw = Buffer.from('{"id":123,"handle":"only-at-ozero"}')
+    const event = parseShopifyStorefrontSyncEvent(raw, signedHeaders(raw, 'collections/update'), { secret, storeDomain })
+
+    expect(event.tags).toContain('collection:only-at-ozero')
+    expect(event.cloudflare.paths).toContain('/only-at-ozero')
+  })
+
   it('invalidates matching Nitro cache tags immediately and deduplicates duplicate event IDs', async () => {
     const productLoader = vi.fn().mockResolvedValue({ title: 'Glove' })
     await withStorefrontCache({
@@ -108,6 +116,9 @@ describe('Shopify storefront sync webhook', () => {
       'https://ozero.com/ja/product/winter-glove',
       'https://ozero.com/ko/product/winter-glove',
       'https://ozero.com/',
+      'https://ozero.com/only-at-ozero',
+      'https://ozero.com/ja/only-at-ozero',
+      'https://ozero.com/ko/only-at-ozero',
       'https://ozero.com/sitemap.xml',
     ]))
 

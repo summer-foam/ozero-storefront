@@ -57,6 +57,18 @@ describe('Shopify catalog request boundary', () => {
     }
   })
 
+  it('accepts a handle and cursor for lightweight collection products', () => {
+    const base = { operation: 'collection-products', handle: 'only-at-ozero', after: 'next', first: 12, country: 'JP', language: 'JA' }
+    const built = buildShopifyCatalogQuery(parseShopifyCatalogRequest(base))
+    const bestSellers = buildShopifyCatalogQuery(parseShopifyCatalogRequest({ ...base, operation: 'best-sellers', handle: undefined }))
+
+    expect(built.query).toBe(bestSellers.query)
+    expect(built.variables).toEqual({ ...bestSellers.variables, handle: 'only-at-ozero' })
+    expect(() => parseShopifyCatalogRequest({ ...base, handle: undefined })).toThrow(/invalid collection handle/i)
+    expect(() => parseShopifyCatalogRequest({ ...base, handle: '../products' })).toThrow(/invalid collection handle/i)
+    expect(() => parseShopifyCatalogRequest({ ...base, filters: '[]' })).toThrow(/only accepts/i)
+  })
+
   it('rejects malformed filters and parameters unsupported by collection.products', () => {
     const base = { operation: 'collection', handle: 'men' }
     for (const filters of ['{', '{}', '[{"available":"true"}]', '[{"price":{"min":-1}}]', '[{"price":{"min":50,"max":10}}]', '[{"variantOption":{"name":"Color"}}]', '[{"unknown":true}]']) {

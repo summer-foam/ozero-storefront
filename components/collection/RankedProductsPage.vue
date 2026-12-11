@@ -57,11 +57,13 @@ const { siteUrl } = useRuntimeConfig().public
 const { products, totalCount, hasMore, pending, loadingMore, loadMoreError, error, refresh, loadMore }
   = await useRankedProducts(props.kind)
 
-const isBestSellers = computed(() => props.kind === 'best-sellers')
-const title = computed(() => t(isBestSellers.value ? 'content.home.bestSellers' : 'content.home.newArrivals'))
-const description = computed(() => t(isBestSellers.value
-  ? 'content.rankings.bestSellersDescription'
-  : 'content.rankings.newArrivalsDescription'))
+const copy = {
+  'best-sellers': { title: 'content.home.bestSellers', description: 'content.rankings.bestSellersDescription' },
+  'new-arrivals': { title: 'content.home.newArrivals', description: 'content.rankings.newArrivalsDescription' },
+  'only-at-ozero': { title: 'content.home.onlyAtOzero', description: 'content.rankings.onlyAtOzeroDescription' },
+}
+const title = computed(() => t(copy[props.kind].title))
+const description = computed(() => t(copy[props.kind].description))
 const page = computed(() => {
   const raw = Array.isArray(route.query.page) ? route.query.page[0] : route.query.page
   const value = Number(raw)

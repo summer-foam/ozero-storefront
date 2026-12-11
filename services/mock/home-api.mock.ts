@@ -15,3 +15,7 @@ export async function getBestSellers(): Promise<RawProduct[]> {
 export async function getNewArrivals(): Promise<RawProduct[]> {
   return listMockProducts('newArrivals') as RawProduct[]
 }
+
+export async function getOnlyAtOzero(): Promise<RawProduct[]> {
+  return (await getBestSellers()).slice(0, 4)
+}

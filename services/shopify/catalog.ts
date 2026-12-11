@@ -24,7 +24,7 @@ export interface ShopifyCatalogProductsResult {
   pageInfo: ShopifyPageInfo
 }
 
-export interface ShopifyCatalogBestSellersResult {
+export interface ShopifyCatalogCollectionProductsResult {
   collection: ShopifyCatalogProductsResult | null
 }
 
@@ -102,7 +102,7 @@ export async function fetchShopifyCatalog(
   client: StorefrontGraphqlClient,
 ): Promise<{
   product: ReturnType<typeof mapShopifyProductDetail> | null
-} | ShopifyCatalogProductsResult | ShopifyCatalogCollectionResult | ShopifyCatalogCollectionsResult | ShopifyCatalogSearchResult | ShopifyCatalogBestSellersResult> {
+} | ShopifyCatalogProductsResult | ShopifyCatalogCollectionResult | ShopifyCatalogCollectionsResult | ShopifyCatalogSearchResult | ShopifyCatalogCollectionProductsResult> {
   const built = buildShopifyCatalogQuery(request)
 
   if (request.operation === 'product') {
@@ -136,7 +136,7 @@ export async function fetchShopifyCatalog(
     return { product: mapShopifyProductDetail(product, source) }
   }
 
-  if (request.operation === 'best-sellers') {
+  if (request.operation === 'best-sellers' || request.operation === 'collection-products') {
     const payload = await client.query<ShopifyCatalogCollectionPayload>(built.query, built.variables)
     const products = payload.collection?.products
     return {

@@ -24,6 +24,7 @@
     },
     "home": {
       "bestSellers": "Best Sellers",
+      "onlyAtOzero": "Only at OZERO",
       "newArrivals": "New Arrivals",
       "shopAll": "Shop All",
       "shopByCategory": "Shop by Category",
@@ -32,6 +33,7 @@
     },
     "rankings": {
       "bestSellersDescription": "Explore popular products from OZERO.",
+      "onlyAtOzeroDescription": "Exclusive styles you can only find at OZERO.",
       "newArrivalsDescription": "Discover the latest OZERO products, ordered from newest to oldest.",
       "empty": "No products are available in this ranking yet.",
       "loadError": "We couldn't load this product ranking. Please try again."

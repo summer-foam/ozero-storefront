@@ -1,11 +1,16 @@
 import type { ProductCard } from '~~/types/product'
 import type { ShopifyPageInfo } from '~~/services/shopify/catalog'
-import { getShopifyBestSellers, getShopifyProducts, type ShopifyRankingSource } from '~~/services/api/shopify'
-import { getBestSellers, getNewArrivals } from '~~/services/mock/home-api.mock'
+import { getShopifyBestSellers, getShopifyCollectionProducts, getShopifyProducts, type ShopifyRankingSource } from '~~/services/api/shopify'
+import { getBestSellers, getNewArrivals, getOnlyAtOzero } from '~~/services/mock/home-api.mock'
 import { mapProductCard } from '~~/services/adapters/product.adapter'
 import { orderMockRankedProducts, rankedProductRequest, type RankedProductKind } from '~~/utils/ranked-products'
 
 const PAGE_SIZE = 12
+const mockProducts = {
+  'best-sellers': getBestSellers,
+  'new-arrivals': getNewArrivals,
+  'only-at-ozero': getOnlyAtOzero,
+}
 
 interface RankedProductsState {
   source: ShopifyRankingSource | 'mock'
@@ -37,7 +42,6 @@ export async function useRankedProducts(kind: RankedProductKind) {
   const storefront = useStorefrontMarket()
   const useMock = Boolean(useRuntimeConfig().public.useMock)
   const page = computed(() => routePage(route.query.page))
-  const requestOptions = rankedProductRequest(kind)
   const context = () => ({
     country: storefront.countryCode.value,
     language: storefront.language.value,
@@ -47,7 +51,16 @@ export async function useRankedProducts(kind: RankedProductKind) {
     if (kind === 'best-sellers') {
       return getShopifyBestSellers(source ? { first: PAGE_SIZE, source, after } : { first: PAGE_SIZE }, market)
     }
-    const result = await getShopifyProducts({ first: PAGE_SIZE, ...(after ? { after } : {}), ...requestOptions }, market)
+    if (kind === 'only-at-ozero') {
+      const result = await getShopifyCollectionProducts(kind, { first: PAGE_SIZE, after }, market)
+      if (!result && after) throw new Error('Shopify Only at OZERO collection is unavailable')
+      return {
+        products: result?.products ?? [],
+        pageInfo: result?.pageInfo ?? { hasNextPage: false, hasPreviousPage: false },
+        source: 'collection' as const,
+      }
+    }
+    const result = await getShopifyProducts({ first: PAGE_SIZE, ...(after ? { after } : {}), ...rankedProductRequest(kind) }, market)
     return { ...result, source: 'products' as const }
   }
 
@@ -55,7 +68,7 @@ export async function useRankedProducts(kind: RankedProductKind) {
     () => storefront.cacheKey('ranked-products', kind),
     async () => {
       if (useMock) {
-        const raw = kind === 'best-sellers' ? await getBestSellers() : await getNewArrivals()
+        const raw = await mockProducts[kind]()
         const products = orderMockRankedProducts(kind, raw).map(mapProductCard)
         return {
           source: 'mock',
@@ -92,7 +105,7 @@ export async function useRankedProducts(kind: RankedProductKind) {
       try {
         return await restorePages(first)
       } catch (error) {
-        if (first.source !== 'collection') throw error
+        if (kind !== 'best-sellers' || first.source !== 'collection') throw error
         return restorePages(await fetchPage(market, 'products'))
       }
     },

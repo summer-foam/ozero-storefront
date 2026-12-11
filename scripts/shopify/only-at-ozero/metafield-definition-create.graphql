@@ -1,0 +1,12 @@
+mutation CreateOnlyAtOzeroMetafieldDefinition($definition: MetafieldDefinitionInput!) {
+  metafieldDefinitionCreate(definition: $definition) {
+    createdDefinition {
+      id
+      name
+      type { name }
+      access { storefront }
+      capabilities { smartCollectionCondition { enabled } }
+    }
+    userErrors { code field message }
+  }
+}

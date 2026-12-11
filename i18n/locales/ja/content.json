@@ -24,6 +24,7 @@
     },
     "home": {
       "bestSellers": "ベストセラー",
+      "onlyAtOzero": "Only at OZERO",
       "newArrivals": "新着商品",
       "shopAll": "すべて見る",
       "shopByCategory": "カテゴリーから探す",
@@ -32,6 +33,7 @@
     },
     "rankings": {
       "bestSellersDescription": "OZEROで人気の商品をご覧ください。",
+      "onlyAtOzeroDescription": "OZEROでしか手に入らない限定モデルをご覧ください。",
       "newArrivalsDescription": "OZEROの新着商品を、新しい順にご覧ください。",
       "empty": "現在、このランキングに表示できる商品はありません。",
       "loadError": "商品ランキングを読み込めませんでした。もう一度お試しください。"

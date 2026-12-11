@@ -44,9 +44,9 @@ function catalogCacheTags(
     }
     return tags
   }
-  if (request.operation === 'collection' || request.operation === 'best-sellers') {
+  if (request.handle) {
     tags.push('collections')
-    if (request.handle) tags.push(`collection:${request.handle}`)
+    tags.push(`collection:${request.handle}`)
   }
   else if (request.operation === 'collections') {
     tags.push('collections')
@@ -94,9 +94,9 @@ export default defineEventHandler(async (event) => {
     const baseTags = ['catalog']
     if (request.operation === 'product' && request.handle) baseTags.push(`product:${request.handle}`)
     if (request.operation === 'product' && request.productId) baseTags.push(`product-id:${request.productId}`)
-    if (request.operation === 'collection' || request.operation === 'best-sellers') {
+    if (request.handle && request.operation !== 'product') {
       baseTags.push('collections')
-      if (request.handle) baseTags.push(`collection:${request.handle}`)
+      baseTags.push(`collection:${request.handle}`)
     }
     else if (request.operation === 'collections') baseTags.push('collections')
     else if (request.operation === 'search') baseTags.push('search')

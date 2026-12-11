@@ -6,17 +6,21 @@ import { computed, effectScope, ref } from 'vue'
 import type { RawProduct } from '../../../services/adapters/product.adapter'
 import type { ShopifyProductListResponse } from '../../../services/api/shopify'
 import { useRankedProducts } from '../../../composables/useRankedProducts'
+import type { RankedProductKind } from '../../../utils/ranked-products'
 
 const mocks = vi.hoisted(() => ({
   getProducts: vi.fn(),
   getRanking: vi.fn(),
+  getCollectionProducts: vi.fn(),
   getBestSellers: vi.fn(),
   getNewArrivals: vi.fn(),
+  getOnlyAtOzero: vi.fn(),
 }))
 
 vi.mock('~~/services/mock/home-api.mock', () => ({
   getBestSellers: mocks.getBestSellers,
   getNewArrivals: mocks.getNewArrivals,
+  getOnlyAtOzero: mocks.getOnlyAtOzero,
 }))
 
 const market = ref('en')
@@ -49,7 +53,7 @@ function response(offset: number, hasNextPage: boolean): ShopifyProductListRespo
   }
 }
 
-async function setup(kind: 'best-sellers' | 'new-arrivals') {
+async function setup(kind: RankedProductKind) {
   const result = await scope.run(() => useRankedProducts(kind))!
   await expect.poll(() => result.pending.value).toBe(false)
   return result
@@ -62,11 +66,14 @@ describe('useRankedProducts', () => {
     market.value = 'en'
     mocks.getProducts.mockReset().mockImplementation(async options => response(Number(options.after ?? 0), !options.after))
     mocks.getRanking.mockReset().mockResolvedValue({ collection: null })
-    vi.stubGlobal('$fetch', vi.fn((_url, { query }) => query.operation === 'best-sellers'
-      ? mocks.getRanking(query)
-      : mocks.getProducts(query)))
+    mocks.getCollectionProducts.mockReset().mockResolvedValue({ collection: null })
+    vi.stubGlobal('$fetch', vi.fn((_url, { query }) => {
+      if (query.operation === 'collection-products') return mocks.getCollectionProducts(query)
+      return query.operation === 'best-sellers' ? mocks.getRanking(query) : mocks.getProducts(query)
+    }))
     mocks.getBestSellers.mockReset().mockResolvedValue([])
     mocks.getNewArrivals.mockReset().mockResolvedValue([])
+    mocks.getOnlyAtOzero.mockReset().mockResolvedValue([])
     clearNuxtData()
     await useRouter().push('/best-sellers')
   })
@@ -155,6 +162,33 @@ describe('useRankedProducts', () => {
       { operation: 'products', first: 12, sortKey: 'CREATED_AT', reverse: 'true', country: 'US', language: 'EN' },
     )
     expect(mocks.getRanking).not.toHaveBeenCalled()
+  })
+
+  it('paginates Only at OZERO using its collection cursor', async () => {
+    mocks.getCollectionProducts.mockResolvedValueOnce({ collection: response(0, true) })
+      .mockResolvedValueOnce({ collection: response(12, false) })
+    await useRouter().push('/only-at-ozero')
+
+    const result = await setup('only-at-ozero')
+    await result.loadMore()
+
+    expect(result.products.value).toHaveLength(24)
+    expect(mocks.getCollectionProducts).toHaveBeenLastCalledWith({
+      operation: 'collection-products', handle: 'only-at-ozero', first: 12, after: '12', country: 'US', language: 'EN',
+    })
+    expect(mocks.getProducts).not.toHaveBeenCalled()
+  })
+
+  it('reports a failed exclusive deep page without substituting unrelated products', async () => {
+    mocks.getCollectionProducts.mockResolvedValueOnce({ collection: response(0, true) })
+      .mockRejectedValueOnce(new Error('Collection unavailable'))
+    await useRouter().push('/only-at-ozero?page=2')
+
+    const result = await setup('only-at-ozero')
+
+    expect(result.error.value?.message).toBe('Collection unavailable')
+    expect(mocks.getProducts).not.toHaveBeenCalled()
+    expect(mocks.getCollectionProducts).toHaveBeenCalledTimes(2)
   })
 
   it.each([false, true])('restores a fallback ranking from its own first page (collection failed mid-fetch: %s)', async (failedMidFetch) => {

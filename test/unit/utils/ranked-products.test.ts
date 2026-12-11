@@ -33,8 +33,8 @@ describe('ranked product helpers', () => {
       .toEqual(['older', 'invalid', 'newest'])
   })
 
-  it('preserves the backend-provided best-seller order', () => {
-    expect(orderMockRankedProducts('best-sellers', products).map(product => product.id))
+  it.each(['best-sellers', 'only-at-ozero'] as const)('preserves collection order for %s', (kind) => {
+    expect(orderMockRankedProducts(kind, products).map(product => product.id))
       .toEqual(['older', 'newest', 'middle'])
   })
 })

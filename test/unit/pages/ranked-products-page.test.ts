@@ -5,10 +5,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import RankedProductsPage from '~~/components/collection/RankedProductsPage.vue'
+import type { RankedProductKind } from '~~/utils/ranked-products'
 
 const mocks = vi.hoisted(() => ({
   useHead: vi.fn(),
-  useSeoMeta: vi.fn(),
   loadMore: vi.fn(),
   refresh: vi.fn(),
 }))
@@ -18,7 +18,6 @@ const products = ref([{
 }])
 
 mockNuxtImport('useHead', () => mocks.useHead)
-mockNuxtImport('useSeoMeta', () => mocks.useSeoMeta)
 mockNuxtImport('useRankedProducts', () => () => ({
   products,
   totalCount: ref<number | undefined>(undefined),
@@ -50,7 +49,7 @@ const stubs = {
   UButton: true,
 }
 
-async function mountPage(kind: 'best-sellers' | 'new-arrivals') {
+async function mountPage(kind: RankedProductKind) {
   const wrapper = mount(defineComponent({
     components: { RankedProductsPage },
     template: `<Suspense><RankedProductsPage kind="${kind}" /></Suspense>`,
@@ -83,6 +82,25 @@ describe('RankedProductsPage', () => {
     const origin = String(useRuntimeConfig().public.siteUrl).replace(/\/$/, '')
 
     expect(headFactory().link).toContainEqual({ rel: 'canonical', href: `${origin}/new-arrivals?page=2` })
+    wrapper.unmount()
+  })
+
+  it('renders Only at OZERO copy, canonical URL, and breadcrumbs', async () => {
+    await useRouter().push('/only-at-ozero')
+    const wrapper = await mountPage('only-at-ozero')
+    const headFactory = mocks.useHead.mock.calls.at(-1)?.[0] as () => {
+      link: Array<{ rel: string; href: string }>
+      script: Array<{ innerHTML: string }>
+    }
+    const origin = String(useRuntimeConfig().public.siteUrl).replace(/\/$/, '')
+
+    expect(wrapper.get('header').attributes('data-title')).toBe('Only at OZERO')
+    expect(wrapper.get('header').attributes('data-description')).toBe('Exclusive styles you can only find at OZERO.')
+    expect(headFactory().link).toContainEqual({ rel: 'canonical', href: `${origin}/only-at-ozero` })
+    expect(JSON.parse(headFactory().script[0]!.innerHTML)).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Home' }, { name: 'Only at OZERO', item: `${origin}/only-at-ozero` }],
+    })
     wrapper.unmount()
   })
 })

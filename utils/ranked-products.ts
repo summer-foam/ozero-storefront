@@ -1,9 +1,9 @@
 import type { RawProduct } from '~~/services/adapters/product.adapter'
 import type { ShopifyProductListOptions } from '~~/services/api/shopify'
 
-export type RankedProductKind = 'best-sellers' | 'new-arrivals'
+export type RankedProductKind = 'best-sellers' | 'new-arrivals' | 'only-at-ozero'
 
-export function rankedProductRequest(kind: RankedProductKind): Pick<ShopifyProductListOptions, 'sortKey' | 'reverse'> {
+export function rankedProductRequest(kind: Exclude<RankedProductKind, 'only-at-ozero'>): Pick<ShopifyProductListOptions, 'sortKey' | 'reverse'> {
   return kind === 'best-sellers'
     ? { sortKey: 'BEST_SELLING' }
     : { sortKey: 'CREATED_AT', reverse: true }

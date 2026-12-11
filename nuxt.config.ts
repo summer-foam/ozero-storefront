@@ -15,7 +15,8 @@ if (isProduction && !productionSiteUrls.some(allowedSiteUrl => allowedSiteUrl ==
   throw new Error('NUXT_PUBLIC_SITE_URL must be exactly https://ozero.cc or https://ozero.com in production')
 }
 const shopifyRuntime = readShopifyRuntimeConfig(process.env)
-const rankedProductSitemapUrls = ['best-sellers', 'new-arrivals'].map(path => ({
+const rankedProductPages = ['best-sellers', 'new-arrivals', 'only-at-ozero'] as const
+const rankedProductSitemapUrls = rankedProductPages.map(path => ({
   loc: `/${path}`,
   changefreq: 'daily' as const,
   priority: 0.8 as const,
@@ -32,7 +33,7 @@ const immutableCacheControl = 'public, max-age=31536000, s-maxage=31536000, immu
 const publicAssetCacheControl = 'public, max-age=604800, s-maxage=2592000'
 const publicHtmlCacheControl = 'public, max-age=0, s-maxage=300, stale-while-revalidate=60'
 const privateNoStoreCacheControl = 'private, no-store'
-const publicStaticPages = ['about', 'contact', 'faq', 'help', 'size-guide', 'best-sellers', 'new-arrivals'] as const
+const publicStaticPages = ['about', 'contact', 'faq', 'help', 'size-guide', ...rankedProductPages] as const
 const publicPageTrees = ['collections', 'search', 'blog', 'policies'] as const
 const privatePageTrees = ['private', 'cart', 'account', 'shopify', 'checkout', 'orders', 'payment', 'login', 'register', 'forgot-password'] as const
 

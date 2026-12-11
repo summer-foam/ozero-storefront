@@ -1,0 +1,7 @@
+{
+  "collectionId": "REPLACE_WITH_VERIFIED_COLLECTION_GID",
+  "publications": [
+    { "publicationId": "REPLACE_WITH_VERIFIED_ONLINE_STORE_PUBLICATION_GID" },
+    { "publicationId": "REPLACE_WITH_VERIFIED_STOREFRONT_CHANNEL_PUBLICATION_GID" }
+  ]
+}

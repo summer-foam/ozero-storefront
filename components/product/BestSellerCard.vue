@@ -1,5 +1,5 @@
 <template>
-  <div ref="analyticsElement" class="group w-[72vw] flex-none snap-start sm:w-72 lg:w-[calc((100%-2rem)/3)]">
+  <div ref="analyticsElement" class="group w-[72vw] flex-none snap-start sm:w-72 lg:w-[calc((100%-3rem)/4)]">
     <NuxtLinkLocale class="block" :to="`/product/${product.slug}`" @click="select">
       <div
         class="relative aspect-[3/4] overflow-hidden bg-white"

@@ -171,7 +171,7 @@ if (isCli) {
     root,
     locales,
     domains,
-    identicalAllowlist: ['common.brand'],
+    identicalAllowlist: ['common.brand', 'content.home.onlyAtOzero'],
   })
   for (const sourceRoot of ['app', 'components', 'composables', 'data', 'config', 'utils', 'services']) {
     errors.push(...checkSourceMessageKeys({

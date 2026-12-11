@@ -1,7 +1,7 @@
 import { resolveStorefrontContext } from '~~/config/storefront-markets'
 import type { ShopifyCollectionSummary } from '~~/services/adapters/shopify-collection.adapter'
 import type { ProductCard, ProductDetail } from '~~/types/product'
-import type { ShopifyCatalogBestSellersResult, ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
+import type { ShopifyCatalogCollectionProductsResult, ShopifyCatalogProductsResult, ShopifyCatalogSearchResult, ShopifyPageInfo } from '~~/services/shopify/catalog'
 import type { PredictiveSearchResult, SearchDiscovery } from '~~/types/search'
 import type { SpecData } from '~~/types/spec'
 import type { ShopifyCollectionFilter } from '~~/services/adapters/shopify-spec.adapter'
@@ -128,7 +128,7 @@ export async function getShopifyBestSellers(
   context: ShopifyCatalogContext = {},
 ): Promise<ShopifyProductListResponse & { source: ShopifyRankingSource }> {
   if (source !== 'products') {
-    const result = await $fetch<ShopifyCatalogBestSellersResult>('/api/shopify/catalog', {
+    const result = await $fetch<ShopifyCatalogCollectionProductsResult>('/api/shopify/catalog', {
       method: 'GET',
       query: {
         operation: 'best-sellers',
@@ -148,6 +148,24 @@ export async function getShopifyBestSellers(
 
   const result = await getShopifyProducts({ first, ...(after ? { after } : {}), sortKey: 'BEST_SELLING' }, context)
   return { ...result, source: 'products' }
+}
+
+export async function getShopifyCollectionProducts(
+  handle: string,
+  { first = 12, after }: Pick<ShopifyProductListOptions, 'first' | 'after'> = {},
+  context: ShopifyCatalogContext = {},
+): Promise<ShopifyProductListResponse | null> {
+  const result = await $fetch<ShopifyCatalogCollectionProductsResult>('/api/shopify/catalog', {
+    method: 'GET',
+    query: {
+      operation: 'collection-products',
+      handle,
+      first,
+      ...(after ? { after } : {}),
+      ...contextQuery(context),
+    },
+  })
+  return result.collection
 }
 
 export async function getShopifyCollectionByHandle(

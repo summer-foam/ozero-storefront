@@ -1,0 +1,32 @@
+query OnlyAtOzeroPreflight {
+  shop {
+    myshopifyDomain
+    plan { partnerDevelopment }
+  }
+  currentAppInstallation { accessScopes { handle } }
+  metafieldDefinitions(first: 5, ownerType: PRODUCT, namespace: "custom", key: "only_at_ozero") {
+    nodes {
+      id
+      name
+      type { name }
+      access { storefront }
+      capabilities { smartCollectionCondition { enabled } }
+    }
+  }
+  collectionByIdentifier(identifier: { handle: "only-at-ozero" }) {
+    id
+    handle
+    title
+    ruleSet {
+      appliedDisjunctively
+      rules {
+        column
+        relation
+        condition
+        conditionObject {
+          ... on CollectionRuleMetafieldCondition { metafieldDefinition { id } }
+        }
+      }
+    }
+  }
+}

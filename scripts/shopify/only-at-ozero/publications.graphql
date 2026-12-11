@@ -1,0 +1,18 @@
+query OnlyAtOzeroPublications($collectionId: ID!, $publicationAfter: String, $collectionAfter: String) {
+  publications(first: 50, after: $publicationAfter, catalogType: APP) {
+    nodes {
+      id
+      catalog {
+        title
+        ... on AppCatalog { apps(first: 10) { nodes { id title } } }
+      }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+  collection(id: $collectionId) {
+    resourcePublicationsV2(first: 50, after: $collectionAfter) {
+      nodes { isPublished publication { id } }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}
