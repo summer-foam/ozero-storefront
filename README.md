@@ -125,6 +125,9 @@ pnpm preview
 
 ## Shopify Headless 架构
 
+- [Shopify 分类动态筛选与历史链接兼容](docs/shopify-collection-filters.md)
+- [PDP 默认主图、颜色选择与画廊管理](docs/shopify-product-media.md)
+
 ### 核心业务与数据接入
 
 - **Best Sellers** 优先展示 Shopify 后台人工排序的集合，集合不可用时自动采用全店销量排序。[榜单运营与分页说明](docs/ranked-product-pages.md)

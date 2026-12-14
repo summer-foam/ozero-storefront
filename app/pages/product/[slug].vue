@@ -79,6 +79,7 @@
 
 <script setup lang="ts">
 import { buildBreadcrumbSchema, buildProductSchema } from '~~/utils/schema'
+import { productGalleryImages } from '~~/utils/product-gallery'
 import { ProductPurchaseKey, useProductPurchase } from '~~/composables/useProductPurchase'
 import { readRestockReturnIntent } from '~~/composables/useRestock'
 import { ProductDetailsNavKey, useProductDetailsNav } from '~~/composables/useProductDetailsNav'
@@ -180,13 +181,7 @@ const purchase = useProductPurchase(() => product.value, {
 useAnalyticsProduct(product, slug, () => status.value === 'success')
 provide(ProductPurchaseKey, purchase)
 useProductVariantUrl(product, purchase)
-const galleryImages = computed(() => {
-  const current = product.value
-  const images = current?.galleryImagesByColor?.[purchase.selectedColor] ?? current?.images ?? []
-  const selected = purchase.selectedImage
-  const isDetailImage = current?.detailImages?.some(image => image.url === selected)
-  return selected && !isDetailImage ? [selected, ...images.filter(image => image !== selected)] : images
-})
+const galleryImages = computed(() => productGalleryImages(product.value, purchase.selectedColor, purchase.selectedImage))
 
 onMounted(async () => {
   await restock.initialize()

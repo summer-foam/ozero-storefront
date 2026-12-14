@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { findVariant, resolvePrice, resolveOriginalPrice, isVariantAvailable, isColorAvailable, isSizeAvailableForColor } from '../../../utils/variant'
+import { findVariant, resolvePrice, resolveOriginalPrice, isVariantAvailable, isColorAvailable, isSizeAvailable, isSizeAvailableForColor } from '../../../utils/variant'
 import type { ProductDetail, ProductVariant } from '../../../types/product'
 
 const variants: ProductVariant[] = [
@@ -81,5 +81,14 @@ describe('isSizeAvailableForColor', () => {
   })
   it('is true when the product has no variants', () => {
     expect(isSizeAvailableForColor([], 'black', 's')).toBe(true)
+  })
+})
+
+describe('isSizeAvailable', () => {
+  it('checks all colours and treats products without variant data as selectable', () => {
+    expect(isSizeAvailable([...variants].reverse(), 'm')).toBe(true)
+    expect(isSizeAvailable(variants, 'l')).toBe(false)
+    expect(isSizeAvailable(variants, 'xl')).toBe(false)
+    expect(isSizeAvailable([], 'xl')).toBe(true)
   })
 })

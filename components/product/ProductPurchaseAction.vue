@@ -19,7 +19,9 @@
         ? $t('commerce.product.adding')
         : purchase.isNotifyMode && purchase.isActionable
           ? $t('commerce.restock.notifyMe')
-          : needsSelection ? $t('commerce.pdp.selectSize') : purchase.isNotifyMode ? $t('commerce.product.soldOutOnline') : $t('commerce.pdp.addToBag') }}
+          : needsColorSelection ? $t('commerce.pdp.selectColor')
+            : needsSizeSelection ? $t('commerce.pdp.selectSize')
+              : purchase.isNotifyMode ? $t('commerce.product.soldOutOnline') : $t('commerce.pdp.addToBag') }}
     </button>
   </div>
 </template>
@@ -29,10 +31,12 @@ import { ProductPurchaseKey } from '~~/composables/useProductPurchase'
 
 const purchase = inject(ProductPurchaseKey)!
 const errorId = useId()
-const needsSelection = computed(() => purchase.needsSize && !purchase.selectedSize && !purchase.isSubmitting)
+const needsColorSelection = computed(() => purchase.needsColor && !purchase.selectedColor && !purchase.isSubmitting)
+const needsSizeSelection = computed(() => !needsColorSelection.value && purchase.needsSize && !purchase.selectedSize && !purchase.isSubmitting)
+const needsSelection = computed(() => needsColorSelection.value || needsSizeSelection.value)
 function activate() {
   if (!needsSelection.value) return purchase.submit()
-  const target = document.getElementById('pdp-size-options')
+  const target = document.getElementById(needsColorSelection.value ? 'pdp-color-options' : 'pdp-size-options')
   target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
   target?.querySelector<HTMLButtonElement>('button[aria-pressed]')?.focus({ preventScroll: true })
 }

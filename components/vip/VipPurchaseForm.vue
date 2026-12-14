@@ -7,7 +7,8 @@ const { copy, cart } = useVipCampaign()
 const disabled = computed(() => props.purchase.isSubmitting || cart.checkoutPending || cart.marketBusy)
 const label = computed(() => props.purchase.isSubmitting ? copy.value.adding
   : props.purchase.isNotifyMode ? copy.value.soldOut
-    : props.purchase.needsSize && !props.purchase.selectedSize ? copy.value.selectSize : copy.value.add)
+    : props.purchase.needsColor && !props.purchase.selectedColor ? copy.value.selectColor
+      : props.purchase.needsSize && !props.purchase.selectedSize ? copy.value.selectSize : copy.value.add)
 function setColor(value: string) { emit('color', value) }
 function setSize(value: string) { emit('size', value) }
 function adjust(amount: number) { emit('quantity', props.purchase.quantity + amount) }

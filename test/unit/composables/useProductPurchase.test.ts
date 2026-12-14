@@ -78,8 +78,12 @@ describe('useProductPurchase', () => {
 
   it('uses the selected variant image in the gallery state and cart payload', async () => {
     const source = productDetail()
+    source.colors[0] = { ...source.colors[0]!, image: '/black.jpg' }
     source.variants[1] = { ...source.variants[1]!, image: '/black-m.jpg' }
     const purchase = useProductPurchase(ref(source))
+    expect(purchase.selectedImage).toBe('/glove.jpg')
+    purchase.selectedColor = 'black'
+    expect(purchase.selectedImage).toBe('/black.jpg')
     purchase.selectedSize = 'm'
     expect(purchase.selectedImage).toBe('/black-m.jpg')
     await purchase.submit()
@@ -94,6 +98,7 @@ describe('useProductPurchase', () => {
 
   it('adds complete cart item data for the selected variant', () => {
     const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 'm'
 
     purchase.addToBag()
@@ -115,23 +120,52 @@ describe('useProductPurchase', () => {
     })
   })
 
-  it('selects the first color by default and blocks add-to-bag until a size is selected', () => {
+  it('starts with no selected options and requires colour before showing the size prompt', () => {
     const purchase = useProductPurchase(ref(productDetail()))
 
     purchase.addToBag()
 
-    expect(purchase.selectedColor).toBe('black')
+    expect(purchase.selectedColor).toBe('')
     expect(purchase.selectedSize).toBe('')
     expect(purchase.canAdd).toBe(false)
     expect(purchase.isActionable).toBe(false)
-    expect(purchase.addLabel).toBe('Please select a size')
+    expect(purchase.addLabel).toBe('Please select a color')
     expect(useCartStore().items).toEqual([])
+    purchase.selectedColor = 'black'
+    expect(purchase.addLabel).toBe('Please select a size')
+  })
+
+  it('keeps sizes with stock in any colour selectable and preserves a size when a matching colour is chosen', () => {
+    const purchase = useProductPurchase(ref(productDetail({ variants: [
+      { skuId: 'black-s', colorId: 'black', sizeId: 's', price: 24, maxQuantity: 0, available: false },
+      { skuId: 'red-s', colorId: 'red', sizeId: 's', price: 24, maxQuantity: 4, available: true },
+      { skuId: 'red-m', colorId: 'red', sizeId: 'm', price: 20, maxQuantity: 2, available: false },
+      { skuId: 'legacy', colorId: '', sizeId: '', price: 20, maxQuantity: 9, available: true },
+    ] })))
+
+    expect(purchase.unavailableSizes).toEqual(['m'])
+    purchase.selectedSize = 'm'
+    expect(purchase.skuLabel).toBe('red-m')
+    expect(purchase.maxQuantity).toBe(2)
+    expect(purchase.soldOutOnline).toBe(true)
+    purchase.selectedSize = 's'
+    expect(purchase.soldOutOnline).toBe(false)
+    expect(purchase.unavailableColors).toEqual(['black'])
+    expect(purchase.addLabel).toBe('Please select a color')
+    expect(purchase.canAdd).toBe(false)
+    purchase.selectedColor = 'red'
+    expect(purchase.selectedSize).toBe('s')
+    expect(purchase.maxQuantity).toBe(4)
+    expect(purchase.canAdd).toBe(true)
+    purchase.selectedColor = ''
+    expect(purchase.selectedSize).toBe('s')
   })
 
   it('updates price, original price, and discount labels for the selected sku', () => {
     const purchase = useProductPurchase(ref(productDetail()))
 
     expect(purchase.skuLabel).toBe('sku-black-s')
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 's'
     expect(purchase.priceLabel).toBe('$24.00')
     expect(purchase.originalPriceLabel).toBe('$30.00')
@@ -173,6 +207,7 @@ describe('useProductPurchase', () => {
   it('resets selected options and quantity when the product changes', async () => {
     const product = ref(productDetail())
     const purchase = useProductPurchase(product)
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 'm'
     purchase.quantity = 3
 
@@ -186,7 +221,7 @@ describe('useProductPurchase', () => {
     })
     await nextTick()
 
-    expect(purchase.selectedColor).toBe('olive')
+    expect(purchase.selectedColor).toBe('')
     expect(purchase.selectedSize).toBe('')
     expect(purchase.quantity).toBe(1)
   })
@@ -233,6 +268,7 @@ describe('useProductPurchase', () => {
     let finish!: (value: { success: boolean }) => void
     const add = vi.spyOn(useCartStore(), 'addItem').mockReturnValue(new Promise(resolve => { finish = resolve }))
     const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 's'
     const pending = purchase.submit()
     purchase.submit()
@@ -249,6 +285,7 @@ describe('useProductPurchase', () => {
   it('exposes failure, keeps the selection and allows retry', async () => {
     vi.spyOn(useCartStore(), 'addItem').mockResolvedValueOnce({ success: false }).mockResolvedValueOnce({ success: true })
     const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 's'
     await purchase.submit()
     expect(purchase.addError).toBe('commerce.product.addFailed')
@@ -266,6 +303,7 @@ describe('useProductPurchase', () => {
       variants: [{ skuId: 'sku-black-s', colorId: 'black', sizeId: 's', price: 20, available: true }],
     })))
     const add = vi.spyOn(useCartStore(), 'addItem').mockResolvedValue({ success: true })
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 's'
     purchase.quantity = 12
     await nextTick()
@@ -281,6 +319,7 @@ describe('useProductPurchase', () => {
   it('releases the submission guard after an unexpected error', async () => {
     vi.spyOn(useCartStore(), 'addItem').mockRejectedValueOnce(new Error('unexpected'))
     const purchase = useProductPurchase(ref(productDetail()))
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 's'
     await purchase.submit()
     expect(purchase.isSubmitting).toBe(false)
@@ -292,6 +331,7 @@ describe('useProductPurchase', () => {
     const purchase = useProductPurchase(ref(productDetail({
       variants: [{ skuId: 'sku-black-s', colorId: 'black', sizeId: 's', price: 20, available: true, maxQuantity: 0 }],
     })))
+    purchase.selectedColor = 'black'
     purchase.selectedSize = 's'
     await purchase.submit()
     expect(purchase.isActionable).toBe(false)

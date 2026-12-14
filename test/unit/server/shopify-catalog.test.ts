@@ -30,7 +30,7 @@ describe('Shopify catalog request boundary', () => {
     expect(list.query).toContain('images(first: 1)')
   })
   it('passes structured collection filters and collection-specific sort keys', () => {
-    const filters = [{ variantOption: { name: 'Color', value: 'Sand' } }, { price: { min: 12.5, max: 40 } }, { available: true }]
+    const filters = [{ variantOption: { name: 'Colour', value: 'Sand' } }, { price: { min: 12.5, max: 40 } }, { available: true }]
     const built = buildShopifyCatalogQuery(parseShopifyCatalogRequest({
       operation: 'collection', handle: 'men', filters: JSON.stringify(filters), sortKey: 'CREATED', after: 'page-two',
     }))
@@ -38,7 +38,7 @@ describe('Shopify catalog request boundary', () => {
     expect(built.query).toContain('$filters: [ProductFilter!]')
     expect(built.query).toContain('$sortKey: ProductCollectionSortKeys')
     expect(built.query).toContain('filters: $filters')
-    expect(built.query).toContain('values { id label count input }')
+    expect(built.query).toContain('filters { id label values { id label count input swatch { color image { image { url } } } } }')
     expect(built.query).not.toContain('query: $query')
   })
 
@@ -71,7 +71,7 @@ describe('Shopify catalog request boundary', () => {
 
   it('rejects malformed filters and parameters unsupported by collection.products', () => {
     const base = { operation: 'collection', handle: 'men' }
-    for (const filters of ['{', '{}', '[{"available":"true"}]', '[{"price":{"min":-1}}]', '[{"price":{"min":50,"max":10}}]', '[{"variantOption":{"name":"Color"}}]', '[{"unknown":true}]']) {
+    for (const filters of ['{', '{}', '[{"available":"true"}]', '[{"price":{"min":-1}}]', '[{"price":{"min":50,"max":10}}]', '[{"variantOption":{"name":"Color"}}]', '[{"variantOption":{"name":"Material","value":"Cotton"}}]', '[{"unknown":true}]']) {
       expect(() => parseShopifyCatalogRequest({ ...base, filters })).toThrow()
     }
     expect(() => parseShopifyCatalogRequest({ ...base, query: 'variants.price:>10' })).toThrow()

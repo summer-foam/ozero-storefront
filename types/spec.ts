@@ -10,6 +10,7 @@ export interface FilterFacetValue {
 export interface FilterFacet {
   id: string
   name: string
+  optionName?: 'Color' | 'Colour' | 'Size'
   values: FilterFacetValue[]
 }
 

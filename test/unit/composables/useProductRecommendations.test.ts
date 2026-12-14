@@ -42,9 +42,15 @@ describe('useProductRecommendations', () => {
     expect(mocks.fetchById).toHaveBeenCalledWith('p1')
     expect(controller.items[0]?.detail?.id).toBe('p1')
     expect(controller.items[0]?.open).toBe(true)
-    expect(controller.items[0]?.purchase.selectedColor).toBe('black')
+    expect(controller.items[0]?.purchase.selectedColor).toBe('')
+    expect(controller.items[0]?.purchase.selectedImage).toBe('/g.jpg')
     expect(controller.items[0]?.purchase.needsSize).toBe(true)
-    controller.items[0]!.purchase.selectedSize = 'm'
+    expect(controller.items[0]?.purchase.unavailableSizes).toEqual([])
+    controller.selectSize('p1', 'm')
+    expect(controller.items[0]?.purchase.isActionable).toBe(false)
+    await controller.add('p1')
+    expect(cart.addItem).not.toHaveBeenCalled()
+    controller.selectColor('p1', 'black')
     expect(controller.items[0]?.purchase.isActionable).toBe(true)
     expect(controller.items[0]?.purchase.selectedImage).toBe('/black-m.jpg')
   })
@@ -70,6 +76,7 @@ describe('useProductRecommendations', () => {
     cart.addItem.mockImplementationOnce(() => new Promise(resolve => { release = () => resolve({ success: true }) }))
     const controller = createController()
     await controller.openOptions('p1')
+    controller.selectColor('p1', 'black')
     controller.items[0]!.purchase.selectedSize = 'm'
 
     const first = controller.add('p1')

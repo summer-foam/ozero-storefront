@@ -2,7 +2,7 @@
   <div class="product-purchase-panel">
     <ProductSummary class="mb-7 hidden min-[901px]:block" :product="product" :rating="rating ?? product.rating" />
     <div class="space-y-6">
-      <ColorSelector v-if="product.colors.length" v-model="purchase.selectedColor" :colors="product.colors" :unavailable="purchase.unavailableColors" />
+      <ColorSelector v-if="product.colors.length" id="pdp-color-options" v-model="purchase.selectedColor" :colors="product.colors" :unavailable="purchase.unavailableColors" />
       <p v-if="purchase.soldOutOnline" class="flex items-center gap-2 text-sm text-neutral-600" role="status">
         <UIcon name="i-lucide-circle-alert" class="size-4 shrink-0" />
         {{ $t('commerce.product.soldOutOnline') }}

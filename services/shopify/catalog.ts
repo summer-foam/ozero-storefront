@@ -9,7 +9,7 @@ import {
   type ShopifyCatalogRequest,
 } from '~~/server/utils/shopify/catalog'
 import type { StorefrontGraphqlClient } from '~~/services/shopify/storefront.client'
-import { mapShopifySpecData, mapShopifyCollectionCount, type ShopifyFilter } from '~~/services/adapters/shopify-spec.adapter'
+import { mapShopifySpecData, mapShopifyCollectionCount, shopifyFilterOptionName, type ShopifyFilter } from '~~/services/adapters/shopify-spec.adapter'
 import type { SpecData } from '~~/types/spec'
 
 export interface ShopifyPageInfo {
@@ -159,7 +159,7 @@ export async function fetchShopifyCatalog(
       throw new Error('Shopify availability filter is required for collection counts')
     }
     for (const filter of request.filters ?? []) {
-      if ('variantOption' in filter && nodes.length && !filters.some(value => value.id === `filter.v.option.${filter.variantOption.name.toLowerCase()}`)) {
+      if ('variantOption' in filter && nodes.length && !filters.some(value => shopifyFilterOptionName(value) === filter.variantOption.name)) {
         throw new Error('Shopify collection option filter is not configured')
       }
     }

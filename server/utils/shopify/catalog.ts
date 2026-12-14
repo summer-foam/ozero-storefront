@@ -135,7 +135,7 @@ function parseFilters(value: unknown): ShopifyCollectionFilter[] | undefined {
       const option = filter.variantOption
       if (!option || typeof option !== 'object' || Object.keys(option).length !== 2) throw invalid()
       if (![option.name, option.value].every(value => typeof value === 'string' && parseOptionalText(value, 'variantOption', 100))) throw invalid()
-      if (!['Color', 'Size'].includes(option.name)) throw invalid()
+      if (!['Color', 'Colour', 'Size'].includes(option.name)) throw invalid()
     } else throw invalid()
   }
   return parsed
@@ -313,7 +313,7 @@ export function buildShopifyCatalogQuery(request: ShopifyCatalogRequest): Shopif
       nodes {${PRODUCT_FIELDS(2)}
       }
       pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
-      ${includeFacets ? 'filters { id values { id label count input } }' : ''}
+      ${includeFacets ? 'filters { id label values { id label count input swatch { color image { image { url } } } } }' : ''}
     }
   }
 }`,

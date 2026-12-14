@@ -5,7 +5,7 @@ import { mapShopifyCollectionToCategory } from '~~/services/adapters/shopify-col
 import { mapSpecData } from '~~/services/adapters/spec.adapter'
 import { mapCollectionResult } from '~~/services/adapters/collection.adapter'
 import { getShopifyCollectionByHandle } from '~~/services/api/shopify'
-import { toShopifyCollectionFilters } from '~~/services/adapters/shopify-spec.adapter'
+import { normalizeShopifySpecMap, toShopifyCollectionFilters } from '~~/services/adapters/shopify-spec.adapter'
 import { parseFilters, filtersToQuery, filtersToBody } from '~~/utils/collection-filters'
 import type { CollectionFilters, CollectionResult } from '~~/types/collection'
 import type { ProductCard } from '~~/types/product'
@@ -52,20 +52,26 @@ export async function useCollection(slug: Ref<string>) {
     resettingMarket.value = true
     void router.replace(nextPath).finally(() => { resettingMarket.value = false })
   }, { flush: 'sync' })
-  const filters = computed(() => parseFilters(resettingMarket.value ? {} : route.query))
-  const filterKey = computed(() => JSON.stringify(filtersToQuery({ ...filters.value, page: 1 })))
   const useMock = Boolean(useRuntimeConfig().public.useMock)
+  const filters = computed(() => {
+    const parsed = parseFilters(resettingMarket.value ? {} : route.query)
+    return useMock ? parsed : { ...parsed, specs: normalizeShopifySpecMap(parsed.specs) }
+  })
+  const filterKey = computed(() => JSON.stringify(filtersToQuery({ ...filters.value, page: 1 })))
   const shopifyContext = () => ({
     country: storefront.countryCode.value,
     language: storefront.language.value,
   })
 
+  const metaKey = computed(() => storefront.cacheKey('collection-meta', slug.value))
   const metaRequest = useAsyncData(
-    () => storefront.cacheKey('collection-meta', slug.value),
+    metaKey,
     async () => {
       if (!useMock) {
+        const key = metaKey.value
         const result = await getShopifyCollectionByHandle(slug.value, { first: 1 }, shopifyContext())
         return {
+          key,
           category: result.collection.title
             ? mapShopifyCollectionToCategory({
                 handle: result.collection.handle,
@@ -81,17 +87,22 @@ export async function useCollection(slug: Ref<string>) {
       const categories = cats.map(mapCategory)
       const category = findCategoryBySlug(categories, slug.value)
         ?? resolveStorefrontCollection(slug.value)
-      return { category, spec: mapSpecData(specs) }
+      return { key: metaKey.value, category, spec: mapSpecData(specs) }
     },
     { watch: [slug, storefront.market] },
   )
+  const metaData = metaRequest.data
+  const shopifyFacets = computed(() => metaData.value?.key === metaKey.value ? metaData.value?.spec.facets : undefined)
+  const specOptionKey = computed(() => !useMock && filters.value.specs['5']?.length
+    && shopifyFacets.value?.some(facet => facet.id === '5' && facet.optionName === 'Colour') ? 'Colour:Size' : 'Color:Size')
+  const initialSpecOptionKey = specOptionKey.value
 
-  async function fetchPage(filter: CollectionFilters, pageIndex: number, after?: string | null, handle = slug.value, context = shopifyContext()): Promise<CollectionPage> {
+  async function fetchPage(filter: CollectionFilters, pageIndex: number, after?: string | null, handle = slug.value, context = shopifyContext(), facets = shopifyFacets.value ?? []): Promise<CollectionPage> {
     if (!useMock) {
       const result = await getShopifyCollectionByHandle(handle, {
         first: PAGE_SIZE,
         ...(after ? { after } : {}),
-        filters: toShopifyCollectionFilters(filter),
+        filters: toShopifyCollectionFilters(filter, facets),
         ...shopifySort(filter.sort),
       }, context)
       if (result.pageInfo.hasNextPage && (!result.pageInfo.endCursor || result.pageInfo.endCursor === after)) {
@@ -127,7 +138,8 @@ export async function useCollection(slug: Ref<string>) {
       const filter = filters.value
       const handle = slug.value
       const context = shopifyContext()
-      const first = await fetchPage(filter, 1, undefined, handle, context)
+      const facets = shopifyFacets.value ?? []
+      const first = await fetchPage(filter, 1, undefined, handle, context, facets)
       const targetPage = useMock && filter.inStockOnly
         ? first.pageCount
         : Math.min(filter.page, Math.max(first.pageCount, 1))
@@ -136,7 +148,7 @@ export async function useCollection(slug: Ref<string>) {
         let cursor = first.endCursor
         for (let page = 2; page <= targetPage; page++) {
           if (!cursor) throw new Error('Shopify collection cursor is missing')
-          const next = await fetchPage(filter, page, cursor, handle, context)
+          const next = await fetchPage(filter, page, cursor, handle, context, facets)
           remaining.push(next)
           cursor = next.endCursor
         }
@@ -157,11 +169,13 @@ export async function useCollection(slug: Ref<string>) {
         endCursor: pages.at(-1)?.endCursor,
       }
     },
-    { watch: [slug, filterKey, storefront.market] },
+    { watch: [slug, filterKey, storefront.market, specOptionKey] },
   )
 
   const [metaState, resultState] = await Promise.all([metaRequest, resultRequest])
-  const { data: metaData, pending: metaPending, error: metaError } = metaState
+  // Async data watches run on the client. Correct an alternate option before SSR renders.
+  if (import.meta.server && initialSpecOptionKey !== specOptionKey.value) await resultState.refresh()
+  const { pending: metaPending, error: metaError } = metaState
   const { data: result, pending: resultPending, error: resultError } = resultState
 
   const loadingMore = ref(false)
@@ -176,7 +190,7 @@ export async function useCollection(slug: Ref<string>) {
   const pending = computed(() => metaPending.value || resultPending.value)
   const error = computed(() => metaError.value ?? resultError.value)
 
-  watch([slug, filterKey, storefront.market], () => {
+  watch([slug, filterKey, storefront.market, specOptionKey], () => {
     listGeneration++
     loadMoreError.value = null
     loadingMore.value = false

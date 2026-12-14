@@ -44,7 +44,7 @@
               <span class="text-neutral-400">—</span>
               <UInput v-model.number="localMax" type="number" :min="0" :max="maxPrice" :placeholder="$t('copy.max_gtvgs9')" class="w-24" :ui="{ base: 'ring-neutral-400' }" />
             </div>
-            <UButton class="mt-3" size="xs" variant="soft" color="neutral" label="Apply" @click="applyPrice" />
+            <UButton class="mt-3" size="xs" variant="soft" color="neutral" :label="$t('commerce.collection.apply')" @click="applyPrice" />
           </div>
         </div>
       </Transition>
@@ -78,7 +78,7 @@
           <div class="filter-collapse__content pb-5" data-testid="filter-collapse-content-availability">
             <UCheckbox
               :model-value="filters.inStockOnly ?? false"
-              label="In stock only"
+              :label="$t('commerce.collection.inStockOnly')"
               @update:model-value="toggleInStockOnly"
             />
           </div>
@@ -113,52 +113,48 @@
       <Transition :css="false" @enter="onCollapseEnter" @after-enter="onCollapseAfterEnter" @leave="onCollapseLeave">
         <div v-if="isSectionOpen(facet.id)" class="filter-collapse" :data-testid="`filter-collapse-${facet.id}`">
           <div class="filter-collapse__content pb-5" :data-testid="`filter-collapse-content-${facet.id}`">
-            <!-- Colour facet → round swatch buttons -->
-            <div v-if="isColourFacet(facet)" class="flex flex-wrap gap-3">
-              <button
-                v-for="val in facet.values"
-                :id="inputId(facet.id, val.id)"
-                :key="val.id"
-                type="button"
-                :title="val.label"
-                :aria-label="val.label"
-                :aria-pressed="isChecked(facet.id, val.id)"
-                class="relative size-8 rounded-full border border-neutral-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-                :class="isChecked(facet.id, val.id) ? 'ring-2 ring-neutral-900 ring-offset-2' : ''"
-                :style="swatchStyle(val)"
-                @click="toggleSpec(facet.id, val.id)"
-              >
-                <Icon
-                  v-if="isChecked(facet.id, val.id)"
-                  name="i-lucide-check"
-                  class="absolute inset-0 m-auto size-4"
-                  :class="isLightSwatch(val) ? 'text-neutral-900' : 'text-white'"
-                />
-              </button>
-            </div>
-
-            <!-- Text facet → pill buttons -->
-            <div v-else class="flex flex-wrap gap-2">
-              <button
-                v-for="val in facet.values"
-                :id="inputId(facet.id, val.id)"
-                :key="val.id"
-                type="button"
-                :aria-pressed="isChecked(facet.id, val.id)"
-                class="min-w-12 rounded-md border px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-1"
-                :class="isChecked(facet.id, val.id)
-                  ? 'border-neutral-900 bg-neutral-900 text-white'
-                  : 'border-neutral-300 text-neutral-900 hover:border-neutral-900'"
-                @click="toggleSpec(facet.id, val.id)"
-              >
-                {{ val.label }}
-              </button>
+            <div class="flex flex-wrap items-center" :class="facet.values.some(hasSwatch) ? 'gap-3 p-1' : 'gap-2'">
+              <template v-for="val in facet.values" :key="val.id">
+                <button
+                  v-if="hasSwatch(val)"
+                  :id="inputId(facet.id, val.id)"
+                  type="button"
+                  :title="val.label"
+                  :aria-label="val.label"
+                  :aria-pressed="isChecked(facet.id, val.id)"
+                  class="relative size-8 rounded-full border border-neutral-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+                  :class="isChecked(facet.id, val.id) ? 'ring-2 ring-neutral-900 ring-offset-2' : ''"
+                  :style="swatchStyle(val)"
+                  @click="toggleSpec(facet.id, val.id)"
+                >
+                  <Icon
+                    v-if="isChecked(facet.id, val.id)"
+                    name="i-lucide-check"
+                    aria-hidden="true"
+                    class="absolute inset-0 m-auto size-4"
+                    :class="isLightSwatch(val) ? 'text-neutral-900' : 'text-white drop-shadow-sm'"
+                  />
+                </button>
+                <button
+                  v-else
+                  :id="inputId(facet.id, val.id)"
+                  type="button"
+                  :aria-pressed="isChecked(facet.id, val.id)"
+                  class="min-w-12 rounded-md border px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-1"
+                  :class="isChecked(facet.id, val.id)
+                    ? 'border-neutral-900 bg-neutral-900 text-white'
+                    : 'border-neutral-300 text-neutral-900 hover:border-neutral-900'"
+                  @click="toggleSpec(facet.id, val.id)"
+                >
+                  {{ val.label }}
+                </button>
+              </template>
             </div>
           </div>
         </div>
       </Transition>
     </section>
-    <UButton v-if="hasActive" variant="link" color="neutral" class="mt-4 px-0" label="Clear all" @click="clearAll" />
+    <UButton v-if="hasActive" variant="link" color="neutral" class="mt-4 px-0" :label="$t('commerce.collection.clearAll')" @click="clearAll" />
   </div>
 </template>
 
@@ -188,7 +184,11 @@ const emit = defineEmits<{
 
 const localMin = ref<number | undefined>(props.filters.minPrice)
 const localMax = ref<number | undefined>(props.filters.maxPrice)
-const openSectionIds = ref<string[]>([])
+const openSectionIds = ref([
+  ...Object.keys(props.filters.specs).filter(id => props.filters.specs[id]?.length),
+  ...(props.filters.minPrice != null || props.filters.maxPrice != null ? ['price'] : []),
+  ...(props.filters.inStockOnly ? ['availability'] : []),
+])
 
 const sortItems = SORT_OPTIONS.map(o => ({ label: o.label, value: o.key }))
 const currentSort = computed(() => props.sort ?? props.filters.sort)
@@ -211,7 +211,7 @@ function isChecked(specId: string, valueId: string): boolean {
 }
 
 function inputId(specId: string, valueId: string): string {
-  return `${props.idPrefix}-filter-${specId}-${valueId}`
+  return `${props.idPrefix}-filter-${specId}-${encodeURIComponent(valueId)}`
 }
 
 function isSectionOpen(id: string): boolean {
@@ -284,9 +284,8 @@ function onCollapseLeave(el: Element, done: () => void) {
   })
 }
 
-// A facet is colour-typed when its values carry swatch metadata (type 0 image / 1 hex).
-function isColourFacet(facet: FilterFacet): boolean {
-  return facet.values.some(v => v.type === 0 || v.type === 1)
+function hasSwatch(value: FilterFacetValue): boolean {
+  return (value.type === 0 || value.type === 1) && !!value.swatch
 }
 
 function swatchStyle(val: FilterFacetValue): Record<string, string> {
@@ -298,7 +297,9 @@ function swatchStyle(val: FilterFacetValue): Record<string, string> {
 // Decide check-mark contrast for light hex swatches (white/very pale fills).
 function isLightSwatch(val: FilterFacetValue): boolean {
   if (val.type !== 1 || !val.swatch) return false
-  const hex = val.swatch.replace('#', '')
+  if (val.swatch === 'transparent') return true
+  let hex = val.swatch.replace('#', '')
+  if (hex.length === 3) hex = [...hex].map(character => character.repeat(2)).join('')
   if (hex.length < 6) return false
   const r = parseInt(hex.slice(0, 2), 16)
   const g = parseInt(hex.slice(2, 4), 16)

@@ -14,10 +14,11 @@ mockNuxtImport('useStorefrontMarket', () => () => market)
 mockNuxtImport('useRoute', () => () => state.route)
 const id = 'gid://shopify/ProductVariant/42'
 function setup() {
-  const product = ref({ id: 'gid://shopify/Product/1', slug: 'glove', colors: [] } as unknown as ProductDetail)
+  const product = ref({ id: 'gid://shopify/Product/1', slug: 'glove', colors: [{ id: 'Black', name: 'Black' }, { id: 'Red', name: 'Red' }] } as unknown as ProductDetail)
   const purchase = reactive({ selectedVariantId: '', selectedColor: '', selectedSize: '', selectVariant: vi.fn((variant: string) => {
     if (variant !== id) return false
     purchase.selectedVariantId = variant
+    purchase.selectedColor = 'Red'
     purchase.selectedSize = 'M'
     return true
   }) }) as unknown as ProductPurchase
@@ -37,7 +38,15 @@ describe('variant URL synchronization', () => {
     const { purchase, wrapper } = setup()
     await flushPromises()
     expect(purchase.selectedVariantId).toBe(id)
+    expect(purchase.selectedColor).toBe('Red')
     expect(state.replace).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+  it.each([undefined, 'gid://shopify/ProductVariant/404'])('leaves options blank for a missing or invalid variant (%s)', (variant) => {
+    if (variant) state.route.query.variant = variant
+    const { purchase, wrapper } = setup()
+    expect(purchase.selectedColor).toBe('')
+    expect(purchase.selectedSize).toBe('')
     wrapper.unmount()
   })
   it('preserves campaign and hash when choosing a variant and removes incomplete selections', async () => {
@@ -69,6 +78,7 @@ describe('variant URL synchronization', () => {
     delete state.route.query.variant
     await flushPromises()
     expect(purchase.selectedSize).toBe('')
+    expect(purchase.selectedColor).toBe('')
     wrapper.unmount()
   })
   it('keeps an incomplete new color selection when its own URL update removes the old variant', async () => {

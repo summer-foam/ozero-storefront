@@ -18,10 +18,25 @@ describe('Shopify catalog service', () => {
       filters: [
         { id: 'filter.v.availability', values: [{ count: 30, input: '{"available":true}' }, { count: 3, input: '{"available":false}' }] },
         { id: 'filter.v.price', values: [{ input: '{"price":{"min":0,"max":99.5}}' }] },
+        { id: 'filter.v.option.color', values: [{ input: '{"variantOption":{"name":"Color","value":"Yellow"}}' }] },
+        { id: 'filter.v.option.size', values: [{ input: '{"variantOption":{"name":"Size","value":"XL"}}' }] },
       ],
     } } }) }
     const result = await fetchShopifyCatalog(parseShopifyCatalogRequest({ operation: 'collection', handle: 'men', first: 1 }), client)
-    expect(result).toMatchObject({ totalCount: 33, spec: { maxPrice: 99.5, facets: [{ id: '5' }, { id: '6' }] } })
+    expect(result).toMatchObject({ totalCount: 33, spec: { maxPrice: 99.5, facets: [
+      { id: '5', optionName: 'Color', values: [{ id: 'Yellow' }] },
+      { id: '6', optionName: 'Size', values: [{ id: 'XL' }] },
+    ] } })
+  })
+
+  it('recognizes the Colour facet when validating a filtered result', async () => {
+    const request = { operation: 'collection' as const, handle: 'men', first: 12, filters: [{ variantOption: { name: 'Colour', value: 'Yellow' } }] }
+    const client = { query: vi.fn().mockResolvedValue({ collection: { products: {
+      nodes: [{ id: 'p1' }], filters: [{ id: 'filter.v.option.colour', values: [{ input: '{"variantOption":{"name":"Colour","value":"Yellow"}}' }] }],
+    } } }) }
+    await expect(fetchShopifyCatalog(request, client)).resolves.toMatchObject({ spec: { facets: [{ optionName: 'Colour' }] } })
+    await expect(fetchShopifyCatalog({ ...request, filters: [{ variantOption: { name: 'Color', value: 'Yellow' } }] }, client))
+      .rejects.toThrow('Shopify collection option filter is not configured')
   })
   it.each([undefined, 'manual-cursor'])('paginates manual best sellers without availability facets (cursor: %s)', async (after) => {
     const pageInfo = { hasNextPage: !after, hasPreviousPage: Boolean(after), endCursor: 'next' }

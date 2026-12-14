@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, effectScope, nextTick, ref } from 'vue'
 import { useCollection } from '../../../composables/useCollection'
 import type { ShopifyCollectionResponse } from '../../../services/api/shopify'
+import type { SpecData } from '../../../types/spec'
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('~~/services/api/shopify', () => ({ getShopifyCollectionByHandle: mocks.get }))
@@ -16,7 +17,10 @@ mockNuxtImport('useStorefrontMarket', () => () => ({
   language: computed(() => marketLocale.value === 'ko' ? 'ko-KR' : 'en-US'),
   cacheKey: (...parts: string[]) => [...parts, marketLocale.value].join(':'),
 }))
-const spec = { maxPrice: 90, facets: [{ id: '5', name: 'Color', values: [{ id: '12', label: 'Sand', swatch: '#d2b48c', type: 1 }] }] }
+const spec: SpecData = { maxPrice: 90, facets: [
+  { id: '5', name: 'Color', optionName: 'Color', values: [{ id: 'Black', label: 'Black' }, { id: 'Yellow', label: 'Yellow' }, { id: 'Black Gray', label: 'Black Gray' }] },
+  { id: '6', name: 'Size', optionName: 'Size', values: [{ id: 'M', label: 'M' }, { id: 'XL', label: 'XL' }] },
+] }
 function response(offset = 0, first = 12, totalCount = 267): ShopifyCollectionResponse {
   const size = Math.min(first, totalCount - offset)
   return {
@@ -74,14 +78,55 @@ describe('Shopify collection filters and pagination', () => {
   })
 
   it('applies old specification links together with price, availability and newest sorting', async () => {
-    await useRouter().push({ path: '/collections/men', query: { spec_5: '12', spec_6: '22', price: '10-40', availability: 'in-stock', sort: 'newest' } })
+    await useRouter().push({ path: '/collections/men', query: { spec_5: '11', spec_6: '22', price: '10-40', availability: 'in-stock', sort: 'newest' } })
     const collection = await setup()
+    expect(collection.filters.value.specs).toEqual({ 5: ['Black'], 6: ['M'] })
     expect(mocks.get).toHaveBeenCalledWith('men', expect.objectContaining({
       first: 12, sortKey: 'CREATED', reverse: true,
-      filters: [{ variantOption: { name: 'Color', value: 'Sand' } }, { variantOption: { name: 'Size', value: 'M' } }, { price: { min: 10, max: 40 } }, { available: true }],
+      filters: [{ variantOption: { name: 'Color', value: 'Black' } }, { variantOption: { name: 'Size', value: 'M' } }, { price: { min: 10, max: 40 } }, { available: true }],
     }), expect.anything())
     expect(collection.totalCount.value).toBe(267)
     // Availability must not prefetch the complete catalog or stop after two pages.
+    expect(mocks.get).toHaveBeenCalledTimes(2)
+    await collection.update({ specs: { 6: ['M'] } })
+    expect(useRouter().currentRoute.value.query.spec_5).toBeUndefined()
+    expect(useRouter().currentRoute.value.query.spec_6).toBe('M')
+  })
+
+  it('retries a parallel product request only after an active colour filter discovers Colour', async () => {
+    await useRouter().push('/collections/men?spec_5=Yellow,Black%20Gray&spec_6=XL')
+    let completeMeta!: (value: ShopifyCollectionResponse) => void
+    mocks.get.mockImplementationOnce(() => new Promise(resolve => { completeMeta = resolve }))
+    mocks.get.mockRejectedValueOnce(new Error('Shopify collection option filter is not configured'))
+    const loading = setup()
+    await expect.poll(() => mocks.get.mock.calls.length).toBe(2)
+    expect(mocks.get.mock.calls[1]?.[1].filters).toEqual([
+      { variantOption: { name: 'Color', value: 'Yellow' } },
+      { variantOption: { name: 'Color', value: 'Black Gray' } },
+      { variantOption: { name: 'Size', value: 'XL' } },
+    ])
+    const metadata = response(0, 1)
+    metadata.spec = { ...spec, facets: spec.facets.map(facet => facet.id === '5' ? { ...facet, optionName: 'Colour' } : facet) }
+    completeMeta(metadata)
+    const collection = await loading
+    await expect.poll(() => collection.products.value.length).toBe(12)
+    expect(collection.error.value).toBeFalsy()
+    expect(collection.filters.value.specs).toEqual({ 5: ['Yellow', 'Black Gray'], 6: ['XL'] })
+    expect(mocks.get).toHaveBeenCalledTimes(3)
+    expect(mocks.get.mock.lastCall?.[1].filters).toEqual([
+      { variantOption: { name: 'Colour', value: 'Yellow' } },
+      { variantOption: { name: 'Colour', value: 'Black Gray' } },
+      { variantOption: { name: 'Size', value: 'XL' } },
+    ])
+  })
+
+  it('does not reload a size-only link when metadata uses Colour', async () => {
+    await useRouter().push('/collections/men?spec_6=XL')
+    const metadata = response(0, 1)
+    metadata.spec = { ...spec, facets: spec.facets.map(facet => facet.id === '5' ? { ...facet, optionName: 'Colour' } : facet) }
+    mocks.get.mockResolvedValueOnce(metadata)
+    const collection = await setup()
+    expect(collection.products.value).toHaveLength(12)
     expect(mocks.get).toHaveBeenCalledTimes(2)
   })
 

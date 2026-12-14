@@ -1,6 +1,6 @@
 import type { InjectionKey } from 'vue'
 import type { ProductDetail } from '~~/types/product'
-import { findVariant, isColorAvailable, isSizeAvailableForColor, isVariantAvailable, resolveOriginalPrice, resolvePrice } from '~~/utils/variant'
+import { findVariant, isColorAvailable, isSizeAvailable, isSizeAvailableForColor, isVariantAvailable, resolveOriginalPrice, resolvePrice } from '~~/utils/variant'
 import { formatPrice } from '~~/utils/price'
 
 export interface ProductPurchase {
@@ -83,7 +83,7 @@ export function useProductPurchase(
   function reset() {
     selectionRevision++
     isSubmitting.value = false
-    selectedColor.value = current.value?.colors[0]?.id ?? ''
+    selectedColor.value = ''
     selectedSize.value = ''
     quantity.value = 1
     addError.value = ''
@@ -92,15 +92,22 @@ export function useProductPurchase(
   watch([current, () => market.countryCode.value], reset, { flush: 'sync' })
 
   watch(selectedColor, color => {
-    if (selectedSize.value && !findVariant(current.value?.variants ?? [], color, selectedSize.value)) selectedSize.value = ''
+    if (color && selectedSize.value && !findVariant(current.value?.variants ?? [], color, selectedSize.value)) selectedSize.value = ''
   }, { flush: 'sync' })
+
+  function displayVariant(variants: ProductDetail['variants']) {
+    const color = selectedColor.value
+    const size = selectedSize.value
+    return findVariant(variants, color, size)
+      ?? (color ? variants.find(item => item.colorId === color) : undefined)
+      ?? (size ? variants.find(item => item.sizeId === size) : undefined)
+      ?? variants[0]
+  }
 
   const stockQuantity = computed(() => {
     const p = current.value
     if (!p) return undefined
-    const variant = findVariant(p.variants, selectedColor.value, selectedSize.value)
-      ?? p.variants.find(item => item.colorId === selectedColor.value)
-      ?? p.variants[0]
+    const variant = displayVariant(p.variants)
     const stock = variant?.maxQuantity
     return stock != null && Number.isFinite(stock) && stock >= 0 ? Math.floor(stock) : undefined
   })
@@ -121,10 +128,7 @@ export function useProductPurchase(
   const skuLabel = computed(() => {
     const p = current.value
     if (!p) return ''
-    return findVariant(p.variants, selectedColor.value, selectedSize.value)?.skuId
-      ?? p.variants.find(variant => variant.colorId === selectedColor.value)?.skuId
-      ?? p.variants[0]?.skuId
-      ?? p.id
+    return displayVariant(p.variants)?.skuId ?? p.id
   })
 
   // Strikethrough list price — only when an original price exists AND sits above
@@ -177,11 +181,13 @@ export function useProductPurchase(
       .map(c => c.id)
   })
 
-  // Sizes out of stock for the currently selected colour — recomputes on colour change.
+  // Before colour selection, a size is available if any colour is in stock.
   const unavailableSizes = computed(() => {
     const p = current.value
     if (!p) return []
-    return p.sizes.filter(s => !isSizeAvailableForColor(p.variants, selectedColor.value, s.id)).map(s => s.id)
+    return p.sizes.filter(s => needsColor.value && !selectedColor.value
+      ? !isSizeAvailable(p.variants, s.id)
+      : !isSizeAvailableForColor(p.variants, selectedColor.value, s.id)).map(s => s.id)
   })
 
   // Selected colour is fully sold out (no size can rescue the selection).
@@ -189,11 +195,16 @@ export function useProductPurchase(
     needsColor.value && !!selectedColor.value && unavailableColors.value.includes(selectedColor.value),
   )
 
-  // Banner: the selected colour is sold out, or a chosen colour+size combo is unavailable.
+  const hasCompleteSelection = computed(() =>
+    (!needsColor.value || !!selectedColor.value) && (!needsSize.value || !!selectedSize.value),
+  )
+
   const soldOutOnline = computed(() => {
     const p = current.value
     if (!p || !p.variants.length) return false
-    return selectedColorSoldOut.value || (!!selectedSize.value && !available.value)
+    return selectedColorSoldOut.value
+      || (needsColor.value && !selectedColor.value && !!selectedSize.value && !isSizeAvailable(p.variants, selectedSize.value))
+      || (hasCompleteSelection.value && !available.value)
   })
 
   const canAdd = computed(() =>
@@ -204,11 +215,11 @@ export function useProductPurchase(
 
   const selectedVariant = computed(() => findVariant(current.value?.variants ?? [], selectedColor.value, selectedSize.value))
   const selectedVariantId = computed(() => selectedVariant.value?.skuId ?? '')
-  const selectedImage = computed(() => selectedVariant.value?.image
-    || current.value?.colors.find(color => color.id === selectedColor.value)?.image || current.value?.image || '')
-  const hasCompleteSelection = computed(() =>
-    (!needsColor.value || !!selectedColor.value) && (!needsSize.value || !!selectedSize.value),
-  )
+  const selectedImage = computed(() => {
+    const p = current.value
+    if (needsColor.value && !selectedColor.value) return p?.image || ''
+    return selectedVariant.value?.image || p?.colors.find(color => color.id === selectedColor.value)?.image || p?.image || ''
+  })
 
   // Once sold out, the Add button enters the sold-out action mode.
   const isNotifyMode = computed(() =>
@@ -228,6 +239,7 @@ export function useProductPurchase(
 
   const addLabel = computed(() => {
     if (isNotifyMode.value) return 'Sold Out'
+    if (needsColor.value && !selectedColor.value) return 'Please select a color'
     if (needsSize.value && !selectedSize.value) return 'Please select a size'
     return 'Add to Bag'
   })

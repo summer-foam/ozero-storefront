@@ -2,7 +2,7 @@
   <article ref="analyticsElement" class="group min-w-0">
     <div class="relative aspect-[4/5] overflow-hidden bg-neutral-100">
       <NuxtLinkLocale :to="`/product/${state.product.slug}`" class="block h-full" :aria-label="`${$t('commerce.pdp.viewProduct')}: ${state.product.title}`" @click="select">
-        <NuxtImg v-if="state.purchase.selectedImage || state.product.image" :src="state.purchase.selectedImage || state.product.image" :alt="state.product.title" class="size-full object-contain" sizes="74vw sm:38vw lg:23vw" loading="lazy" />
+        <NuxtImg v-if="image" :src="image" :alt="state.product.title" class="size-full object-contain" sizes="74vw sm:38vw lg:23vw" loading="lazy" />
       </NuxtLinkLocale>
       <div class="absolute inset-x-1 bottom-1 bg-white/95 p-3 shadow-sm backdrop-blur-sm md:translate-y-[calc(100%+4px)] md:transition-transform md:group-hover:translate-y-0 md:group-focus-within:translate-y-0">
         <button v-if="!state.open" type="button" class="h-11 w-full bg-[#333] px-3 text-xs uppercase tracking-[0.1em] text-white" @click="controller.openOptions(state.product.id)">
@@ -41,6 +41,9 @@
 import type { ProductRecommendationState, ProductRecommendationsController } from '~~/composables/useProductRecommendations'
 
 const props = defineProps<{ state: ProductRecommendationState, controller: ProductRecommendationsController, index?: number }>()
+const image = computed(() => props.state.purchase.needsColor && !props.state.purchase.selectedColor
+  ? props.state.product.image
+  : props.state.purchase.selectedImage || props.state.product.image)
 const analyticsElement = ref<HTMLElement | null>(null)
 const { select } = useAnalyticsList({ element: analyticsElement, product: () => props.state.product, list: () => ({ id: 'pdp_related', name: 'Related products' }), index: () => props.index ?? 0 })
 const { format } = useCurrency()

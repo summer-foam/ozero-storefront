@@ -14,7 +14,7 @@ export function useProductVariantUrl(product: MaybeRefOrGetter<ProductDetail | n
       const variant = route.query.variant
       if (!current || current.slug !== route.params.slug) return
       if (typeof variant === 'string' && purchase.selectVariant(variant)) return
-      purchase.selectedColor = current.colors[0]?.id ?? ''
+      purchase.selectedColor = ''
       purchase.selectedSize = ''
     }
     watch([() => market.countryCode.value, () => market.language.value], () => {

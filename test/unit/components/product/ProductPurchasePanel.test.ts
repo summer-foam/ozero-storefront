@@ -11,7 +11,7 @@ import { mapShopifyProductDetail } from '~~/services/adapters/shopify-product.ad
 
 describe('ProductPurchasePanel feedback', () => {
   it('renders distinct catalog colors and updates selection without losing the swatches', async () => {
-    const purchase = reactive({ selectedColor: 'Black', unavailableColors: [], quantity: 1, maxQuantity: 250 })
+    const purchase = reactive({ selectedColor: '', unavailableColors: [], quantity: 1, maxQuantity: 250 })
     const product = mapShopifyProductDetail({ options: [{ name: 'Color', values: ['Black', 'Yellow', '灰色'] }] })
     const wrapper = mount(ProductPurchasePanel, {
       props: { product },
@@ -20,7 +20,9 @@ describe('ProductPurchasePanel feedback', () => {
         stubs: { ProductSummary: true, QuantityStepper: true, ProductPurchaseAction: true, ProductDetailsList: true, ProductInformation: true },
       },
     })
-    expect(wrapper.get('button[aria-label="Black"]').attributes('style')).toContain('#1a1a1a')
+    const black = wrapper.get('#pdp-color-options button[aria-label="Black"]')
+    expect(black.attributes('style')).toContain('#1a1a1a')
+    expect(black.attributes('aria-pressed')).toBe('false')
     const yellow = wrapper.get('button[aria-label="Yellow"]')
     expect(yellow.attributes('style')).toContain('#f2c230')
     expect(wrapper.get('button[aria-label="灰色"]').attributes('style')).toContain('#808080')
@@ -62,22 +64,42 @@ describe('ProductPurchasePanel feedback', () => {
     wrapper.unmount()
   })
 
-  it('returns an incomplete selection to the size buttons without adding anything', async () => {
-    const target = document.createElement('div')
-    target.id = 'pdp-size-options'
-    const size = document.createElement('button')
-    size.setAttribute('aria-pressed', 'false')
-    target.append(size)
-    document.body.append(target)
-    target.scrollIntoView = vi.fn()
-    const purchase = reactive({ needsSize: true, selectedSize: '', isSubmitting: false, isActionable: false, submit: vi.fn() })
+  it('guides the shopper to colour, then size, and submits a complete selection', async () => {
+    function addTarget(id: string) {
+      const section = document.createElement('div')
+      const option = document.createElement('button')
+      section.id = id
+      section.scrollIntoView = vi.fn()
+      option.setAttribute('aria-pressed', 'false')
+      section.append(option)
+      document.body.append(section)
+      return { section, option }
+    }
+    const color = addTarget('pdp-color-options')
+    const size = addTarget('pdp-size-options')
+    const purchase = reactive({ needsColor: true, selectedColor: '', needsSize: true, selectedSize: '', isSubmitting: false, isActionable: false, submit: vi.fn() })
     const wrapper = mount(ProductPurchaseAction, { global: { provide: { [ProductPurchaseKey as symbol]: purchase }, stubs: { UIcon: true } } })
-    await wrapper.get('button').trigger('click')
-    expect(target.scrollIntoView).toHaveBeenCalledOnce()
-    expect(document.activeElement).toBe(size)
+    const action = wrapper.get('button')
+    expect(action.text()).toBe('Select a color')
+    await action.trigger('click')
+    expect(color.section.scrollIntoView).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(color.option)
+    purchase.selectedColor = 'Black'
+    await wrapper.vm.$nextTick()
+    expect(action.text()).toBe('Select a size')
+    await action.trigger('click')
+    expect(size.section.scrollIntoView).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(size.option)
     expect(purchase.submit).not.toHaveBeenCalled()
+    purchase.selectedSize = 'M'
+    purchase.isActionable = true
+    await wrapper.vm.$nextTick()
+    expect(action.text()).toBe('Add to Bag')
+    await action.trigger('click')
+    expect(purchase.submit).toHaveBeenCalledOnce()
     wrapper.unmount()
-    target.remove()
+    color.section.remove()
+    size.section.remove()
   })
   it('renders busy state and an accessible persistent failure beside the purchase action', async () => {
     const purchase = reactive({

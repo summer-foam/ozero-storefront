@@ -33,12 +33,17 @@ async function all(filters = []) {
   return products
 }
 const first = await page()
-assert.deepEqual(first.spec.facets.map(f => [f.name, f.values.map(v => v.label)]), [
-  ['Color', ['Black', 'Sand', 'Navy']], ['Size', ['S', 'M', 'L']],
-])
+const supported = { 5: ['Color', 'Colour'], 6: ['Size'] }
+assert.deepEqual(first.spec.facets.map(facet => facet.id), Object.keys(supported), 'Choose a collection with both colour and size facets, in order')
+for (const facet of first.spec.facets) {
+  assert.ok(supported[facet.id].includes(facet.optionName) && facet.name, 'Invalid option name or missing facet label')
+  assert.ok(facet.values.length, 'Empty facet must be omitted')
+  assert.ok(facet.values.every(value => value.id.trim() && value.label.trim()), 'Missing canonical value or label')
+  assert.equal(new Set(facet.values.map(value => value.id)).size, facet.values.length, 'Duplicate facet values')
+}
 const products = await all()
 assert.ok(products.length, 'Choose a non-empty collection')
-console.log(`PASS restored facets, total and cursor pagination: ${products.length} products`)
+console.log(`PASS dynamic facets, total and cursor pagination: ${products.length} products`)
 const details = []
 for (let start = 0; start < products.length; start += 4) {
   details.push(...await Promise.all(products.slice(start, start + 4).map(async (product) => {
@@ -49,16 +54,20 @@ for (let start = 0; start < products.length; start += 4) {
   })))
 }
 const option = (name, value) => ({ variantOption: { name, value } })
-const hasColor = (product, color) => product.colors.some(value => value.name === color)
-const hasSize = (product, size) => product.sizes.some(value => value.label === size)
+const [colorFacet, sizeFacet] = first.spec.facets
+const color = colorFacet.values[0].id
+const secondColor = colorFacet.values[1]?.id
+const size = sizeFacet.values[0].id
+const hasColor = (product, color) => product.colors.some(value => value.id === color)
+const hasSize = (product, size) => product.sizes.some(value => value.id === size)
 const cases = [
-  ['Sand', [option('Color', 'Sand')], p => hasColor(p, 'Sand')],
-  ['M', [option('Size', 'M')], p => hasSize(p, 'M')],
-  ['Sand + M', [option('Color', 'Sand'), option('Size', 'M')], p => hasColor(p, 'Sand') && hasSize(p, 'M')],
-  ['Black OR Navy', [option('Color', 'Black'), option('Color', 'Navy')], p => hasColor(p, 'Black') || hasColor(p, 'Navy')],
   ['Available', [{ available: true }], p => p.available],
   ['Empty price range', [{ price: { min: 999999, max: 1000000 } }], () => false],
+  [color, [option(colorFacet.optionName, color)], p => hasColor(p, color)],
+  [size, [option(sizeFacet.optionName, size)], p => hasSize(p, size)],
+  [`${color} + ${size}`, [option(colorFacet.optionName, color), option(sizeFacet.optionName, size)], p => hasColor(p, color) && hasSize(p, size)],
 ]
+if (secondColor) cases.push([`${color} OR ${secondColor}`, [option(colorFacet.optionName, color), option(colorFacet.optionName, secondColor)], p => hasColor(p, color) || hasColor(p, secondColor)])
 for (const [label, filters, predicate] of cases) {
   const actual = await all(filters)
   const expected = details.filter(predicate)

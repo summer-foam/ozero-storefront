@@ -20,9 +20,9 @@ describe('localized catalog and content', () => {
   })
 
   it('translates filter labels without changing established URL or Shopify filter values', () => {
-    const spec = mapShopifySpecData([{ id: 'filter.v.option.color', values: [{ label: '검정', input: JSON.stringify({ variantOption: { name: 'Color', value: 'Black' } }) }] }])
-    expect(spec.facets[0]?.values[0]).toMatchObject({ id: '11', label: '검정' })
-    expect(toShopifyCollectionFilters({ specs: { '5': ['11'] } })).toEqual([{ variantOption: { name: 'Color', value: 'Black' } }])
+    const spec = mapShopifySpecData([{ id: 'filter.v.option.colour', label: '색상', values: [{ label: '검정', input: JSON.stringify({ variantOption: { name: 'Colour', value: 'Black' } }) }] }])
+    expect(spec.facets[0]).toMatchObject({ name: '색상', optionName: 'Colour', values: [{ id: 'Black', label: '검정' }] })
+    expect(toShopifyCollectionFilters({ page: 1, sort: 'featured', specs: { '5': ['11'] } }, spec.facets)).toEqual([{ variantOption: { name: 'Colour', value: 'Black' } }])
   })
 
   it('localizes rich links while preserving image URLs and policy anchors', () => {
